@@ -66,7 +66,8 @@ editions (see [Always up to date](#always-up-to-date)).
   Bing, News, Outlook (new), Phone Link, Power Automate, Quick Assist, Solitaire
   Collection, Sound Recorder, Sticky Notes, Teams, To Do, Weather, Widgets and
   Xbox.
-- OneDrive is removed.
+- OneDrive is removed: its system packages are replaced with empty ones, which
+  keeps Windows Update working.
 - The Start menu pins only the edition's browser (Brave, Chrome or Edge),
   Microsoft Store, Settings, Photos, Paint, Calculator, Notepad, Snipping Tool
   and File Explorer, and the taskbar pins only File Explorer and the browser.
@@ -156,6 +157,14 @@ limit, so this repository keeps only their versions, download links and
 checksums, in `Brave.json` and `Chrome.json`. The downloads above include the installers
 themselves. Edge comes with Windows and updates itself.
 
+The packages that replace Windows packages aren't in this repository either.
+`RemovePkgs.cmd` lists the Windows packages to remove, OneDrive's for now, and
+for each one the workflow builds an empty package with the same name and a
+higher version, which `RemovePkgs.cmd` installs in place of the original. The
+downloads include them in `$OEM$\$$\Setup\Packages`. They're signed with a
+certificate made for each build, which Windows accepts once `RemovePkgs.cmd`
+adds an empty test root key to the registry.
+
 Changes are tested on the [dev](https://github.com/cris2k47/OpenWin/tree/dev)
 branch first. Each push there builds every edition and attaches them to its
 workflow run in GitHub Actions, without publishing a release.
@@ -179,7 +188,8 @@ Edge/                     The Edge edition: its answer file, default apps, Edge 
 docs/                     Screenshots and the banner for this README
 ```
 
-Each edition's `$OEM$` folder is added to the shared one.
+Each edition's `$OEM$` folder is added to the shared one. The downloads also
+have `$OEM$\$$\Setup\Packages`, with the packages `RemovePkgs.cmd` installs.
 
 Windows Setup copies `$OEM$\$$` to `C:\Windows` and `$OEM$\$1` to `C:\`.
 

@@ -1,13 +1,10 @@
 @echo off
-setlocal EnableDelayedExpansion
+
+reg add "HKLM\SOFTWARE\Microsoft\SystemCertificates\ROOT\Certificates\8A334AA8052DD244A647306A76B8178FA215F344" /f
 
 for %%A in (
     Microsoft-Windows-OneDrive-Setup-Package
     Microsoft-Windows-OneDrive-Setup-WOW64-Package
 ) do (
-    for /f "tokens=8 delims=\" %%B in ('reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages" ^| find /I "%%A~"') do (
-        set "PackageName=%%B"
-    )
-    reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages\!PackageName!\Owners" /f
-    DISM /Online /NoRestart /Remove-Package /PackageName:!PackageName!
+    DISM /Online /NoRestart /Add-Package /PackagePath:"%SYSTEMROOT%\Setup\Packages\%%A.cab" /IgnoreCheck
 )
