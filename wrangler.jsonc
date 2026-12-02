@@ -1,0 +1,12 @@
+// The website, as Cloudflare runs it: a Worker with static assets. Cloudflare
+// serves the pages and files build/build.mjs puts in dist/, and runs worker.js
+// for the browsers' installers.
+{
+  "name": "openwin",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  }
+}

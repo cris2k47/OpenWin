@@ -1,0 +1,479 @@
+// What OpenWin lets you choose, and the files it writes from your choices:
+// autounattend.xml, the scripts it runs during Setup, and OpenWin.reg. The
+// rest of the download comes from the repository's $OEM$ folders, which
+// build/build.mjs bundles into oem.json, and from the installers.
+//
+// Windows Setup reads autounattend.xml from the root of the USB drive, or of a
+// virtual machine's second CD/DVD drive, and copies the $OEM$ folder next to
+// it into Windows: $OEM$\$$ to C:\Windows and $OEM$\$1 to C:\. As Windows
+// starts for the first time, in the specialize pass, the answer file runs the
+// scripts and installers without a window. Then Windows shows its own setup
+// screens (OOBE), without the ones for a Microsoft account and for privacy.
+//
+// This runs in the browser, and in Node for build/build.mjs and the tests.
+
+// The themes that come with Windows, in the order Settings lists them, by
+// their file in C:\Windows\Resources\Themes, with their light or dark mode and
+// accent color. Windows spotlight isn't one of them, as its pictures are
+// downloaded.
+export const THEMES = [
+    { file: 'aero.theme', name: 'Windows (light)', dark: false, accent: '#0078D4' },
+    { file: 'dark.theme', name: 'Windows (dark)', dark: true, accent: '#0078D4' },
+    { file: 'themeA.theme', name: 'Glow', dark: true, accent: '#680081' },
+    { file: 'themeB.theme', name: 'Captured Motion', dark: true, accent: '#D0000C' },
+    { file: 'themeC.theme', name: 'Sunrise', dark: false, accent: '#459BAC' },
+    { file: 'themeD.theme', name: 'Flow', dark: false, accent: '#506773' },
+];
+export const DEFAULT_THEME = 'dark.theme';
+
+// The browsers, each with its files in the repository's folder of its name,
+// laid out like $OEM$: its default apps, settings, and Start menu and taskbar
+// layout. Brave's and Chrome's folders pin their installers in <Name>.json,
+// and their RemoveEdge.cmd uninstalls Edge. The first is the default.
+export const BROWSERS = [
+    {
+        name: 'Brave',
+        title: 'Brave',
+        description: 'Open source, and blocks ads and trackers. Starts without Brave\'s VPN, Leo AI, Wallet and Rewards buttons.',
+        // Offline, and installs for every user when it runs as SYSTEM.
+        command: (file) => `"%SYSTEMROOT%\\Setup\\Files\\${file}" /silent /install`,
+    },
+    {
+        name: 'Chrome',
+        title: 'Google Chrome',
+        description: 'Google\'s browser, with all its default settings.',
+        command: (file) => `msiexec /i "%SYSTEMROOT%\\Setup\\Files\\${file}" /qn /norestart`,
+    },
+    {
+        name: 'Edge',
+        title: 'Microsoft Edge',
+        description: 'Comes with Windows and stays installed, without its welcome screens or Copilot button.',
+    },
+];
+
+// The apps Windows 11 comes with, by the names Windows shows for them and the
+// names of their packages, which RemoveApps.cmd removes for everyone. The
+// recommended ones start checked. Not every edition of Windows has all of
+// them, and RemoveApps.cmd skips the ones it doesn't find. Windows doesn't let
+// anyone remove some, such as Windows Security and App Installer, so they
+// aren't here.
+//
+// Two aren't apps of that kind: Microsoft Edge, which goes with the browser
+// you choose, as RemoveEdge.cmd uninstalls it, and OneDrive, which comes with
+// Windows' own packages. RemovePkgs.cmd replaces those with empty ones, which
+// build/packages.mjs makes.
+//
+// Windows Update reinstalls Dev Home and Cross Device Experience Host once
+// Windows is set up, from an entry of their own (update), even after they're
+// removed, so OpenWin.reg deletes the entry of each one you remove.
+export const APPS = [
+    { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension' },
+    { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension' },
+    { id: 'Microsoft.Copilot', name: 'Copilot', recommended: true },
+    { id: 'MicrosoftWindows.CrossDevice', name: 'Cross Device Experience Host', recommended: true, update: 'CrossDeviceUpdate' },
+    { id: 'Microsoft.Windows.DevHome', name: 'Dev Home', recommended: true, update: 'DevHomeUpdate' },
+    { id: 'Microsoft.WindowsFeedbackHub', name: 'Feedback Hub', recommended: true },
+    { id: 'Microsoft.XboxGamingOverlay', name: 'Game Bar' },
+    { id: 'Microsoft.XboxSpeechToTextOverlay', name: 'Game Speech Window' },
+    { id: 'Microsoft.GetHelp', name: 'Get Help', recommended: true },
+    { id: 'Microsoft.HEIFImageExtension', name: 'HEIF Image Extensions' },
+    { id: 'Microsoft.HEVCVideoExtension', name: 'HEVC Video Extensions from Device Manufacturer' },
+    { id: 'Microsoft.MicrosoftOfficeHub', name: 'Microsoft 365 Copilot', recommended: true },
+    { id: 'Microsoft.BingSearch', name: 'Microsoft Bing Search', recommended: true },
+    { id: 'Clipchamp.Clipchamp', name: 'Microsoft Clipchamp', recommended: true },
+    { id: 'Microsoft.MicrosoftEdge.Stable', name: 'Microsoft Edge', browser: 'Edge' },
+    { id: 'MicrosoftCorporationII.MicrosoftFamily', name: 'Microsoft Family', recommended: true },
+    { id: 'Microsoft.BingNews', name: 'Microsoft News', recommended: true },
+    {
+        id: 'OneDrive',
+        name: 'Microsoft OneDrive',
+        recommended: true,
+        packages: ['Microsoft-Windows-OneDrive-Setup-Package', 'Microsoft-Windows-OneDrive-Setup-WOW64-Package'],
+    },
+    { id: 'Microsoft.Windows.Photos', name: 'Microsoft Photos' },
+    { id: 'Microsoft.MicrosoftStickyNotes', name: 'Microsoft Sticky Notes', recommended: true },
+    { id: 'Microsoft.WindowsStore', name: 'Microsoft Store' },
+    { id: 'MSTeams', name: 'Microsoft Teams', recommended: true },
+    { id: 'Microsoft.Todos', name: 'Microsoft To Do', recommended: true },
+    { id: 'Microsoft.MPEG2VideoExtension', name: 'MPEG-2 Video Extension' },
+    { id: 'Microsoft.BingWeather', name: 'MSN Weather', recommended: true },
+    { id: 'Microsoft.OutlookForWindows', name: 'Outlook for Windows', recommended: true },
+    { id: 'Microsoft.Paint', name: 'Paint' },
+    { id: 'Microsoft.YourPhone', name: 'Phone Link', recommended: true },
+    { id: 'Microsoft.PowerAutomateDesktop', name: 'Power Automate', recommended: true },
+    { id: 'MicrosoftCorporationII.QuickAssist', name: 'Quick Assist', recommended: true },
+    { id: 'Microsoft.RawImageExtension', name: 'Raw Image Extension' },
+    { id: 'Microsoft.ScreenSketch', name: 'Snipping Tool' },
+    { id: 'Microsoft.MicrosoftSolitaireCollection', name: 'Solitaire & Casual Games', recommended: true },
+    { id: 'Microsoft.StorePurchaseApp', name: 'Store Experience Host' },
+    { id: 'Microsoft.VP9VideoExtensions', name: 'VP9 Video Extensions' },
+    { id: 'Microsoft.WebMediaExtensions', name: 'Web Media Extensions' },
+    { id: 'Microsoft.WebpImageExtension', name: 'Webp Image Extensions' },
+    { id: 'Microsoft.ApplicationCompatibilityEnhancements', name: 'Windows Application Compatibility Enhancements' },
+    { id: 'Microsoft.WindowsCalculator', name: 'Windows Calculator' },
+    { id: 'Microsoft.WindowsCamera', name: 'Windows Camera', recommended: true },
+    { id: 'Microsoft.WindowsAlarms', name: 'Windows Clock', recommended: true },
+    { id: 'Microsoft.ZuneMusic', name: 'Windows Media Player' },
+    { id: 'Microsoft.WindowsNotepad', name: 'Windows Notepad' },
+    { id: 'Microsoft.WindowsSoundRecorder', name: 'Windows Sound Recorder', recommended: true },
+    { id: 'Microsoft.WindowsTerminal', name: 'Windows Terminal' },
+    { id: 'MicrosoftWindows.Client.WebExperience', name: 'Windows Web Experience Pack', recommended: true },
+    { id: 'Microsoft.GamingApp', name: 'Xbox', recommended: true },
+    { id: 'Microsoft.XboxIdentityProvider', name: 'Xbox Identity Provider' },
+    { id: 'Microsoft.Xbox.TCUI', name: 'Xbox TCUI' },
+];
+
+// The names of the Windows packages RemovePkgs.cmd can replace, which
+// build/build.mjs makes empty packages for.
+export const PACKAGES = APPS.flatMap((app) => app.packages ?? []);
+
+// The settings everyone starts with, by the names Windows gives them. Each
+// says which way its toggle starts (on), which way Windows has it (windows),
+// and the registry values that turn it the other way from Windows (registry),
+// by key: a number for a DWORD, text for a string, and an empty name for the
+// key's default value, with what they do (about). OpenWin.reg has the values
+// of the settings whose toggles end up the other way from Windows: those in
+// HKEY_LOCAL_MACHINE for the whole PC, and those in HKEY_USERS\Default, the
+// default user's registry, for every new user.
+export const PREFERENCES = [
+    {
+        id: 'FileExtensions',
+        title: 'Show file name extensions',
+        description: 'Such as .txt or .exe, in File Explorer.',
+        on: true,
+        windows: false,
+        about: 'File Explorer shows file name extensions (HideFileExt). Windows hides them.',
+        registry: { 'HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced': { HideFileExt: 0 } },
+    },
+    {
+        id: 'HiddenFiles',
+        title: 'Show hidden files',
+        description: 'Hidden files and folders, in File Explorer.',
+        on: true,
+        windows: false,
+        about: 'File Explorer shows hidden files and folders (Hidden). Windows hides them.',
+        registry: { 'HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced': { Hidden: 1 } },
+    },
+    {
+        id: 'ThisPC',
+        title: 'Open File Explorer to This PC',
+        description: 'With your drives, instead of Home.',
+        on: true,
+        windows: false,
+        about: 'File Explorer opens to This PC, with the drives, instead of Home (LaunchTo).',
+        registry: { 'HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced': { LaunchTo: 1 } },
+    },
+    {
+        id: 'ClassicMenu',
+        title: 'Full right-click menu',
+        description: 'As in Windows 10, without Show more options.',
+        on: true,
+        windows: false,
+        about: 'The full right-click menu, as in Windows 10, for everyone, instead of Windows 11\'s shorter one with the rest under Show more options: an empty InprocServer32 for the shorter menu\'s CLSID has File Explorer show the full one.',
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32': { '': '' } },
+    },
+    {
+        id: 'MouseAcceleration',
+        title: 'Disable mouse acceleration',
+        description: 'Enhance pointer precision off: the pointer goes as far as the mouse.',
+        on: true,
+        windows: false,
+        about: 'Enhance pointer precision off, so the pointer moves as far for a given move of the mouse however fast it goes. Windows has it on.',
+        registry: { 'HKEY_USERS\\Default\\Control Panel\\Mouse': { MouseSpeed: '0', MouseThreshold1: '0', MouseThreshold2: '0' } },
+    },
+    {
+        id: 'WebSearch',
+        title: 'Web results in Search',
+        description: 'Search also suggests results from the web.',
+        on: false,
+        windows: true,
+        about: 'No web suggestions in Windows Search. Its policy is named Turn off display of recent search entries in the File Explorer search box, which it also does.',
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': { DisableSearchBoxSuggestions: 1 } },
+    },
+    {
+        id: 'DriverInstalls',
+        title: 'Disable automatic driver installs',
+        description: 'Windows Update installs no drivers for your devices, except on Home editions.',
+        on: true,
+        windows: false,
+        about: 'Windows doesn\'t download drivers for your devices, so you install the ones you want yourself, from their makers or Device Manager. The policy Do not include drivers with Windows Updates has Windows Update offer no drivers (ExcludeWUDriversInQualityUpdate), except on Home editions, which ignore it. Device installation settings set to No has Windows not look for drivers on Windows Update when you connect a device (SearchOrderConfig), nor download its maker\'s apps and icons (PreventDeviceMetadataFromNetwork).',
+        registry: {
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate': { ExcludeWUDriversInQualityUpdate: 1 },
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching': { SearchOrderConfig: 0 },
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Metadata': { PreventDeviceMetadataFromNetwork: 1 },
+        },
+    },
+];
+
+// The archives and disk images 7-Zip opens, with the number of 7-Zip's icon
+// for each in 7z.dll.
+const SEVEN_ZIP_TYPES = [
+    ['7z', 0], ['zip', 1], ['rar', 3], ['001', 9], ['cab', 7], ['iso', 8], ['xz', 23], ['txz', 23],
+    ['lzma', 16], ['tar', 13], ['cpio', 12], ['bz2', 2], ['bzip2', 2], ['tbz2', 2], ['tbz', 2],
+    ['gz', 14], ['gzip', 14], ['tgz', 14], ['tpz', 14], ['zst', 26], ['tzst', 26], ['z', 5], ['taz', 5],
+    ['lzh', 6], ['lha', 6], ['rpm', 10], ['deb', 11], ['arj', 4], ['vhd', 20], ['vhdx', 20], ['wim', 15],
+    ['swm', 15], ['esd', 15], ['fat', 21], ['ntfs', 22], ['dmg', 17], ['hfs', 18], ['xar', 19],
+    ['squashfs', 24], ['apfs', 25],
+];
+
+// The choices OpenWin starts with.
+export function defaultChoices() {
+    return {
+        theme: DEFAULT_THEME,
+        browser: BROWSERS[0].name,
+        apps: APPS.filter((app) => app.recommended).map((app) => app.id),
+        preferences: Object.fromEntries(PREFERENCES.map((setting) => [setting.id, setting.on])),
+    };
+}
+
+// What the download has for your choices: the files written here and the
+// ones from oem.json, by their path in the download, and the files to
+// download, each checked against its size and SHA-256 before it's added:
+// 7-Zip, the browser's installer and the packages, from this site.
+export function createSetup(choices, oem) {
+    const theme = THEMES.find((item) => item.file === choices.theme);
+    const browser = BROWSERS.find((item) => item.name === choices.browser);
+    if (!theme || !browser) throw new Error('Unknown theme or browser.');
+    const chosen = new Set(choices.apps);
+    const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
+    const removals = apps.filter((app) => !app.packages).map((app) => app.id);
+    const packages = apps.flatMap((app) => app.packages ?? []);
+    const preferences = PREFERENCES.filter((setting) => (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
+
+    const files = new Map();
+    const downloads = [];
+    // The repository's shared $OEM$ folder, then the browser's. Each pin
+    // stands for the installer it names, in the same folder.
+    let sevenZip;
+    let installer;
+    for (const folder of ['', browser.name]) {
+        for (const [path, data] of Object.entries(oem.folders[folder] ?? {})) files.set(path, base64(data));
+        for (const [name, pin] of Object.entries(oem.pins)) {
+            if (pin.folder !== folder) continue;
+            const file = pin.url.slice(pin.url.lastIndexOf('/') + 1);
+            const download = {
+                name,
+                version: pin.version,
+                path: pin.path.slice(0, pin.path.lastIndexOf('/') + 1) + file,
+                file,
+                url: pin.file ?? `installer/${name.toLowerCase()}`,
+                size: pin.size,
+                sha256: pin.sha256,
+            };
+            downloads.push(download);
+            if (name === '7-Zip') sevenZip = download;
+            else installer = download;
+        }
+    }
+    if (!sevenZip || (browser.command && !installer)) throw new Error('An installer isn\'t pinned.');
+    for (const name of packages) {
+        const built = oem.packages[name];
+        downloads.push({ name, path: `$OEM$/$$/Setup/Packages/${name}.cab`, url: built.file, size: built.size, sha256: built.sha256 });
+    }
+
+    const scripts = '$OEM$/$$/Setup/Scripts/';
+    const commands = [];
+    if (removals.length) {
+        files.set(`${scripts}RemoveApps.cmd`, removeApps(removals));
+        commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemoveApps.cmd"');
+    }
+    if (browser.command) commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemoveEdge.cmd"');
+    else files.delete(`${scripts}RemoveEdge.cmd`);
+    if (packages.length) {
+        files.set(`${scripts}RemovePkgs.cmd`, removePackages(packages));
+        commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemovePkgs.cmd"');
+    }
+    commands.push(`"%SYSTEMROOT%\\Setup\\Files\\${sevenZip.file}" /S`);
+    if (browser.command) commands.push(browser.command(installer.file));
+    // OpenWin.reg sets what every new user starts with in the default user's
+    // registry, which reg.exe loads as HKEY_USERS\Default.
+    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry(theme, apps, preferences));
+    commands.push(
+        'reg load "HKU\\Default" "%SYSTEMDRIVE%\\Users\\Default\\NTUSER.DAT"',
+        'reg import "%SYSTEMROOT%\\Setup\\Files\\OpenWin.reg"',
+        'reg unload "HKU\\Default"',
+    );
+    files.set('autounattend.xml', answerFile(commands));
+
+    return {
+        files: [...files].map(([path, data]) => ({ path, data: typeof data === 'string' ? new TextEncoder().encode(data) : data })),
+        downloads,
+    };
+}
+
+// Removes the apps for everyone with DISM, by the full names of their
+// packages, which the registry lists, such as
+// Microsoft.BingNews_4.11.6001.0_neutral_~_8wekyb3d8bbwe.
+function removeApps(ids) {
+    return [
+        '@echo off',
+        '',
+        'for %%A in (',
+        ...[...ids].sort(byName).map((id) => `    ${id}`),
+        ') do (',
+        '    for /f "tokens=9 delims=\\" %%B in (\'reg query "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Applications" ^| find /I "%%A_"\') do (',
+        '        DISM /Online /NoRestart /Remove-ProvisionedAppxPackage /PackageName:%%B',
+        '    )',
+        ')',
+        '',
+    ].join('\n');
+}
+
+// Installs the empty packages in place of Windows' own. Windows accepts their
+// signature once the test root key is in the registry, even empty.
+function removePackages(names) {
+    return [
+        '@echo off',
+        '',
+        'reg add "HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\ROOT\\Certificates\\8A334AA8052DD244A647306A76B8178FA215F344" /f',
+        '',
+        'for %%A in (',
+        ...names.map((name) => `    ${name}`),
+        ') do (',
+        '    DISM /Online /NoRestart /Add-Package /PackagePath:"%SYSTEMROOT%\\Setup\\Packages\\%%A.cab" /IgnoreCheck',
+        ')',
+        '',
+    ].join('\n');
+}
+
+function answerFile(commands) {
+    const component = (name) => `        <component name="${name}" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">`;
+    const run = (paths) => [
+        '            <RunSynchronous>',
+        ...paths.flatMap((path, index) => [
+            '                <RunSynchronousCommand wcm:action="add">',
+            `                    <Order>${index + 1}</Order>`,
+            `                    <Path>${path.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</Path>`,
+            '                </RunSynchronousCommand>',
+        ]),
+        '            </RunSynchronous>',
+    ];
+    return [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<unattend xmlns="urn:schemas-microsoft-com:unattend">',
+        // OOBE goes straight to a local account, and skips its privacy page,
+        // with its optional settings off.
+        '    <settings pass="oobeSystem">',
+        component('Microsoft-Windows-Shell-Setup'),
+        '            <OOBE>',
+        '                <HideOnlineAccountScreens>true</HideOnlineAccountScreens>',
+        '                <ProtectYourPC>3</ProtectYourPC>',
+        '            </OOBE>',
+        '            <WindowsFeatures>',
+        '                <ShowWindowsMediaPlayer>false</ShowWindowsMediaPlayer>',
+        '            </WindowsFeatures>',
+        '        </component>',
+        '    </settings>',
+        '    <settings pass="specialize">',
+        component('Microsoft-Windows-Deployment'),
+        ...run(commands),
+        '        </component>',
+        '    </settings>',
+        // Setup copies $OEM$ from next to this file (UseConfigurationSet),
+        // doesn't ask for a product key, and installs on PCs without TPM 2.0,
+        // Secure Boot or 4 GB of RAM.
+        '    <settings pass="windowsPE">',
+        component('Microsoft-Windows-Setup'),
+        '            <UseConfigurationSet>true</UseConfigurationSet>',
+        '            <UserData>',
+        '                <AcceptEula>true</AcceptEula>',
+        '                <ProductKey>',
+        '                    <WillShowUI>Never</WillShowUI>',
+        '                </ProductKey>',
+        '            </UserData>',
+        ...run([
+            'reg add "HKLM\\SYSTEM\\Setup\\LabConfig" /v BypassTPMCheck /t REG_DWORD /d 1 /f',
+            'reg add "HKLM\\SYSTEM\\Setup\\LabConfig" /v BypassSecureBootCheck /t REG_DWORD /d 1 /f',
+            'reg add "HKLM\\SYSTEM\\Setup\\LabConfig" /v BypassRAMCheck /t REG_DWORD /d 1 /f',
+        ]),
+        '        </component>',
+        '    </settings>',
+        '</unattend>',
+        '',
+    ].join('\n');
+}
+
+// OpenWin.reg: what isn't a choice, such as the Start menu's pins and 7-Zip's
+// file types, then the theme and settings chosen.
+function registry(theme, apps, preferences) {
+    const sections = [
+        comment('OpenWin\'s settings. autounattend.xml imports this file with reg.exe while Windows starts for the first time, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with.'),
+    ];
+    const updates = apps.filter((app) => app.update);
+    if (updates.length) {
+        sections.push(comment(`Windows Update installs ${list(updates.map((app) => app.name))} once Windows is set up, from these entries, even after they're removed. Deleting them keeps them removed.`) + '\n' +
+            updates.map((app) => `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`).join('\n'));
+    }
+    sections.push(
+        comment(`The policy Load a specific theme: everyone starts with ${theme.name} at their first sign-in, with its background, accent color, and light or dark mode, and can change theirs in Settings.`) + '\n' +
+            keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization': { ThemeFile: `C:\\Windows\\Resources\\Themes\\${theme.file}` } }),
+        comment('The policy Turn off cloud optimized content: Windows shows its own default content instead of what it gets from the cloud, such as apps it promotes in the Start menu.') + '\n' +
+            keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent': { DisableCloudOptimizedContent: 1 } }),
+        comment('ConfigureStartPins and ConfigureStartPinsJSON: every new user\'s Start menu pins the apps in LayoutModification.json, which $OEM$ puts in the default user\'s profile for the browser chosen.') + '\n' +
+            keys({
+                'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': {
+                    ConfigureStartPins: 1,
+                    ConfigureStartPinsJSON: 'C:\\Users\\Default\\AppData\\Local\\Microsoft\\Windows\\Shell\\LayoutModification.json',
+                },
+            }),
+        comment('Lets OOBE, the screens Windows asks its own questions on after Setup, go on without an internet connection.') + '\n' +
+            keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE': { BypassNRO: 1 } }),
+        ...preferences.map((setting) => comment(setting.about) + '\n' + keys(setting.registry)),
+        comment('7-Zip opens these archives and disk images, for everyone, including .zip, .iso, .vhd and .vhdx, which Windows otherwise opens itself: each extension points to a file type of 7-Zip\'s, 7-Zip.<extension>, with 7-Zip\'s icon for it from 7z.dll, which opens it in 7-Zip File Manager. They\'re the file types 7-Zip\'s own Tools > Options > System sets, as its installer doesn\'t.') + '\n\n' +
+            SEVEN_ZIP_TYPES.map(([extension, icon]) => keys({
+                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\.${extension}`]: { '': `7-Zip.${extension}` },
+                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}`]: { '': `${extension} Archive` },
+                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\DefaultIcon`]: { '': `C:\\Program Files\\7-Zip\\7z.dll,${icon}` },
+                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell`]: { '': '' },
+                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell\\open`]: { '': '' },
+                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell\\open\\command`]: { '': '"C:\\Program Files\\7-Zip\\7zFM.exe" "%1"' },
+            })).join('\n\n'),
+    );
+    return 'Windows Registry Editor Version 5.00\n\n' + sections.join('\n\n') + '\n';
+}
+
+// Keys and their values, as .reg files have them.
+function keys(values) {
+    return Object.entries(values).map(([key, entries]) => [
+        `[${key}]`,
+        ...Object.entries(entries).map(([name, value]) => {
+            const data = typeof value === 'number'
+                ? `dword:${value.toString(16).padStart(8, '0')}`
+                : `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
+            return `${name ? `"${name}"` : '@'}=${data}`;
+        }),
+    ].join('\n')).join('\n\n');
+}
+
+// A comment wrapped at 78 columns, as the repository's files have them.
+function comment(text) {
+    const lines = [];
+    let line = ';';
+    for (const word of text.split(' ')) {
+        if (line.length + 1 + word.length > 78 && line !== ';') {
+            lines.push(line);
+            line = ';';
+        }
+        line += ' ' + word;
+    }
+    lines.push(line);
+    return lines.join('\n');
+}
+
+function list(names) {
+    return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+// Case-insensitive, as dir and Windows' lists sort.
+function byName(a, b) {
+    const x = a.toLowerCase();
+    const y = b.toLowerCase();
+    return x < y ? -1 : x > y ? 1 : 0;
+}
+
+function base64(text) {
+    const binary = atob(text);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+}

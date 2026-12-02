@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Update the Google Chrome installer that OpenWin's Chrome edition ships.
 
-Chrome's enterprise MSI is larger than GitHub's 100 MiB file limit, so the
-repository keeps only its version, URL and SHA-256 in Chrome.json, and the
-release job downloads it when it builds the Chrome edition.
+Chrome's enterprise MSI is larger than GitHub's 100 MiB file limit and
+Cloudflare Pages' 25 MiB one, so the repository keeps only its version, URL,
+SHA-256 and size in Chrome.json. The website downloads it from there when it
+puts your download together, and checks it.
 
 Google publishes only the latest MSI, always at the same URL, and no checksums.
 So by default, this checks whether the MSI's ETag changed since the last check
 (recorded in .github/chrome-msi.etag), and if it did, downloads the MSI, checks
 that it's signed by Google LLC, reads its Chrome version and updates
-Chrome.json. With --check, it only reports whether the ETag changed. With
---download, it downloads the pinned MSI instead and checks that it's still the
-same file.
+Chrome.json. With --check, it only reports whether the ETag changed.
 
 Verifying and reading the MSI needs osslsigncode and msiinfo (from msitools).
 """
@@ -69,7 +68,7 @@ def fetch_etag(url):
 
 
 def download(url, dest):
-    """Download url to dest and return its SHA-256 and ETag."""
+    """Download url to dest and return its SHA-256, size and ETag."""
     for attempt in range(4):
         sha256 = hashlib.sha256()
         size = 0
@@ -83,7 +82,7 @@ def download(url, dest):
                     size += len(chunk)
             # A dropped connection can end the download early without an error.
             if length < 0 or size == length:
-                return sha256.hexdigest(), etag
+                return sha256.hexdigest(), size, etag
             error = f"got {size} of {length} bytes"
         except (OSError, http.client.HTTPException) as e:
             error = e
@@ -132,9 +131,6 @@ def write_outputs(**outputs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="only report whether the MSI changed")
-    parser.add_argument(
-        "--download", type=Path, metavar="DIR", help="download the pinned MSI into DIR instead"
-    )
     parser.add_argument("--root", type=Path, default=REPO_ROOT, help="repository root")
     args = parser.parse_args()
 
@@ -142,18 +138,6 @@ def main():
     pin = json.loads(pin_path.read_text()) if pin_path.exists() else None
     etag_path = args.root / ETAG
     old_etag = etag_path.read_text().strip() if etag_path.exists() else None
-
-    if args.download:
-        if not pin:
-            raise RuntimeError(f"{pin_path} not found")
-        print(f"Downloading Chrome {pin['version']} from {pin['url']}")
-        sha256, _ = download(pin["url"], args.download / SETUP_NAME)
-        if sha256 != pin["sha256"]:
-            raise RuntimeError(
-                f"{pin['url']} isn't the pinned Chrome {pin['version']} anymore. Google has"
-                " probably published a newer Chrome: run the workflow again to pin it."
-            )
-        return
 
     old_version = pin["version"] if pin else None
     if pin and fetch_etag(URL) == old_etag:
@@ -169,7 +153,7 @@ def main():
     # Google's servers don't all switch to a new MSI at the same moment.
     with tempfile.TemporaryDirectory() as staging:
         msi = Path(staging) / SETUP_NAME
-        sha256, etag = download(URL, msi)
+        sha256, size, etag = download(URL, msi)
         verify_signature(msi)
         version = read_version(msi)
     if not etag:
@@ -187,7 +171,7 @@ def main():
         return
     else:
         print(f"Updating Chrome {old_version} -> {version}")
-        pin = {"version": version, "url": URL, "sha256": sha256}
+        pin = {"version": version, "url": URL, "sha256": sha256, "size": size}
         pin_path.parent.mkdir(parents=True, exist_ok=True)
         pin_path.write_text(json.dumps(pin, indent=2) + "\n")
         commit = f"Update Chrome to {version}"

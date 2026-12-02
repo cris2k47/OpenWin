@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Update the offline 7-Zip installer.
+"""Update the 7-Zip installer that OpenWin installs.
 
-Downloads the latest 7-Zip release from its official GitHub repository,
-verifies it against the SHA-256 digest GitHub publishes for the file,
-replaces the installer in Setup\\Files, and points each edition's
-autounattend.xml at it.
+The repository keeps only its version, URL, SHA-256 and size, in 7-Zip.json,
+and the website's build downloads it from there and checks it.
+
+Checks for a new 7-Zip release on its official GitHub repository, downloads
+the 64-bit installer, verifies it against the SHA-256 digest GitHub publishes
+for the file, and updates 7-Zip.json.
 """
 
 import argparse
@@ -12,9 +14,7 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import sys
-import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -22,12 +22,9 @@ from pathlib import Path
 RELEASES_URL = "https://api.github.com/repos/ip7z/7zip/releases"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FILES_DIR = Path("$OEM$", "$$", "Setup", "Files")
-UNATTENDS = [Path(edition, "autounattend.xml") for edition in ("Brave", "Chrome", "Edge")]
+PIN = Path("$OEM$", "$$", "Setup", "Files", "7-Zip.json")
 
 TAG_PATTERN = re.compile(r"(\d+)\.(\d\d)")
-# 7-Zip 26.04 is 7z2604-x64.exe.
-SETUP_PATTERN = re.compile(r"7z(\d+)(\d\d)-x64\.exe")
 
 
 def open_url(request):
@@ -53,14 +50,11 @@ def fetch_release(tag):
         return json.loads(response.read())
 
 
-def download(url, dest, expected_sha256):
-    sha256 = hashlib.sha256()
-    with open_url(url) as response, open(dest, "wb") as f:
-        while chunk := response.read(1024 * 1024):
-            sha256.update(chunk)
-            f.write(chunk)
-    if sha256.hexdigest() != expected_sha256:
-        raise RuntimeError(f"SHA-256 mismatch for {url}")
+def parse_version(version):
+    match = TAG_PATTERN.fullmatch(version)
+    if not match:
+        raise RuntimeError(f"Unexpected 7-Zip version: {version!r}")
+    return int(match.group(1)), int(match.group(2))
 
 
 def write_outputs(**outputs):
@@ -73,63 +67,44 @@ def write_outputs(**outputs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", help="7-Zip release to install, e.g. 26.04 (default: latest release)")
+    parser.add_argument("--tag", help="7-Zip release to pin, e.g. 26.04 (default: latest release)")
     parser.add_argument("--root", type=Path, default=REPO_ROOT, help="repository root")
     args = parser.parse_args()
 
-    files_dir = args.root / FILES_DIR
-    unattends = [args.root / path for path in UNATTENDS]
-
-    old_setups = [p for p in files_dir.iterdir() if SETUP_PATTERN.fullmatch(p.name)]
-    if len(old_setups) > 1:
-        raise RuntimeError(f"More than one 7-Zip installer in {files_dir}")
-    old_match = SETUP_PATTERN.fullmatch(old_setups[0].name) if old_setups else None
-    old_version = f"{old_match.group(1)}.{old_match.group(2)}" if old_match else None
+    pin_path = args.root / PIN
+    pin = json.loads(pin_path.read_text()) if pin_path.exists() else None
+    old_version = pin["version"] if pin else None
 
     release = fetch_release(args.tag)
     version = release["tag_name"]
-    match = TAG_PATTERN.fullmatch(version)
-    if not match:
-        raise RuntimeError(f"Unexpected 7-Zip version: {version!r}")
-    if old_match and (int(match.group(1)), int(match.group(2))) <= (
-        int(old_match.group(1)),
-        int(old_match.group(2)),
-    ):
+    major, minor = parse_version(version)
+    if old_version and (major, minor) <= parse_version(old_version):
         print(f"7-Zip {old_version} is up to date (latest release: {version}).")
         write_outputs(updated="false", version=old_version)
         return
 
     print(f"Updating 7-Zip {old_version} -> {version}")
 
-    # Read the answer files first so a bad one fails before anything changes.
-    setup_name = f"7z{match.group(1)}{match.group(2)}-x64.exe"
-    xmls = {}
-    for unattend in unattends:
-        with open(unattend, newline="") as f:
-            xml, count = SETUP_PATTERN.subn(setup_name, f.read())
-        if not count:
-            raise RuntimeError(f"No 7-Zip installer referenced in {unattend}")
-        xmls[unattend] = xml
-
+    # 7-Zip 26.04 is 7z2604-x64.exe.
+    setup_name = f"7z{major}{minor:02d}-x64.exe"
     asset = next((a for a in release["assets"] if a["name"] == setup_name), None)
     if not asset:
         raise RuntimeError(f"{setup_name} not found in 7-Zip {version} release")
     digest = asset.get("digest") or ""
     if not digest.startswith("sha256:"):
         raise RuntimeError(f"No SHA-256 digest published for {setup_name}")
+    sha256 = digest.removeprefix("sha256:")
 
-    with tempfile.TemporaryDirectory() as staging:
-        new_setup = Path(staging) / setup_name
-        print(f"Downloading {asset['browser_download_url']}")
-        download(asset["browser_download_url"], new_setup, digest.removeprefix("sha256:"))
+    url = asset["browser_download_url"]
+    print(f"Downloading {url}")
+    with open_url(url) as response:
+        data = response.read()
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise RuntimeError(f"SHA-256 mismatch for {url}")
 
-        for old_setup in old_setups:
-            old_setup.unlink()
-        shutil.move(new_setup, files_dir / setup_name)
-
-    for unattend, xml in xmls.items():
-        with open(unattend, "w", newline="") as f:
-            f.write(xml)
+    pin = {"version": version, "url": url, "sha256": sha256, "size": len(data)}
+    pin_path.parent.mkdir(parents=True, exist_ok=True)
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
 
     print(f"Updated 7-Zip to {version}")
     write_outputs(updated="true", version=version)

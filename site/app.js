@@ -1,0 +1,452 @@
+// OpenWin's pages: the theme, browser, apps and settings, and the download,
+// which this puts together in your browser from oem.json, which
+// build/build.mjs makes, the installers and the files setup.js writes.
+import { APPS, BROWSERS, PREFERENCES, THEMES, createSetup, defaultChoices } from './setup.js';
+import { iso } from './iso.js';
+import { crc32, zip } from './zip.js';
+
+const PAGES = ['welcome', 'theme', 'browser', 'apps', 'settings', 'download'];
+const choices = defaultChoices();
+const oem = fetch('oem.json').then((response) => {
+    if (!response.ok) throw new Error(`oem.json: ${response.status}`);
+    return response.json();
+});
+oem.catch(() => {});
+
+const $ = (id) => document.getElementById(id);
+const html = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// The colors of the theme chosen ----------------------------------------------
+
+// The shades of an accent color that Windows uses, as Windows makes them from
+// the accent color: lighter in dark mode, darker in light mode. Windows' own
+// blue has its own.
+function accentShades(accent) {
+    if (accent.toUpperCase() === '#0078D4') {
+        return { light2: '#4CC2FF', light3: '#99EBFF', dark1: '#0067C0', dark2: '#003E92', dark3: '#001A68' };
+    }
+    // From sRGB to OKLab, through the eye's long, medium and short cones.
+    const [red, green, blue] = [1, 3, 5].map((i) => {
+        const value = parseInt(accent.slice(i, i + 2), 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const long = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+    const medium = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+    const short = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+    const lightness = 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short;
+    const greenRed = 1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short;
+    const blueYellow = 0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short;
+    // Back to linear sRGB, at another lightness and with a part of its color.
+    const toLinear = (target, part) => {
+        const l = (target + (0.3963377774 * greenRed + 0.2158037573 * blueYellow) * part) ** 3;
+        const m = (target - (0.1055613458 * greenRed + 0.0638541728 * blueYellow) * part) ** 3;
+        const s = (target - (0.0894841775 * greenRed + 1.291485548 * blueYellow) * part) ** 3;
+        return [
+            4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+        ];
+    };
+    const fits = (linear) => linear.every((value) => value >= 0 && value <= 1);
+    // How much lighter or darker each shade of Windows' blue is, and how much
+    // of its color it keeps.
+    const steps = { light2: [0.205, 0.81], light3: [0.326, 0.5], dark1: [-0.053, 0.96], dark2: [-0.181, 0.9], dark3: [-0.299, 0.83] };
+    const shades = {};
+    for (const [name, [change, keep]] of Object.entries(steps)) {
+        const target = Math.max(0.05, Math.min(0.99, lightness + change));
+        let part = keep;
+        // Less of its color, as little less as it takes for a screen to show it.
+        if (!fits(toLinear(target, part))) {
+            let low = 0;
+            let high = part;
+            for (let i = 0; i < 24; i++) {
+                const middle = (low + high) / 2;
+                if (fits(toLinear(target, middle))) low = middle;
+                else high = middle;
+            }
+            part = low;
+        }
+        shades[name] = '#' + toLinear(target, part).map((value) => {
+            value = Math.max(0, Math.min(1, value));
+            value = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055;
+            return Math.round(255 * value).toString(16).padStart(2, '0').toUpperCase();
+        }).join('');
+    }
+    return shades;
+}
+
+// Black or white, for text on a color: the one Windows puts on its accent
+// color in that mode, black on dark and white on light, unless it would be
+// hard to read there.
+function textOn(color, dark) {
+    let luminance = 0;
+    for (const [i, weight] of [[1, 0.2126], [3, 0.7152], [5, 0.0722]]) {
+        const value = parseInt(color.slice(i, i + 2), 16) / 255;
+        luminance += weight * (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    }
+    // The contrast of each, as WCAG measures it, of which 3 is enough for a button.
+    const white = 1.05 / (luminance + 0.05);
+    const black = (luminance + 0.05) / 0.05;
+    const useBlack = dark ? black >= 3 || black >= white : white < 3 && black > white;
+    return useBlack ? '#000000' : '#FFFFFF';
+}
+
+const checkMark = (color) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-7' fill='none' stroke='${color}' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>`)}")`;
+
+// Gives the pages the look of a theme: its light or dark mode and the shades
+// of its accent color for that mode.
+function applyTheme(theme) {
+    const root = document.documentElement;
+    root.classList.toggle('light', !theme.dark);
+    const shades = accentShades(theme.accent);
+    const [fill, text, hover, pressed] = theme.dark
+        ? [shades.light2, shades.light3, shades.light3, shades.light2]
+        : [shades.dark1, shades.dark2, shades.dark3, shades.dark1];
+    const onAccent = textOn(fill, theme.dark);
+    const set = (name, value) => root.style.setProperty(name, value);
+    set('--accent', fill);
+    set('--accent-hover', fill + 'E6');
+    set('--accent-pressed', fill + 'CC');
+    set('--accent-text', text);
+    set('--accent-text-hover', hover);
+    set('--accent-text-pressed', pressed);
+    set('--text-on-accent', onAccent);
+    set('--text-on-accent-pressed', onAccent === '#000000' ? 'rgb(0 0 0 / 50%)' : 'rgb(255 255 255 / 70%)');
+    set('--check-mark', checkMark(onAccent));
+    set('--theme-accent', theme.accent);
+    document.querySelector('meta[name="theme-color"]').content = theme.dark ? '#0e141b' : '#d4e2ec';
+}
+
+// A theme's background, the picture Windows shows for it, with a window on it
+// in the theme's mode, with a bar or a button in its accent color, and lines
+// of text in the big preview.
+function wallpaper(element, theme, lines) {
+    element.style.backgroundImage = `url("images/themes/${theme.file.replace(/\.theme$/, '')}.webp")`;
+    element.innerHTML = `<div class="window${theme.dark ? ' dark' : ''}">${lines ? '<div class="line"></div>'.repeat(4) : ''}<div class="bar" style="background:${theme.accent}"></div></div>`;
+}
+
+// The pages ----------------------------------------------------------------
+
+function renderThemes() {
+    const list = $('themes');
+    for (const theme of THEMES) {
+        const label = document.createElement('label');
+        label.className = 'theme';
+        label.title = theme.name;
+        label.innerHTML = `<input type="radio" name="theme" value="${theme.file}" aria-label="${html(theme.name)}"><span class="thumbnail"><span class="wallpaper"></span></span>`;
+        wallpaper(label.querySelector('.wallpaper'), theme, false);
+        list.append(label);
+    }
+    list.addEventListener('change', (event) => {
+        choices.theme = event.target.value;
+        updateTheme();
+    });
+}
+
+function updateTheme() {
+    const theme = THEMES.find((item) => item.file === choices.theme);
+    for (const input of $('themes').querySelectorAll('input')) input.checked = input.value === theme.file;
+    wallpaper($('theme-preview'), theme, true);
+    $('theme-name').textContent = theme.name;
+    $('theme-mode').innerHTML = theme.dark
+        ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"/></svg> Dark mode'
+        : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg> Light mode';
+    applyTheme(theme);
+}
+
+function renderBrowsers() {
+    const list = $('browsers');
+    for (const browser of BROWSERS) {
+        const label = document.createElement('label');
+        label.className = 'browser';
+        label.innerHTML = `
+            <input type="radio" name="browser" value="${browser.name}">
+            <span class="tile"><img src="images/${browser.name.toLowerCase()}.png" alt=""></span>
+            <span><strong>${html(browser.title)}</strong><small>${html(browser.description)}</small></span>`;
+        list.append(label);
+    }
+    list.addEventListener('change', (event) => {
+        choices.browser = event.target.value;
+        updateBrowser();
+    });
+}
+
+function updateBrowser() {
+    for (const input of $('browsers').querySelectorAll('input')) input.checked = input.value === choices.browser;
+    // Edge's own app goes with Edge: removed by its uninstaller with another
+    // browser, and kept with Edge.
+    for (const input of $('app-list').querySelectorAll('input:disabled')) {
+        const app = APPS.find((item) => item.id === input.value);
+        input.checked = app.browser !== choices.browser;
+    }
+    updateAppCount();
+}
+
+function renderApps() {
+    const list = $('app-list');
+    const apps = [...APPS].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+    for (const app of apps) {
+        const item = document.createElement('li');
+        item.dataset.name = app.name.toLowerCase();
+        item.innerHTML = `<label class="check"${app.browser ? ` title="Goes with Microsoft Edge: removed unless you choose Edge as your browser."` : ''}>
+            <input type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}><span class="name" title="${html(app.name)}">${html(app.name)}</span></label>`;
+        list.append(item);
+    }
+    list.addEventListener('change', () => {
+        choices.apps = [...list.querySelectorAll('input:checked:not(:disabled)')].map((input) => input.value);
+        updateAppCount();
+    });
+    $('search').addEventListener('input', () => {
+        const query = $('search').value.trim().toLowerCase();
+        let shown = 0;
+        for (const item of list.children) {
+            item.hidden = !item.dataset.name.includes(query);
+            if (!item.hidden) shown++;
+        }
+        $('no-apps').hidden = shown > 0;
+    });
+    $('recommended').addEventListener('click', () => setApps(APPS.filter((app) => app.recommended).map((app) => app.id)));
+    $('clear').addEventListener('click', () => setApps([]));
+}
+
+function setApps(ids) {
+    choices.apps = ids;
+    for (const input of $('app-list').querySelectorAll('input:not(:disabled)')) input.checked = ids.includes(input.value);
+    updateAppCount();
+}
+
+function appCount() {
+    return choices.apps.length + (choices.browser === 'Edge' ? 0 : 1);
+}
+
+function updateAppCount() {
+    const count = appCount();
+    $('app-count').textContent = count === 1 ? '1 app to remove' : `${count} apps to remove`;
+}
+
+function renderPreferences() {
+    const list = $('preferences');
+    for (const setting of PREFERENCES) {
+        const label = document.createElement('label');
+        label.className = 'setting';
+        label.innerHTML = `
+            <span><span class="label">${html(setting.title)}</span><small>${html(setting.description)}</small></span>
+            <span class="toggle"><span class="state" aria-hidden="true"></span><input type="checkbox" role="switch" value="${setting.id}"></span>`;
+        const input = label.querySelector('input');
+        input.checked = choices.preferences[setting.id];
+        label.querySelector('.state').textContent = input.checked ? 'On' : 'Off';
+        input.addEventListener('change', () => {
+            choices.preferences[setting.id] = input.checked;
+            label.querySelector('.state').textContent = input.checked ? 'On' : 'Off';
+        });
+        list.append(label);
+    }
+}
+
+async function renderSummary() {
+    const theme = THEMES.find((item) => item.file === choices.theme);
+    const browser = BROWSERS.find((item) => item.name === choices.browser);
+    let pins = {};
+    try {
+        pins = (await oem).pins;
+    } catch {
+        // The download says why once it's tried.
+    }
+    const version = (name) => (pins[name] ? ` ${pins[name].version}` : '');
+    const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
+    const count = appCount();
+    const rows = [
+        ['Theme', theme.name, 'theme'],
+        ['Browser', browser.name === 'Edge' ? `${browser.title}, which comes with Windows` : browser.title + version(browser.name), 'browser'],
+        ['Apps to remove', count === 1 ? '1 app' : `${count} apps`, 'apps'],
+        ['Settings', `${on} of ${PREFERENCES.length} preferences on`, 'settings'],
+        ['Also installs', `7-Zip${version('7-Zip')}`, null],
+    ];
+    $('summary').innerHTML = rows.map(([name, value, page]) => `<dt>${name}</dt><dd>${html(value)}</dd><dd>${page ? `<button class="link" type="button" data-page="${page}">Change</button>` : ''}</dd>`).join('');
+}
+
+// Moving between pages, each with its address, so the browser's back button
+// works too.
+let current;
+
+function show(id) {
+    if (!PAGES.includes(id)) id = PAGES[0];
+    current = id;
+    for (const page of document.querySelectorAll('.page')) page.classList.toggle('shown', page.id === id);
+    $('back').hidden = id === PAGES[0];
+    if (id === 'download') renderSummary();
+    document.title = id === PAGES[0] ? 'OpenWin' : `${document.getElementById(id).querySelector('h1').textContent} - OpenWin`;
+    window.scrollTo(0, 0);
+}
+
+function go(id) {
+    history.pushState({ openwin: true }, '', `#${id}`);
+    show(id);
+    const title = $(id).querySelector('h1');
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+}
+
+// The download -------------------------------------------------------------
+
+// What to download: OpenWin.zip for a USB drive, or autounattend.iso for a
+// virtual machine, made from the same files, which stay in memory once
+// downloaded until a choice changes.
+const TARGETS = {
+    usb: { name: 'OpenWin.zip', make: zip },
+    vm: { name: 'autounattend.iso', make: iso },
+};
+let target = 'usb';
+let gathered;
+
+function updateTarget() {
+    for (const input of $('targets').querySelectorAll('input')) input.checked = input.value === target;
+    $('steps-usb').hidden = target !== 'usb';
+    $('steps-vm').hidden = target !== 'vm';
+    $('download-button').textContent = `Download ${TARGETS[target].name}`;
+}
+
+function status(text, error = false) {
+    $('download-text').textContent = text;
+    $('download-status').classList.toggle('error', error);
+}
+
+function progress(fraction) {
+    $('download-progress').hidden = fraction === null;
+    $('download-progress').firstElementChild.style.width = `${Math.round((fraction ?? 0) * 100)}%`;
+}
+
+const megabytes = (bytes) => `${Math.round(bytes / 1e6)} MB`;
+
+async function hex(bytes) {
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Downloads a file into memory, checking its size and SHA-256 against what
+// oem.json says, and its CRC-32 for the zip along the way.
+async function fetchFile(item, onProgress) {
+    const response = await fetch(item.url, { cache: 'no-store' });
+    if (!response.ok) {
+        // The installer's Function says why in JSON.
+        let reason;
+        try {
+            reason = (await response.json()).error;
+        } catch {
+            // Not one of its errors, so the status says it.
+        }
+        throw new Error(reason ?? `Couldn't download ${item.file}: ${response.status} ${response.statusText}.`);
+    }
+    const data = new Uint8Array(item.size);
+    const reader = response.body.getReader();
+    let offset = 0;
+    let crc = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (offset + value.length > item.size) {
+            await reader.cancel();
+            throw new Error(mismatch(item));
+        }
+        data.set(value, offset);
+        crc = crc32(value, crc);
+        offset += value.length;
+        onProgress(value.length);
+    }
+    if (offset !== item.size || (await hex(data)) !== item.sha256) throw new Error(mismatch(item));
+    return { path: item.path, data, crc };
+}
+
+function mismatch(item) {
+    return `The ${item.file} downloaded isn't the one OpenWin checked${item.version ? `, ${item.name} ${item.version}` : ''}. If ${item.name} was just updated, try again in a few minutes.`;
+}
+
+// The files for your choices: those setup.js writes, and the downloads.
+async function gather() {
+    const setup = createSetup(choices, await oem);
+    const total = setup.downloads.reduce((sum, item) => sum + item.size, 0);
+    let received = 0;
+    const files = [...setup.files];
+    // The browser's installer, the biggest, last, as it's the one that can
+    // fail when its maker has just published a new version.
+    for (const item of [...setup.downloads].sort((a, b) => a.size - b.size)) {
+        const label = item.version ? `${item.name} ${item.version}` : item.name;
+        files.push(await fetchFile(item, (bytes) => {
+            received += bytes;
+            status(`Downloading ${label}: ${megabytes(received)} of ${megabytes(total)}`);
+            progress(received / total);
+        }));
+    }
+    return files.sort((a, b) => (a.path === 'autounattend.xml' ? -1 : b.path === 'autounattend.xml' ? 1 : a.path < b.path ? -1 : 1));
+}
+
+async function download() {
+    const button = $('download-button');
+    const { name, make } = TARGETS[target];
+    button.disabled = true;
+    try {
+        const key = JSON.stringify(choices);
+        if (gathered?.key !== key) {
+            gathered = null;
+            status('Getting ready…');
+            progress(0);
+            gathered = { key, files: await gather() };
+        }
+        status(`Creating ${name}…`);
+        const blob = make(gathered.files);
+        save(blob, name);
+        progress(null);
+        status(`${name} is ready (${megabytes(blob.size)}). Follow the steps above.`);
+    } catch (error) {
+        progress(null);
+        status(error.message.startsWith('oem.json') || error instanceof TypeError
+            ? `Couldn't reach OpenWin's files. Check your connection and try again. (${error.message})`
+            : error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function save(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+// Starting up --------------------------------------------------------------
+
+renderThemes();
+renderBrowsers();
+renderApps();
+renderPreferences();
+setApps(choices.apps);
+updateBrowser();
+updateTheme();
+
+document.addEventListener('click', (event) => {
+    const target = event.target.closest('.next, [data-page]');
+    if (!target) return;
+    if (target.dataset.page) go(target.dataset.page);
+    else go(PAGES[PAGES.indexOf(current) + 1]);
+});
+$('back').addEventListener('click', () => {
+    if (history.state?.openwin) history.back();
+    else {
+        const previous = PAGES[Math.max(0, PAGES.indexOf(current) - 1)];
+        history.replaceState(null, '', `#${previous}`);
+        show(previous);
+    }
+});
+$('download-button').addEventListener('click', download);
+$('targets').addEventListener('change', (event) => {
+    target = event.target.value;
+    updateTarget();
+    status('');
+});
+updateTarget();
+window.addEventListener('popstate', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));

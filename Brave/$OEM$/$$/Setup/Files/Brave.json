@@ -1,5 +1,6 @@
 {
   "version": "1.100.62",
   "url": "https://github.com/brave/brave-browser/releases/download/v1.100.62/BraveBrowserStandaloneSetup.exe",
-  "sha256": "66e10718e68471d8589cdafae600aba1304565a32e37454e0706e253b5fd0809"
+  "sha256": "66e10718e68471d8589cdafae600aba1304565a32e37454e0706e253b5fd0809",
+  "size": 173620064
 }

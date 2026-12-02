@@ -1,39 +1,47 @@
-![OpenWin: What if Windows were open source?](docs/social-preview.png)
+![OpenWin: What if Windows were open source?](site/images/social-preview.png)
 
 OpenWin installs Windows 11 the way an open-source operating system would ship:
 open-source apps out of the box, without most of the preinstalled apps, and with
 a local account instead of a Microsoft account.
 
-It's an answer file for Windows Setup (`autounattend.xml`) plus an `$OEM$`
-folder with everything it installs. You add them to the official Windows 11
-installer from Microsoft, either on a USB drive or in a virtual machine.
+On **[openwin.dev](https://openwin.dev)**, OpenWin's website, you choose your
+theme, browser, apps and settings, and download what Windows Setup needs to
+install Windows with them: an answer file for Windows Setup (`autounattend.xml`)
+and an `$OEM$` folder with everything it installs. You add them to the official
+Windows 11 installer from Microsoft, either on a USB drive or in a virtual
+machine.
 
-It comes in three editions: with Brave, with Google Chrome, or with Microsoft
-Edge. The Brave and Chrome editions uninstall Edge.
+## What you choose
 
-## Downloads
+![OpenWin's website, on the page where you choose the theme](docs/website.jpg)
 
-| Edition | For a USB drive made with the Media Creation Tool | For a virtual machine |
-| --- | --- | --- |
-| Brave | [**OpenWin-Brave.zip**](https://github.com/cris2k47/OpenWin/releases/latest/download/OpenWin-Brave.zip) | [**autounattend-Brave.iso**](https://github.com/cris2k47/OpenWin/releases/latest/download/autounattend-Brave.iso) |
-| Chrome | [**OpenWin-Chrome.zip**](https://github.com/cris2k47/OpenWin/releases/latest/download/OpenWin-Chrome.zip) | [**autounattend-Chrome.iso**](https://github.com/cris2k47/OpenWin/releases/latest/download/autounattend-Chrome.iso) |
-| Edge | [**OpenWin-Edge.zip**](https://github.com/cris2k47/OpenWin/releases/latest/download/OpenWin-Edge.zip) | [**autounattend-Edge.iso**](https://github.com/cris2k47/OpenWin/releases/latest/download/autounattend-Edge.iso) |
+The website asks on pages like the ones Windows asks its own questions on after
+Setup, and takes on the theme you choose as you go:
 
-Each contains the same two things, `autounattend.xml` and the `$OEM$` folder,
-and always ships the latest 7-Zip, plus the latest Brave or Chrome in those
-editions (see [Always up to date](#always-up-to-date)).
+- **Your theme**, from the ones that come with Windows: Windows (light) or
+  (dark), Glow, Captured Motion, Sunrise or Flow. Everyone who signs in starts
+  with its background, accent color, and light or dark mode.
+- **Your browser**: Brave, Google Chrome or Microsoft Edge.
+- **The apps to remove**, from the ones Windows comes with, OneDrive included.
+  The ones OpenWin recommends removing are already checked.
+- **Your settings**, which everyone who signs in starts with.
+
+Then your browser puts the download together, with the latest installers, and
+you save it as `OpenWin.zip` for a USB drive or as `autounattend.iso` for a
+virtual machine. Your browser writes the files itself and asks the website only
+for the installers: the website has no accounts and keeps nothing.
 
 ## What you get
 
-| The Start menu and taskbar in the Brave edition | Brave's New Tab page |
+| The Start menu and taskbar with Brave | Brave's New Tab page |
 | --- | --- |
-| ![The Start menu and taskbar after installing OpenWin's Brave edition](docs/start-menu.png) | ![Brave's New Tab page after installing OpenWin](docs/brave.jpg) |
+| ![The Start menu and taskbar after installing OpenWin with Brave](docs/start-menu.png) | ![Brave's New Tab page after installing OpenWin](docs/brave.jpg) |
 
 **Open-source apps by default**
-- **Brave** is the default browser and PDF viewer in the Brave edition, pinned
-  to the Start menu and taskbar, and follows the Windows display language. It
-  skips its welcome page the first time it opens, and each user starts with
-  these settings, which they can change later in Brave's settings:
+- **Brave**, unless you choose another browser, is the default browser and PDF
+  viewer, pinned to the Start menu and taskbar, and follows the Windows display
+  language. It skips its welcome page the first time it opens, and each user
+  starts with these settings, which they can change later in Brave's settings:
   - No Brave VPN, Leo AI, Wallet or Rewards buttons, and no Leo AI, Brave Talk
     or Wallet in the sidebar.
   - No Leo suggestions in the address bar or Leo items in the right-click menu,
@@ -45,12 +53,12 @@ editions (see [Always up to date](#always-up-to-date)).
 - **7-Zip** opens archives and disk images: zip, 7z, rar, tar, gz, xz, zst,
   iso, cab, wim, vhd(x), dmg and more.
 
-**In the Chrome edition**
+**With Google Chrome**
 - **Google Chrome** replaces Brave as the default browser and PDF viewer, in
   the Start menu and on the taskbar. Chrome itself keeps all its default
   settings.
 
-**In the Edge edition**
+**With Microsoft Edge**
 - **Microsoft Edge** stays installed instead of Brave, as Windows ships it,
   pinned to the Start menu and taskbar. It skips its welcome screens the first
   time it opens and doesn't prompt you to use its recommended browser settings.
@@ -60,23 +68,26 @@ editions (see [Always up to date](#always-up-to-date)).
   - The Downloads button is always shown.
 
 **No bloat**
-- Microsoft Edge is uninstalled, except in the Edge edition.
-- These preinstalled apps are removed: Clipchamp, Clock, Camera, Copilot,
-  Dev Home, Family, Feedback Hub, Get Help, Microsoft 365 Copilot, Microsoft
-  Bing, News, Outlook (new), Phone Link, Power Automate, Quick Assist, Solitaire
-  Collection, Sound Recorder, Sticky Notes, Teams, To Do, Weather, Widgets and
-  Xbox.
-- OneDrive is removed: its system packages are replaced with empty ones, which
-  keeps Windows Update working.
-- The Start menu pins only the edition's browser (Brave, Chrome or Edge),
-  Microsoft Store, Settings, Photos, Paint, Calculator, Notepad, Snipping Tool
-  and File Explorer, and the taskbar pins only File Explorer and the browser.
-- No web suggestions in Search.
+- Microsoft Edge is uninstalled, unless you choose it.
+- The apps you choose are removed for everyone. OpenWin recommends removing
+  these: Clipchamp, Clock, Camera, Copilot, Dev Home, Family, Feedback Hub,
+  Get Help, Microsoft 365 Copilot, Microsoft Bing, News, OneDrive, Outlook
+  (new), Phone Link, Power Automate, Quick Assist, Solitaire Collection, Sound
+  Recorder, Sticky Notes, Teams, To Do, Weather, Widgets and Xbox.
+- OneDrive, if you remove it, goes with its system packages, which are replaced
+  with empty ones, which keeps Windows Update working.
+- The Start menu pins only your browser, Microsoft Store, Settings, Photos,
+  Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
+  pins only File Explorer and your browser.
+- Windows doesn't put the apps it promotes in the Start menu.
 
-**Sensible defaults**
-- Dark theme and the classic right-click menu.
-- File Explorer opens to This PC and shows file extensions and hidden files.
+**Settings you choose, which start like this**
+- File Explorer shows file name extensions and hidden files, and opens to
+  This PC.
+- The full right-click menu, as in Windows 10.
 - Mouse acceleration is off.
+- No web results in Search.
+- Windows Update doesn't install drivers, except on Home editions.
 
 **Easier setup**
 - Works on PCs without TPM 2.0, Secure Boot or 4 GB of RAM.
@@ -86,24 +97,21 @@ editions (see [Always up to date](#always-up-to-date)).
 ## Install from a USB drive
 
 1. Make a Windows 11 USB drive with the [Media Creation Tool](https://www.microsoft.com/software-download/windows11).
-2. Download [OpenWin-Brave.zip](https://github.com/cris2k47/OpenWin/releases/latest/download/OpenWin-Brave.zip),
-   [OpenWin-Chrome.zip](https://github.com/cris2k47/OpenWin/releases/latest/download/OpenWin-Chrome.zip) or
-   [OpenWin-Edge.zip](https://github.com/cris2k47/OpenWin/releases/latest/download/OpenWin-Edge.zip) and extract it.
-3. Copy `autounattend.xml` and the `$OEM$` folder to the root of the USB drive,
-   next to `setup.exe`.
+2. On [openwin.dev](https://openwin.dev), make your choices and download
+   `OpenWin.zip`, with *On a PC, from a USB drive*.
+3. Extract it and copy `autounattend.xml` and the `$OEM$` folder to the root of
+   the USB drive, next to `setup.exe`.
 4. Boot the PC from the USB drive.
 
 ## Install in a virtual machine
 
-1. Download the Windows 11 ISO from [Microsoft](https://www.microsoft.com/software-download/windows11)
-   and [autounattend-Brave.iso](https://github.com/cris2k47/OpenWin/releases/latest/download/autounattend-Brave.iso),
-   [autounattend-Chrome.iso](https://github.com/cris2k47/OpenWin/releases/latest/download/autounattend-Chrome.iso) or
-   [autounattend-Edge.iso](https://github.com/cris2k47/OpenWin/releases/latest/download/autounattend-Edge.iso).
-2. Create the virtual machine with at least 2 CPUs and the Windows 11 ISO as its
+1. Download the Windows 11 ISO from [Microsoft](https://www.microsoft.com/software-download/windows11).
+2. On [openwin.dev](https://openwin.dev), make your choices and download
+   `autounattend.iso`, with *In a virtual machine*.
+3. Create the virtual machine with at least 2 CPUs and the Windows 11 ISO as its
    boot CD/DVD drive. Windows 11 Setup refuses machines with a single CPU.
-3. Add a second CD/DVD drive with `autounattend-Brave.iso`, `autounattend-Chrome.iso`
-   or `autounattend-Edge.iso`.
-4. Start the virtual machine and press a key when it says *Press any key to boot
+4. Add a second CD/DVD drive with `autounattend.iso`.
+5. Start the virtual machine and press a key when it says *Press any key to boot
    from CD or DVD*. Windows Setup finds `autounattend.xml` on the second drive
    by itself.
 
@@ -142,58 +150,96 @@ edition installed, either in its firmware or as a digital license from an
 earlier Windows 10 or 11. Otherwise, enter a product key in
 *Settings → System → Activation*.
 
+## How the download is made
+
+Everything happens in your browser, with the website on [Cloudflare](https://workers.cloudflare.com/):
+
+- [`site/setup.js`](site/setup.js) lists what you can choose and writes the
+  files your choices need: `autounattend.xml`, the scripts it runs during Setup
+  (`RemoveApps.cmd`, `RemoveEdge.cmd` and `RemovePkgs.cmd`) and `OpenWin.reg`,
+  with a comment on each setting saying what it does.
+- The rest comes from this repository's `$OEM$` folders, which the site's build
+  bundles, and from the installers. 7-Zip's is small enough for the site to
+  serve, and Brave's and Chrome's are too big, so [`worker.js`](worker.js)
+  streams them from their official download links, which don't let other
+  websites download from them. Your browser checks every installer against the
+  size and SHA-256 this repository pins for it before adding it.
+- [`site/zip.js`](site/zip.js) and [`site/iso.js`](site/iso.js) write the zip
+  and the ISO image.
+
+Windows Setup then works as it always has with an answer file: as Windows starts
+for the first time, it runs the scripts and installers without a window, and
+then shows its own setup screens, without the ones for a Microsoft account and
+for privacy.
+
 ## Always up to date
 
 Every 5 minutes, a [GitHub Actions workflow](.github/workflows/update-installers.yml)
 checks for new releases of Brave, Google Chrome and 7-Zip. When one is out, it
-verifies the official installer and commits the update to this repository. It
-checks Brave's installer against the checksums Brave signs, Chrome's against
-Google's digital signature (Google doesn't publish checksums), and 7-Zip's
-against the checksum GitHub lists for it.
+verifies the official installer and commits its version, download link, size and
+SHA-256 to this repository, in `Brave.json`, `Chrome.json` or `7-Zip.json`, and
+Cloudflare rebuilds the website. It checks Brave's installer against the
+checksums Brave signs, Chrome's against Google's digital signature (Google
+doesn't publish checksums), and 7-Zip's against the checksum GitHub lists for
+it. Edge comes with Windows and updates itself.
 
-A new 7-Zip publishes a new release with the downloads above, as does running
-the workflow by hand with *rebuild*. A new Brave or Chrome, which update
-themselves once installed, and other changes wait for the next release.
+Google publishes Chrome's installer at the same link for every version, so for
+the few minutes after a new Chrome comes out, until its new pin is in, the
+website asks you to try again later.
 
-Brave's and Chrome's offline installers are larger than GitHub's 100 MB file
-limit, so this repository keeps only their versions, download links and
-checksums, in `Brave.json` and `Chrome.json`. The downloads above include the installers
-themselves. Edge comes with Windows and updates itself.
-
-The packages that replace Windows packages aren't in this repository either.
-`RemovePkgs.cmd` lists the Windows packages to remove, OneDrive's for now, and
-for each one the workflow builds an empty package with the same name and a
-higher version, which `RemovePkgs.cmd` installs in place of the original. The
-downloads include them in `$OEM$\$$\Setup\Packages`. They're signed with a
-certificate made for each build, which Windows accepts once `RemovePkgs.cmd`
-adds an empty test root key to the registry.
+The packages that replace OneDrive's aren't in this repository either. For each
+Windows package that `RemovePkgs.cmd` can remove, the site's build makes an
+empty package with the same name and a higher version, with
+[`build/packages.mjs`](build/packages.mjs), which `RemovePkgs.cmd` installs in
+place of the original. They're signed with a certificate made for each build,
+which Windows accepts once `RemovePkgs.cmd` adds an empty test root key to the
+registry.
 
 Changes are tested on the [dev](https://github.com/cris2k47/OpenWin/tree/dev)
-branch first. Each push there builds every edition and attaches them to its
-workflow run in GitHub Actions, without publishing a release.
+branch first.
+
+## Run the website
+
+[openwin.dev](https://openwin.dev) is this repository's `main` branch, as a
+Cloudflare Worker with static assets, which [`wrangler.jsonc`](wrangler.jsonc)
+describes. To publish a copy, in the [Cloudflare dashboard](https://dash.cloudflare.com/),
+create an application from this repository with *Create application → From Git
+repository*, with these settings:
+
+- Build command: `node build/build.mjs`
+- Deploy command: `npx wrangler deploy`
+
+To try it on your computer, with [Node.js](https://nodejs.org/) 18 or later:
+
+```bash
+node build/build.mjs
+```
+
+```bash
+npx wrangler dev
+```
 
 ## Repository layout
 
 ```
-$OEM$/                    Files for every edition
-  $$/Setup/Scripts/       Scripts that run during setup
-  $$/Setup/Files/         7-Zip installer and registry tweaks
-Brave/                    The Brave edition
-  autounattend.xml        Answer file for Windows Setup
-  $OEM$/$$/Setup/Files/   Brave.json
-  $OEM$/$$/Setup/Scripts/ RemoveEdge.cmd, which uninstalls Edge
-  $OEM$/$$/System32/      Default apps
-  $OEM$/$1/Users/Default/ Brave settings, Start menu and taskbar layout
-Chrome/                   The Chrome edition, laid out like Brave's, without browser settings
-Edge/                     The Edge edition: its answer file, default apps, Edge settings,
-                          Start menu and taskbar layout
-.github/                  The workflow that keeps everything up to date
-docs/                     Screenshots and the banner for this README
+site/                     The website's pages, and what writes your download
+worker.js                 Streams Brave's and Chrome's installers from their official links
+wrangler.jsonc            How Cloudflare runs the website
+build/                    The site's build, and the empty packages it makes
+$OEM$/                    Files for every download
+  $$/Setup/Files/         7-Zip.json, which pins 7-Zip's installer
+Brave/$OEM$/              With Brave
+  $$/Setup/Files/         Brave.json, which pins Brave's installer
+  $$/Setup/Scripts/       RemoveEdge.cmd, which uninstalls Edge
+  $$/System32/            Default apps
+  $1/Users/Default/       Brave settings, Start menu and taskbar layout
+Chrome/$OEM$/             With Chrome, laid out like Brave's, without browser settings
+Edge/$OEM$/               With Edge: default apps, Edge settings, Start menu and taskbar layout
+.github/                  The workflow that keeps the installers up to date
+docs/                     Screenshots for this README
 ```
 
-Each edition's `$OEM$` folder is added to the shared one. The downloads also
-have `$OEM$\$$\Setup\Packages`, with the packages `RemovePkgs.cmd` installs.
-
+Each download has the shared `$OEM$` folder with your browser's added to it.
 Windows Setup copies `$OEM$\$$` to `C:\Windows` and `$OEM$\$1` to `C:\`.
 
 ## License
@@ -207,5 +253,6 @@ it installs, keep their own licenses.
 - [Google Chrome](https://www.google.com/chrome/) by Google, under the [Google Chrome Terms of Service](https://www.google.com/chrome/terms/).
 - [7-Zip](https://www.7-zip.org/) by Igor Pavlov, under the GNU LGPL with the unRAR restriction.
 
-Windows is a trademark of Microsoft. OpenWin isn't affiliated with Microsoft,
-Brave Software, Google or 7-Zip.
+Windows is a trademark of Microsoft, and the pictures of its themes on the
+website are Microsoft's. OpenWin isn't affiliated with Microsoft, Brave
+Software, Google or 7-Zip.

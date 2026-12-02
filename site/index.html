@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OpenWin</title>
+    <meta name="description" content="Choose your theme, browser, apps and settings, and download what Windows Setup needs to install Windows 11 with them: open-source apps, fewer preinstalled apps and a local account.">
+    <meta name="theme-color" content="#0e141b">
+    <link rel="canonical" href="https://openwin.dev/">
+    <!-- What a link to the site shows where it's shared. -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://openwin.dev/">
+    <meta property="og:title" content="OpenWin: What if Windows were open source?">
+    <meta property="og:description" content="Choose your theme, browser, apps and settings, and download what Windows Setup needs to install Windows 11 with them.">
+    <meta property="og:image" content="https://openwin.dev/images/social-preview.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <main class="card">
+        <button class="back" id="back" type="button" aria-label="Back" title="Back" hidden>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 10H2.8M9 3.8 2.8 10 9 16.2"/></svg>
+        </button>
+
+        <section class="page" id="welcome" aria-labelledby="welcome-title">
+            <div class="picture" aria-hidden="true">
+                <svg viewBox="0 0 320 280">
+                    <defs>
+                        <linearGradient id="welcome-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a72d4"/><stop offset="1" stop-color="#5545d3"/></linearGradient>
+                        <linearGradient id="welcome-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#66e6d4"/><stop offset="1" stop-color="#03bea4"/></linearGradient>
+                    </defs>
+                    <rect class="art-gray" x="34" y="36" width="252" height="168" rx="12"/>
+                    <rect x="44" y="46" width="232" height="148" rx="4" fill="url(#welcome-blue)"/>
+                    <rect class="art-white" x="112" y="64" width="140" height="94" rx="6"/>
+                    <rect class="art-light-gray" x="112" y="64" width="140" height="20" rx="6"/>
+                    <rect class="art-light-gray" x="112" y="76" width="140" height="8"/>
+                    <circle class="art-gray" cx="124" cy="74" r="3"/>
+                    <circle class="art-gray" cx="134" cy="74" r="3"/>
+                    <rect class="art-light-gray" x="126" y="100" width="72" height="8" rx="4"/>
+                    <rect class="art-light-gray" x="126" y="116" width="96" height="8" rx="4"/>
+                    <rect class="art-light-gray" x="126" y="132" width="58" height="8" rx="4"/>
+                    <rect class="art-white" x="44" y="178" width="232" height="16" opacity="0.92"/>
+                    <rect class="art-light-gray" x="134" y="182" width="8" height="8" rx="2"/>
+                    <rect x="148" y="182" width="8" height="8" rx="2" fill="url(#welcome-teal)"/>
+                    <rect class="art-light-gray" x="162" y="182" width="8" height="8" rx="2"/>
+                    <rect class="art-light-gray" x="176" y="182" width="8" height="8" rx="2"/>
+                    <path class="art-light-gray" d="M18 210h284l-10 14H28z"/>
+                    <circle cx="268" cy="222" r="30" fill="url(#welcome-teal)"/>
+                    <path d="m255 222 9 9 17-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="content">
+                <h1 id="welcome-title">What if Windows were open source?</h1>
+                <p class="description">OpenWin installs Windows 11 the way an open-source operating system would ship. Choose your theme, browser, apps and settings, and download what Windows Setup needs to install Windows with them.</p>
+                <ul class="points">
+                    <li>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.2 2.4 2.4 4.6-4.8"/></svg>
+                        <div><strong>Open-source apps out of the box</strong><span>Brave and 7-Zip, or the browser you'd rather have.</span></div>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.2 2.4 2.4 4.6-4.8"/></svg>
+                        <div><strong>Without most of the preinstalled apps</strong><span>You pick which ones go, OneDrive and Edge included.</span></div>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6.5 10.2 2.4 2.4 4.6-4.8"/></svg>
+                        <div><strong>A local account</strong><span>No Microsoft account, and no internet connection needed.</span></div>
+                    </li>
+                </ul>
+                <div class="footer">
+                    <button class="primary next" type="button">Get started</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="theme" aria-labelledby="theme-title">
+            <div class="picture" aria-hidden="true">
+                <div class="screen"><div class="wallpaper" id="theme-preview"></div></div>
+            </div>
+            <div class="content">
+                <h1 id="theme-title">Choose your theme</h1>
+                <p class="description">Everyone who signs in starts with its background, accent color, and light or dark mode. Anyone can change theirs in Settings.</p>
+                <div class="body">
+                    <fieldset class="themes" id="themes">
+                        <legend class="sr-only">Theme</legend>
+                    </fieldset>
+                    <p class="theme-name" id="theme-name"></p>
+                    <p class="theme-details">
+                        <span id="theme-mode"></span>
+                        <span>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13c1 0 1.4-.7 1.1-1.5-.4-1-.1-2 1.2-2h1.7a2.5 2.5 0 0 0 2.5-2.5C14.5 4.4 11.6 1.5 8 1.5Z"/><circle cx="5" cy="6.5" r=".9"/><circle cx="8" cy="4.5" r=".9"/><circle cx="11" cy="6" r=".9"/></svg>
+                            Accent color <i class="swatch" aria-hidden="true"></i>
+                        </span>
+                    </p>
+                </div>
+                <div class="footer">
+                    <button class="primary next" type="button">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="browser" aria-labelledby="browser-title">
+            <div class="picture" aria-hidden="true">
+                <svg viewBox="0 0 320 280">
+                    <defs>
+                        <linearGradient id="browser-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a72d4"/><stop offset="1" stop-color="#5545d3"/></linearGradient>
+                        <linearGradient id="browser-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#66e6d4"/><stop offset="1" stop-color="#03bea4"/></linearGradient>
+                    </defs>
+                    <rect class="art-white" x="76" y="36" width="220" height="156" rx="10"/>
+                    <rect class="art-light-gray" x="76" y="36" width="220" height="30" rx="10"/>
+                    <rect class="art-light-gray" x="76" y="56" width="220" height="10"/>
+                    <circle class="art-gray" cx="94" cy="51" r="4"/>
+                    <circle class="art-gray" cx="108" cy="51" r="4"/>
+                    <circle class="art-gray" cx="122" cy="51" r="4"/>
+                    <rect class="art-white" x="138" y="44" width="144" height="14" rx="7"/>
+                    <rect class="art-light-gray" x="172" y="90" width="104" height="10" rx="5"/>
+                    <rect class="art-light-gray" x="172" y="110" width="88" height="10" rx="5"/>
+                    <rect class="art-light-gray" x="172" y="130" width="96" height="10" rx="5"/>
+                    <circle cx="94" cy="174" r="70" fill="url(#browser-blue)"/>
+                    <g fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="3">
+                        <ellipse cx="94" cy="174" rx="32" ry="70"/>
+                        <ellipse cx="94" cy="174" rx="70" ry="32"/>
+                        <path d="M94 104v140M24 174h140"/>
+                    </g>
+                    <circle cx="274" cy="216" r="26" fill="url(#browser-teal)"/>
+                </svg>
+            </div>
+            <div class="content">
+                <h1 id="browser-title">Choose your browser</h1>
+                <p class="description">It becomes your default browser and PDF viewer, pinned to Start and the taskbar. Microsoft Edge is uninstalled unless you choose it.</p>
+                <div class="body">
+                    <fieldset class="browsers" id="browsers">
+                        <legend class="sr-only">Browser</legend>
+                    </fieldset>
+                </div>
+                <div class="footer">
+                    <button class="primary next" type="button">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="page whole" id="apps" aria-labelledby="apps-title">
+            <div class="content">
+                <div class="apps-header">
+                    <h1 id="apps-title">Choose the apps to remove</h1>
+                    <label class="search">
+                        <span class="sr-only">Search apps</span>
+                        <input type="search" id="search" placeholder="Search apps" autocomplete="off">
+                        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="5.8" cy="5.8" r="4.6"/><path d="m9.2 9.2 3.8 3.8"/></svg>
+                    </label>
+                </div>
+                <p class="description">These apps come with Windows. The checked ones are removed for everyone, and most can be reinstalled from Microsoft Store. Editions without some of them skip those.</p>
+                <div class="body">
+                    <ul class="apps" id="app-list"></ul>
+                    <p class="no-apps" id="no-apps" hidden>No apps match your search.</p>
+                </div>
+                <div class="footer">
+                    <span class="status" id="app-count" aria-live="polite"></span>
+                    <button class="link" type="button" id="recommended">Recommended</button>
+                    <button class="link" type="button" id="clear">Clear all</button>
+                    <button class="primary next" type="button">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="page whole" id="settings" aria-labelledby="settings-title">
+            <div class="content">
+                <h1 id="settings-title">Choose your settings</h1>
+                <p class="description">Everyone who signs in starts with these, and anyone can change theirs in Settings.</p>
+                <div class="body">
+                    <div class="groups">
+                        <div>
+                            <h2>Preferences</h2>
+                            <div id="preferences"></div>
+                        </div>
+                        <div>
+                            <h2>Privacy</h2>
+                            <p class="note">Windows Setup skips its privacy page and leaves these off, as you'd choose there:</p>
+                            <ul class="privacy">
+                                <li><span>Location services</span><span>Off</span></li>
+                                <li><span>Send optional diagnostic data</span><span>Off</span></li>
+                                <li><span>Personalized ads with your advertising ID</span><span>Off</span></li>
+                                <li><span>Tailored experiences</span><span>Off</span></li>
+                                <li><span>Improve inking and typing</span><span>Off</span></li>
+                                <li><span>Presence sensing for apps</span><span>Off</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <button class="primary next" type="button">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="page whole" id="download" aria-labelledby="download-title">
+            <div class="content">
+                <h1 id="download-title">Download OpenWin</h1>
+                <p class="description">Your browser puts together what Windows Setup needs to install Windows 11 with your choices: <code>autounattend.xml</code> and the <code>$OEM$</code> folder, with the installers.</p>
+                <div class="body">
+                    <div class="groups">
+                        <div>
+                            <h2>Your choices</h2>
+                            <dl class="summary" id="summary"></dl>
+                        </div>
+                        <div>
+                            <h2>Where to install Windows</h2>
+                            <fieldset class="targets" id="targets">
+                                <legend class="sr-only">Where to install Windows</legend>
+                                <label class="target"><input type="radio" name="target" value="usb" checked><span><strong>On a PC, from a USB drive</strong><small>OpenWin.zip, to copy to the drive</small></span></label>
+                                <label class="target"><input type="radio" name="target" value="vm"><span><strong>In a virtual machine</strong><small>autounattend.iso, for a second CD/DVD drive</small></span></label>
+                            </fieldset>
+                            <ol class="steps" id="steps-usb">
+                                <li>Make a Windows 11 USB drive with Microsoft's <a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Media Creation Tool</a>.</li>
+                                <li>Extract OpenWin.zip and copy <code>autounattend.xml</code> and the <code>$OEM$</code> folder to the root of the drive, next to <code>setup.exe</code>.</li>
+                                <li>Boot the PC from the drive. Setup can erase the drive you install Windows on, so back up first.</li>
+                            </ol>
+                            <ol class="steps" id="steps-vm" hidden>
+                                <li>Download the Windows 11 ISO from <a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Microsoft</a>.</li>
+                                <li>Create the virtual machine with at least 2 CPUs and the Windows 11 ISO as its CD/DVD drive, and add a second CD/DVD drive with autounattend.iso.</li>
+                                <li>Start it and press a key when it says <em>Press any key to boot from CD or DVD</em>. <a href="https://github.com/cris2k47/OpenWin#install-in-a-virtual-machine" target="_blank" rel="noopener">Tips for VirtualBox, VMware and Hyper-V</a></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div class="status" id="download-status" aria-live="polite">
+                        <span id="download-text"></span>
+                        <div class="progress" id="download-progress" hidden><div></div></div>
+                    </div>
+                    <button class="primary" type="button" id="download-button">Download OpenWin.zip</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>OpenWin is open source, under the MIT License.</span>
+        <a href="https://github.com/cris2k47/OpenWin" target="_blank" rel="noopener">Source code on GitHub</a>
+        <span>OpenWin isn't affiliated with Microsoft. Windows and its themes' pictures are Microsoft's.</span>
+    </footer>
+</body>
+</html>

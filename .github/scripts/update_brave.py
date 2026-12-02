@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """Update the Brave installer that OpenWin ships.
 
-Brave's offline installer is larger than GitHub's 100 MiB file limit, so the
-repository keeps only its version, URL and SHA-256 in Brave.json, and the
-release job downloads it when it builds the Brave edition.
+Brave's offline installer is larger than GitHub's 100 MiB file limit and
+Cloudflare Pages' 25 MiB one, so the repository keeps only its version, URL,
+SHA-256 and size in Brave.json. The website downloads it from there when it
+puts your download together, and checks it.
 
-By default, checks for a new Brave Release-channel version, verifies the
-installer's SHA-256 against Brave's GPG-signed checksum file, and updates
-Brave.json. With --download, downloads the installer pinned in Brave.json
-instead and verifies it.
+Checks for a new Brave Release-channel version, takes the installer's SHA-256
+from Brave's GPG-signed checksum file, and updates Brave.json.
 """
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -77,16 +75,6 @@ def fetch_release(version):
         raise
 
 
-def download(url, dest, expected_sha256):
-    sha256 = hashlib.sha256()
-    with open_url(url) as response, open(dest, "wb") as f:
-        while chunk := response.read(1024 * 1024):
-            sha256.update(chunk)
-            f.write(chunk)
-    if sha256.hexdigest() != expected_sha256:
-        raise RuntimeError(f"SHA-256 mismatch for {url}")
-
-
 def verify_signature(data, signature, keyring):
     with tempfile.TemporaryDirectory() as home:
         gpg = ["gpg", "--homedir", home, "--batch", "--no-autostart"]
@@ -119,21 +107,11 @@ def write_outputs(**outputs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", help="Brave version to pin, e.g. 1.97.56 (default: latest release)")
-    parser.add_argument(
-        "--download", type=Path, metavar="DIR", help="download the pinned installer into DIR instead"
-    )
     parser.add_argument("--root", type=Path, default=REPO_ROOT, help="repository root")
     args = parser.parse_args()
 
     pin_path = args.root / PIN
     pin = json.loads(pin_path.read_text()) if pin_path.exists() else None
-
-    if args.download:
-        if not pin:
-            raise RuntimeError(f"{pin_path} not found")
-        print(f"Downloading Brave {pin['version']} from {pin['url']}")
-        download(pin["url"], args.download / SETUP_NAME, pin["sha256"])
-        return
 
     old_version = pin["version"] if pin else None
     version = args.version or fetch(VERSION_URL).decode().strip()
@@ -172,7 +150,12 @@ def main():
     if digest and digest != f"sha256:{sha256}":
         raise RuntimeError(f"GitHub's digest of {SETUP_NAME} doesn't match Brave's signed checksum")
 
-    pin = {"version": version, "url": assets[SETUP_NAME]["browser_download_url"], "sha256": sha256}
+    pin = {
+        "version": version,
+        "url": assets[SETUP_NAME]["browser_download_url"],
+        "sha256": sha256,
+        "size": assets[SETUP_NAME]["size"],
+    }
     pin_path.write_text(json.dumps(pin, indent=2) + "\n")
 
     print(f"Updated Brave to {version}")
