@@ -146,11 +146,14 @@ earlier Windows 10 or 11. Otherwise, enter a product key in
 
 Every 5 minutes, a [GitHub Actions workflow](.github/workflows/update-installers.yml)
 checks for new releases of Brave, Google Chrome and 7-Zip. When one is out, it
-verifies the official installer, commits the update to this repository and
-publishes a new release with the downloads above. It checks Brave's installer
-against the checksums Brave signs, Chrome's against Google's digital signature
-(Google doesn't publish checksums), and 7-Zip's against the checksum GitHub
-lists for it.
+verifies the official installer and commits the update to this repository. It
+checks Brave's installer against the checksums Brave signs, Chrome's against
+Google's digital signature (Google doesn't publish checksums), and 7-Zip's
+against the checksum GitHub lists for it.
+
+A new 7-Zip publishes a new release with the downloads above, as does running
+the workflow by hand with *rebuild*. A new Brave or Chrome, which update
+themselves once installed, and other changes wait for the next release.
 
 Brave's and Chrome's offline installers are larger than GitHub's 100 MB file
 limit, so this repository keeps only their versions, download links and
