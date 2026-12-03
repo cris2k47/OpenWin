@@ -178,8 +178,97 @@ function updateBrowser() {
     for (const input of $('app-list').querySelectorAll('input:disabled')) {
         const app = APPS.find((item) => item.id === input.value);
         input.checked = app.browser !== choices.browser;
+        input.closest('.check').querySelector('.browser-note').textContent = note(app);
     }
     updateAppCount();
+}
+
+// What to know about an app that isn't like the others: Edge's own app, which
+// goes with the browser chosen, and OneDrive, which comes with Windows'
+// packages.
+function note(app) {
+    if (app.browser) {
+        const chosen = BROWSERS.find((browser) => browser.name === choices.browser);
+        return 'Edge\'s own app: it opens Edge from its notifications and runs the web apps installed from Edge. ' + (app.browser === choices.browser
+            ? 'It stays with Edge, your browser.'
+            : `It's removed with Edge, which is uninstalled because you chose ${chosen.title}. Choose Microsoft Edge as your browser to keep it.`);
+    }
+    if (app.packages) return 'It comes with Windows\' own packages, which are replaced with empty ones, so that Windows Update keeps working.';
+    return '';
+}
+
+// The tooltip an app shows when pointed at, like Windows' own: its whole
+// name, in case it doesn't fit, its package's name, and its note if it has
+// one. It shows a moment after the pointer stops on an app, at once when the
+// keyboard moves to one, and on a tap on a grayed-out one, as touch screens
+// have nothing to point with.
+function tooltips(list) {
+    const tooltip = document.createElement('div');
+    tooltip.className = 'tooltip';
+    tooltip.id = 'tooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.hidden = true;
+    document.body.append(tooltip);
+    let shownFor = null;
+    let timer;
+
+    const show = (row) => {
+        clearTimeout(timer);
+        const input = row.querySelector('input');
+        const app = APPS.find((item) => item.id === input.value);
+        const text = note(app);
+        tooltip.innerHTML = `<span>${html(app.name)}</span><span class="tooltip-id">${html(app.packages ? app.packages.join(', ') : app.id)}</span>${text ? `<span class="tooltip-note">${html(text)}</span>` : ''}`;
+        tooltip.hidden = false;
+        // Under the app's name, or over it if there's no room under it.
+        const name = row.querySelector('.name').getBoundingClientRect();
+        const size = tooltip.getBoundingClientRect();
+        let top = name.bottom + 8;
+        if (top + size.height > window.innerHeight - 8) top = name.top - size.height - 8;
+        tooltip.style.top = `${Math.max(8, top)}px`;
+        tooltip.style.left = `${Math.max(8, Math.min(name.left, window.innerWidth - size.width - 8))}px`;
+        input.setAttribute('aria-describedby', 'tooltip');
+        shownFor = row;
+    };
+    const hide = () => {
+        clearTimeout(timer);
+        tooltip.hidden = true;
+        shownFor?.querySelector('input').removeAttribute('aria-describedby');
+        shownFor = null;
+    };
+
+    list.addEventListener('pointerover', (event) => {
+        const row = event.target.closest('.check');
+        if (!row || row === shownFor || event.pointerType !== 'mouse') return;
+        hide();
+        timer = setTimeout(() => show(row), 500);
+    });
+    // Only a mouse leaving an app hides it: a finger leaves at the end of
+    // every tap, before the tap's click, which shows or hides it.
+    list.addEventListener('pointerout', (event) => {
+        const row = event.target.closest('.check');
+        if (event.pointerType === 'mouse' && row && !row.contains(event.relatedTarget)) hide();
+    });
+    list.addEventListener('focusin', (event) => {
+        if (event.target.matches(':focus-visible')) show(event.target.closest('.check'));
+    });
+    list.addEventListener('focusout', hide);
+    list.addEventListener('click', (event) => {
+        const row = event.target.closest('.check');
+        if (!row?.querySelector('input:disabled')) return;
+        event.preventDefault();
+        if (row === shownFor) hide();
+        else show(row);
+    });
+    document.addEventListener('pointerdown', (event) => {
+        if (shownFor && !shownFor.contains(event.target)) hide();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') hide();
+    });
+    // It stays where it was shown, so it goes when anything scrolls.
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+    window.addEventListener('hashchange', hide);
 }
 
 function renderApps() {
@@ -188,10 +277,11 @@ function renderApps() {
     for (const app of apps) {
         const item = document.createElement('li');
         item.dataset.name = app.name.toLowerCase();
-        item.innerHTML = `<label class="check"${app.browser ? ` title="Goes with Microsoft Edge: removed unless you choose Edge as your browser."` : ''}>
-            <input type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}><span class="name" title="${html(app.name)}">${html(app.name)}</span></label>`;
+        item.innerHTML = `<label class="check">
+            <input type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}><span class="name">${html(app.name)}</span>${app.browser ? '<span class="sr-only browser-note"></span>' : ''}</label>`;
         list.append(item);
     }
+    tooltips(list);
     list.addEventListener('change', () => {
         choices.apps = [...list.querySelectorAll('input:checked:not(:disabled)')].map((input) => input.value);
         updateAppCount();
