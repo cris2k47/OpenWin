@@ -1,4 +1,4 @@
-![OpenWin: What if Windows were open source?](site/images/social-preview.png)
+![OpenWin's website: trying each theme, then choosing a browser, the apps to remove and the settings, and downloading OpenWin.zip](docs/website.gif)
 
 OpenWin installs Windows 11 the way an open-source operating system would ship:
 open-source apps out of the box, without most of the preinstalled apps, and with
