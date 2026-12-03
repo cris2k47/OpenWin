@@ -1,4 +1,4 @@
-![OpenWin's website: trying each theme, then choosing a browser, the apps to remove and the settings, and downloading OpenWin.zip](docs/website.gif)
+![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, and downloading OpenWin.zip](docs/website.gif)
 
 OpenWin installs Windows 11 the way an open-source operating system would ship:
 open-source apps out of the box, without most of the preinstalled apps, and with
@@ -22,8 +22,10 @@ Setup, and takes on the theme you choose as you go:
   (dark), Glow, Captured Motion, Sunrise or Flow. Everyone who signs in starts
   with its background, accent color, and light or dark mode.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
-- **The apps to remove**, from the ones Windows comes with, OneDrive included.
-  The ones OpenWin recommends removing are already checked.
+- **The apps to remove**, from the ones Windows comes with. The ones OpenWin
+  recommends removing are already checked.
+- **The system packages to remove**, which come with Windows itself rather
+  than as apps, such as OneDrive. Here too, the recommended ones are checked.
 - **Your settings**, which everyone who signs in starts with.
 
 Then your browser puts the download together, with the latest installers, and
@@ -44,11 +46,11 @@ Once you change any of OpenWin's recommendations, the website's address has
 your choices in it, as a short code, and the download page has it to copy: a
 link that opens OpenWin with them already made,
 to share or keep as a preset, such as
-[openwin.dev/?p=EiP8YHk-W3IGUA](https://openwin.dev/?p=EiP8YHk-W3IGUA), which
+[openwin.dev/?p=IiP8Xnk-tuQMoBA](https://openwin.dev/?p=IiP8Xnk-tuQMoBA), which
 has Google Chrome, the Glow theme and OneDrive kept.
 The code has every choice, so a preset stays as it was made, even when OpenWin's
-own recommendations change. Apps and settings added to the website later start
-as it recommends them.
+own recommendations change. Apps, system packages and settings added to the
+website later start as it recommends them.
 
 ## What you get
 
@@ -90,11 +92,11 @@ as it recommends them.
 - Microsoft Edge is uninstalled, unless you choose it.
 - The apps you choose are removed for everyone. OpenWin recommends removing
   these: Clipchamp, Clock, Camera, Copilot, Dev Home, Family, Feedback Hub, Get
-  Help, Microsoft 365 Copilot, Microsoft Bing, News, OneDrive, Outlook (new),
-  Phone Link, Power Automate, Quick Assist, Solitaire Collection, Sound
-  Recorder, Sticky Notes, Teams, To Do, Weather and Widgets.
-- OneDrive, if you remove it, goes with its system packages, which are replaced
-  with empty ones, which keeps Windows Update working.
+  Help, Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone Link,
+  Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
+  Notes, Teams, To Do, Weather and Widgets.
+- The system packages you choose are replaced with empty ones, which keeps
+  Windows Update working. OpenWin recommends removing OneDrive's.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
   Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
   pins only File Explorer and your browser.
@@ -212,13 +214,13 @@ Google publishes Chrome's installer at the same link for every version, so for
 the few minutes after a new Chrome comes out, until its new pin is in, the
 website asks you to try again later.
 
-The packages that replace OneDrive's aren't in this repository either. For each
-Windows package that `RemovePkgs.cmd` can remove, the site's build makes an
-empty package with the same name and a higher version, with
-[`build/packages.mjs`](build/packages.mjs), which `RemovePkgs.cmd` installs in
-place of the original. They're signed with a certificate made for each build,
-which Windows accepts once `RemovePkgs.cmd` adds an empty test root key to the
-registry.
+The empty packages that replace Windows' system packages, such as OneDrive's,
+aren't in this repository either. For each one that `RemovePkgs.cmd` can
+replace, the site's build makes an empty package with the same name and a
+higher version, with [`build/packages.mjs`](build/packages.mjs), which
+`RemovePkgs.cmd` installs in place of the original. They're signed with a
+certificate made for each build, which Windows accepts once `RemovePkgs.cmd`
+adds an empty test root key to the registry.
 
 Changes are tested on the [dev](https://github.com/cris2k47/OpenWin/tree/dev)
 branch first.

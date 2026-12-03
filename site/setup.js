@@ -59,10 +59,9 @@ export const BROWSERS = [
 // anyone remove some, such as Windows Security and App Installer, so they
 // aren't here.
 //
-// Two aren't apps of that kind: Microsoft Edge, which goes with the browser
-// you choose, as RemoveEdge.cmd uninstalls it, and OneDrive, which comes with
-// Windows' own packages. RemovePkgs.cmd replaces those with empty ones, which
-// build/packages.mjs makes.
+// One isn't removed like the others: Microsoft Edge, which goes with the
+// browser you choose, as RemoveEdge.cmd uninstalls it. OneDrive isn't an app
+// of this kind, but comes with Windows' own packages, in SYSTEM_PACKAGES.
 //
 // Windows Update reinstalls Dev Home and Cross Device Experience Host once
 // Windows is set up, from an entry of their own (update), even after they're
@@ -88,12 +87,6 @@ export const APPS = [
     { id: 'Microsoft.MicrosoftEdge.Stable', name: 'Microsoft Edge', browser: 'Edge' },
     { id: 'MicrosoftCorporationII.MicrosoftFamily', name: 'Microsoft Family', recommended: true },
     { id: 'Microsoft.BingNews', name: 'Microsoft News', recommended: true },
-    {
-        id: 'OneDrive',
-        name: 'Microsoft OneDrive',
-        recommended: true,
-        packages: ['Microsoft-Windows-OneDrive-Setup-Package', 'Microsoft-Windows-OneDrive-Setup-WOW64-Package'],
-    },
     { id: 'Microsoft.Windows.Photos', name: 'Microsoft Photos' },
     { id: 'Microsoft.MicrosoftStickyNotes', name: 'Microsoft Sticky Notes', recommended: true },
     { id: 'Microsoft.WindowsStore', name: 'Microsoft Store' },
@@ -127,9 +120,24 @@ export const APPS = [
     { id: 'Microsoft.Xbox.TCUI', name: 'Xbox TCUI' },
 ];
 
+// The parts of Windows that come with its own system packages rather than as
+// apps, by the names Windows shows for them and the names of their packages.
+// RemovePkgs.cmd replaces the packages of the ones you choose with empty
+// ones, which build/packages.mjs makes, rather than removing them, so that
+// Windows Update keeps working. The recommended ones start checked. Preset
+// links refer to them by their place in this list, so new ones go at its end.
+export const SYSTEM_PACKAGES = [
+    {
+        id: 'OneDrive',
+        name: 'Microsoft OneDrive',
+        recommended: true,
+        packages: ['Microsoft-Windows-OneDrive-Setup-Package', 'Microsoft-Windows-OneDrive-Setup-WOW64-Package'],
+    },
+];
+
 // The names of the Windows packages RemovePkgs.cmd can replace, which
 // build/build.mjs makes empty packages for.
-export const PACKAGES = APPS.flatMap((app) => app.packages ?? []);
+export const PACKAGES = SYSTEM_PACKAGES.flatMap((item) => item.packages);
 
 // The settings everyone starts with, by the names Windows gives them. Each
 // says which way its toggle starts (on), which way Windows has it (windows),
@@ -227,29 +235,37 @@ export function defaultChoices() {
         theme: DEFAULT_THEME,
         browser: BROWSERS[0].name,
         apps: APPS.filter((app) => app.recommended).map((app) => app.id),
+        packages: SYSTEM_PACKAGES.filter((item) => item.recommended).map((item) => item.id),
         preferences: Object.fromEntries(PREFERENCES.map((setting) => [setting.id, setting.on])),
     };
 }
 
 // Preset links: a link to the website that opens it with choices already
 // made, to share them or keep them, such as https://openwin.dev/?p= and a
-// code of 14 letters and digits, however many choices differ from the ones
+// code of 15 letters and digits, however many choices differ from the ones
 // the website starts with.
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // browser by their place in THEMES and BROWSERS, then each setting by its
-// place in PREFERENCES, and each app by its place in APPS, leaving out
-// Edge's own app, which goes with the browser. It says how many settings and
-// apps it has, so that a link made before the website added more gives those
-// the website's own choices. So that links keep meaning what they did, those
+// place in PREFERENCES, each app by its place in APPS, leaving out Edge's own
+// app, which goes with the browser, and each system package by its place in
+// SYSTEM_PACKAGES. It says how many settings, apps and system packages it
+// has, so that a link made before the website added more gives those the
+// website's own choices. So that links keep meaning what they did, those
 // lists only ever grow at their end.
 //
 // In bits: the format's version (4), the theme (4), the browser (3), how
 // many settings (6) and each setting (1 if on), how many apps (7) and each
-// app (1 if removed), in bytes, written in base64url.
+// app (1 if removed), and how many system packages (6) and each one (1 if
+// removed), in bytes, written in base64url.
+//
+// Links of version 1, from before system packages had a page of their own,
+// have no system packages, and OneDrive among the apps, the 17th of them,
+// which the website still reads.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
-const VERSION = 1;
-if (THEMES.length > 16 || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127) {
+const VERSION = 2;
+const V1_APPS = [...CHOOSABLE.slice(0, 16).map((app) => app.id), 'OneDrive', ...CHOOSABLE.slice(16).map((app) => app.id)];
+if (THEMES.length > 16 || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
 
@@ -259,7 +275,8 @@ export function presetQuery(choices) {
     const start = defaultChoices();
     const same = choices.theme === start.theme && choices.browser === start.browser &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
-        CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id));
+        CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
+        SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
     if (same) return '';
     const bits = [];
     const put = (value, width) => {
@@ -272,6 +289,8 @@ export function presetQuery(choices) {
     for (const setting of PREFERENCES) put(choices.preferences[setting.id] ? 1 : 0, 1);
     put(CHOOSABLE.length, 7);
     for (const app of CHOOSABLE) put(choices.apps.includes(app.id) ? 1 : 0, 1);
+    put(SYSTEM_PACKAGES.length, 6);
+    for (const item of SYSTEM_PACKAGES) put(choices.packages.includes(item.id) ? 1 : 0, 1);
     const bytes = new Uint8Array(Math.ceil(bits.length / 8));
     bits.forEach((bit, i) => {
         if (bit) bytes[i >> 3] |= 0x80 >> (i & 7);
@@ -297,7 +316,8 @@ export function presetChoices(search) {
             }
             return value;
         };
-        if (get(4) !== VERSION) throw new Error('The code is of another version.');
+        const version = get(4);
+        if (version !== VERSION && version !== 1) throw new Error('The code is of another version.');
         const theme = THEMES[get(4)];
         const browser = BROWSERS[get(3)];
         const preferences = { ...choices.preferences };
@@ -306,16 +326,22 @@ export function presetChoices(search) {
             const on = get(1) === 1;
             if (PREFERENCES[i]) preferences[PREFERENCES[i].id] = on;
         }
-        const removed = new Set(choices.apps);
-        const apps = get(7);
-        for (let i = 0; i < apps; i++) {
-            const remove = get(1) === 1;
-            if (CHOOSABLE[i]) remove ? removed.add(CHOOSABLE[i].id) : removed.delete(CHOOSABLE[i].id);
-        }
+        // The apps and system packages to remove, by their IDs, which differ.
+        const removed = new Set([...choices.apps, ...choices.packages]);
+        const read = (ids, width) => {
+            const count = get(width);
+            for (let i = 0; i < count; i++) {
+                const remove = get(1) === 1;
+                if (ids[i]) remove ? removed.add(ids[i]) : removed.delete(ids[i]);
+            }
+        };
+        read(version === 1 ? V1_APPS : CHOOSABLE.map((app) => app.id), 7);
+        if (version > 1) read(SYSTEM_PACKAGES.map((item) => item.id), 6);
         if (theme) choices.theme = theme.file;
         if (browser) choices.browser = browser.name;
         choices.preferences = preferences;
         choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
+        choices.packages = SYSTEM_PACKAGES.filter((item) => removed.has(item.id)).map((item) => item.id);
         return { choices, preset: true };
     } catch {
         return { choices: defaultChoices(), preset: false };
@@ -332,8 +358,8 @@ export function createSetup(choices, oem) {
     if (!theme || !browser) throw new Error('Unknown theme or browser.');
     const chosen = new Set(choices.apps);
     const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
-    const removals = apps.filter((app) => !app.packages).map((app) => app.id);
-    const packages = apps.flatMap((app) => app.packages ?? []);
+    const removals = apps.map((app) => app.id);
+    const packages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id)).flatMap((item) => item.packages);
     const preferences = PREFERENCES.filter((setting) => (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
 
     const files = new Map();

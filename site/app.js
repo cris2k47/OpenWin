@@ -1,11 +1,11 @@
-// OpenWin's pages: the theme, browser, apps and settings, and the download,
-// which this puts together in your browser from oem.json, which
-// build/build.mjs makes, the installers and the files setup.js writes.
-import { APPS, BROWSERS, PREFERENCES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
+// OpenWin's pages: the theme, browser, apps, system packages and settings,
+// and the download, which this puts together in your browser from oem.json,
+// which build/build.mjs makes, the installers and the files setup.js writes.
+import { APPS, BROWSERS, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
 
-const PAGES = ['welcome', 'theme', 'browser', 'apps', 'settings', 'download'];
+const PAGES = ['welcome', 'theme', 'browser', 'apps', 'packages', 'settings', 'download'];
 // The choices the website starts with, or a preset link's.
 const { choices, preset } = presetChoices(location.search);
 // Whether this browser's downloads count (see worker.js): not from when
@@ -200,8 +200,7 @@ function updateBrowser() {
 }
 
 // What to know about an app that isn't like the others: Edge's own app, which
-// goes with the browser chosen, and OneDrive, which comes with Windows'
-// packages.
+// goes with the browser chosen.
 function note(app) {
     if (app.browser) {
         const chosen = BROWSERS.find((browser) => browser.name === choices.browser);
@@ -209,16 +208,16 @@ function note(app) {
             ? 'It stays with Edge, your browser.'
             : `It's removed with Edge, which is uninstalled because you chose ${chosen.title}. Choose Microsoft Edge as your browser to keep it.`);
     }
-    if (app.packages) return 'It comes with Windows\' own packages, which are replaced with empty ones, so that Windows Update keeps working.';
     return '';
 }
 
-// The tooltip an app shows when pointed at, like Windows' own: its whole
-// name, in case it doesn't fit, its package's name, and its note if it has
-// one. It shows a moment after the pointer stops on an app, at once when the
-// keyboard moves to one, and on a tap on a grayed-out one, as touch screens
-// have nothing to point with.
-function tooltips(list) {
+// The tooltip an app or system package shows when pointed at, like Windows'
+// own: its whole name, in case it doesn't fit, the names of its packages, and
+// its note if it has one. It shows a moment after the pointer stops on one,
+// at once when the keyboard moves to one, and on a tap on a grayed-out one,
+// as touch screens have nothing to point with. Each list comes with what it
+// lists.
+function tooltips(lists) {
     const tooltip = document.createElement('div');
     tooltip.className = 'tooltip';
     tooltip.id = 'tooltip';
@@ -231,7 +230,7 @@ function tooltips(list) {
     const show = (row) => {
         clearTimeout(timer);
         const input = row.querySelector('input');
-        const app = APPS.find((item) => item.id === input.value);
+        const app = lists.find(([list]) => list.contains(row))[1].find((item) => item.id === input.value);
         const text = note(app);
         tooltip.innerHTML = `<span>${html(app.name)}</span><span class="tooltip-id">${html(app.packages ? app.packages.join(', ') : app.id)}</span>${text ? `<span class="tooltip-note">${html(text)}</span>` : ''}`;
         tooltip.hidden = false;
@@ -252,29 +251,31 @@ function tooltips(list) {
         shownFor = null;
     };
 
-    list.addEventListener('pointerover', (event) => {
-        const row = event.target.closest('.check');
-        if (!row || row === shownFor || event.pointerType !== 'mouse') return;
-        hide();
-        timer = setTimeout(() => show(row), 500);
-    });
-    // Only a mouse leaving an app hides it: a finger leaves at the end of
-    // every tap, before the tap's click, which shows or hides it.
-    list.addEventListener('pointerout', (event) => {
-        const row = event.target.closest('.check');
-        if (event.pointerType === 'mouse' && row && !row.contains(event.relatedTarget)) hide();
-    });
-    list.addEventListener('focusin', (event) => {
-        if (event.target.matches(':focus-visible')) show(event.target.closest('.check'));
-    });
-    list.addEventListener('focusout', hide);
-    list.addEventListener('click', (event) => {
-        const row = event.target.closest('.check');
-        if (!row?.querySelector('input:disabled')) return;
-        event.preventDefault();
-        if (row === shownFor) hide();
-        else show(row);
-    });
+    for (const [list] of lists) {
+        list.addEventListener('pointerover', (event) => {
+            const row = event.target.closest('.check');
+            if (!row || row === shownFor || event.pointerType !== 'mouse') return;
+            hide();
+            timer = setTimeout(() => show(row), 500);
+        });
+        // Only a mouse leaving one hides it: a finger leaves at the end of
+        // every tap, before the tap's click, which shows or hides it.
+        list.addEventListener('pointerout', (event) => {
+            const row = event.target.closest('.check');
+            if (event.pointerType === 'mouse' && row && !row.contains(event.relatedTarget)) hide();
+        });
+        list.addEventListener('focusin', (event) => {
+            if (event.target.matches(':focus-visible')) show(event.target.closest('.check'));
+        });
+        list.addEventListener('focusout', hide);
+        list.addEventListener('click', (event) => {
+            const row = event.target.closest('.check');
+            if (!row?.querySelector('input:disabled')) return;
+            event.preventDefault();
+            if (row === shownFor) hide();
+            else show(row);
+        });
+    }
     document.addEventListener('pointerdown', (event) => {
         if (shownFor && !shownFor.contains(event.target)) hide();
     });
@@ -297,7 +298,6 @@ function renderApps() {
             <input type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}><span class="name">${html(app.name)}</span>${app.browser ? '<span class="sr-only browser-note"></span>' : ''}</label>`;
         list.append(item);
     }
-    tooltips(list);
     list.addEventListener('change', () => {
         choices.apps = [...list.querySelectorAll('input:checked:not(:disabled)')].map((input) => input.value);
         updateAppCount();
@@ -328,6 +328,36 @@ function appCount() {
 function updateAppCount() {
     const count = appCount();
     $('app-count').textContent = count === 1 ? '1 app to remove' : `${count} apps to remove`;
+    updateLink();
+}
+
+// The system packages, on a page of their own, as they aren't apps: checked
+// like the apps, in the same kind of list.
+function renderPackages() {
+    const list = $('package-list');
+    const items = [...SYSTEM_PACKAGES].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+    for (const item of items) {
+        const row = document.createElement('li');
+        row.innerHTML = `<label class="check"><input type="checkbox" value="${item.id}"><span class="name">${html(item.name)}</span></label>`;
+        list.append(row);
+    }
+    list.addEventListener('change', () => {
+        choices.packages = [...list.querySelectorAll('input:checked')].map((input) => input.value);
+        updatePackageCount();
+    });
+    $('packages-recommended').addEventListener('click', () => setPackages(SYSTEM_PACKAGES.filter((item) => item.recommended).map((item) => item.id)));
+    $('packages-clear').addEventListener('click', () => setPackages([]));
+}
+
+function setPackages(ids) {
+    choices.packages = ids;
+    for (const input of $('package-list').querySelectorAll('input')) input.checked = ids.includes(input.value);
+    updatePackageCount();
+}
+
+function updatePackageCount() {
+    const count = choices.packages.length;
+    $('package-count').textContent = count === 1 ? '1 system package to remove' : `${count} system packages to remove`;
     updateLink();
 }
 
@@ -364,10 +394,12 @@ async function renderSummary() {
     const version = (name) => (pins[name] ? ` ${pins[name].version}` : '');
     const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
     const count = appCount();
+    const packages = choices.packages.length;
     const rows = [
         ['Theme', theme.name, 'theme'],
         ['Browser', browser.name === 'Edge' ? `${browser.title}, which comes with Windows` : browser.title + version(browser.name), 'browser'],
-        ['Apps to remove', count === 1 ? '1 app' : `${count} apps`, 'apps'],
+        ['Apps', `${count} to remove`, 'apps'],
+        ['System packages', `${packages} to remove`, 'packages'],
         ['Settings', `${on} of ${PREFERENCES.length} preferences on`, 'settings'],
         ['Also installs', `7-Zip${version('7-Zip')}`, null],
     ];
@@ -587,8 +619,11 @@ function save(blob, name) {
 renderThemes();
 renderBrowsers();
 renderApps();
+renderPackages();
 renderPreferences();
+tooltips([[$('app-list'), APPS], [$('package-list'), SYSTEM_PACKAGES]]);
 setApps(choices.apps);
+setPackages(choices.packages);
 updateBrowser();
 updateTheme();
 
