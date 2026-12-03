@@ -19,22 +19,23 @@ export default {
         const [name, pin] = Object.entries(oem?.pins ?? {}).find(([name, pin]) => !pin.file && name.toLowerCase() === browser) ?? [];
         if (!pin) return new Response('Not found', { status: 404 });
 
-        // Uncompressed, as Google gzips Chrome's installer for anyone who
-        // accepts it, which Cloudflare's fetch does unless told otherwise, and
-        // a gzipped download's Content-Length is its compressed size. If it's
-        // gzipped anyway, Cloudflare unzips it as it streams, and Google gives
-        // its real size in X-Identity-Content-Length.
+        // Uncompressed, as far as Cloudflare lets it be: Google gzips Chrome's
+        // installer for anyone who accepts it, and a gzipped download's
+        // Content-Length is its compressed size, or there's none at all once
+        // Cloudflare unzips it on the way. Google gives the installer's own
+        // size in X-Identity-Content-Length either way.
         const response = await fetch(pin.url, { headers: { 'Accept-Encoding': 'identity' } });
-        const size = Number(response.headers.has('Content-Encoding')
-            ? response.headers.get('X-Identity-Content-Length')
-            : response.headers.get('Content-Length'));
+        const header = (key) => response.headers.get(key);
+        const size = Number(header('X-Identity-Content-Length') ?? header('Content-Length') ?? pin.size);
         if (!response.ok || size !== pin.size) {
-            console.log(JSON.stringify({ url: pin.url, status: response.status, size, headers: Object.fromEntries(response.headers) }));
             await response.body?.cancel();
             const error = response.ok
                 ? `${name}'s download link no longer has ${name} ${pin.version}, probably because ${name} was just updated. OpenWin checks for new versions every 5 minutes, so try again in a few minutes.`
                 : `${name}'s download link answered ${response.status}. Try again in a few minutes.`;
-            return Response.json({ error }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+            // What the link answered, to tell why.
+            const answer = { status: response.status, size };
+            for (const key of ['Content-Length', 'Content-Encoding', 'X-Identity-Content-Length', 'ETag']) answer[key] = header(key);
+            return Response.json({ error, answer }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
         }
         return new Response(response.body, {
             headers: {
