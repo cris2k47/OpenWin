@@ -209,6 +209,10 @@ repository*, with these settings:
 - Build command: `node build/build.mjs`
 - Deploy command: `npx wrangler deploy`
 
+It answers only on the domains you add in the Worker's *Domains* tab. For a
+copy to answer on its `workers.dev` address too, set `workers_dev` to `true`
+in `wrangler.jsonc`.
+
 To try it on your computer, with [Node.js](https://nodejs.org/) 18 or later:
 
 ```bash

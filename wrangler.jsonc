@@ -1,10 +1,15 @@
 // The website, as Cloudflare runs it: a Worker with static assets. Cloudflare
 // serves the pages and files build/build.mjs puts in dist/, and runs worker.js
-// for the browsers' installers.
+// for the browsers' installers. It answers only on the domains added to it in
+// Cloudflare's dashboard, openwin.dev and www.openwin.dev, and not on a
+// workers.dev address or preview addresses: to try a copy there, set these to
+// true.
 {
   "name": "openwin",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
