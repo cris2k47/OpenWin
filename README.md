@@ -37,7 +37,7 @@ The website's address always has your choices in it, as a short code, and the
 download page has it to copy: a link that opens OpenWin with them already made,
 to share or keep as a preset, such as
 [openwin.dev/?p=EiP8YHk-W3IGUA](https://openwin.dev/?p=EiP8YHk-W3IGUA), which
-has Google Chrome, the Glow theme, OneDrive kept and driver installs left on.
+has Google Chrome, the Glow theme and OneDrive kept.
 The code has every choice, so a preset stays as it was made, even when OpenWin's
 own recommendations change. Apps and settings added to the website later start
 as it recommends them.
@@ -98,7 +98,8 @@ as it recommends them.
 - The full right-click menu, as in Windows 10.
 - Mouse acceleration is off.
 - No web results in Search.
-- Windows Update doesn't install drivers, except on Home editions.
+- Windows Update installs drivers, as usual. You can turn that off, except on
+  Home editions.
 
 **Easier setup**
 - Works on PCs without TPM 2.0, Secure Boot or 4 GB of RAM.

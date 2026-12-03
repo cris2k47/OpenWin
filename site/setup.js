@@ -199,7 +199,7 @@ export const PREFERENCES = [
         id: 'DriverInstalls',
         title: 'Disable automatic driver installs',
         description: 'Windows Update installs no drivers for your devices, except on Home editions.',
-        on: true,
+        on: false,
         windows: false,
         about: 'Windows doesn\'t download drivers for your devices, so you install the ones you want yourself, from their makers or Device Manager. The policy Do not include drivers with Windows Updates has Windows Update offer no drivers (ExcludeWUDriversInQualityUpdate), except on Home editions, which ignore it. Device installation settings set to No has Windows not look for drivers on Windows Update when you connect a device (SearchOrderConfig), nor download its maker\'s apps and icons (PreventDeviceMetadataFromNetwork).',
         registry: {
