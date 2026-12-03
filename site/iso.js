@@ -35,13 +35,22 @@ function compare(a, b) {
 }
 
 // A file's or folder's name in a folder, unique there: with Joliet, the name
-// itself, up to its 64 characters, and with ISO 9660, up to 30 upper-case
-// letters, digits and underscores, with a dot before a file's extension.
-// Files end in ;1, their version.
+// itself, and with ISO 9660, up to 30 upper-case letters, digits and
+// underscores, with a dot before a file's extension. Files end in ;1, their
+// version.
+//
+// A Joliet name can be up to 103 characters, a file's ;1 included. Joliet's
+// specification says 64, but Windows reads names as long as their directory
+// record holds, 110 characters, and other programs up to 103, such as older
+// versions of libarchive. Some files need them, such as the empty packages
+// named after Windows' longest ones. A longer name is an error rather than
+// cut short, which would leave the file where nothing looks for it.
+const JOLIET_LENGTH = 103;
 function identifier(name, file, joliet, taken) {
     let text;
     if (joliet) {
-        text = name.slice(0, file ? 62 : 64);
+        if (name.length + (file ? 2 : 0) > JOLIET_LENGTH) throw new Error(`The name ${name} is too long for an ISO image.`);
+        text = name;
     } else {
         const clean = (part) => part.toUpperCase().replace(/[^A-Z0-9_]/g, '_');
         const dot = file ? name.lastIndexOf('.') : -1;
