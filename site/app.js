@@ -391,13 +391,20 @@ function show(id) {
     current = id;
     for (const page of document.querySelectorAll('.page')) page.classList.toggle('shown', page.id === id);
     $('back').hidden = id === PAGES[0];
+    // A page opened from the download page's Change goes back to it with
+    // Done, rather than on to the next page.
+    const next = $(id).querySelector('.next');
+    if (next) {
+        next.dataset.label ??= next.textContent;
+        next.textContent = history.state?.returnTo ? 'Done' : next.dataset.label;
+    }
     if (id === 'download') renderSummary();
     document.title = id === PAGES[0] ? 'OpenWin' : `${document.getElementById(id).querySelector('h1').textContent} - OpenWin`;
     window.scrollTo(0, 0);
 }
 
-function go(id) {
-    history.pushState({ openwin: true }, '', `#${id}`);
+function go(id, returnTo = null) {
+    history.pushState({ openwin: true, returnTo }, '', `#${id}`);
     show(id);
     const title = $(id).querySelector('h1');
     title.tabIndex = -1;
@@ -547,7 +554,9 @@ updateTheme();
 document.addEventListener('click', (event) => {
     const target = event.target.closest('.next, [data-page]');
     if (!target) return;
-    if (target.dataset.page) go(target.dataset.page);
+    if (target.dataset.page) go(target.dataset.page, current === 'download' ? 'download' : null);
+    // Done goes back to the download page it was opened from.
+    else if (history.state?.returnTo) history.back();
     else go(PAGES[PAGES.indexOf(current) + 1]);
 });
 $('back').addEventListener('click', () => {
