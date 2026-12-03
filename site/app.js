@@ -376,15 +376,17 @@ async function renderSummary() {
 
 // The address always has the link to your choices, a preset link: reloading
 // the page keeps them, and the download page offers it to copy, to share them
-// or keep them. While this browser's downloads don't count, the address also
-// has count=no, which shows it and lets you bookmark it, but the link to share
-// doesn't, so as not to keep others' downloads out of the count too.
+// or keep them, once they aren't the website's own, when it would only be the
+// website's address. While this browser's downloads don't count, the address
+// also has count=no, which shows it and lets you bookmark it, but the link to
+// share doesn't, so as not to keep others' downloads out of the count too.
 function updateLink() {
     const query = presetQuery(choices);
     const link = `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
     const address = counted ? link : `${link}${query ? '&' : '?'}count=no`;
     history.replaceState(history.state, '', address + location.hash);
     $('share-link').value = link;
+    $('share-box').hidden = !query;
 }
 
 async function copyLink() {

@@ -40,8 +40,9 @@ bookmark it.
 
 ### Presets
 
-The website's address always has your choices in it, as a short code, and the
-download page has it to copy: a link that opens OpenWin with them already made,
+Once you change any of OpenWin's recommendations, the website's address has
+your choices in it, as a short code, and the download page has it to copy: a
+link that opens OpenWin with them already made,
 to share or keep as a preset, such as
 [openwin.dev/?p=EiP8YHk-W3IGUA](https://openwin.dev/?p=EiP8YHk-W3IGUA), which
 has Google Chrome, the Glow theme and OneDrive kept.
