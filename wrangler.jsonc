@@ -1,9 +1,9 @@
 // The website, as Cloudflare runs it: a Worker with static assets. Cloudflare
 // serves the pages and files build/build.mjs puts in dist/, and runs worker.js
-// for the browsers' installers. It answers only on the domains added to it in
-// Cloudflare's dashboard, openwin.dev and www.openwin.dev, and not on a
-// workers.dev address or preview addresses: to try a copy there, set these to
-// true.
+// for the browsers' installers and to count downloads. It answers only on the
+// domains added to it in Cloudflare's dashboard, openwin.dev and
+// www.openwin.dev, and not on a workers.dev address or preview addresses: to
+// try a copy there, set these to true.
 {
   "name": "openwin",
   "main": "worker.js",
@@ -13,5 +13,12 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
-  }
+  },
+  // Where worker.js counts downloads: a D1 database, which Cloudflare creates
+  // with this name on the first deploy and keeps for the next ones, without
+  // its ID here. The total is on the website's first page, and the counts by
+  // day in the dashboard, under D1.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "openwin-downloads" }
+  ]
 }

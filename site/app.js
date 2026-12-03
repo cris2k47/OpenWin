@@ -8,6 +8,20 @@ import { crc32, zip } from './zip.js';
 const PAGES = ['welcome', 'theme', 'browser', 'apps', 'settings', 'download'];
 // The choices the website starts with, or a preset link's.
 const { choices, preset } = presetChoices(location.search);
+// Whether this browser's downloads count (see worker.js): not from when
+// openwin.dev/?count=no is opened in it, as when testing, until
+// openwin.dev/?count=yes is. While they don't, the address has count=no
+// (see updateLink).
+const counted = (() => {
+    const asked = new URLSearchParams(location.search).get('count');
+    try {
+        if (asked === 'no') localStorage.setItem('openwin-count', 'no');
+        if (asked === 'yes') localStorage.removeItem('openwin-count');
+        return localStorage.getItem('openwin-count') !== 'no';
+    } catch {
+        return asked !== 'no';
+    }
+})();
 const oem = fetch('oem.json').then((response) => {
     if (!response.ok) throw new Error(`oem.json: ${response.status}`);
     return response.json();
@@ -362,11 +376,14 @@ async function renderSummary() {
 
 // The address always has the link to your choices, a preset link: reloading
 // the page keeps them, and the download page offers it to copy, to share them
-// or keep them.
+// or keep them. While this browser's downloads don't count, the address also
+// has count=no, which shows it and lets you bookmark it, but the link to share
+// doesn't, so as not to keep others' downloads out of the count too.
 function updateLink() {
     const query = presetQuery(choices);
     const link = `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
-    history.replaceState(history.state, '', link + location.hash);
+    const address = counted ? link : `${link}${query ? '&' : '?'}count=no`;
+    history.replaceState(history.state, '', address + location.hash);
     $('share-link').value = link;
 }
 
@@ -503,6 +520,17 @@ async function gather() {
     return files.sort((a, b) => (a.path === 'autounattend.xml' ? -1 : b.path === 'autounattend.xml' ? 1 : a.path < b.path ? -1 : 1));
 }
 
+// How many downloads there have been, which the first page shows from the
+// first one: as many as the website counted when the page opened, and those
+// made since on the page.
+let downloads = null;
+
+function showDownloads(count) {
+    downloads = count;
+    $('download-count').textContent = count === 1 ? 'Downloaded once' : `Downloaded ${count.toLocaleString('en')} times`;
+    $('download-count').hidden = !(count > 0);
+}
+
 async function download() {
     const button = $('download-button');
     const { name, make } = TARGETS[target];
@@ -520,6 +548,17 @@ async function download() {
         save(blob, name);
         progress(null);
         status(`${name} is ready (${megabytes(blob.size)}). Follow the steps above.`);
+        // For the website to count downloads, by file and browser, and
+        // nothing else (see worker.js), unless this browser's don't count.
+        // The first page shows the total.
+        if (counted) {
+            try {
+                navigator.sendBeacon(`count?${new URLSearchParams({ file: name, browser: choices.browser })}`);
+                if (downloads !== null) showDownloads(downloads + 1);
+            } catch {
+                // Not counted.
+            }
+        }
     } catch (error) {
         progress(null);
         status(error.message.startsWith('oem.json') || error instanceof TypeError
@@ -569,6 +608,12 @@ $('back').addEventListener('click', () => {
 });
 $('download-button').addEventListener('click', download);
 $('share-copy').addEventListener('click', copyLink);
+// The first page's download count, as the website has it.
+fetch('count').then((response) => (response.ok ? response.json() : null)).then((count) => {
+    if (Number.isInteger(count?.downloads)) showDownloads(count.downloads);
+}).catch(() => {
+    // Not shown.
+});
 $('share-link').addEventListener('focus', (event) => event.target.select());
 $('preset-note').hidden = !preset;
 $('targets').addEventListener('change', (event) => {

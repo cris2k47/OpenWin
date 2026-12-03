@@ -29,7 +29,14 @@ Setup, and takes on the theme you choose as you go:
 Then your browser puts the download together, with the latest installers, and
 you save it as `OpenWin.zip` for a USB drive or as `autounattend.iso` for a
 virtual machine. Your browser writes the files itself and asks the website only
-for the installers: the website has no accounts and keeps nothing.
+for the installers. The website has no accounts and keeps nothing about you,
+only a count of the downloads each day, by file and browser. Its first page
+shows how many there have been in all. To keep your downloads out of the
+count, open [openwin.dev/?count=no](https://openwin.dev/?count=no) in your
+browser, and [openwin.dev/?count=yes](https://openwin.dev/?count=yes) to have
+them counted again. Your browser remembers which, and while your downloads
+aren't counted, the website's address has `?count=no`, so you can see it and
+bookmark it.
 
 ### Presets
 
@@ -178,6 +185,11 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   size and SHA-256 this repository pins for it before adding it.
 - [`site/zip.js`](site/zip.js) and [`site/iso.js`](site/iso.js) write the zip
   and the ISO image.
+- Once your download is ready, your browser tells [`worker.js`](worker.js)
+  which file it made and with which browser, and that day's count for them
+  goes up by one, as does the total that the first page shows, in a
+  [D1](https://developers.cloudflare.com/d1/) database. That's all the website
+  keeps.
 
 Windows Setup then works as it always has with an answer file: as Windows starts
 for the first time, it runs the scripts and installers without a window, and
@@ -225,6 +237,15 @@ It answers only on the domains you add in the Worker's *Domains* tab. For a
 copy to answer on its `workers.dev` address too, set `workers_dev` to `true`
 in `wrangler.jsonc`.
 
+Cloudflare creates the D1 database for the download counts,
+`openwin-downloads`, on the first deploy. The first page shows the total. To
+see the counts by day, file and browser, open the database in the dashboard
+under *Storage & databases → D1 SQL database*, and run this in its *Console*:
+
+```sql
+SELECT day, file, browser, count FROM downloads ORDER BY day DESC
+```
+
 To try it on your computer, with [Node.js](https://nodejs.org/) 18 or later:
 
 ```bash
@@ -235,11 +256,14 @@ node build/build.mjs
 npx wrangler dev
 ```
 
+Downloads you make there count in a local copy of the database, not the
+website's.
+
 ## Repository layout
 
 ```
 site/                     The website's pages, and what writes your download
-worker.js                 Streams Brave's and Chrome's installers from their official links
+worker.js                 Streams Brave's and Chrome's installers, and counts downloads
 wrangler.jsonc            How Cloudflare runs the website
 build/                    The site's build, and the empty packages it makes
 $OEM$/                    Files for every download
