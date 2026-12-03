@@ -792,8 +792,7 @@ a:hover {
     color: var(--text-secondary);
 }
 
-/* The settings, with toggles like those of Windows Settings, in two groups
-   side by side. */
+/* Two groups side by side, such as the download page's. */
 .groups {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -808,7 +807,19 @@ h2 {
     color: var(--text-strong);
 }
 
+/* The settings, with toggles like those of Windows Settings, in two columns
+   where there's room, the first filled first, with their rows lined up across
+   them. app.js sets how many rows there are. */
+.preferences {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(var(--rows, 4), auto);
+    grid-auto-flow: column;
+    column-gap: 48px;
+}
+
 .setting {
+    padding: 6px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -892,30 +903,6 @@ h2 {
 
 .setting:hover .toggle input:checked::before {
     left: 21px;
-}
-
-.note {
-    margin: 0 0 12px;
-    color: var(--text-secondary);
-}
-
-.privacy {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.privacy li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 32px;
-    color: var(--text-primary);
-}
-
-.privacy li span:last-child {
-    color: var(--text-secondary);
 }
 
 /* Where to install Windows, like the browsers' list. */
@@ -1110,6 +1097,12 @@ h2 {
     .groups {
         grid-template-columns: 1fr;
         gap: 24px;
+    }
+
+    .preferences {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-auto-flow: row;
     }
 
     .apps-header {

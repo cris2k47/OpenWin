@@ -316,6 +316,7 @@ function updateAppCount() {
 
 function renderPreferences() {
     const list = $('preferences');
+    list.style.setProperty('--rows', Math.ceil(PREFERENCES.length / 2));
     for (const setting of PREFERENCES) {
         const label = document.createElement('label');
         label.className = 'setting';
