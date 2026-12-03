@@ -118,7 +118,7 @@ export const APPS = [
     { id: 'Microsoft.WindowsSoundRecorder', name: 'Windows Sound Recorder', recommended: true },
     { id: 'Microsoft.WindowsTerminal', name: 'Windows Terminal' },
     { id: 'MicrosoftWindows.Client.WebExperience', name: 'Windows Web Experience Pack', recommended: true },
-    { id: 'Microsoft.GamingApp', name: 'Xbox', recommended: true },
+    { id: 'Microsoft.GamingApp', name: 'Xbox' },
     { id: 'Microsoft.XboxIdentityProvider', name: 'Xbox Identity Provider' },
     { id: 'Microsoft.Xbox.TCUI', name: 'Xbox TCUI' },
 ];

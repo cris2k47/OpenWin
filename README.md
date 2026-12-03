@@ -70,10 +70,10 @@ for the installers: the website has no accounts and keeps nothing.
 **No bloat**
 - Microsoft Edge is uninstalled, unless you choose it.
 - The apps you choose are removed for everyone. OpenWin recommends removing
-  these: Clipchamp, Clock, Camera, Copilot, Dev Home, Family, Feedback Hub,
-  Get Help, Microsoft 365 Copilot, Microsoft Bing, News, OneDrive, Outlook
-  (new), Phone Link, Power Automate, Quick Assist, Solitaire Collection, Sound
-  Recorder, Sticky Notes, Teams, To Do, Weather, Widgets and Xbox.
+  these: Clipchamp, Clock, Camera, Copilot, Dev Home, Family, Feedback Hub, Get
+  Help, Microsoft 365 Copilot, Microsoft Bing, News, OneDrive, Outlook (new),
+  Phone Link, Power Automate, Quick Assist, Solitaire Collection, Sound
+  Recorder, Sticky Notes, Teams, To Do, Weather and Widgets.
 - OneDrive, if you remove it, goes with its system packages, which are replaced
   with empty ones, which keeps Windows Update working.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
