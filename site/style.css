@@ -962,6 +962,75 @@ h2 {
     display: none;
 }
 
+/* The welcome page's note on a preset link's choices, like Windows' info bars. */
+.preset-note {
+    margin: 0 0 8px;
+    padding: 10px 14px 11px;
+    border: 1px solid var(--control-stroke);
+    border-radius: 4px;
+    background: var(--subtle-fill-secondary);
+    color: var(--text-primary);
+}
+
+.preset-note[hidden] {
+    display: none;
+}
+
+.preset-note .link {
+    padding: 0;
+}
+
+/* The link to your choices, in a text box like Windows', with its button. */
+.share-text {
+    margin: 0 0 8px;
+    color: var(--text-secondary);
+}
+
+.share {
+    display: flex;
+    gap: 8px;
+}
+
+.share input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 11px 1px;
+    border: 1px solid var(--control-stroke);
+    border-bottom-color: var(--control-strong-stroke);
+    border-radius: 4px;
+    background: var(--control-fill);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    outline: none;
+}
+
+.share input:focus {
+    border-bottom: 2px solid var(--accent);
+    background: var(--control-fill-input);
+}
+
+/* Windows' standard button, for what isn't the page's main action. */
+.button {
+    flex: none;
+    min-width: 80px;
+    height: 32px;
+    padding: 0 12px 1px;
+    border: 1px solid var(--control-stroke);
+    border-radius: 4px;
+    background: var(--control-fill);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--control-fill-secondary);
+}
+
+.button:active {
+    color: var(--text-secondary);
+}
+
 /* The download page's summary of your choices. */
 .summary {
     display: grid;

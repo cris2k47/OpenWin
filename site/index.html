@@ -70,6 +70,7 @@
                         <div><strong>A local account</strong><span>No Microsoft account, and no internet connection needed.</span></div>
                     </li>
                 </ul>
+                <p class="preset-note" id="preset-note" hidden>This link comes with choices already made, which you'll find on each page. <button class="link" type="button" data-page="download">Go to the download</button></p>
                 <div class="footer">
                     <button class="primary next" type="button">Get started</button>
                 </div>
@@ -188,6 +189,11 @@
                         <div>
                             <h2>Your choices</h2>
                             <dl class="summary" id="summary"></dl>
+                            <p class="share-text">This link opens OpenWin with your choices, to share them or keep them:</p>
+                            <div class="share">
+                                <input type="text" id="share-link" readonly aria-label="Link to your choices">
+                                <button class="button" type="button" id="share-copy">Copy</button>
+                            </div>
                         </div>
                         <div>
                             <h2>Where to install Windows</h2>

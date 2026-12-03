@@ -31,6 +31,17 @@ you save it as `OpenWin.zip` for a USB drive or as `autounattend.iso` for a
 virtual machine. Your browser writes the files itself and asks the website only
 for the installers: the website has no accounts and keeps nothing.
 
+### Presets
+
+The website's address always has your choices in it, as a short code, and the
+download page has it to copy: a link that opens OpenWin with them already made,
+to share or keep as a preset, such as
+[openwin.dev/?p=EiP8YHk-W3IGUA](https://openwin.dev/?p=EiP8YHk-W3IGUA), which
+has Google Chrome, the Glow theme, OneDrive kept and driver installs left on.
+The code has every choice, so a preset stays as it was made, even when OpenWin's
+own recommendations change. Apps and settings added to the website later start
+as it recommends them.
+
 ## What you get
 
 | The Start menu and taskbar with Brave | Brave's New Tab page |

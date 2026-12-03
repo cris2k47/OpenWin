@@ -15,7 +15,8 @@
 // The themes that come with Windows, in the order Settings lists them, by
 // their file in C:\Windows\Resources\Themes, with their light or dark mode and
 // accent color. Windows spotlight isn't one of them, as its pictures are
-// downloaded.
+// downloaded. Preset links refer to them, like the browsers, apps and
+// settings, by their place in their list, so new ones go at its end.
 export const THEMES = [
     { file: 'aero.theme', name: 'Windows (light)', dark: false, accent: '#0078D4' },
     { file: 'dark.theme', name: 'Windows (dark)', dark: true, accent: '#0078D4' },
@@ -66,6 +67,9 @@ export const BROWSERS = [
 // Windows Update reinstalls Dev Home and Cross Device Experience Host once
 // Windows is set up, from an entry of their own (update), even after they're
 // removed, so OpenWin.reg deletes the entry of each one you remove.
+//
+// Preset links refer to the apps by their place in this list, so new ones go
+// at its end, and ones Windows no longer has stay, which RemoveApps.cmd skips.
 export const APPS = [
     { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension' },
     { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension' },
@@ -134,7 +138,8 @@ export const PACKAGES = APPS.flatMap((app) => app.packages ?? []);
 // key's default value, with what they do (about). OpenWin.reg has the values
 // of the settings whose toggles end up the other way from Windows: those in
 // HKEY_LOCAL_MACHINE for the whole PC, and those in HKEY_USERS\Default, the
-// default user's registry, for every new user.
+// default user's registry, for every new user. Preset links refer to them by
+// their place in this list, so new ones go at its end.
 export const PREFERENCES = [
     {
         id: 'FileExtensions',
@@ -224,6 +229,97 @@ export function defaultChoices() {
         apps: APPS.filter((app) => app.recommended).map((app) => app.id),
         preferences: Object.fromEntries(PREFERENCES.map((setting) => [setting.id, setting.on])),
     };
+}
+
+// Preset links: a link to the website that opens it with choices already
+// made, to share them or keep them, such as https://openwin.dev/?p= and a
+// code of 14 letters and digits, however many choices differ from the ones
+// the website starts with.
+//
+// The code has every choice, one bit for each that's on or off: the theme and
+// browser by their place in THEMES and BROWSERS, then each setting by its
+// place in PREFERENCES, and each app by its place in APPS, leaving out
+// Edge's own app, which goes with the browser. It says how many settings and
+// apps it has, so that a link made before the website added more gives those
+// the website's own choices. So that links keep meaning what they did, those
+// lists only ever grow at their end.
+//
+// In bits: the format's version (4), the theme (4), the browser (3), how
+// many settings (6) and each setting (1 if on), how many apps (7) and each
+// app (1 if removed), in bytes, written in base64url.
+const CHOOSABLE = APPS.filter((app) => !app.browser);
+const VERSION = 1;
+if (THEMES.length > 16 || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127) {
+    throw new Error('Preset links have no room for this many choices: give them a new version.');
+}
+
+// The link's query, without its ?, for choices: empty for the ones the
+// website starts with.
+export function presetQuery(choices) {
+    const start = defaultChoices();
+    const same = choices.theme === start.theme && choices.browser === start.browser &&
+        PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
+        CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id));
+    if (same) return '';
+    const bits = [];
+    const put = (value, width) => {
+        for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
+    };
+    put(VERSION, 4);
+    put(THEMES.findIndex((theme) => theme.file === choices.theme), 4);
+    put(BROWSERS.findIndex((browser) => browser.name === choices.browser), 3);
+    put(PREFERENCES.length, 6);
+    for (const setting of PREFERENCES) put(choices.preferences[setting.id] ? 1 : 0, 1);
+    put(CHOOSABLE.length, 7);
+    for (const app of CHOOSABLE) put(choices.apps.includes(app.id) ? 1 : 0, 1);
+    const bytes = new Uint8Array(Math.ceil(bits.length / 8));
+    bits.forEach((bit, i) => {
+        if (bit) bytes[i >> 3] |= 0x80 >> (i & 7);
+    });
+    const code = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    return `p=${code}`;
+}
+
+// The choices a link's query, with or without its ?, makes, and whether it
+// had any: the website's own if it has no code, or one it can't read.
+export function presetChoices(search) {
+    const code = new URLSearchParams(search).get('p');
+    const choices = defaultChoices();
+    if (!code) return { choices, preset: false };
+    try {
+        const binary = atob(code.replaceAll('-', '+').replaceAll('_', '/'));
+        let position = 0;
+        const get = (width) => {
+            let value = 0;
+            for (let i = 0; i < width; i++, position++) {
+                if (position >= binary.length * 8) throw new Error('The code ends too soon.');
+                value = (value << 1) | ((binary.charCodeAt(position >> 3) >> (7 - (position & 7))) & 1);
+            }
+            return value;
+        };
+        if (get(4) !== VERSION) throw new Error('The code is of another version.');
+        const theme = THEMES[get(4)];
+        const browser = BROWSERS[get(3)];
+        const preferences = { ...choices.preferences };
+        const settings = get(6);
+        for (let i = 0; i < settings; i++) {
+            const on = get(1) === 1;
+            if (PREFERENCES[i]) preferences[PREFERENCES[i].id] = on;
+        }
+        const removed = new Set(choices.apps);
+        const apps = get(7);
+        for (let i = 0; i < apps; i++) {
+            const remove = get(1) === 1;
+            if (CHOOSABLE[i]) remove ? removed.add(CHOOSABLE[i].id) : removed.delete(CHOOSABLE[i].id);
+        }
+        if (theme) choices.theme = theme.file;
+        if (browser) choices.browser = browser.name;
+        choices.preferences = preferences;
+        choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
+        return { choices, preset: true };
+    } catch {
+        return { choices: defaultChoices(), preset: false };
+    }
 }
 
 // What the download has for your choices: the files written here and the

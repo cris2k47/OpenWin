@@ -1,12 +1,13 @@
 // OpenWin's pages: the theme, browser, apps and settings, and the download,
 // which this puts together in your browser from oem.json, which
 // build/build.mjs makes, the installers and the files setup.js writes.
-import { APPS, BROWSERS, PREFERENCES, THEMES, createSetup, defaultChoices } from './setup.js';
+import { APPS, BROWSERS, PREFERENCES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
 
 const PAGES = ['welcome', 'theme', 'browser', 'apps', 'settings', 'download'];
-const choices = defaultChoices();
+// The choices the website starts with, or a preset link's.
+const { choices, preset } = presetChoices(location.search);
 const oem = fetch('oem.json').then((response) => {
     if (!response.ok) throw new Error(`oem.json: ${response.status}`);
     return response.json();
@@ -152,6 +153,7 @@ function updateTheme() {
         ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"/></svg> Dark mode'
         : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg> Light mode';
     applyTheme(theme);
+    updateLink();
 }
 
 function renderBrowsers() {
@@ -312,6 +314,7 @@ function appCount() {
 function updateAppCount() {
     const count = appCount();
     $('app-count').textContent = count === 1 ? '1 app to remove' : `${count} apps to remove`;
+    updateLink();
 }
 
 function renderPreferences() {
@@ -329,6 +332,7 @@ function renderPreferences() {
         input.addEventListener('change', () => {
             choices.preferences[setting.id] = input.checked;
             label.querySelector('.state').textContent = input.checked ? 'On' : 'Off';
+            updateLink();
         });
         list.append(label);
     }
@@ -354,6 +358,28 @@ async function renderSummary() {
         ['Also installs', `7-Zip${version('7-Zip')}`, null],
     ];
     $('summary').innerHTML = rows.map(([name, value, page]) => `<dt>${name}</dt><dd>${html(value)}</dd><dd>${page ? `<button class="link" type="button" data-page="${page}">Change</button>` : ''}</dd>`).join('');
+}
+
+// The address always has the link to your choices, a preset link: reloading
+// the page keeps them, and the download page offers it to copy, to share them
+// or keep them.
+function updateLink() {
+    const query = presetQuery(choices);
+    const link = `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
+    history.replaceState(history.state, '', link + location.hash);
+    $('share-link').value = link;
+}
+
+async function copyLink() {
+    const button = $('share-copy');
+    try {
+        await navigator.clipboard.writeText($('share-link').value);
+        button.textContent = 'Copied';
+        setTimeout(() => (button.textContent = 'Copy'), 2000);
+    } catch {
+        // Without the clipboard, selected for you to copy.
+        $('share-link').select();
+    }
 }
 
 // Moving between pages, each with its address, so the browser's back button
@@ -533,11 +559,18 @@ $('back').addEventListener('click', () => {
     }
 });
 $('download-button').addEventListener('click', download);
+$('share-copy').addEventListener('click', copyLink);
+$('share-link').addEventListener('focus', (event) => event.target.select());
+$('preset-note').hidden = !preset;
 $('targets').addEventListener('change', (event) => {
     target = event.target.value;
     updateTarget();
     status('');
 });
 updateTarget();
-window.addEventListener('popstate', () => show(location.hash.slice(1)));
+window.addEventListener('popstate', () => {
+    show(location.hash.slice(1));
+    // The page gone back to has the link from when you were there.
+    updateLink();
+});
 show(location.hash.slice(1));
