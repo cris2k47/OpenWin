@@ -19,9 +19,17 @@ export default {
         const [name, pin] = Object.entries(oem?.pins ?? {}).find(([name, pin]) => !pin.file && name.toLowerCase() === browser) ?? [];
         if (!pin) return new Response('Not found', { status: 404 });
 
-        const response = await fetch(pin.url);
-        const size = Number(response.headers.get('Content-Length'));
+        // Uncompressed, as Google gzips Chrome's installer for anyone who
+        // accepts it, which Cloudflare's fetch does unless told otherwise, and
+        // a gzipped download's Content-Length is its compressed size. If it's
+        // gzipped anyway, Cloudflare unzips it as it streams, and Google gives
+        // its real size in X-Identity-Content-Length.
+        const response = await fetch(pin.url, { headers: { 'Accept-Encoding': 'identity' } });
+        const size = Number(response.headers.has('Content-Encoding')
+            ? response.headers.get('X-Identity-Content-Length')
+            : response.headers.get('Content-Length'));
         if (!response.ok || size !== pin.size) {
+            console.log(JSON.stringify({ url: pin.url, status: response.status, size, headers: Object.fromEntries(response.headers) }));
             await response.body?.cancel();
             const error = response.ok
                 ? `${name}'s download link no longer has ${name} ${pin.version}, probably because ${name} was just updated. OpenWin checks for new versions every 5 minutes, so try again in a few minutes.`
