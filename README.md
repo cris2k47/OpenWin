@@ -46,7 +46,7 @@ Once you change any of OpenWin's recommendations, the website's address has
 your choices in it, as a short code, and the download page has it to copy: a
 link that opens OpenWin with them already made,
 to share or keep as a preset, such as
-[openwin.dev/?p=IiP8Xnk-tuQMoBA](https://openwin.dev/?p=IiP8Xnk-tuQMoBA), which
+[openwin.dev/?p=MiP8XHJ9bcgZQIo](https://openwin.dev/?p=MiP8XHJ9bcgZQIo), which
 has Google Chrome, the Glow theme and OneDrive kept.
 The code has every choice, so a preset stays as it was made, even when OpenWin's
 own recommendations change. Apps, system packages and settings added to the
@@ -93,17 +93,16 @@ website later start as it recommends them.
   own packages keep of it: a second WebView2 runtime, the old Edge's parts,
   and the plugin Reset this PC uses to put Edge back.
 - The apps you choose are removed for everyone. OpenWin recommends removing
-  these: Clipchamp, Clock, Camera, Copilot, Dev Home, Family, Feedback Hub, Get
-  Help, Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone Link,
+  these: Clipchamp, Clock, Camera, Dev Home, Family, Feedback Hub, Get Help,
+  Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone Link,
   Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
-  Notes, Teams, To Do, Weather and Widgets. Copilot goes with the copy of it
-  Windows keeps, which Windows Update would otherwise keep updating, and Edge
-  Update doesn't install Copilot's new app, which it does on Home editions
-  while Windows is set up.
+  Notes, Teams, To Do, Weather and Widgets.
 - The system packages you choose have their parts replaced with empty ones,
-  which keeps Windows Update working. OpenWin recommends removing OneDrive
-  and Content Delivery Manager, which installs the apps Windows promotes and
-  shows its tips and suggestions. Microsoft Defender can go too, with
+  which keeps Windows Update working. OpenWin recommends removing OneDrive,
+  Copilot and Content Delivery Manager, which installs the apps Windows
+  promotes and shows its tips and suggestions. Copilot goes with its app, and
+  Edge Update doesn't install Copilot's new app, which it does on Home
+  editions while Windows is set up. Microsoft Defender can go too, with
   SmartScreen, phishing protection and Windows Security, whose app and page
   in Settings would have nothing to show.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
@@ -226,8 +225,8 @@ website asks you to try again later.
 
 The packages that remove system packages aren't in this repository either.
 The site's build makes one for each, such as `OpenWin-OneDrive`, with
-[`build/packages.mjs`](build/packages.mjs), and one each for what Windows
-keeps of Edge and Copilot, which go with them. It replaces every component of
+[`build/packages.mjs`](build/packages.mjs), and one for what Windows keeps of
+Edge, which goes with it. It replaces every component of
 what it removes, the parts Windows' packages are made of, with an empty one
 of a higher version, so Windows removes their files and registry values, and
 its own packages stay as they are. It leaves the components for each

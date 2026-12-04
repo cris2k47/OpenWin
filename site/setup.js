@@ -62,7 +62,8 @@ export const BROWSERS = [
 //
 // One isn't removed like the others: Microsoft Edge, which goes with the
 // browser you choose, as RemoveEdge.cmd uninstalls it. OneDrive isn't an app
-// of this kind, but comes with Windows' own packages, in SYSTEM_PACKAGES.
+// of this kind, but comes with Windows' own packages, in SYSTEM_PACKAGES, as
+// does most of Copilot, whose app goes with it there.
 //
 // Some also leave parts in Windows' own packages, which RemovePkgs.cmd
 // empties when the app goes, with OpenWin's packages of them (packages), in
@@ -72,27 +73,13 @@ export const BROWSERS = [
 // Windows is set up, from an entry of their own (update), even after they're
 // removed, so OpenWin.reg deletes the entry of each one you remove.
 //
-// Edge Update installs Copilot's new app on Home editions while OOBE goes on,
-// even with Copilot removed, so OpenWin.reg sets the values that stop it when
-// you remove Copilot (registry), with what they do (about), as the settings
-// do.
-//
 // Preset links refer to the apps by their place in this list, so new ones go
 // at its end, and ones Windows no longer has stay, which RemoveApps.cmd skips.
+// One that moves to SYSTEM_PACKAGES, as OneDrive and Copilot did, takes a new
+// version of the links.
 export const APPS = [
     { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension' },
     { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension' },
-    {
-        id: 'Microsoft.Copilot',
-        name: 'Copilot',
-        recommended: true,
-        packages: ['OpenWin-Copilot'],
-        about: 'Edge Update, which keeps Edge and its WebView2 runtime up to date, installs Copilot\'s new app on Home editions while OOBE goes on, even with Copilot removed. Its policy Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}, Copilot\'s, set to 0 stops it, but Edge Update follows its policies only on PCs an organization manages, such as ones in a domain, which a Home PC can\'t join. IsEnrolledToDomain, which Edge Update reads instead of checking whether the PC is in a domain, has it follow them.',
-        registry: {
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate': { 'Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}': 0 },
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdateDev': { IsEnrolledToDomain: 1 },
-        },
-    },
     { id: 'MicrosoftWindows.CrossDevice', name: 'Cross Device Experience Host', recommended: true, update: 'CrossDeviceUpdate' },
     { id: 'Microsoft.Windows.DevHome', name: 'Dev Home', recommended: true, update: 'DevHomeUpdate' },
     { id: 'Microsoft.WindowsFeedbackHub', name: 'Feedback Hub', recommended: true },
@@ -145,11 +132,12 @@ export const APPS = [
 // packages that remove them. RemovePkgs.cmd installs the packages of the
 // ones you choose, which build/packages.mjs makes and which empty their
 // components rather than remove them, so that Windows Update keeps working.
-// Some also run a script of their own from the repository's $OEM$ folder
-// (script), for what their packages can't remove, and set registry values
-// (registry) in OpenWin.reg, with what they do (about), as the settings do.
-// The recommended ones start checked. Preset links refer to them by their
-// place in this list, so new ones go at its end.
+// Some also have apps of their own, which RemoveApps.cmd removes like the
+// apps you choose (apps), run a script of their own from the repository's
+// $OEM$ folder (script), for what their packages can't remove, and set
+// registry values (registry) in OpenWin.reg, with what they do (about), as
+// the settings do. The recommended ones start checked. Preset links refer to
+// them by their place in this list, so new ones go at its end.
 export const SYSTEM_PACKAGES = [
     {
         id: 'OneDrive',
@@ -177,6 +165,23 @@ export const SYSTEM_PACKAGES = [
         script: 'RemoveSecHealthUI.cmd',
         about: 'The policy Settings Page Visibility: Settings doesn\'t show its Windows Security page, in Privacy & security, which has nothing to show without Microsoft Defender and Windows Security\'s app.',
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer': { SettingsPageVisibility: 'hide:windowsdefender' } },
+    },
+    {
+        id: 'Copilot',
+        name: 'Copilot',
+        recommended: true,
+        packages: ['OpenWin-Copilot'],
+        // Copilot's app, which editions such as Home have for everyone before
+        // Setup runs OpenWin's scripts.
+        apps: ['Microsoft.Copilot'],
+        // Edge Update installs Copilot's new app on Home editions while OOBE
+        // goes on, even with Copilot removed, so OpenWin.reg sets the values
+        // that stop it.
+        about: 'Edge Update, which keeps Edge and its WebView2 runtime up to date, installs Copilot\'s new app on Home editions while OOBE goes on, even with Copilot removed. Its policy Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}, Copilot\'s, set to 0 stops it, but Edge Update follows its policies only on PCs an organization manages, such as ones in a domain, which a Home PC can\'t join. IsEnrolledToDomain, which Edge Update reads instead of checking whether the PC is in a domain, has it follow them.',
+        registry: {
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate': { 'Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}': 0 },
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdateDev': { IsEnrolledToDomain: 1 },
+        },
     },
 ];
 
@@ -458,12 +463,14 @@ export function defaultChoices() {
 // app (1 if removed), and how many system packages (6) and each one (1 if
 // removed), in bytes, written in base64url.
 //
-// Links of version 1, from before system packages had a page of their own,
-// have no system packages, and OneDrive among the apps, the 17th of them,
-// which the website still reads.
+// Links of version 2, from before Copilot was a system package, have it among
+// the apps, the 3rd of them. Links of version 1, from before system packages
+// had a page of their own, have no system packages, and OneDrive among the
+// apps too, the 17th of them. The website still reads both.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
-const VERSION = 2;
-const V1_APPS = [...CHOOSABLE.slice(0, 16).map((app) => app.id), 'OneDrive', ...CHOOSABLE.slice(16).map((app) => app.id)];
+const VERSION = 3;
+const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
+const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
 if (THEMES.length > 16 || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
@@ -516,7 +523,7 @@ export function presetChoices(search) {
             return value;
         };
         const version = get(4);
-        if (version !== VERSION && version !== 1) throw new Error('The code is of another version.');
+        if (version < 1 || version > VERSION) throw new Error('The code is of another version.');
         const theme = THEMES[get(4)];
         const browser = BROWSERS[get(3)];
         const preferences = { ...choices.preferences };
@@ -534,7 +541,7 @@ export function presetChoices(search) {
                 if (ids[i]) remove ? removed.add(ids[i]) : removed.delete(ids[i]);
             }
         };
-        read(version === 1 ? V1_APPS : CHOOSABLE.map((app) => app.id), 7);
+        read(version === 1 ? V1_APPS : version === 2 ? V2_APPS : CHOOSABLE.map((app) => app.id), 7);
         if (version > 1) read(SYSTEM_PACKAGES.map((item) => item.id), 6);
         if (theme) choices.theme = theme.file;
         if (browser) choices.browser = browser.name;
@@ -557,8 +564,9 @@ export function createSetup(choices, oem) {
     if (!theme || !browser) throw new Error('Unknown theme or browser.');
     const chosen = new Set(choices.apps);
     const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
-    const removals = apps.map((app) => app.id);
     const systemPackages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id));
+    // The apps removed: the ones chosen, and the system packages' own.
+    const removals = [...apps.map((app) => app.id), ...systemPackages.flatMap((item) => item.apps ?? [])];
     // The packages of the apps removed, Edge's included when another browser
     // replaces it, and of the system packages chosen.
     const packages = [
