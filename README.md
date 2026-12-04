@@ -97,7 +97,9 @@ website later start as it recommends them.
   Help, Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone Link,
   Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
   Notes, Teams, To Do, Weather and Widgets. Copilot goes with the copy of it
-  Windows keeps, which Windows Update would otherwise keep updating.
+  Windows keeps, which Windows Update would otherwise keep updating, and Edge
+  Update doesn't install Copilot's new app, which it does on Home editions
+  while Windows is set up.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive
   and Content Delivery Manager, which installs the apps Windows promotes and

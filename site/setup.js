@@ -72,12 +72,27 @@ export const BROWSERS = [
 // Windows is set up, from an entry of their own (update), even after they're
 // removed, so OpenWin.reg deletes the entry of each one you remove.
 //
+// Edge Update installs Copilot's new app on Home editions while OOBE goes on,
+// even with Copilot removed, so OpenWin.reg sets the values that stop it when
+// you remove Copilot (registry), with what they do (about), as the settings
+// do.
+//
 // Preset links refer to the apps by their place in this list, so new ones go
 // at its end, and ones Windows no longer has stay, which RemoveApps.cmd skips.
 export const APPS = [
     { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension' },
     { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension' },
-    { id: 'Microsoft.Copilot', name: 'Copilot', recommended: true, packages: ['OpenWin-Copilot'] },
+    {
+        id: 'Microsoft.Copilot',
+        name: 'Copilot',
+        recommended: true,
+        packages: ['OpenWin-Copilot'],
+        about: 'Edge Update, which keeps Edge and its WebView2 runtime up to date, installs Copilot\'s new app on Home editions while OOBE goes on, even with Copilot removed. Its policy Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}, Copilot\'s, set to 0 stops it, but Edge Update follows its policies only on PCs an organization manages, such as ones in a domain, which a Home PC can\'t join. IsEnrolledToDomain, which Edge Update reads instead of checking whether the PC is in a domain, has it follow them.',
+        registry: {
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate': { 'Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}': 0 },
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdateDev': { IsEnrolledToDomain: 1 },
+        },
+    },
     { id: 'MicrosoftWindows.CrossDevice', name: 'Cross Device Experience Host', recommended: true, update: 'CrossDeviceUpdate' },
     { id: 'Microsoft.Windows.DevHome', name: 'Dev Home', recommended: true, update: 'DevHomeUpdate' },
     { id: 'Microsoft.WindowsFeedbackHub', name: 'Feedback Hub', recommended: true },
@@ -723,7 +738,7 @@ function registry(theme, apps, systemPackages, preferences) {
         sections.push(comment(`Windows Update installs ${list(updates.map((app) => app.name))} once Windows is set up, from these entries, even after they're removed. Deleting them keeps them removed.`) + '\n' +
             updates.map((app) => `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`).join('\n'));
     }
-    for (const item of systemPackages.filter((item) => item.registry)) sections.push(comment(item.about) + '\n' + keys(item.registry));
+    for (const item of [...apps, ...systemPackages].filter((item) => item.registry)) sections.push(comment(item.about) + '\n' + keys(item.registry));
     sections.push(
         comment(`The policy Load a specific theme: everyone starts with ${theme.name} at their first sign-in, with its background, accent color, and light or dark mode, and can change theirs in Settings.`) + '\n' +
             keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization': { ThemeFile: `C:\\Windows\\Resources\\Themes\\${theme.file}` } }),
