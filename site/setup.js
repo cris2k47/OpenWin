@@ -604,7 +604,7 @@ export function createSetup(choices, oem) {
     if (!sevenZip || (browser.command && !installer)) throw new Error('An installer isn\'t pinned.');
     for (const name of packages) {
         const built = oem.packages[name];
-        downloads.push({ name, path: `$OEM$/$$/Setup/Packages/${name}.cab`, url: built.file, size: built.size, sha256: built.sha256 });
+        downloads.push({ name, path: `$OEM$/$$/Setup/Packages/${name}.cab`, file: `${name}.cab`, url: built.file, size: built.size, sha256: built.sha256 });
     }
 
     const scripts = '$OEM$/$$/Setup/Scripts/';

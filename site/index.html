@@ -239,7 +239,25 @@
                         <span id="download-text"></span>
                         <div class="progress" id="download-progress" hidden><div></div></div>
                     </div>
+                    <button class="link" type="button" data-page="files">See what's inside</button>
                     <button class="primary" type="button" id="download-button">Download OpenWin.zip</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="page whole" id="files" aria-labelledby="files-title">
+            <div class="content">
+                <h1 id="files-title">What's inside OpenWin.zip</h1>
+                <p class="description">Every file your browser puts in it for your choices. Choose one to see what it's for and exactly what's in it.</p>
+                <div class="body">
+                    <div class="explorer">
+                        <ul class="tree" id="file-tree" aria-label="Files"></ul>
+                        <div class="viewer" id="file-viewer"></div>
+                    </div>
+                </div>
+                <div class="footer">
+                    <span class="status" id="file-count"></span>
+                    <button class="primary" type="button" id="files-done">Done</button>
                 </div>
             </div>
         </section>

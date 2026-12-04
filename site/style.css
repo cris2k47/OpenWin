@@ -1089,6 +1089,286 @@ h2 {
     color: var(--text-critical);
 }
 
+/* What's inside the download: its files on the left, in their folders as
+   File Explorer's navigation pane has them, and the one chosen on the right,
+   with what's in it. */
+#files .body {
+    display: flex;
+    overflow: hidden;
+}
+
+.explorer {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 24px;
+}
+
+.tree,
+.tree ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tree {
+    overflow-y: auto;
+    padding-right: 12px;
+    border-right: 1px solid var(--control-stroke);
+}
+
+.tree .file,
+.tree .folder {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 32px;
+    padding: 5px 8px 5px calc(8px + var(--depth) * 12px);
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    text-align: left;
+}
+
+.tree .file {
+    cursor: pointer;
+}
+
+.tree .file:hover,
+.tree .file[aria-current="true"] {
+    background: var(--subtle-fill-secondary);
+}
+
+.tree .file:active {
+    background: var(--subtle-fill-tertiary);
+}
+
+/* The file shown, marked like the item chosen in Windows' lists. */
+.tree .file[aria-current="true"]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 3px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+.tree .file:focus-visible {
+    outline-offset: -2px;
+}
+
+.tree svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.tree .file svg {
+    color: var(--text-secondary);
+}
+
+.tree .name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tree .folder .name {
+    flex: 0 1 auto;
+}
+
+.tree .size,
+.tree .folder small {
+    flex: none;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.viewer {
+    min-width: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.viewer h2 {
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.file-about {
+    margin: 0 0 16px;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 16px;
+    margin: 0 0 20px;
+}
+
+.facts dt {
+    color: var(--text-secondary);
+}
+
+.facts dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.facts .link {
+    padding: 0;
+}
+
+.facts code,
+.components code,
+.code,
+.cabinet summary .name {
+    font-family: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+}
+
+.facts code {
+    color: var(--text-strong);
+}
+
+.file-section + .file-section {
+    margin-top: 20px;
+}
+
+.file-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 32px;
+    margin-bottom: 8px;
+}
+
+h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--text-strong);
+}
+
+/* A file's text as it is, in a box like a read-only text box's. */
+.code {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    border: 1px solid var(--control-stroke);
+    border-radius: 4px;
+    background: var(--control-fill);
+    line-height: 18px;
+    color: var(--text-strong);
+    white-space: pre;
+    tab-size: 4;
+}
+
+.code:focus-visible {
+    outline-offset: 0;
+}
+
+.file-note {
+    margin: 0 0 12px;
+    color: var(--text-secondary);
+}
+
+.code + .file-note {
+    margin-top: 8px;
+}
+
+.file-note.error {
+    color: var(--text-critical);
+}
+
+.components {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.components li {
+    overflow-wrap: anywhere;
+}
+
+.components span {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* The files in a package, each opening to show what's in it. */
+.cabinet details {
+    border-top: 1px solid var(--control-stroke);
+}
+
+.cabinet details:last-child {
+    border-bottom: 1px solid var(--control-stroke);
+}
+
+.cabinet summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.cabinet summary::-webkit-details-marker {
+    display: none;
+}
+
+.cabinet summary::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin: 0 2px;
+    border-right: 1.2px solid var(--text-secondary);
+    border-bottom: 1.2px solid var(--text-secondary);
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+}
+
+.cabinet details[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+.cabinet summary:hover {
+    background: var(--subtle-fill-secondary);
+}
+
+.cabinet summary .name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cabinet summary .size {
+    flex: none;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.cabinet details > .code,
+.cabinet details > .file-note {
+    margin: 2px 0 10px;
+}
+
 /* Below the card. */
 .site-footer {
     display: flex;
@@ -1126,8 +1406,17 @@ h2 {
         min-height: 0;
     }
 
-    .body {
+    .body,
+    #files .body,
+    .tree,
+    .viewer {
         overflow: visible;
+    }
+
+    /* Long files scroll in their box, rather than the page. */
+    .code {
+        max-height: 60vh;
+        overflow: auto;
     }
 }
 
@@ -1182,6 +1471,23 @@ h2 {
     .search {
         width: 100%;
         margin-bottom: 16px;
+    }
+
+    /* The file shown goes below the list. */
+    #files .body {
+        display: block;
+    }
+
+    .explorer {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        gap: 20px;
+    }
+
+    .tree {
+        padding: 0 0 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--control-stroke);
     }
 }
 

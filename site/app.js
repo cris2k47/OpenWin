@@ -1,11 +1,12 @@
 // OpenWin's pages: the theme, browser, apps, system packages and settings,
 // and the download, which this puts together in your browser from oem.json,
-// which build/build.mjs makes, the installers and the files setup.js writes.
-import { APPS, BROWSERS, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
+// which build/build.mjs makes, the installers and the files setup.js writes,
+// and every file in it, with what's in it.
+import { APPS, BROWSERS, COMPONENT_PACKAGES, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
 
-const PAGES = ['welcome', 'theme', 'browser', 'apps', 'packages', 'settings', 'download'];
+const PAGES = ['welcome', 'theme', 'browser', 'apps', 'packages', 'settings', 'download', 'files'];
 // The choices the website starts with, or a preset link's.
 const { choices, preset } = presetChoices(location.search);
 // Whether this browser's downloads count (see worker.js): not from when
@@ -450,6 +451,7 @@ function show(id) {
         next.textContent = history.state?.returnTo ? 'Done' : next.dataset.label;
     }
     if (id === 'download') renderSummary();
+    if (id === 'files') renderFiles();
     document.title = id === PAGES[0] ? 'OpenWin' : `${document.getElementById(id).querySelector('h1').textContent} - OpenWin`;
     window.scrollTo(0, 0);
 }
@@ -479,6 +481,7 @@ function updateTarget() {
     $('steps-usb').hidden = target !== 'usb';
     $('steps-vm').hidden = target !== 'vm';
     $('download-button').textContent = `Download ${TARGETS[target].name}`;
+    $('files-title').textContent = `What's inside ${TARGETS[target].name}`;
 }
 
 function status(text, error = false) {
@@ -492,6 +495,10 @@ function progress(fraction) {
 }
 
 const megabytes = (bytes) => `${Math.round(bytes / 1e6)} MB`;
+
+// The order of the files in the download: autounattend.xml first, then by
+// path.
+const byPath = (a, b) => (a.path === 'autounattend.xml' ? -1 : b.path === 'autounattend.xml' ? 1 : a.path < b.path ? -1 : 1);
 
 async function hex(bytes) {
     return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -551,7 +558,7 @@ async function gather() {
             progress(received / total);
         }));
     }
-    return files.sort((a, b) => (a.path === 'autounattend.xml' ? -1 : b.path === 'autounattend.xml' ? 1 : a.path < b.path ? -1 : 1));
+    return files.sort(byPath);
 }
 
 // How many downloads there have been, which the first page shows from the
@@ -614,6 +621,344 @@ function save(blob, name) {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+// What's inside the download ------------------------------------------------
+
+// Every file of the download for your choices, as createSetup lists them for
+// gather(), in their folders, and the one chosen, with what it's for and
+// what's in it: the text of the files setup.js writes and of those from the
+// repository, and for the installers and packages, where they come from and
+// the SHA-256 the download checks them against. Choosing a package downloads
+// it, checked the same way, to show the files in it.
+
+// Where the files come from, in the repository the website is built from.
+const REPOSITORY = 'https://github.com/cris2k47/OpenWin/blob/main/';
+// Where Windows Setup copies $OEM$'s folders.
+const PLACES = { '$OEM$/$$/': 'C:\\Windows', '$OEM$/$1/': 'C:\\' };
+const ICONS = {
+    folder: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#e8a52a" d="M1 3.5C1 2.7 1.7 2 2.5 2h3.4l1.6 1.6h6c.8 0 1.5.7 1.5 1.5v7.4c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5z"/><path fill="#ffc83d" d="M1 5.8h14v6.7c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5z"/></svg>',
+    file: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h5.8l3.2 3.2v9.8h-9zM9.3 1.5v3.2h3.2"/></svg>',
+    package: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5l6 3v7l-6 3-6-3v-7zM2 4.5l6 3 6-3M8 7.5v7"/></svg>',
+};
+// What the installers are, by the names of their pins.
+const INSTALLERS = {
+    '7-Zip': (version) => `7-Zip ${version}'s installer, from 7-Zip's releases on GitHub, which installs 7-Zip for everyone. This website serves the same file, and your browser checks its size and SHA-256 against OpenWin's pin of it, 7-Zip.json, before adding it. OpenWin pins each version after checking it against the checksum GitHub lists for it.`,
+    Brave: (version) => `Brave ${version}'s offline installer, from Brave's releases on GitHub, which installs Brave for everyone. That link doesn't let other websites download from it, so this website streams the file from there, and your browser checks its size and SHA-256 against OpenWin's pin of it, Brave.json, before adding it. OpenWin pins each version after checking it against the checksums Brave signs.`,
+    Chrome: (version) => `Google Chrome ${version}'s installer for organizations, from Google, which installs Chrome for everyone. That link doesn't let other websites download from it, so this website streams the file from there, and your browser checks its size and SHA-256 against OpenWin's pin of it, Chrome.json, before adding it. OpenWin pins each version after checking Google's digital signature on it.`,
+};
+// What the browser's files in the default user's profile are for.
+const PROFILES = {
+    Brave: {
+        Preferences: 'Brave\'s settings every new user starts with, which they can change in Brave\'s settings: no VPN, Leo AI, Wallet or Rewards buttons, and no Leo AI, Brave Talk or Wallet in the sidebar; no Leo or Brave Commands suggestions in the address bar, and no Leo items in the right-click menu; a New Tab page with a clock, without sponsored images, Brave News or widgets; and downloads that go straight to the Downloads folder. It also has the search engine defaults that Brave sets only on a first run.',
+        'Local State': 'Brave\'s settings for the whole browser, which every new user starts with: Brave\'s anonymous usage statistics (P3A) off, which its welcome page would otherwise ask about, and search suggestions on, as a first run turns them on in most countries.',
+        'First Run': 'Tells Brave it has already run, so that it opens without its welcome page the first time, which nothing else turns off. What Brave sets on a first run is in Preferences and Local State instead.',
+    },
+    Edge: {
+        Preferences: 'Edge\'s settings every new user starts with, which they can change in Edge\'s settings: no Copilot button on the toolbar, and the Downloads button always shown.',
+        'Local State': 'Edge\'s settings for the whole browser, which every new user starts with: it skips its welcome screens, and doesn\'t prompt you to use its recommended browser settings.',
+        'First Run': 'Tells Edge it has already run, so that it opens without its welcome screens the first time.',
+    },
+};
+const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+// The files listed, each with its path and size, and its bytes or what to
+// download, and autounattend.xml's commands.
+let fileList = [];
+let commands = [];
+let shownFile = 'autounattend.xml';
+// The text of the file shown, to copy, and how many files have been shown,
+// so that a package downloaded for one that's no longer shown isn't.
+let shownText = null;
+let shown = 0;
+// The files in each package downloaded, by its SHA-256.
+const cabinets = new Map();
+
+const nameOf = (path) => path.slice(path.lastIndexOf('/') + 1);
+const and = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+// A name that wraps between its words rather than anywhere: after a hyphen,
+// an underscore or a backslash, and before a capital letter that follows a
+// small one, as in OpenWin-Content|Delivery|Manager.cab.
+const wrappable = (name) => name.replace(/([a-z0-9])(?=[A-Z])|([-_\\])/g, '$1$2\0').split('\0').map(html).join('<wbr>');
+// A path, a link or a command that wraps after each \ or /.
+const wrapPath = (text) => html(text).replace(/[\\/]/g, '$&<wbr>');
+const link = (url, text) => `<a href="${html(url)}" target="_blank" rel="noopener">${wrapPath(text)}</a>`;
+const repository = (path) => link(REPOSITORY + encodeURI(path), path);
+
+// A size as File Explorer shows it, in KB below a megabyte.
+const size = (bytes) => (bytes < 999_500 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : megabytes(bytes));
+const exactSize = (bytes) => (bytes === 1 ? '1 byte' : `${bytes.toLocaleString('en')} bytes`);
+
+// Text in UTF-8, as every file of the download that isn't a program or a
+// package is, or null.
+function decode(bytes) {
+    try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+        return null;
+    }
+}
+
+async function renderFiles() {
+    let data;
+    let setup;
+    try {
+        data = await oem;
+        setup = createSetup(choices, data);
+    } catch (error) {
+        $('file-tree').innerHTML = '';
+        $('file-count').textContent = '';
+        $('file-viewer').innerHTML = `<p class="file-note error">${html(error.message.startsWith('oem.json') || error instanceof TypeError
+            ? `Couldn't reach OpenWin's files. Check your connection and try again. (${error.message})`
+            : error.message)}</p>`;
+        return;
+    }
+    fileList = [
+        ...setup.files.map((file) => ({ path: file.path, size: file.data.length, data: file.data })),
+        ...setup.downloads.map((item) => ({ path: item.path, size: item.size, download: item, pin: data.pins[item.name] })),
+    ].sort(byPath);
+    // Where each of the repository's files is, the browser's folder or the
+    // shared one: the rest are setup.js's.
+    for (const file of fileList) {
+        if (file.data) file.folder = [choices.browser, ''].find((folder) => data.folders[folder]?.[file.path] !== undefined);
+    }
+    const answer = decode(fileList.find((file) => file.path === 'autounattend.xml').data);
+    commands = [...answer.matchAll(/<Path>(.*?)<\/Path>/g)].map((match) => match[1].replaceAll('&lt;', '<').replaceAll('&amp;', '&'));
+    $('file-tree').innerHTML = treeHtml(fileTree(fileList), 0, '');
+    $('file-count').textContent = `${fileList.length} files, ${size(fileList.reduce((total, file) => total + file.size, 0))}`;
+    selectFile(fileList.some((file) => file.path === shownFile) ? shownFile : 'autounattend.xml', false);
+}
+
+function fileTree(files) {
+    const root = { folders: new Map(), files: [] };
+    for (const file of files) {
+        let folder = root;
+        for (const name of file.path.split('/').slice(0, -1)) {
+            if (!folder.folders.has(name)) folder.folders.set(name, { name, folders: new Map(), files: [] });
+            folder = folder.folders.get(name);
+        }
+        folder.files.push(file);
+    }
+    return root;
+}
+
+// A folder's files, then its folders, each with what's in it. A folder with
+// nothing in it but another folder shares its row with it, but for $OEM$'s,
+// which say where Setup copies them.
+function treeHtml(folder, depth, path) {
+    const files = [...folder.files].sort((a, b) => collator.compare(nameOf(a.path), nameOf(b.path)));
+    const rows = files.map((file) => `<li><button class="file" type="button" data-path="${html(file.path)}" style="--depth: ${depth}">${file.download ? ICONS.package : ICONS.file}<span class="name">${wrappable(nameOf(file.path))}</span><span class="size">${size(file.size)}</span></button></li>`);
+    for (let inside of [...folder.folders.values()].sort((a, b) => collator.compare(a.name, b.name))) {
+        let name = inside.name;
+        let full = `${path}${inside.name}/`;
+        while (full !== '$OEM$/' && !PLACES[full] && !inside.files.length && inside.folders.size === 1) {
+            [inside] = inside.folders.values();
+            name += `\\${inside.name}`;
+            full += `${inside.name}/`;
+        }
+        rows.push(`<li><div class="folder" style="--depth: ${depth}">${ICONS.folder}<span class="name">${wrappable(name)}</span>${PLACES[full] ? `<small>${PLACES[full]}</small>` : ''}</div><ul>${treeHtml(inside, depth + 1, full)}</ul></li>`);
+    }
+    return rows.join('');
+}
+
+// Shows a file, and on a phone, where the file goes below the list, scrolls
+// to it when it's chosen.
+function selectFile(path, scroll) {
+    const file = fileList.find((each) => each.path === path);
+    if (!file) return;
+    shownFile = path;
+    let button;
+    for (const each of $('file-tree').querySelectorAll('.file')) {
+        if (each.dataset.path === path) {
+            each.setAttribute('aria-current', 'true');
+            button = each;
+        } else {
+            each.removeAttribute('aria-current');
+        }
+    }
+    renderFile(file);
+    if (scroll && matchMedia('(max-width: 900px)').matches) $('file-viewer').scrollIntoView({ block: 'start' });
+    else if (scroll) button.scrollIntoView({ block: 'nearest' });
+}
+
+function renderFile(file) {
+    const viewer = $('file-viewer');
+    const item = file.download;
+    const token = ++shown;
+    shownText = null;
+    let content;
+    if (file.data) {
+        const text = decode(file.data);
+        shownText = text;
+        content = text === null
+            ? '<p class="file-note">It isn\'t text, so there\'s nothing to show.</p>'
+            : section('What\'s in it', `<pre class="code" tabindex="0">${html(text.replaceAll('\r\n', '\n'))}</pre>${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, '<button class="button" type="button" data-copy>Copy</button>');
+    } else if (item.version) {
+        content = '<p class="file-note">It\'s a program, so there\'s no text to show. Its SHA-256, above, is the official file\'s.</p>';
+    } else {
+        const components = COMPONENT_PACKAGES[item.name] ?? [];
+        content = section('What it empties', `<ul class="components">${components.map((each) => (typeof each === 'string'
+            ? `<li><code>${html(each)}</code></li>`
+            : `<li><code>${html(each.name)}</code><span>32-bit</span></li>`)).join('')}</ul>`) +
+            section('What\'s in it', '<div class="cabinet" id="cabinet"><p class="file-note">Downloading it from this website…</p></div>');
+    }
+    viewer.innerHTML = `<h2>${html(nameOf(file.path))}</h2><p class="file-about">${html(fileAbout(file))}</p><dl class="facts">${fileFacts(file).map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('')}</dl>${content}`;
+    viewer.scrollTop = 0;
+    if (item && !item.version) showCabinet(item, token);
+}
+
+function section(title, body, button = '') {
+    return `<section class="file-section"><div class="file-heading"><h3>${title}</h3>${button}</div>${body}</section>`;
+}
+
+// Where a file goes on the PC, where it comes from, and what runs it.
+function fileFacts(file) {
+    const item = file.download;
+    const facts = [];
+    if (item?.version) facts.push(['Version', html(item.version)]);
+    facts.push(['Size', exactSize(file.size)]);
+    if (item) facts.push(['SHA-256', `<code>${item.sha256}</code>`]);
+    const place = file.path.replace(/^\$OEM\$\/\$\$\//, 'C:/Windows/').replace(/^\$OEM\$\/\$1\//, 'C:/');
+    facts.push(['On the PC', place !== file.path
+        ? `<code>${wrapPath(place.replaceAll('/', '\\'))}</code>`
+        : 'Windows Setup reads it from the drive, and keeps a copy in <code>C:\\Windows\\Panther</code>.']);
+    if (item?.version) {
+        facts.push(['From', link(file.pin.url, file.pin.url)]);
+        facts.push(['Pinned in', repository(file.pin.folder ? `${file.pin.folder}/${file.pin.path}` : file.pin.path)]);
+    } else if (item) {
+        facts.push(['From', `This website, which builds it with ${repository('build/packages.mjs')}`]);
+    } else if (file.folder !== undefined) {
+        facts.push(['From', `OpenWin's repository: ${repository(file.folder ? `${file.folder}/${file.path}` : file.path)}`]);
+    } else {
+        facts.push(['From', `Your browser, which writes it for your choices with ${repository('site/setup.js')}`]);
+    }
+    const command = commands.find((each) => each.includes(`\\${nameOf(file.path)}"`));
+    if (command) facts.push(['Command', `<code>${wrapPath(command)}</code>`]);
+    else if (item && !item.version) facts.push(['Installed by', '<button class="link" type="button" data-file="$OEM$/$$/Setup/Scripts/RemovePkgs.cmd">RemovePkgs.cmd</button>']);
+    return facts;
+}
+
+// What a file is for, for the choices made.
+function fileAbout(file) {
+    const browser = BROWSERS.find((item) => item.name === choices.browser);
+    const item = file.download;
+    const name = nameOf(file.path);
+    if (item?.version) return INSTALLERS[item.name]?.(item.version) ?? `${item.name} ${item.version}'s installer.`;
+    if (item) {
+        const owner = [...APPS, ...SYSTEM_PACKAGES].find((each) => each.packages?.includes(item.name));
+        const what = !owner ? 'part of Windows'
+            : owner.browser ? `what Windows' own packages keep of Microsoft Edge, which RemoveEdge.cmd uninstalls as you chose ${browser.title}`
+                : SYSTEM_PACKAGES.includes(owner) ? owner.name
+                    : `what Windows' own packages keep of ${owner.name}, which RemoveApps.cmd removes`;
+        return `OpenWin's package that removes ${what}, which RemovePkgs.cmd installs. It has an empty version of each of the components below, the parts Windows' packages are made of, higher than any Windows ships, so Windows removes the files and registry values of its own and keeps its packages as they are, which keeps Windows Update working. It leaves each language's components, which hold only the text in that language. This website builds it and signs it with a certificate made for each build.`;
+    }
+    if (PROFILES[browser.name]?.[name] && file.path.includes('/User Data/')) return PROFILES[browser.name][name];
+    switch (name) {
+        case 'autounattend.xml':
+            return `The answer file, which Windows Setup reads from the root of the ${target === 'vm' ? 'second CD/DVD drive' : 'USB drive'}. It has Setup copy the $OEM$ folder into Windows, not ask for a product key, and install on PCs without TPM 2.0, Secure Boot or 4 GB of RAM. As Windows starts for the first time, it runs OpenWin's scripts and installers, in order and without a window. Then Windows asks its own questions, without the screens for a Microsoft account and for privacy, whose optional settings stay off.`;
+        case 'RemoveApps.cmd': {
+            const own = SYSTEM_PACKAGES.filter((each) => choices.packages.includes(each.id) && each.apps?.length);
+            const removed = [
+                ...(choices.apps.length ? [`the ${choices.apps.length === 1 ? 'app' : `${choices.apps.length} apps`} you chose`] : []),
+                ...own.map((each) => `${each.name}'s app`),
+            ];
+            return `Removes ${and(removed)} for everyone, with DISM. For each, it finds the full name of the app's package in the registry, which has its version, such as Microsoft.BingNews_4.11.6001.0_neutral_~_8wekyb3d8bbwe. Editions without some of them skip those.` +
+                (own.length ? ` ${and(own.map((each) => `${each.name}'s app`))} ${own.length === 1 ? 'goes' : 'go'} with ${and(own.map((each) => each.name))}, which you chose to remove.` : '');
+        }
+        case 'RemoveEdge.cmd':
+            return `Uninstalls Microsoft Edge, as you chose ${browser.title}, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards. OpenWin-Edge.cab removes what Windows' own packages keep of Edge.`;
+        case 'RemoveSecHealthUI.cmd':
+            return 'Removes Windows Security\'s app for every user, as you chose to remove Microsoft Defender, without which it has nothing to show. Windows marks the app as one that can\'t be removed, so DISM can\'t remove it, and the script uses PowerShell\'s Remove-AppxPackage instead, which also keeps Windows from installing it for new users. It reports an error even so, as Windows keeps the app\'s files for its own account.';
+        case 'RemovePkgs.cmd':
+            return 'Installs OpenWin\'s packages, in Setup\\Packages, with DISM: each one removes something you chose by emptying its components. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
+        case 'OpenWin.reg':
+            return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment on each says what it does, such as setting your theme and settings, the Start menu\'s pins and 7-Zip\'s file types.';
+        case 'OEMDefaultAssociations.xml':
+            return browser.command
+                ? `The default apps every new user starts with, which Windows reads from here: ${browser.title} for web pages and PDFs, and 7-Zip for archives and disk images.`
+                : 'The default apps every new user starts with, which Windows reads from here: 7-Zip for archives and disk images. Web pages and PDFs open in Microsoft Edge, as Windows has it.';
+        case 'LayoutModification.json':
+            return `The apps pinned to the Start menu for every new user, in place of Windows' own: ${browser.title}, Microsoft Store, Settings, Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer. OpenWin.reg's policy ConfigureStartPinsJSON points to it.`;
+        case 'LayoutModification.xml':
+            return `The apps pinned to the taskbar for every new user, in place of Windows' own: File Explorer and ${browser.title}.`;
+        default:
+            return 'A file from OpenWin\'s repository.';
+    }
+}
+
+// The files in a package, which this downloads and checks like the download,
+// once.
+function cabinet(item) {
+    if (!cabinets.has(item.sha256)) {
+        const files = fetchFile(item, () => {}).then(({ data }) => cabinetFiles(data));
+        files.catch(() => cabinets.delete(item.sha256));
+        cabinets.set(item.sha256, files);
+    }
+    return cabinets.get(item.sha256);
+}
+
+async function showCabinet(item, token) {
+    let files;
+    try {
+        files = await cabinet(item);
+    } catch (error) {
+        if (token === shown) $('cabinet').innerHTML = `<p class="file-note error">${html(error instanceof TypeError ? `Couldn't download it. Check your connection and try again. (${error.message})` : error.message)}</p>`;
+        return;
+    }
+    if (token !== shown) return;
+    // Open: the package's manifest, update.mum, and its deployment's, which
+    // lists the components, the third file as build/packages.mjs makes it.
+    $('cabinet').innerHTML = `<p class="file-note">Your browser downloaded it and checked its size and SHA-256, as it does for the download. It's a cabinet with these ${files.length} files:</p>` +
+        files.map((file, index) => {
+            const text = file.name.endsWith('.cat') ? null : decode(file.data);
+            const body = text === null
+                ? '<p class="file-note">The catalog Windows checks the package against: the SHA-256 and SHA-1 hashes of the other files, signed with the build\'s certificate. It isn\'t text, so there\'s nothing to show.</p>'
+                : `<pre class="code" tabindex="0">${html(text.replaceAll('\r\n', '\n'))}</pre>`;
+            return `<details${index === 0 || index === 2 ? ' open' : ''}><summary><span class="name">${wrappable(file.name)}</span><span class="size">${exactSize(file.data.length)}</span></summary>${body}</details>`;
+        }).join('');
+}
+
+// The files in a cabinet like OpenWin's packages, which build/packages.mjs
+// makes with them in one folder, not compressed: its header, the folder, the
+// files' entries, and the data, in blocks of up to 32 KB.
+function cabinetFiles(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const text = (start, end) => new TextDecoder().decode(bytes.subarray(start, end));
+    if (text(0, 4) !== 'MSCF' || view.getUint16(26, true) !== 1 || view.getUint16(30, true) !== 0 || view.getUint16(42, true) !== 0) {
+        throw new Error('It isn\'t a package like the ones this website builds.');
+    }
+    const blocks = [];
+    let at = view.getUint32(36, true);
+    for (let count = view.getUint16(40, true); count > 0; count--) {
+        const length = view.getUint16(at + 4, true);
+        blocks.push(bytes.subarray(at + 8, at + 8 + length));
+        at += 8 + length;
+    }
+    const data = new Uint8Array(blocks.reduce((total, block) => total + block.length, 0));
+    blocks.reduce((offset, block) => {
+        data.set(block, offset);
+        return offset + block.length;
+    }, 0);
+    const files = [];
+    at = view.getUint32(16, true);
+    for (let count = view.getUint16(28, true); count > 0; count--) {
+        const length = view.getUint32(at, true);
+        const offset = view.getUint32(at + 4, true);
+        const end = bytes.indexOf(0, at + 16);
+        files.push({ name: text(at + 16, end), data: data.subarray(offset, offset + length) });
+        at = end + 1;
+    }
+    return files;
+}
+
+async function copyFile(button) {
+    try {
+        await navigator.clipboard.writeText(shownText);
+        button.textContent = 'Copied';
+        setTimeout(() => (button.textContent = 'Copy'), 2000);
+    } catch {
+        // Without the clipboard, selected for you to copy.
+        getSelection().selectAllChildren($('file-viewer').querySelector('.code'));
+    }
+}
+
 // Starting up --------------------------------------------------------------
 
 renderThemes();
@@ -645,6 +990,35 @@ $('back').addEventListener('click', () => {
 });
 $('download-button').addEventListener('click', download);
 $('share-copy').addEventListener('click', copyLink);
+// The files page's list, with the arrow keys moving from file to file, and
+// the links to other files and the Copy button in the file shown. Done goes
+// back to the download page.
+$('file-tree').addEventListener('click', (event) => {
+    const button = event.target.closest('.file');
+    if (button) selectFile(button.dataset.path, true);
+});
+$('file-tree').addEventListener('keydown', (event) => {
+    const buttons = [...$('file-tree').querySelectorAll('.file')];
+    const index = buttons.indexOf(document.activeElement);
+    const next = buttons[{ ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: buttons.length - 1 }[event.key]];
+    if (index < 0 || !next) return;
+    event.preventDefault();
+    next.focus();
+    selectFile(next.dataset.path, false);
+});
+$('file-viewer').addEventListener('click', (event) => {
+    const copy = event.target.closest('[data-copy]');
+    if (copy) copyFile(copy);
+    const other = event.target.closest('[data-file]');
+    if (other) {
+        selectFile(other.dataset.file, true);
+        $('file-tree').querySelector('[aria-current]')?.focus({ preventScroll: true });
+    }
+});
+$('files-done').addEventListener('click', () => {
+    if (history.state?.returnTo) history.back();
+    else go('download');
+});
 // The first page's download count, as the website has it.
 fetch('count').then((response) => (response.ok ? response.json() : null)).then((count) => {
     if (Number.isInteger(count?.downloads)) showDownloads(count.downloads);

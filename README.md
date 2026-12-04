@@ -30,15 +30,18 @@ Setup, and takes on the theme you choose as you go:
 
 Then your browser puts the download together, with the latest installers, and
 you save it as `OpenWin.zip` for a USB drive or as `autounattend.iso` for a
-virtual machine. Your browser writes the files itself and asks the website only
-for the installers. The website has no accounts and keeps nothing about you,
-only a count of the downloads each day, by file and browser. Its first page
-shows how many there have been in all. To keep your downloads out of the
-count, open [openwin.dev/?count=no](https://openwin.dev/?count=no) in your
-browser, and [openwin.dev/?count=yes](https://openwin.dev/?count=yes) to have
-them counted again. Your browser remembers which, and while your downloads
-aren't counted, the website's address has `?count=no`, so you can see it and
-bookmark it.
+virtual machine. Before you do, *See what's inside* lists every file in it, with
+what each one is for and exactly what's in it: the text of each file OpenWin
+writes or keeps in this repository, and for the installers and OpenWin's
+packages, where they come from and their SHA-256, with the files in each
+package. Your browser writes the files itself and asks the website only for the
+installers and packages. The website has no accounts and keeps nothing about
+you, only a count of the downloads each day, by file and browser. Its first page
+shows how many there have been in all. To keep your downloads out of the count,
+open [openwin.dev/?count=no](https://openwin.dev/?count=no) in your browser, and
+[openwin.dev/?count=yes](https://openwin.dev/?count=yes) to have them counted
+again. Your browser remembers which, and while your downloads aren't counted,
+the website's address has `?count=no`, so you can see it and bookmark it.
 
 ### Presets
 
@@ -197,6 +200,11 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   size and SHA-256 this repository pins for it before adding it.
 - [`site/zip.js`](site/zip.js) and [`site/iso.js`](site/iso.js) write the zip
   and the ISO image.
+- The download page's *See what's inside* lists the same files, from
+  `setup.js`, with what each one is for: its text, or for an installer or a
+  package, where it comes from and the SHA-256 it's checked against. To show
+  what's in a package, your browser downloads it, checks it the same way and
+  lists the files in it.
 - Once your download is ready, your browser tells [`worker.js`](worker.js)
   which file it made and with which browser, and that day's count for them
   goes up by one, as does the total that the first page shows, in a
