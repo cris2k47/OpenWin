@@ -57,7 +57,8 @@ export const BROWSERS = [
 // recommended ones start checked. Not every edition of Windows has all of
 // them, and RemoveApps.cmd skips the ones it doesn't find. Windows doesn't let
 // anyone remove some, such as Windows Security and App Installer, so they
-// aren't here.
+// aren't here, though Windows Security goes with Microsoft Defender, in
+// SYSTEM_PACKAGES, as it has nothing to show without it.
 //
 // One isn't removed like the others: Microsoft Edge, which goes with the
 // browser you choose, as RemoveEdge.cmd uninstalls it. OneDrive isn't an app
@@ -129,6 +130,9 @@ export const APPS = [
 // packages that remove them. RemovePkgs.cmd installs the packages of the
 // ones you choose, which build/packages.mjs makes and which empty their
 // components rather than remove them, so that Windows Update keeps working.
+// Some also run a script of their own from the repository's $OEM$ folder
+// (script), for what their packages can't remove, and set registry values
+// (registry) in OpenWin.reg, with what they do (about), as the settings do.
 // The recommended ones start checked. Preset links refer to them by their
 // place in this list, so new ones go at its end.
 export const SYSTEM_PACKAGES = [
@@ -148,6 +152,16 @@ export const SYSTEM_PACKAGES = [
         id: 'Defender',
         name: 'Microsoft Defender',
         packages: ['OpenWin-Defender'],
+        // Windows Security's app, and its page in Settings, which have nothing
+        // to show without Defender. Windows marks the app non-removable, and
+        // DISM can't remove it, so RemoveSecHealthUI.cmd removes it for every
+        // user with PowerShell's Remove-AppxPackage, which also keeps Windows
+        // from installing it for new users. It reports an error even so, as
+        // Windows keeps the app's files for its own account, which it can't
+        // be removed for.
+        script: 'RemoveSecHealthUI.cmd',
+        about: 'The policy Settings Page Visibility: Settings doesn\'t show its Windows Security page, in Privacy & security, which has nothing to show without Microsoft Defender and Windows Security\'s app.',
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer': { SettingsPageVisibility: 'hide:windowsdefender' } },
     },
 ];
 
@@ -529,12 +543,13 @@ export function createSetup(choices, oem) {
     const chosen = new Set(choices.apps);
     const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
     const removals = apps.map((app) => app.id);
+    const systemPackages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id));
     // The packages of the apps removed, Edge's included when another browser
     // replaces it, and of the system packages chosen.
     const packages = [
         ...apps,
         ...APPS.filter((app) => app.browser && app.browser !== browser.name),
-        ...SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id)),
+        ...systemPackages,
     ].flatMap((item) => item.packages ?? []);
     const preferences = PREFERENCES.filter((setting) => (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
 
@@ -577,6 +592,12 @@ export function createSetup(choices, oem) {
     }
     if (browser.command) commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemoveEdge.cmd"');
     else files.delete(`${scripts}RemoveEdge.cmd`);
+    // The system packages' own scripts, which the download has only for the
+    // ones chosen.
+    for (const item of SYSTEM_PACKAGES.filter((item) => item.script)) {
+        if (systemPackages.includes(item)) commands.push(`conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\${item.script}"`);
+        else files.delete(`${scripts}${item.script}`);
+    }
     if (packages.length) {
         files.set(`${scripts}RemovePkgs.cmd`, removePackages(packages));
         commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemovePkgs.cmd"');
@@ -585,7 +606,7 @@ export function createSetup(choices, oem) {
     if (browser.command) commands.push(browser.command(installer.file));
     // OpenWin.reg sets what every new user starts with in the default user's
     // registry, which reg.exe loads as HKEY_USERS\Default.
-    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry(theme, apps, preferences));
+    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry(theme, apps, systemPackages, preferences));
     commands.push(
         'reg load "HKU\\Default" "%SYSTEMDRIVE%\\Users\\Default\\NTUSER.DAT"',
         'reg import "%SYSTEMROOT%\\Setup\\Files\\OpenWin.reg"',
@@ -693,7 +714,7 @@ function answerFile(commands) {
 
 // OpenWin.reg: what isn't a choice, such as the Start menu's pins and 7-Zip's
 // file types, then the theme and settings chosen.
-function registry(theme, apps, preferences) {
+function registry(theme, apps, systemPackages, preferences) {
     const sections = [
         comment('OpenWin\'s settings. autounattend.xml imports this file with reg.exe while Windows starts for the first time, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with.'),
     ];
@@ -702,6 +723,7 @@ function registry(theme, apps, preferences) {
         sections.push(comment(`Windows Update installs ${list(updates.map((app) => app.name))} once Windows is set up, from these entries, even after they're removed. Deleting them keeps them removed.`) + '\n' +
             updates.map((app) => `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`).join('\n'));
     }
+    for (const item of systemPackages.filter((item) => item.registry)) sections.push(comment(item.about) + '\n' + keys(item.registry));
     sections.push(
         comment(`The policy Load a specific theme: everyone starts with ${theme.name} at their first sign-in, with its background, accent color, and light or dark mode, and can change theirs in Settings.`) + '\n' +
             keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization': { ThemeFile: `C:\\Windows\\Resources\\Themes\\${theme.file}` } }),

@@ -102,7 +102,8 @@ website later start as it recommends them.
   which keeps Windows Update working. OpenWin recommends removing OneDrive
   and Content Delivery Manager, which installs the apps Windows promotes and
   shows its tips and suggestions. Microsoft Defender can go too, with
-  SmartScreen, phishing protection and Windows Security's service.
+  SmartScreen, phishing protection and Windows Security, whose app and page
+  in Settings would have nothing to show.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
   Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
   pins only File Explorer and your browser.
@@ -184,8 +185,9 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
 
 - [`site/setup.js`](site/setup.js) lists what you can choose and writes the
   files your choices need: `autounattend.xml`, the scripts it runs during Setup
-  (`RemoveApps.cmd`, `RemoveEdge.cmd` and `RemovePkgs.cmd`) and `OpenWin.reg`,
-  with a comment on each setting saying what it does.
+  (`RemoveApps.cmd`, `RemoveEdge.cmd`, `RemoveSecHealthUI.cmd` and
+  `RemovePkgs.cmd`) and `OpenWin.reg`, with a comment on each setting saying
+  what it does.
 - The rest comes from this repository's `$OEM$` folders, which the site's build
   bundles, and from the installers. 7-Zip's is small enough for the site to
   serve, and Brave's and Chrome's are too big, so [`worker.js`](worker.js)
