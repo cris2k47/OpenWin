@@ -123,9 +123,11 @@ export const APPS = [
 // The parts of Windows that come with its own system packages rather than as
 // apps, by the names Windows shows for them and the names of their packages.
 // RemovePkgs.cmd replaces the packages of the ones you choose with empty
-// ones, which build/packages.mjs makes, rather than removing them, so that
-// Windows Update keeps working. The recommended ones start checked. Preset
-// links refer to them by their place in this list, so new ones go at its end.
+// ones, or installs a package of OpenWin's own that empties their
+// components, which build/packages.mjs makes, rather than removing them, so
+// that Windows Update keeps working. The recommended ones start checked.
+// Preset links refer to them by their place in this list, so new ones go at
+// its end.
 export const SYSTEM_PACKAGES = [
     {
         id: 'OneDrive',
@@ -133,10 +135,43 @@ export const SYSTEM_PACKAGES = [
         recommended: true,
         packages: ['Microsoft-Windows-OneDrive-Setup-Package', 'Microsoft-Windows-OneDrive-Setup-WOW64-Package'],
     },
+    {
+        id: 'ContentDeliveryManager',
+        name: 'Content Delivery Manager',
+        recommended: true,
+        packages: ['OpenWin-ContentDeliveryManager'],
+    },
 ];
 
-// The names of the Windows packages RemovePkgs.cmd can replace, which
-// build/build.mjs makes empty packages for.
+// OpenWin's own packages, for what Windows has in packages that hold much
+// more, by the names of the components each one empties: every component of
+// what it removes, for x64, with the 32-bit ones x64 Windows has for some.
+// They leave each language's components, which hold only the text in that
+// language, as emptying those would take one for every language Windows
+// comes in.
+export const COMPONENT_PACKAGES = {
+    // ContentDeliveryManager's app and the entry that registers it for each
+    // new user, ContentDeliveryManager.Utilities.dll, through which the rest
+    // of Windows asks it for the apps, tips and suggestions it shows, and
+    // their settings in Settings. Windows 11 has it in the packages most of
+    // Windows comes in.
+    'OpenWin-ContentDeliveryManager': [
+        'Microsoft-Windows-ContentDeliveryManager.AppxMain',
+        'Microsoft-Windows-ContentDeliveryManager.AppxMain.FeatureManagement',
+        'Microsoft-Windows-ContentDeliveryManager.AppxMain.PreInstalledApps',
+        'Microsoft-Windows-ContentDeliveryManager.AppxMain.Ratings',
+        'Microsoft-Windows-ContentDeliveryManager.AppxMain.SoftLanding',
+        'Microsoft-Windows-ContentDeliveryManager.AppxMain.SubscribedContent',
+        'Microsoft-Windows-ContentDeliveryManager.AppxSetup',
+        'Microsoft-Windows-ContentDeliveryManager-Capabilities',
+        'Microsoft-Windows-ContentDeliveryManager-Utilities',
+        { name: 'Microsoft-Windows-ContentDeliveryManager-Utilities', architecture: 'wow64' },
+        'Microsoft-Windows-SystemSettings-SettingsHandlers-ContentDeliveryManager',
+    ],
+};
+
+// The names of the packages RemovePkgs.cmd can install, which build/build.mjs
+// builds.
 export const PACKAGES = SYSTEM_PACKAGES.flatMap((item) => item.packages);
 
 // The settings everyone starts with, by the names Windows gives them. Each
@@ -441,8 +476,9 @@ function removeApps(ids) {
     ].join('\n');
 }
 
-// Installs the empty packages in place of Windows' own. Windows accepts their
-// signature once the test root key is in the registry, even empty.
+// Installs the packages: the empty ones in place of Windows' own, and
+// OpenWin's own, which empty components. Windows accepts their signature once
+// the test root key is in the registry, even empty.
 function removePackages(names) {
     return [
         '@echo off',

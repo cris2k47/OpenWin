@@ -6,7 +6,7 @@
 //   the installers: the JSON files among them, each with the version, link,
 //   size and SHA-256 of the installer it stands for.
 // - files/, with 7-Zip's installer, downloaded from its pinned link and
-//   checked against its pin, and the empty packages RemovePkgs.cmd installs,
+//   checked against its pin, and the packages RemovePkgs.cmd installs,
 //   which packages.mjs makes.
 //
 // Brave's and Chrome's installers are too big for Cloudflare, which serves
@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BROWSERS, PACKAGES } from '../site/setup.js';
+import { BROWSERS, COMPONENT_PACKAGES, PACKAGES } from '../site/setup.js';
 import { buildPackages } from './packages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,7 +78,7 @@ if (installer.length !== sevenZip.size || sha256(installer) !== sevenZip.sha256)
 writeFileSync(join(dist, 'files', name), installer);
 sevenZip.file = `files/${name}`;
 
-for (const { name, cab } of buildPackages(PACKAGES)) {
+for (const { name, cab } of buildPackages(PACKAGES, COMPONENT_PACKAGES)) {
     writeFileSync(join(dist, 'files', `${name}.cab`), cab);
     oem.packages[name] = { file: `files/${name}.cab`, size: cab.length, sha256: sha256(cab) };
     console.log(`Built ${name}.cab`);

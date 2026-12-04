@@ -4,14 +4,21 @@
 // ships, so Windows replaces that package, and everything it installed, with
 // nothing.
 //
+// Where a package holds much more than what OpenWin removes, it builds a
+// package of its own instead, which empties only the components it lists,
+// the parts Windows' packages are made of. Windows keeps only the highest
+// version of a component, so it removes the files and registry values of the
+// one it had, and the packages it came with stay as they are.
+//
 // A package is a cabinet with its manifest, update.mum, and a catalog,
 // update.cat, which lists the manifest's hashes and which Windows checks the
-// signature of. This builds them as makecat, signtool and makecab do on
-// Windows: the same catalog, signed with a certificate made for each build,
-// which Windows accepts once OpenWin adds an empty test root key.
+// signature of, along with the manifests of the components it empties. This
+// builds them as makecat, signtool and makecab do on Windows: the same
+// catalog, signed with a certificate made for each build, which Windows
+// accepts once OpenWin adds an empty test root key.
 //
 // build.mjs builds one for each Windows package site/setup.js can replace.
-// To build some by hand: node build/packages.mjs <folder> <package name>...
+// To build empty ones by hand: node build/packages.mjs <folder> <package name>...
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -168,16 +175,100 @@ function catalog(files, signer) {
     )));
 }
 
-// The manifest of an empty package, as the release has always built it.
-function manifest(name) {
+// The version of every package and component built here: higher than any
+// Windows ships, so Windows keeps them in place of its own.
+const VERSION = '10.0.65535.65535';
+
+// A manifest, with these lines in its assembly.
+function assembly(lines) {
     return Buffer.from([
         '<?xml version="1.0" encoding="utf-8" standalone="yes"?>',
         '<assembly xmlns="urn:schemas-microsoft-com:asm.v3" manifestVersion="1.0" copyright="OpenWin">',
-        `  <assemblyIdentity name="${name}" version="10.0.65535.65535" processorArchitecture="amd64" language="neutral" buildType="release" publicKeyToken="31bf3856ad364e35"/>`,
-        `  <package identifier="${name}" releaseType="Feature Pack"></package>`,
+        ...lines.map((line) => `  ${line}`),
         '</assembly>',
         '',
     ].join('\r\n'), 'utf8');
+}
+
+// The manifest of an empty package, as the release has always built it.
+function manifest(name) {
+    return assembly([
+        `<assemblyIdentity name="${name}" version="${VERSION}" processorArchitecture="amd64" language="neutral" buildType="release" publicKeyToken="31bf3856ad364e35"/>`,
+        `<package identifier="${name}" releaseType="Feature Pack"></package>`,
+    ]);
+}
+
+// A component, by its name, for x64 and language neutral unless it says
+// otherwise: { name, architecture: 'wow64' } for the 32-bit one, which x64
+// Windows has for some, or { name, language } for one language's.
+function component(entry) {
+    return { architecture: 'amd64', language: 'neutral', ...(typeof entry === 'string' ? { name: entry } : entry) };
+}
+
+function identity({ name, architecture, language }) {
+    return `<assemblyIdentity name="${name}" version="${VERSION}" processorArchitecture="${architecture}" language="${language}" buildType="release" publicKeyToken="31bf3856ad364e35" versionScope="nonSxS"/>`;
+}
+
+// The name a package gives a component's manifest, the one Windows gives it
+// in WinSxS: its architecture, name, public key token, version and culture,
+// none for language neutral, and a hash of its identity.
+const MASK = 0xffffffffffffffffn;
+function identityHash(text) {
+    const parts = [0n, 0n, 0n, 0n];
+    const lower = text.toLowerCase();
+    for (let i = 0; i < lower.length; i++) {
+        parts[i % 4] = (parts[i % 4] * 0x1003fn + BigInt(lower.charCodeAt(i))) & 0xffffffffn;
+    }
+    return (parts[0] * 0x1e5fffffd27n + parts[1] * 0xffffffdc00000051n + parts[2] * 0x1fffffff7n + parts[3]) & MASK;
+}
+
+function sxsName({ name, architecture, language }, version = VERSION) {
+    const culture = language === 'neutral' ? 'none' : language;
+    let key = 0n;
+    for (const [attribute, value] of [['name', name], ['culture', culture], ['version', version],
+        ['publicKeyToken', '31bf3856ad364e35'], ['processorArchitecture', architecture], ['versionScope', 'nonSxS']]) {
+        if (value === 'none') continue;
+        key = (identityHash(value) + 0x1fffffff7n * identityHash(attribute) + 0x1fffffff7n * key) & MASK;
+    }
+    const clean = name.replace(/[^A-Za-z0-9._-]/g, '');
+    const short = clean.length > 40 ? `${clean.slice(0, 19)}..${clean.slice(-19)}` : clean;
+    const place = culture.length > 8 ? `${culture.slice(0, 3)}..${culture.slice(-3)}` : culture;
+    return [architecture, short, '31bf3856ad364e35', version, place, key.toString(16).padStart(16, '0')].join('_').toLowerCase();
+}
+
+// The files of a package of OpenWin's own that empties components: a
+// manifest for each, with its identity, the higher version and nothing else,
+// and a deployment that installs them, which the package's one update
+// installs. Windows takes a manifest of a single component, found by its
+// name, for each component the deployment lists, and installs no component
+// that isn't in a deployment.
+function componentFiles(name, entries) {
+    const components = entries.map(component);
+    const deployment = component(`${name}-Deployment`);
+    return [
+        ['update.mum', assembly([
+            `<assemblyIdentity name="${name}" version="${VERSION}" processorArchitecture="amd64" language="neutral" buildType="release" publicKeyToken="31bf3856ad364e35"/>`,
+            `<package identifier="${name}" releaseType="Feature Pack">`,
+            `  <update name="${deployment.name}">`,
+            '    <component>',
+            `      ${identity(deployment)}`,
+            '    </component>',
+            '  </update>',
+            '</package>',
+        ])],
+        [`${sxsName(deployment)}.manifest`, assembly([
+            identity(deployment),
+            '<deployment xmlns="urn:schemas-microsoft-com:asm.v3"/>',
+            ...components.flatMap((each) => [
+                '<dependency discoverable="yes">',
+                '  <dependentAssembly dependencyType="install">',
+                `    ${identity(each)}`,
+                '  </dependentAssembly>',
+                '</dependency>',
+            ]),
+        ])],
+        ...components.map((each) => [`${sxsName(each)}.manifest`, assembly([identity(each)])]),
+    ];
 }
 
 // A cabinet's checksum of a data block, as MS-CAB defines it.
@@ -238,12 +329,14 @@ function cabinet(files) {
 }
 
 // The packages, by name, as the bytes of their cabinets, all signed with the
-// same certificate.
-export function buildPackages(names) {
+// same certificate: empty ones, and OpenWin's own for the names that
+// components has, which empty the components it lists for them.
+export function buildPackages(names, components = {}) {
     const signer = certificate();
     return names.map((name) => {
-        const mum = manifest(name);
-        return { name, cab: cabinet([['update.mum', mum], ['update.cat', catalog([mum], signer)]]) };
+        const [mum, ...rest] = components[name] ? componentFiles(name, components[name]) : [['update.mum', manifest(name)]];
+        const cat = catalog([mum, ...rest].map(([, bytes]) => bytes), signer);
+        return { name, cab: cabinet([mum, ['update.cat', cat], ...rest]) };
     });
 }
 
