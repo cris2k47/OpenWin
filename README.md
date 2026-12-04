@@ -101,7 +101,8 @@ website later start as it recommends them.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive
   and Content Delivery Manager, which installs the apps Windows promotes and
-  shows its tips and suggestions.
+  shows its tips and suggestions. Microsoft Defender can go too, with
+  SmartScreen, phishing protection and Windows Security's service.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
   Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
   pins only File Explorer and your browser.
@@ -228,8 +229,8 @@ of a higher version, so Windows removes their files and registry values, and
 its own packages stay as they are. It leaves the components for each
 language, which hold only the text in that language, as replacing those
 would take one for every language Windows comes in. Content Delivery Manager
-couldn't be removed any other way: Windows 11 has it in the packages most of
-Windows comes in.
+and Microsoft Defender couldn't be removed any other way: Windows 11 has them
+in the packages most of Windows comes in.
 
 The packages are signed with a certificate made for each build, which
 Windows accepts once `RemovePkgs.cmd` adds an empty test root key to the

@@ -144,6 +144,11 @@ export const SYSTEM_PACKAGES = [
         recommended: true,
         packages: ['OpenWin-ContentDeliveryManager'],
     },
+    {
+        id: 'Defender',
+        name: 'Microsoft Defender',
+        packages: ['OpenWin-Defender'],
+    },
 ];
 
 // OpenWin's packages, by the names of the components each one empties: every
@@ -178,6 +183,99 @@ export const COMPONENT_PACKAGES = {
         'Microsoft-Windows-ContentDeliveryManager-Utilities',
         { name: 'Microsoft-Windows-ContentDeliveryManager-Utilities', architecture: 'wow64' },
         'Microsoft-Windows-SystemSettings-SettingsHandlers-ContentDeliveryManager',
+    ],
+    // Microsoft Defender: its antivirus, with its services, drivers, scheduled
+    // tasks, PowerShell module, event logs and offline scan, and the
+    // definitions Windows comes with; Defender for Endpoint, which does
+    // nothing on a PC no company has enrolled, and its drivers; Windows
+    // Security's service and its icon by the clock, though Windows doesn't let
+    // anyone remove its app; SmartScreen, which checks the programs and files
+    // you download; phishing protection, which warns when your Windows
+    // password is typed into a site or app; what's left of Application Guard,
+    // which Windows no longer has; and their policies. Windows 11 has most of
+    // them in the packages most of Windows comes in. Security Center, through
+    // which any antivirus reports to Windows, the Antimalware Scan Interface,
+    // through which any antivirus scans scripts, and Exploit protection stay,
+    // as they aren't Defender's alone.
+    'OpenWin-Defender': [
+        // Its antivirus.
+        'Microsoft-Windows-DeviceManagement-CspDefinition-Defender',
+        'Security-Malware-Windows-Defender',
+        'Windows-Defender-Branding',
+        { name: 'Windows-Defender-Branding', architecture: 'wow64' },
+        'Windows-Defender-Drivers',
+        'Windows-Defender-Drivers-Backup',
+        'Windows-Defender-Drivers-NisDrvWfpEtw',
+        'Windows-Defender-Events',
+        { name: 'Windows-Defender-Events', architecture: 'wow64' },
+        'Windows-Defender-Global-Config',
+        'Windows-Defender-Management-MDM',
+        'Windows-Defender-Management-Onecore',
+        'Windows-Defender-Management-Powershell',
+        { name: 'Windows-Defender-Management-Powershell', architecture: 'x86' },
+        'Windows-Defender-Management-V1',
+        'Windows-Defender-Nis-Drivers',
+        'Windows-Defender-Nis-Service',
+        'Windows-Defender-Offline-Amcore',
+        'Windows-Defender-Offline-Onecore',
+        'Windows-Defender-Service',
+        { name: 'Windows-Defender-Service', architecture: 'wow64' },
+        'Windows-Defender-Service-MpClientEtw',
+        { name: 'Windows-Defender-Service-MpClientEtw', architecture: 'wow64' },
+        'Windows-Defender-Service-MpRtpEtw',
+        'Windows-Defender-Service-MpSvcEtw',
+        'Windows-Defender-UI',
+        { name: 'Windows-Defender-UI', architecture: 'wow64' },
+        // The definitions Windows comes with.
+        'Windows-Defender-AM-Engine',
+        'Windows-Defender-AM-Sigs',
+        // Defender for Endpoint and its drivers.
+        'Windows-SecCoreDriver',
+        'Windows-SECDriver',
+        'Windows-SecWfpDriver',
+        'Windows-SenseClient-MDM',
+        'Windows-SenseClient-Service',
+        'Windows-SenseClient-Task',
+        // Windows Security's service and its icon by the clock.
+        'Windows-SecurityHealth-SSO',
+        'Windows-Shield-Provider',
+        // SmartScreen.
+        'Microsoft-Windows-AppRep',
+        { name: 'Microsoft-Windows-AppRep', architecture: 'wow64' },
+        'Microsoft-Windows-AppRep-ChxApp.appxmain',
+        'Microsoft-Windows-AppRep-ChxApp.appxsetup',
+        'Microsoft-Windows-SmartScreen',
+        { name: 'Microsoft-Windows-SmartScreen', architecture: 'wow64' },
+        // Phishing protection.
+        'Microsoft-OneCore-WebThreatDefense-Adm',
+        'Microsoft-OneCore-WebThreatDefense-ClipboardMonitor',
+        { name: 'Microsoft-OneCore-WebThreatDefense-ClipboardMonitor', architecture: 'wow64' },
+        'Microsoft-OneCore-WebThreatDefense-Driver',
+        'Microsoft-OneCore-WebThreatDefense-Driver-Client-Host',
+        'Microsoft-OneCore-WebThreatDefense-Driver-Client-Sensor',
+        { name: 'Microsoft-OneCore-WebThreatDefense-Driver-Client-Sensor', architecture: 'wow64' },
+        'Microsoft-OneCore-WebThreatDefense-SecretFilterAP',
+        'Microsoft-OneCore-WebThreatDefense-Service',
+        'Microsoft-OneCore-WebThreatDefense-ThreatAssessment',
+        'Microsoft-OneCore-WebThreatDefense-ThreatExperienceManager',
+        'Microsoft-OneCore-WebThreatDefense-ThreatIntelligence',
+        'Microsoft-Onecore-WebThreatDefense-ThreatResponseEngine',
+        'Microsoft-OneCore-WebThreatDefense-User-Service',
+        // What's left of Application Guard.
+        'Microsoft-Windows-HVSI-ApplicationGuardCSP',
+        { name: 'Microsoft-Windows-HVSI-ApplicationGuardCSP', architecture: 'wow64' },
+        'Microsoft-Windows-HVSI-CSP',
+        'Microsoft-Windows-HVSI-Management-Api',
+        { name: 'Microsoft-Windows-HVSI-Management-Api', architecture: 'wow64' },
+        // Their policies.
+        'Microsoft-Windows-DeviceManagement-PolicyDefinition-ADMXWindowsDefender',
+        'Microsoft-Windows-DeviceManagement-PolicyDefinition-AppHVSI',
+        'Microsoft-Windows-DeviceManagement-PolicyDefinition-Defender',
+        'Microsoft-Windows-DeviceManagement-PolicyDefinition-DefenderSecCenter',
+        'Microsoft-Windows-DeviceManagement-PolicyDefinition-SmartScreen',
+        'Microsoft-Windows-DeviceManagement-PolicyDefinition-WebThreatDefense',
+        'Microsoft-Windows-SmartScreen-Adm',
+        'Windows-Defender-Group-Policy',
     ],
     // What's left of Microsoft Edge in Windows' own packages once
     // RemoveEdge.cmd uninstalls it: the WebView2 runtime Windows keeps in

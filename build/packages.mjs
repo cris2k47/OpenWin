@@ -184,7 +184,8 @@ function assembly(lines) {
 
 // A component, by its name, for x64 and language neutral unless it says
 // otherwise: { name, architecture: 'wow64' } for the 32-bit one, which x64
-// Windows has for some, or { name, language } for one language's.
+// Windows has for some, 'x86' for the few it has as x86 ones instead, or
+// { name, language } for one language's.
 function component(entry) {
     return { architecture: 'amd64', language: 'neutral', ...(typeof entry === 'string' ? { name: entry } : entry) };
 }
