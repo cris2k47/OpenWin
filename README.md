@@ -89,12 +89,15 @@ website later start as it recommends them.
   - The Downloads button is always shown.
 
 **No bloat**
-- Microsoft Edge is uninstalled, unless you choose it.
+- Microsoft Edge is uninstalled, unless you choose it, with what Windows'
+  own packages keep of it: a second WebView2 runtime, the old Edge's parts,
+  and the plugin Reset this PC uses to put Edge back.
 - The apps you choose are removed for everyone. OpenWin recommends removing
   these: Clipchamp, Clock, Camera, Copilot, Dev Home, Family, Feedback Hub, Get
   Help, Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone Link,
   Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
-  Notes, Teams, To Do, Weather and Widgets.
+  Notes, Teams, To Do, Weather and Widgets. Copilot goes with the copy of it
+  Windows keeps, which Windows Update would otherwise keep updating.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive
   and Content Delivery Manager, which installs the apps Windows promotes and
@@ -218,7 +221,8 @@ website asks you to try again later.
 
 The packages that remove system packages aren't in this repository either.
 The site's build makes one for each, such as `OpenWin-OneDrive`, with
-[`build/packages.mjs`](build/packages.mjs). It replaces every component of
+[`build/packages.mjs`](build/packages.mjs), and one each for what Windows
+keeps of Edge and Copilot, which go with them. It replaces every component of
 what it removes, the parts Windows' packages are made of, with an empty one
 of a higher version, so Windows removes their files and registry values, and
 its own packages stay as they are. It leaves the components for each

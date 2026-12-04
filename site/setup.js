@@ -63,6 +63,10 @@ export const BROWSERS = [
 // browser you choose, as RemoveEdge.cmd uninstalls it. OneDrive isn't an app
 // of this kind, but comes with Windows' own packages, in SYSTEM_PACKAGES.
 //
+// Some also leave parts in Windows' own packages, which RemovePkgs.cmd
+// empties when the app goes, with OpenWin's packages of them (packages), in
+// COMPONENT_PACKAGES.
+//
 // Windows Update reinstalls Dev Home and Cross Device Experience Host once
 // Windows is set up, from an entry of their own (update), even after they're
 // removed, so OpenWin.reg deletes the entry of each one you remove.
@@ -72,7 +76,7 @@ export const BROWSERS = [
 export const APPS = [
     { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension' },
     { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension' },
-    { id: 'Microsoft.Copilot', name: 'Copilot', recommended: true },
+    { id: 'Microsoft.Copilot', name: 'Copilot', recommended: true, packages: ['OpenWin-Copilot'] },
     { id: 'MicrosoftWindows.CrossDevice', name: 'Cross Device Experience Host', recommended: true, update: 'CrossDeviceUpdate' },
     { id: 'Microsoft.Windows.DevHome', name: 'Dev Home', recommended: true, update: 'DevHomeUpdate' },
     { id: 'Microsoft.WindowsFeedbackHub', name: 'Feedback Hub', recommended: true },
@@ -84,7 +88,7 @@ export const APPS = [
     { id: 'Microsoft.MicrosoftOfficeHub', name: 'Microsoft 365 Copilot', recommended: true },
     { id: 'Microsoft.BingSearch', name: 'Microsoft Bing Search', recommended: true },
     { id: 'Clipchamp.Clipchamp', name: 'Microsoft Clipchamp', recommended: true },
-    { id: 'Microsoft.MicrosoftEdge.Stable', name: 'Microsoft Edge', browser: 'Edge' },
+    { id: 'Microsoft.MicrosoftEdge.Stable', name: 'Microsoft Edge', browser: 'Edge', packages: ['OpenWin-Edge'] },
     { id: 'MicrosoftCorporationII.MicrosoftFamily', name: 'Microsoft Family', recommended: true },
     { id: 'Microsoft.BingNews', name: 'Microsoft News', recommended: true },
     { id: 'Microsoft.Windows.Photos', name: 'Microsoft Photos' },
@@ -175,11 +179,37 @@ export const COMPONENT_PACKAGES = {
         { name: 'Microsoft-Windows-ContentDeliveryManager-Utilities', architecture: 'wow64' },
         'Microsoft-Windows-SystemSettings-SettingsHandlers-ContentDeliveryManager',
     ],
+    // What's left of Microsoft Edge in Windows' own packages once
+    // RemoveEdge.cmd uninstalls it: the WebView2 runtime Windows keeps in
+    // System32, with Copilot's app in it, the old Edge's processes and
+    // developer tools, which ran pages with its EdgeHTML engine, and their
+    // app, the value that tells Edge how it fits in with Windows, and Reset
+    // this PC's plugin that puts Edge back.
+    'OpenWin-Edge': [
+        'Microsoft-Edge-WebView',
+        'Microsoft-Windows-Edge-EdgeContent',
+        'Microsoft-Windows-Edge-MicrosoftEdgeBCHost',
+        'Microsoft-Windows-Edge-MicrosoftEdgeCP',
+        'Microsoft-Windows-Edge-MicrosoftEdgeDevTools',
+        'Microsoft-Windows-Edge-MicrosoftEdgeEnlightenment',
+        { name: 'Microsoft-Windows-Edge-MicrosoftEdgeEnlightenment', architecture: 'wow64' },
+        'Microsoft-Windows-Edge-MicrosoftEdgeSH',
+        'Microsoft-Windows-MicrosoftEdgeDevToolsClient.AppxMain',
+        'Microsoft-Windows-MicrosoftEdgeDevToolsClient.AppxSetup',
+        'Microsoft-Windows-Reset-EdgeResetPlugin',
+    ],
+    // Copilot's app as Windows keeps it, in InboxApps, which Windows Update
+    // would otherwise bring new versions of, and its settings in Settings,
+    // which do nothing without it.
+    'OpenWin-Copilot': [
+        'Microsoft-Copilot',
+        'Microsoft-Windows-SystemSettings-SettingsHandlers-Copilot',
+    ],
 };
 
-// The names of the packages RemovePkgs.cmd can install, which build/build.mjs
-// builds.
-export const PACKAGES = SYSTEM_PACKAGES.flatMap((item) => item.packages);
+// The names of the packages RemovePkgs.cmd can install, the apps' and the
+// system packages', which build/build.mjs builds.
+export const PACKAGES = [...APPS, ...SYSTEM_PACKAGES].flatMap((item) => item.packages ?? []);
 
 // The settings everyone starts with, by the names Windows gives them. Each
 // says which way its toggle starts (on), which way Windows has it (windows),
@@ -401,7 +431,13 @@ export function createSetup(choices, oem) {
     const chosen = new Set(choices.apps);
     const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
     const removals = apps.map((app) => app.id);
-    const packages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id)).flatMap((item) => item.packages);
+    // The packages of the apps removed, Edge's included when another browser
+    // replaces it, and of the system packages chosen.
+    const packages = [
+        ...apps,
+        ...APPS.filter((app) => app.browser && app.browser !== browser.name),
+        ...SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id)),
+    ].flatMap((item) => item.packages ?? []);
     const preferences = PREFERENCES.filter((setting) => (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
 
     const files = new Map();
