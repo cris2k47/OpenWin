@@ -1,14 +1,10 @@
-// Builds the empty Windows packages OpenWin installs in place of the ones it
-// removes, with nothing but Node, so that they build on Linux. Each has the
-// name of the package it replaces and a higher version than any Windows
-// ships, so Windows replaces that package, and everything it installed, with
-// nothing.
-//
-// Where a package holds much more than what OpenWin removes, it builds a
-// package of its own instead, which empties only the components it lists,
-// the parts Windows' packages are made of. Windows keeps only the highest
-// version of a component, so it removes the files and registry values of the
-// one it had, and the packages it came with stay as they are.
+// Builds the Windows packages OpenWin installs to remove parts of Windows,
+// with nothing but Node, so that they build on Linux. Each one empties the
+// components it lists, the parts Windows' packages are made of: it has a
+// version of each that's higher than any Windows ships, with nothing in it.
+// Windows keeps only the highest version of a component, so it removes the
+// files and registry values of the one it had, and the packages it came with
+// stay as they are, which keeps Windows Update working.
 //
 // A package is a cabinet with its manifest, update.mum, and a catalog,
 // update.cat, which lists the manifest's hashes and which Windows checks the
@@ -17,12 +13,8 @@
 // catalog, signed with a certificate made for each build, which Windows
 // accepts once OpenWin adds an empty test root key.
 //
-// build.mjs builds one for each Windows package site/setup.js can replace.
-// To build empty ones by hand: node build/packages.mjs <folder> <package name>...
+// build.mjs builds the ones site/setup.js lists.
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 // DER, the encoding of everything in a catalog and a certificate.
 function header(tag, length) {
@@ -190,14 +182,6 @@ function assembly(lines) {
     ].join('\r\n'), 'utf8');
 }
 
-// The manifest of an empty package, as the release has always built it.
-function manifest(name) {
-    return assembly([
-        `<assemblyIdentity name="${name}" version="${VERSION}" processorArchitecture="amd64" language="neutral" buildType="release" publicKeyToken="31bf3856ad364e35"/>`,
-        `<package identifier="${name}" releaseType="Feature Pack"></package>`,
-    ]);
-}
-
 // A component, by its name, for x64 and language neutral unless it says
 // otherwise: { name, architecture: 'wow64' } for the 32-bit one, which x64
 // Windows has for some, or { name, language } for one language's.
@@ -236,13 +220,12 @@ function sxsName({ name, architecture, language }, version = VERSION) {
     return [architecture, short, '31bf3856ad364e35', version, place, key.toString(16).padStart(16, '0')].join('_').toLowerCase();
 }
 
-// The files of a package of OpenWin's own that empties components: a
-// manifest for each, with its identity, the higher version and nothing else,
-// and a deployment that installs them, which the package's one update
-// installs. Windows takes a manifest of a single component, found by its
-// name, for each component the deployment lists, and installs no component
-// that isn't in a deployment.
-function componentFiles(name, entries) {
+// The files of a package that empties components: a manifest for each, with
+// its identity, the higher version and nothing else, and a deployment that
+// installs them, which the package's one update installs. Windows takes a
+// manifest of a single component, found by its name, for each component the
+// deployment lists, and installs no component that isn't in a deployment.
+function packageFiles(name, entries) {
     const components = entries.map(component);
     const deployment = component(`${name}-Deployment`);
     return [
@@ -329,26 +312,13 @@ function cabinet(files) {
 }
 
 // The packages, by name, as the bytes of their cabinets, all signed with the
-// same certificate: empty ones, and OpenWin's own for the names that
-// components has, which empty the components it lists for them.
-export function buildPackages(names, components = {}) {
+// same certificate, each emptying the components listed for its name.
+export function buildPackages(names, components) {
     const signer = certificate();
     return names.map((name) => {
-        const [mum, ...rest] = components[name] ? componentFiles(name, components[name]) : [['update.mum', manifest(name)]];
+        if (!components[name]) throw new Error(`${name} has no components to empty.`);
+        const [mum, ...rest] = packageFiles(name, components[name]);
         const cat = catalog([mum, ...rest].map(([, bytes]) => bytes), signer);
         return { name, cab: cabinet([mum, ['update.cat', cat], ...rest]) };
     });
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const [folder, ...names] = process.argv.slice(2);
-    if (!folder || !names.length) {
-        console.error('Usage: node build/packages.mjs <folder> <package name>...');
-        process.exit(1);
-    }
-    mkdirSync(folder, { recursive: true });
-    for (const { name, cab } of buildPackages(names)) {
-        writeFileSync(join(folder, `${name}.cab`), cab);
-        console.log(`${name}.cab`);
-    }
 }

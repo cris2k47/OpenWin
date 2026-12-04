@@ -95,10 +95,10 @@ website later start as it recommends them.
   Help, Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone Link,
   Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
   Notes, Teams, To Do, Weather and Widgets.
-- The system packages you choose are replaced with empty ones, which keeps
-  Windows Update working. OpenWin recommends removing OneDrive and Content
-  Delivery Manager, which installs the apps Windows promotes and shows its
-  tips and suggestions.
+- The system packages you choose have their parts replaced with empty ones,
+  which keeps Windows Update working. OpenWin recommends removing OneDrive
+  and Content Delivery Manager, which installs the apps Windows promotes and
+  shows its tips and suggestions.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
   Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
   pins only File Explorer and your browser.
@@ -216,19 +216,16 @@ Google publishes Chrome's installer at the same link for every version, so for
 the few minutes after a new Chrome comes out, until its new pin is in, the
 website asks you to try again later.
 
-The empty packages that replace Windows' system packages, such as OneDrive's,
-aren't in this repository either. For each one that `RemovePkgs.cmd` can
-replace, the site's build makes an empty package with the same name and a
-higher version, with [`build/packages.mjs`](build/packages.mjs), which
-`RemovePkgs.cmd` installs in place of the original.
-
-Content Delivery Manager has no package of its own: Windows 11 has it in the
-packages most of Windows comes in. So the build makes a package of OpenWin's
-own for it, `OpenWin-ContentDeliveryManager`, which replaces each of its
-components, the parts packages are made of, with an empty one of a higher
-version, so Windows removes their files and registry values. It leaves the
-components for each language, which hold only the text in that language, as
-replacing those would take one for every language Windows comes in.
+The packages that remove system packages aren't in this repository either.
+The site's build makes one for each, such as `OpenWin-OneDrive`, with
+[`build/packages.mjs`](build/packages.mjs). It replaces every component of
+what it removes, the parts Windows' packages are made of, with an empty one
+of a higher version, so Windows removes their files and registry values, and
+its own packages stay as they are. It leaves the components for each
+language, which hold only the text in that language, as replacing those
+would take one for every language Windows comes in. Content Delivery Manager
+couldn't be removed any other way: Windows 11 has it in the packages most of
+Windows comes in.
 
 The packages are signed with a certificate made for each build, which
 Windows accepts once `RemovePkgs.cmd` adds an empty test root key to the
@@ -280,7 +277,7 @@ website's.
 site/                     The website's pages, and what writes your download
 worker.js                 Streams Brave's and Chrome's installers, and counts downloads
 wrangler.jsonc            How Cloudflare runs the website
-build/                    The site's build, and the empty packages it makes
+build/                    The site's build, and the packages it makes
 $OEM$/                    Files for every download
   $$/Setup/Files/         7-Zip.json, which pins 7-Zip's installer
 Brave/$OEM$/              With Brave

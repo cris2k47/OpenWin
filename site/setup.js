@@ -121,19 +121,18 @@ export const APPS = [
 ];
 
 // The parts of Windows that come with its own system packages rather than as
-// apps, by the names Windows shows for them and the names of their packages.
-// RemovePkgs.cmd replaces the packages of the ones you choose with empty
-// ones, or installs a package of OpenWin's own that empties their
-// components, which build/packages.mjs makes, rather than removing them, so
-// that Windows Update keeps working. The recommended ones start checked.
-// Preset links refer to them by their place in this list, so new ones go at
-// its end.
+// apps, by the names Windows shows for them and the names of OpenWin's
+// packages that remove them. RemovePkgs.cmd installs the packages of the
+// ones you choose, which build/packages.mjs makes and which empty their
+// components rather than remove them, so that Windows Update keeps working.
+// The recommended ones start checked. Preset links refer to them by their
+// place in this list, so new ones go at its end.
 export const SYSTEM_PACKAGES = [
     {
         id: 'OneDrive',
         name: 'Microsoft OneDrive',
         recommended: true,
-        packages: ['Microsoft-Windows-OneDrive-Setup-Package', 'Microsoft-Windows-OneDrive-Setup-WOW64-Package'],
+        packages: ['OpenWin-OneDrive'],
     },
     {
         id: 'ContentDeliveryManager',
@@ -143,13 +142,21 @@ export const SYSTEM_PACKAGES = [
     },
 ];
 
-// OpenWin's own packages, for what Windows has in packages that hold much
-// more, by the names of the components each one empties: every component of
-// what it removes, for x64, with the 32-bit ones x64 Windows has for some.
-// They leave each language's components, which hold only the text in that
-// language, as emptying those would take one for every language Windows
-// comes in.
+// OpenWin's packages, by the names of the components each one empties: every
+// component of what it removes, the parts Windows' packages are made of, for
+// x64, with the 32-bit ones x64 Windows has for some. They leave each
+// language's components, which hold only the text in that language, as
+// emptying those would take one for every language Windows comes in.
 export const COMPONENT_PACKAGES = {
+    // OneDrive's installer, which installs it for each new user, its folders
+    // and sync icons in File Explorer, and its setting in Settings' Windows
+    // backup.
+    'OpenWin-OneDrive': [
+        'Microsoft-Windows-OneDrive-Setup',
+        'Microsoft-Windows-OneDrive-SetupRegistry',
+        { name: 'Microsoft-Windows-OneDrive-SetupRegistry', architecture: 'wow64' },
+        'Microsoft-Windows-SystemSettings-SettingsHandlers-OneDriveBackup',
+    ],
     // ContentDeliveryManager's app and the entry that registers it for each
     // new user, ContentDeliveryManager.Utilities.dll, through which the rest
     // of Windows asks it for the apps, tips and suggestions it shows, and
@@ -476,9 +483,8 @@ function removeApps(ids) {
     ].join('\n');
 }
 
-// Installs the packages: the empty ones in place of Windows' own, and
-// OpenWin's own, which empty components. Windows accepts their signature once
-// the test root key is in the registry, even empty.
+// Installs OpenWin's packages, which empty components. Windows accepts their
+// signature once the test root key is in the registry, even empty.
 function removePackages(names) {
     return [
         '@echo off',
