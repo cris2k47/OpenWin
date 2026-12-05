@@ -1,5 +1,3 @@
-![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
-
 OpenWin installs Windows 11 the way an open-source operating system would ship:
 open-source apps out of the box, without most of the preinstalled apps, and with
 a local account instead of a Microsoft account.
@@ -13,7 +11,7 @@ machine.
 
 ## What you choose
 
-![OpenWin's website, on the page where you choose the theme](docs/website.jpg)
+![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
 
 The website asks on pages like the ones Windows asks its own questions on after
 Setup, and takes on the theme you choose as you go:
