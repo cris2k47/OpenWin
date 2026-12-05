@@ -2,15 +2,16 @@
 //
 // - The pages, from site/.
 // - oem.json, with the files of the repository's $OEM$ folder, which the page
-//   puts in your download as your choices need them, and the pins of the
-//   installers: the JSON files among them, each with the version, link, size
-//   and SHA-256 of the installer it stands for.
+//   puts in your download as your choices need them, and the pin of 7-Zip's
+//   installer, 7-Zip.json among them, with its version, link, size and
+//   SHA-256.
 // - files/, with 7-Zip's installer, downloaded from its pinned link and
 //   checked against its pin, and the packages RemovePkgs.cmd installs,
 //   which packages.mjs makes.
 //
 // Brave's and Chrome's installers are too big for Cloudflare, which serves
-// files of up to 25 MiB, so the page downloads them through worker.js instead.
+// files of up to 25 MiB, so the page downloads them through worker.js
+// instead, the latest from their links.
 //
 // Cloudflare runs this as the build command and serves dist/, as
 // wrangler.jsonc says. To try the site on your computer, with Node:

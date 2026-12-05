@@ -29,18 +29,21 @@ export const THEMES = [
 export const DEFAULT_THEME = 'dark.theme';
 
 // The browsers, the first being the default. Brave's and Chrome's installers
-// are pinned in $OEM$\$$\Setup\Files\<name>.json, and RemoveEdge.cmd
-// uninstalls Edge when you choose one of them. Each one's app is pinned to the
-// Start menu and the taskbar (app), and Brave's and Chrome's file types for
-// web pages and PDFs become the default apps for them (html and pdf), as
-// Windows already opens them in Edge. Brave's and Edge's settings for every
-// new user are in $OEM$, in the default user's profile (settings).
+// come from the links their makers keep for the latest version (installer),
+// which worker.js streams them from, and RemoveEdge.cmd uninstalls Edge when
+// you choose one of them. Each one's app is pinned to the Start menu and the
+// taskbar (app), and Brave's and Chrome's file types for web pages and PDFs
+// become the default apps for them (html and pdf), as Windows already opens
+// them in Edge. Brave's and Edge's settings for every new user are in $OEM$,
+// in the default user's profile (settings).
 export const BROWSERS = [
     {
         name: 'Brave',
         title: 'Brave',
         description: 'Open source, and blocks ads and trackers. Starts without Brave\'s VPN, Leo AI, Wallet and Rewards buttons.',
-        // Offline, and installs for every user when it runs as SYSTEM.
+        // Offline, and installs for every user when it runs as SYSTEM: the
+        // one in Brave's latest release on GitHub.
+        installer: 'https://github.com/brave/brave-browser/releases/latest/download/BraveBrowserStandaloneSetup.exe',
         command: (file) => `"%SYSTEMROOT%\\Setup\\Files\\${file}" /silent /install`,
         app: 'Brave',
         html: 'BraveHTML',
@@ -51,6 +54,9 @@ export const BROWSERS = [
         name: 'Chrome',
         title: 'Google Chrome',
         description: 'Google\'s browser, with all its default settings.',
+        // Offline, and installs for every user: Google's installer for
+        // organizations, which Google always has the latest Chrome at.
+        installer: 'https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi',
         command: (file) => `msiexec /i "%SYSTEMROOT%\\Setup\\Files\\${file}" /qn /norestart`,
         app: 'Chrome',
         html: 'ChromeHTML',
@@ -518,8 +524,9 @@ export function presetChoices(search) {
 
 // What the download has for your choices: the files written here and the
 // ones from oem.json, by their path in the download, and the files to
-// download, each checked against its size and SHA-256 before it's added:
-// 7-Zip, the browser's installer and the packages, from this site.
+// download: 7-Zip's installer and the packages, from this site, each checked
+// against its size and SHA-256 before it's added, and the browser's
+// installer, the latest from its link, through worker.js.
 export function createSetup(choices, oem) {
     const theme = THEMES.find((item) => item.file === choices.theme);
     const browser = BROWSERS.find((item) => item.name === choices.browser);
@@ -544,27 +551,32 @@ export function createSetup(choices, oem) {
     files.set(`${shell}LayoutModification.json`, startPins(browser));
     files.set(`${shell}LayoutModification.xml`, taskbarPins(browser));
 
-    // The files to download: 7-Zip's installer and the browser's, each in the
-    // folder of the pin that stands for it, and the packages.
-    const downloads = [];
-    const pinned = (name) => {
-        const pin = oem.pins[name];
-        if (!pin) throw new Error('An installer isn\'t pinned.');
-        const file = pin.url.slice(pin.url.lastIndexOf('/') + 1);
-        const download = {
-            name,
-            version: pin.version,
-            path: pin.path.slice(0, pin.path.lastIndexOf('/') + 1) + file,
-            file,
-            url: pin.file ?? `installer/${name.toLowerCase()}`,
-            size: pin.size,
-            sha256: pin.sha256,
-        };
-        downloads.push(download);
-        return download;
+    // The files to download: the installers, in $OEM$\$$\Setup\Files, with
+    // the official link each comes from (link), 7-Zip's as 7-Zip.json pins it
+    // and the browser's as its link has it; and the packages.
+    const folder = '$OEM$/$$/Setup/Files/';
+    const fileOf = (url) => url.slice(url.lastIndexOf('/') + 1);
+    const pin = oem.pins['7-Zip'];
+    if (!pin) throw new Error('7-Zip\'s installer isn\'t pinned.');
+    const sevenZip = {
+        name: '7-Zip',
+        version: pin.version,
+        path: folder + fileOf(pin.url),
+        file: fileOf(pin.url),
+        url: pin.file,
+        link: pin.url,
+        size: pin.size,
+        sha256: pin.sha256,
     };
-    const sevenZip = pinned('7-Zip');
-    const installer = browser.command && pinned(browser.name);
+    const downloads = [sevenZip];
+    const installer = browser.installer && {
+        name: browser.name,
+        path: folder + fileOf(browser.installer),
+        file: fileOf(browser.installer),
+        url: `installer/${browser.name.toLowerCase()}`,
+        link: browser.installer,
+    };
+    if (installer) downloads.push(installer);
     for (const name of packages) {
         const built = oem.packages[name];
         downloads.push({ name, path: `$OEM$/$$/Setup/Packages/${name}.cab`, file: `${name}.cab`, url: built.file, size: built.size, sha256: built.sha256 });
