@@ -95,7 +95,8 @@ website later start as it recommends them.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive.
   Microsoft Defender can go too, with SmartScreen, phishing protection and
-  Windows Security, whose app and page in Settings would have nothing to show.
+  Windows Security, whose app and page in Settings would have nothing to show,
+  and Windows Update then doesn't install the Malicious Software Removal Tool.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
   Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
   pins only File Explorer and your browser.

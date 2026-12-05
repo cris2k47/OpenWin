@@ -164,9 +164,17 @@ export const SYSTEM_PACKAGES = [
         // from installing it for new users. It reports an error even so, as
         // Windows keeps the app's files for its own account, which it can't
         // be removed for.
+        //
+        // The Malicious Software Removal Tool, MRT.exe, isn't part of Windows,
+        // so no component of it can be emptied: Windows Update installs it, as
+        // KB890830, and runs it once a month with each new version. Its
+        // DontOfferThroughWUAU keeps Windows Update from offering it at all.
         script: 'RemoveSecHealthUI.cmd',
-        about: 'The policy Settings Page Visibility: Settings doesn\'t show its Windows Security page, in Privacy & security, which has nothing to show without Microsoft Defender and Windows Security\'s app.',
-        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer': { SettingsPageVisibility: 'hide:windowsdefender' } },
+        about: 'The policy Settings Page Visibility: Settings doesn\'t show its Windows Security page, in Privacy & security, which has nothing to show without Microsoft Defender and Windows Security\'s app. DontOfferThroughWUAU: Windows Update doesn\'t offer the Malicious Software Removal Tool, MRT.exe, so it doesn\'t install it and run it each month to look for malware.',
+        registry: {
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer': { SettingsPageVisibility: 'hide:windowsdefender' },
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MRT': { DontOfferThroughWUAU: 1 },
+        },
     },
 ];
 
