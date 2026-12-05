@@ -1260,18 +1260,36 @@ h3 {
     color: var(--text-strong);
 }
 
-/* A file's text as it is, in a box like a read-only text box's. */
+/* A file's text as it is, in a box like a read-only text box's, each line
+   wrapping to the box's width. */
 .code {
     margin: 0;
     padding: 10px 12px;
-    overflow-x: auto;
     border: 1px solid var(--control-stroke);
     border-radius: 4px;
     background: var(--control-fill);
     line-height: 18px;
     color: var(--text-strong);
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     tab-size: 4;
+    container-type: inline-size;
+}
+
+/* A line, whose rest, if it wraps, is indented past where it starts, but by
+   no more than half the box. */
+.code > span {
+    --hang: min(var(--indent) + 4ch, 50cqi);
+    display: inline-block;
+    width: 100%;
+    padding-left: var(--hang);
+    text-indent: calc(-1 * var(--hang));
+    vertical-align: top;
+}
+
+/* Its indentation, which stays with what follows it. */
+.code > span > span {
+    white-space: pre;
 }
 
 .code:focus-visible {

@@ -683,6 +683,21 @@ const link = (url, text) => `<a href="${html(url)}" target="_blank" rel="noopene
 // links have them, $ as %24: signed in to GitHub, its page takes $OEM$ and $$
 // in a link for something else and shows that the file isn't there.
 const repository = (path) => link(REPOSITORY + path.split('/').map(encodeURIComponent).join('/'), path);
+// A file's text in a box, each line apart with how far it's indented, so that
+// what wraps of it is indented further, and wrapping after a \ in a path or
+// a / in a link rather than anywhere. The text stays as it is, to copy.
+function codeHtml(text) {
+    text = text.replaceAll('\r\n', '\n');
+    const end = text.endsWith('\n') ? '\n' : '';
+    const lines = (end ? text.slice(0, -1) : text).split('\n').map((line) => {
+        const space = line.match(/^[ \t]*/)[0];
+        let indent = 0;
+        for (const character of space) indent = character === '\t' ? indent + 4 - (indent % 4) : indent + 1;
+        const rest = html(line.slice(space.length)).replace(/\\+|[\w.]\/(?=\w)/g, '$&<wbr>');
+        return `<span style="--indent: ${indent}ch">${space && `<span>${space}</span>`}${rest}</span>`;
+    });
+    return `<pre class="code" tabindex="0">${lines.join('\n')}${end}</pre>`;
+}
 
 // A size as File Explorer shows it, in KB below a megabyte.
 const size = (bytes) => (bytes < 999_500 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : megabytes(bytes));
@@ -788,7 +803,7 @@ function renderFile(file) {
         shownText = text;
         content = text === null
             ? '<p class="file-note">It isn\'t text, so there\'s nothing to show.</p>'
-            : section('What\'s in it', `<pre class="code" tabindex="0">${html(text.replaceAll('\r\n', '\n'))}</pre>${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, '<button class="button" type="button" data-copy>Copy</button>');
+            : section('What\'s in it', `${codeHtml(text)}${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, '<button class="button" type="button" data-copy>Copy</button>');
     } else if (item.version) {
         content = '<p class="file-note">It\'s a program, so there\'s no text to show. Its SHA-256, above, is the official file\'s.</p>';
     } else {
@@ -898,7 +913,7 @@ async function showCabinet(item, token) {
             const text = file.name.endsWith('.cat') ? null : decode(file.data);
             const body = text === null
                 ? '<p class="file-note">The catalog Windows checks the package against: the SHA-256 and SHA-1 hashes of the other files, signed with the build\'s certificate. It isn\'t text, so there\'s nothing to show.</p>'
-                : `<pre class="code" tabindex="0">${html(text.replaceAll('\r\n', '\n'))}</pre>`;
+                : codeHtml(text);
             return `<details${index === 0 || index === 2 ? ' open' : ''}><summary><span class="name">${wrappable(file.name)}</span><span class="size">${exactSize(file.data.length)}</span></summary>${body}</details>`;
         }).join('');
 }
