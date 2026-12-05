@@ -55,10 +55,6 @@ website later start as it recommends them.
 
 ## What you get
 
-| The Start menu and taskbar with Brave | Brave's New Tab page |
-| --- | --- |
-| ![The Start menu and taskbar after installing OpenWin with Brave](docs/start-menu.png) | ![Brave's New Tab page after installing OpenWin](docs/brave.jpg) |
-
 **Open-source apps by default**
 - **Brave**, unless you choose another browser, is the default browser and PDF
   viewer, pinned to the Start menu and taskbar, and follows the Windows display
