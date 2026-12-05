@@ -680,7 +680,10 @@ const wrappable = (name) => name.replace(/([a-z0-9])(?=[A-Z])|([-_\\])/g, '$1$2\
 // A path, a link or a command that wraps after each \ or /.
 const wrapPath = (text) => html(text).replace(/[\\/]/g, '$&<wbr>');
 const link = (url, text) => `<a href="${html(url)}" target="_blank" rel="noopener">${wrapPath(text)}</a>`;
-const repository = (path) => link(REPOSITORY + encodeURI(path), path);
+// A file's page on GitHub, with each folder's name encoded as GitHub's own
+// links have them, $ as %24: signed in to GitHub, its page takes $OEM$ and $$
+// in a link for something else and shows that the file isn't there.
+const repository = (path) => link(REPOSITORY + path.split('/').map(encodeURIComponent).join('/'), path);
 
 // A size as File Explorer shows it, in KB below a megabyte.
 const size = (bytes) => (bytes < 999_500 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : megabytes(bytes));
