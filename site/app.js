@@ -672,10 +672,9 @@ let shown = 0;
 const cabinets = new Map();
 
 const nameOf = (path) => path.slice(path.lastIndexOf('/') + 1);
-const and = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 // A name that wraps between its words rather than anywhere: after a hyphen,
 // an underscore or a backslash, and before a capital letter that follows a
-// small one, as in OpenWin-Content|Delivery|Manager.cab.
+// small one, as in Brave|Browser|Standalone|Setup.exe.
 const wrappable = (name) => name.replace(/([a-z0-9])(?=[A-Z])|([-_\\])/g, '$1$2\0').split('\0').map(html).join('<wbr>');
 // A path, a link or a command that wraps after each \ or /.
 const wrapPath = (text) => html(text).replace(/[\\/]/g, '$&<wbr>');
@@ -856,15 +855,8 @@ function fileAbout(file) {
     switch (name) {
         case 'autounattend.xml':
             return `The answer file, which Windows Setup reads from the root of the ${target === 'vm' ? 'second CD/DVD drive' : 'USB drive'}. It has Setup copy the $OEM$ folder into Windows, not ask for a product key, and install on PCs without TPM 2.0, Secure Boot or 4 GB of RAM. As Windows starts for the first time, it runs OpenWin's scripts and installers, in order and without a window. Then Windows asks its own questions, without the screens for a Microsoft account and for privacy, whose optional settings stay off.`;
-        case 'RemoveApps.cmd': {
-            const own = SYSTEM_PACKAGES.filter((each) => choices.packages.includes(each.id) && each.apps?.length);
-            const removed = [
-                ...(choices.apps.length ? [`the ${choices.apps.length === 1 ? 'app' : `${choices.apps.length} apps`} you chose`] : []),
-                ...own.map((each) => `${each.name}'s app`),
-            ];
-            return `Removes ${and(removed)} for everyone, with DISM. For each, it finds the full name of the app's package in the registry, which has its version, such as Microsoft.BingNews_4.11.6001.0_neutral_~_8wekyb3d8bbwe. Editions without some of them skip those.` +
-                (own.length ? ` ${and(own.map((each) => `${each.name}'s app`))} ${own.length === 1 ? 'goes' : 'go'} with ${and(own.map((each) => each.name))}, which you chose to remove.` : '');
-        }
+        case 'RemoveApps.cmd':
+            return `Removes the ${choices.apps.length === 1 ? 'app' : `${choices.apps.length} apps`} you chose for everyone, with DISM. For each, it finds the full name of the app's package in the registry, which has its version, such as Microsoft.BingNews_4.11.6001.0_neutral_~_8wekyb3d8bbwe. Editions without some of them skip those.`;
         case 'RemoveEdge.cmd':
             return `Uninstalls Microsoft Edge, as you chose ${browser.title}, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards. OpenWin-Edge.cab removes what Windows' own packages keep of Edge.`;
         case 'RemoveSecHealthUI.cmd':

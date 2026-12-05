@@ -101,17 +101,12 @@ website later start as it recommends them.
   Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
   Notes, Teams, To Do, Weather and Widgets.
 - The system packages you choose have their parts replaced with empty ones,
-  which keeps Windows Update working. OpenWin recommends removing OneDrive,
-  Copilot and Content Delivery Manager, which installs the apps Windows
-  promotes and shows its tips and suggestions. Copilot goes with its app, and
-  Edge Update doesn't install Copilot's new app, which it does on Home
-  editions while Windows is set up. Microsoft Defender can go too, with
-  SmartScreen, phishing protection and Windows Security, whose app and page
-  in Settings would have nothing to show.
+  which keeps Windows Update working. OpenWin recommends removing OneDrive.
+  Microsoft Defender can go too, with SmartScreen, phishing protection and
+  Windows Security, whose app and page in Settings would have nothing to show.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
   Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
   pins only File Explorer and your browser.
-- Windows doesn't put the apps it promotes in the Start menu.
 
 **Settings you choose, which start like this**
 - File Explorer shows file name extensions and hidden files, and opens to
@@ -121,6 +116,8 @@ website later start as it recommends them.
 - No web results in Search.
 - Windows Update installs drivers, as usual. You can turn that off, except on
   Home editions.
+- No cloud optimized content: Windows doesn't set Spotlight as your
+  background or pin Outlook and the apps it promotes.
 
 **Easier setup**
 - Works on PCs without TPM 2.0, Secure Boot or 4 GB of RAM.
@@ -239,9 +236,9 @@ what it removes, the parts Windows' packages are made of, with an empty one
 of a higher version, so Windows removes their files and registry values, and
 its own packages stay as they are. It leaves the components for each
 language, which hold only the text in that language, as replacing those
-would take one for every language Windows comes in. Content Delivery Manager
-and Microsoft Defender couldn't be removed any other way: Windows 11 has them
-in the packages most of Windows comes in.
+would take one for every language Windows comes in. Microsoft Defender
+couldn't be removed any other way: Windows 11 has it in the packages most of
+Windows comes in.
 
 The packages are signed with a certificate made for each build, which
 Windows accepts once `RemovePkgs.cmd` adds an empty test root key to the

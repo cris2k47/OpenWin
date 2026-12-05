@@ -62,8 +62,7 @@ export const BROWSERS = [
 //
 // One isn't removed like the others: Microsoft Edge, which goes with the
 // browser you choose, as RemoveEdge.cmd uninstalls it. OneDrive isn't an app
-// of this kind, but comes with Windows' own packages, in SYSTEM_PACKAGES, as
-// does most of Copilot, whose app goes with it there.
+// of this kind, but comes with Windows' own packages, in SYSTEM_PACKAGES.
 //
 // Some also leave parts in Windows' own packages, which RemovePkgs.cmd
 // empties when the app goes, with OpenWin's packages of them (packages), in
@@ -132,24 +131,18 @@ export const APPS = [
 // packages that remove them. RemovePkgs.cmd installs the packages of the
 // ones you choose, which build/packages.mjs makes and which empty their
 // components rather than remove them, so that Windows Update keeps working.
-// Some also have apps of their own, which RemoveApps.cmd removes like the
-// apps you choose (apps), run a script of their own from the repository's
-// $OEM$ folder (script), for what their packages can't remove, and set
-// registry values (registry) in OpenWin.reg, with what they do (about), as
-// the settings do. The recommended ones start checked. Preset links refer to
-// them by their place in this list, so new ones go at its end.
+// Some also run a script of their own from the repository's $OEM$ folder
+// (script), for what their packages can't remove, and set registry values
+// (registry) in OpenWin.reg, with what they do (about), as the settings do.
+// The recommended ones start checked. Preset links refer to them by their
+// place in this list, so new ones go at its end, and taking one out takes a
+// new version of the links.
 export const SYSTEM_PACKAGES = [
     {
         id: 'OneDrive',
         name: 'Microsoft OneDrive',
         recommended: true,
         packages: ['OpenWin-OneDrive'],
-    },
-    {
-        id: 'ContentDeliveryManager',
-        name: 'Content Delivery Manager',
-        recommended: true,
-        packages: ['OpenWin-ContentDeliveryManager'],
     },
     {
         id: 'Defender',
@@ -165,23 +158,6 @@ export const SYSTEM_PACKAGES = [
         script: 'RemoveSecHealthUI.cmd',
         about: 'The policy Settings Page Visibility: Settings doesn\'t show its Windows Security page, in Privacy & security, which has nothing to show without Microsoft Defender and Windows Security\'s app.',
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer': { SettingsPageVisibility: 'hide:windowsdefender' } },
-    },
-    {
-        id: 'Copilot',
-        name: 'Copilot',
-        recommended: true,
-        packages: ['OpenWin-Copilot'],
-        // Copilot's app, which editions such as Home have for everyone before
-        // Setup runs OpenWin's scripts.
-        apps: ['Microsoft.Copilot'],
-        // Edge Update installs Copilot's new app on Home editions while OOBE
-        // goes on, even with Copilot removed, so OpenWin.reg sets the values
-        // that stop it.
-        about: 'Edge Update, which keeps Edge and its WebView2 runtime up to date, installs Copilot\'s new app on Home editions while OOBE goes on, even with Copilot removed. Its policy Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}, Copilot\'s, set to 0 stops it, but Edge Update follows its policies only on PCs an organization manages, such as ones in a domain, which a Home PC can\'t join. IsEnrolledToDomain, which Edge Update reads instead of checking whether the PC is in a domain, has it follow them.',
-        registry: {
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate': { 'Install{C50565E9-CCCF-44B4-BA15-5AC5C6569197}': 0 },
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdateDev': { IsEnrolledToDomain: 1 },
-        },
     },
 ];
 
@@ -199,24 +175,6 @@ export const COMPONENT_PACKAGES = {
         'Microsoft-Windows-OneDrive-SetupRegistry',
         { name: 'Microsoft-Windows-OneDrive-SetupRegistry', architecture: 'wow64' },
         'Microsoft-Windows-SystemSettings-SettingsHandlers-OneDriveBackup',
-    ],
-    // ContentDeliveryManager's app and the entry that registers it for each
-    // new user, ContentDeliveryManager.Utilities.dll, through which the rest
-    // of Windows asks it for the apps, tips and suggestions it shows, and
-    // their settings in Settings. Windows 11 has it in the packages most of
-    // Windows comes in.
-    'OpenWin-ContentDeliveryManager': [
-        'Microsoft-Windows-ContentDeliveryManager.AppxMain',
-        'Microsoft-Windows-ContentDeliveryManager.AppxMain.FeatureManagement',
-        'Microsoft-Windows-ContentDeliveryManager.AppxMain.PreInstalledApps',
-        'Microsoft-Windows-ContentDeliveryManager.AppxMain.Ratings',
-        'Microsoft-Windows-ContentDeliveryManager.AppxMain.SoftLanding',
-        'Microsoft-Windows-ContentDeliveryManager.AppxMain.SubscribedContent',
-        'Microsoft-Windows-ContentDeliveryManager.AppxSetup',
-        'Microsoft-Windows-ContentDeliveryManager-Capabilities',
-        'Microsoft-Windows-ContentDeliveryManager-Utilities',
-        { name: 'Microsoft-Windows-ContentDeliveryManager-Utilities', architecture: 'wow64' },
-        'Microsoft-Windows-SystemSettings-SettingsHandlers-ContentDeliveryManager',
     ],
     // Microsoft Defender: its antivirus, with its services, drivers, scheduled
     // tasks, PowerShell module, event logs and offline scan, and the
@@ -330,13 +288,6 @@ export const COMPONENT_PACKAGES = {
         'Microsoft-Windows-MicrosoftEdgeDevToolsClient.AppxSetup',
         'Microsoft-Windows-Reset-EdgeResetPlugin',
     ],
-    // Copilot's app as Windows keeps it, in InboxApps, which Windows Update
-    // would otherwise bring new versions of, and its settings in Settings,
-    // which do nothing without it.
-    'OpenWin-Copilot': [
-        'Microsoft-Copilot',
-        'Microsoft-Windows-SystemSettings-SettingsHandlers-Copilot',
-    ],
 };
 
 // The names of the packages RemovePkgs.cmd can install, the apps' and the
@@ -420,6 +371,15 @@ export const PREFERENCES = [
             'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Metadata': { PreventDeviceMetadataFromNetwork: 1 },
         },
     },
+    {
+        id: 'CloudContent',
+        title: 'Disable cloud optimized content',
+        description: 'Windows doesn\'t set Spotlight as your background or pin Outlook and the apps it promotes.',
+        on: true,
+        windows: false,
+        about: 'The policy Turn off cloud optimized content: Windows shows its own default content instead of what it gets from the cloud, such as the Windows Spotlight background in place of the theme\'s, an Outlook pin on the taskbar, and the apps it promotes in the Start menu.',
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent': { DisableCloudOptimizedContent: 1 } },
+    },
 ];
 
 // The archives and disk images 7-Zip opens, with the number of 7-Zip's icon
@@ -463,12 +423,16 @@ export function defaultChoices() {
 // app (1 if removed), and how many system packages (6) and each one (1 if
 // removed), in bytes, written in base64url.
 //
+// Links of version 3, from before Content Delivery Manager and Copilot were
+// taken out, have them among the system packages, the 2nd and 4th of them.
 // Links of version 2, from before Copilot was a system package, have it among
 // the apps, the 3rd of them. Links of version 1, from before system packages
 // had a page of their own, have no system packages, and OneDrive among the
-// apps too, the 17th of them. The website still reads both.
+// apps too, the 17th of them. The website still reads all three, without the
+// choices it no longer has.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
-const VERSION = 3;
+const VERSION = 4;
+const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
 const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
 const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
 if (THEMES.length > 16 || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63) {
@@ -542,7 +506,7 @@ export function presetChoices(search) {
             }
         };
         read(version === 1 ? V1_APPS : version === 2 ? V2_APPS : CHOOSABLE.map((app) => app.id), 7);
-        if (version > 1) read(SYSTEM_PACKAGES.map((item) => item.id), 6);
+        if (version > 1) read(version < 4 ? V3_PACKAGES : SYSTEM_PACKAGES.map((item) => item.id), 6);
         if (theme) choices.theme = theme.file;
         if (browser) choices.browser = browser.name;
         choices.preferences = preferences;
@@ -565,8 +529,7 @@ export function createSetup(choices, oem) {
     const chosen = new Set(choices.apps);
     const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
     const systemPackages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id));
-    // The apps removed: the ones chosen, and the system packages' own.
-    const removals = [...apps.map((app) => app.id), ...systemPackages.flatMap((item) => item.apps ?? [])];
+    const removals = apps.map((app) => app.id);
     // The packages of the apps removed, Edge's included when another browser
     // replaces it, and of the system packages chosen.
     const packages = [
@@ -750,8 +713,6 @@ function registry(theme, apps, systemPackages, preferences) {
     sections.push(
         comment(`The policy Load a specific theme: everyone starts with ${theme.name} at their first sign-in, with its background, accent color, and light or dark mode, and can change theirs in Settings.`) + '\n' +
             keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization': { ThemeFile: `C:\\Windows\\Resources\\Themes\\${theme.file}` } }),
-        comment('The policy Turn off cloud optimized content: Windows shows its own default content instead of what it gets from the cloud, such as apps it promotes in the Start menu.') + '\n' +
-            keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent': { DisableCloudOptimizedContent: 1 } }),
         comment('ConfigureStartPins and ConfigureStartPinsJSON: every new user\'s Start menu pins the apps in LayoutModification.json, which $OEM$ puts in the default user\'s profile for the browser chosen.') + '\n' +
             keys({
                 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': {
