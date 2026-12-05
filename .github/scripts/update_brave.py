@@ -30,7 +30,7 @@ KEYS_URL = "https://brave-browser-downloads.s3.brave.com/keys/github-checksums-r
 SETUP_NAME = "BraveBrowserStandaloneSetup.exe"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PIN = Path("Brave", "$OEM$", "$$", "Setup", "Files", "Brave.json")
+PIN = Path("$OEM$", "$$", "Setup", "Files", "Brave.json")
 # Brave's "GitHub Checksums - Release Channel" keys (https://brave.com/signing-keys/).
 # Beta and Nightly checksums are signed with other keys.
 KEYRING = Path(".github", "brave-checksums-release.asc")

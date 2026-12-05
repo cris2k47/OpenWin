@@ -36,9 +36,9 @@ SETUP_NAME = "googlechromestandaloneenterprise64.msi"
 SIGNER = "Google LLC"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PIN = Path("Chrome", "$OEM$", "$$", "Setup", "Files", "Chrome.json")
-# The ETag of the MSI last downloaded, kept out of Chrome/ so that recording a
-# new one never publishes a release.
+PIN = Path("$OEM$", "$$", "Setup", "Files", "Chrome.json")
+# The ETag of the MSI last downloaded, kept out of $OEM$, whose files go in the
+# downloads.
 ETAG = Path(".github", "chrome-msi.etag")
 
 VERSION_PATTERN = re.compile(r"\d+\.\d+\.\d+\.\d+")

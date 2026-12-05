@@ -1,6 +1,7 @@
 // What OpenWin lets you choose, and the files it writes from your choices:
-// autounattend.xml, the scripts it runs during Setup, and OpenWin.reg. The
-// rest of the download comes from the repository's $OEM$ folders, which
+// autounattend.xml, the scripts that remove the apps and packages you choose,
+// OpenWin.reg, and the default apps and the Start menu's and taskbar's pins.
+// The rest of the download comes from the repository's $OEM$ folder, which
 // build/build.mjs bundles into oem.json, and from the installers.
 //
 // Windows Setup reads autounattend.xml from the root of the USB drive, or of a
@@ -27,10 +28,13 @@ export const THEMES = [
 ];
 export const DEFAULT_THEME = 'dark.theme';
 
-// The browsers, each with its files in the repository's folder of its name,
-// laid out like $OEM$: its default apps, settings, and Start menu and taskbar
-// layout. Brave's and Chrome's folders pin their installers in <Name>.json,
-// and their RemoveEdge.cmd uninstalls Edge. The first is the default.
+// The browsers, the first being the default. Brave's and Chrome's installers
+// are pinned in $OEM$\$$\Setup\Files\<name>.json, and RemoveEdge.cmd
+// uninstalls Edge when you choose one of them. Each one's app is pinned to the
+// Start menu and the taskbar (app), and Brave's and Chrome's file types for
+// web pages and PDFs become the default apps for them (html and pdf), as
+// Windows already opens them in Edge. Brave's and Edge's settings for every
+// new user are in $OEM$, in the default user's profile (settings).
 export const BROWSERS = [
     {
         name: 'Brave',
@@ -38,17 +42,26 @@ export const BROWSERS = [
         description: 'Open source, and blocks ads and trackers. Starts without Brave\'s VPN, Leo AI, Wallet and Rewards buttons.',
         // Offline, and installs for every user when it runs as SYSTEM.
         command: (file) => `"%SYSTEMROOT%\\Setup\\Files\\${file}" /silent /install`,
+        app: 'Brave',
+        html: 'BraveHTML',
+        pdf: 'BravePDF',
+        settings: '$OEM$/$1/Users/Default/AppData/Local/BraveSoftware/',
     },
     {
         name: 'Chrome',
         title: 'Google Chrome',
         description: 'Google\'s browser, with all its default settings.',
         command: (file) => `msiexec /i "%SYSTEMROOT%\\Setup\\Files\\${file}" /qn /norestart`,
+        app: 'Chrome',
+        html: 'ChromeHTML',
+        pdf: 'ChromePDF',
     },
     {
         name: 'Edge',
         title: 'Microsoft Edge',
         description: 'Comes with Windows and stays installed, without its welcome screens or Copilot button.',
+        app: 'MSEdge',
+        settings: '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Edge/',
     },
 ];
 
@@ -511,31 +524,39 @@ export function createSetup(choices, oem) {
     const preferences = PREFERENCES.filter((setting) => (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
 
     const files = new Map();
-    const downloads = [];
-    // The repository's shared $OEM$ folder, then the browser's. Each pin
-    // stands for the installer it names, in the same folder.
-    let sevenZip;
-    let installer;
-    for (const folder of ['', browser.name]) {
-        for (const [path, data] of Object.entries(oem.folders[folder] ?? {})) files.set(path, base64(data));
-        for (const [name, pin] of Object.entries(oem.pins)) {
-            if (pin.folder !== folder) continue;
-            const file = pin.url.slice(pin.url.lastIndexOf('/') + 1);
-            const download = {
-                name,
-                version: pin.version,
-                path: pin.path.slice(0, pin.path.lastIndexOf('/') + 1) + file,
-                file,
-                url: pin.file ?? `installer/${name.toLowerCase()}`,
-                size: pin.size,
-                sha256: pin.sha256,
-            };
-            downloads.push(download);
-            if (name === '7-Zip') sevenZip = download;
-            else installer = download;
-        }
+    // The repository's $OEM$ folder, without the other browsers' settings.
+    const others = BROWSERS.filter((item) => item !== browser && item.settings);
+    for (const [path, data] of Object.entries(oem.files)) {
+        if (!others.some((item) => path.startsWith(item.settings))) files.set(path, base64(data));
     }
-    if (!sevenZip || (browser.command && !installer)) throw new Error('An installer isn\'t pinned.');
+    // The default apps, and the Start menu's and taskbar's pins, which name
+    // the browser.
+    const shell = '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Windows/Shell/';
+    files.set('$OEM$/$$/System32/OEMDefaultAssociations.xml', defaultApps(browser));
+    files.set(`${shell}LayoutModification.json`, startPins(browser));
+    files.set(`${shell}LayoutModification.xml`, taskbarPins(browser));
+
+    // The files to download: 7-Zip's installer and the browser's, each in the
+    // folder of the pin that stands for it, and the packages.
+    const downloads = [];
+    const pinned = (name) => {
+        const pin = oem.pins[name];
+        if (!pin) throw new Error('An installer isn\'t pinned.');
+        const file = pin.url.slice(pin.url.lastIndexOf('/') + 1);
+        const download = {
+            name,
+            version: pin.version,
+            path: pin.path.slice(0, pin.path.lastIndexOf('/') + 1) + file,
+            file,
+            url: pin.file ?? `installer/${name.toLowerCase()}`,
+            size: pin.size,
+            sha256: pin.sha256,
+        };
+        downloads.push(download);
+        return download;
+    };
+    const sevenZip = pinned('7-Zip');
+    const installer = browser.command && pinned(browser.name);
     for (const name of packages) {
         const built = oem.packages[name];
         downloads.push({ name, path: `$OEM$/$$/Setup/Packages/${name}.cab`, file: `${name}.cab`, url: built.file, size: built.size, sha256: built.sha256 });
@@ -608,6 +629,72 @@ function removePackages(names) {
         ') do (',
         '    DISM /Online /NoRestart /Add-Package /PackagePath:"%SYSTEMROOT%\\Setup\\Packages\\%%A.cab" /IgnoreCheck',
         ')',
+        '',
+    ].join('\n');
+}
+
+// The default apps every new user starts with, which Windows reads from
+// System32: the browser for web pages and PDFs, unless it's Edge, which
+// Windows has for them already, and 7-Zip for archives and disk images.
+function defaultApps(browser) {
+    const association = (identifier, progId, name) => `  <Association Identifier="${identifier}" ProgId="${progId}" ApplicationName="${name}" />`;
+    return [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<DefaultAssociations>',
+        ...(browser.html ? [
+            ...['.htm', '.html', 'http', 'https'].map((identifier) => association(identifier, browser.html, browser.title)),
+            association('.pdf', browser.pdf, browser.title),
+        ] : []),
+        ...SEVEN_ZIP_TYPES.map(([extension]) => association(`.${extension}`, `7-Zip.${extension}`, '7-Zip File Manager')),
+        '</DefaultAssociations>',
+        '',
+    ].join('\n');
+}
+
+// The apps pinned to the Start menu for every new user, in place of Windows'
+// own, which OpenWin.reg's policy ConfigureStartPinsJSON points to: the
+// browser, Microsoft Store, Settings, Photos, Paint, Calculator, Notepad,
+// Snipping Tool and File Explorer.
+function startPins(browser) {
+    return [
+        '{',
+        '  "applyOnce": true,',
+        '  "pinnedList": [',
+        `    { "desktopAppId": "${browser.app}" },`,
+        '    { "packagedAppId": "Microsoft.WindowsStore_8wekyb3d8bbwe!App" },',
+        '    { "packagedAppId": "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel" },',
+        '    { "packagedAppId": "Microsoft.Windows.Photos_8wekyb3d8bbwe!App" },',
+        '    { "packagedAppId": "Microsoft.Paint_8wekyb3d8bbwe!App" },',
+        '    { "packagedAppId": "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App" },',
+        '    { "packagedAppId": "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App" },',
+        '    { "packagedAppId": "Microsoft.ScreenSketch_8wekyb3d8bbwe!App" },',
+        '    { "desktopAppId": "Microsoft.Windows.Explorer" }',
+        '  ]',
+        '}',
+        '',
+    ].join('\n');
+}
+
+// The apps pinned to the taskbar for every new user, in place of Windows'
+// own: File Explorer and the browser.
+function taskbarPins(browser) {
+    return [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<LayoutModificationTemplate',
+        '    xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification"',
+        '    xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout"',
+        '    xmlns:start="http://schemas.microsoft.com/Start/2014/StartLayout"',
+        '    xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout"',
+        '    Version="1">',
+        '  <CustomTaskbarLayoutCollection PinListPlacement="Replace">',
+        '    <defaultlayout:TaskbarLayout>',
+        '      <taskbar:TaskbarPinList>',
+        '        <taskbar:DesktopApp DesktopApplicationID="Microsoft.Windows.Explorer" PinGeneration="1"/>',
+        `        <taskbar:DesktopApp DesktopApplicationID="${browser.app}" PinGeneration="1"/>`,
+        '      </taskbar:TaskbarPinList>',
+        '    </defaultlayout:TaskbarLayout>',
+        '  </CustomTaskbarLayoutCollection>',
+        '</LayoutModificationTemplate>',
         '',
     ].join('\n');
 }

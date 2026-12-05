@@ -1,10 +1,10 @@
 // Builds the website into dist/, which Cloudflare serves:
 //
 // - The pages, from site/.
-// - oem.json, with the files of the repository's $OEM$ folders, the shared one
-//   and each browser's, which the page puts in your download, and the pins of
-//   the installers: the JSON files among them, each with the version, link,
-//   size and SHA-256 of the installer it stands for.
+// - oem.json, with the files of the repository's $OEM$ folder, which the page
+//   puts in your download as your choices need them, and the pins of the
+//   installers: the JSON files among them, each with the version, link, size
+//   and SHA-256 of the installer it stands for.
 // - files/, with 7-Zip's installer, downloaded from its pinned link and
 //   checked against its pin, and the packages RemovePkgs.cmd installs,
 //   which packages.mjs makes.
@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BROWSERS, COMPONENT_PACKAGES, PACKAGES } from '../site/setup.js';
+import { COMPONENT_PACKAGES, PACKAGES } from '../site/setup.js';
 import { buildPackages } from './packages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,17 +54,13 @@ rmSync(dist, { recursive: true, force: true });
 cpSync(join(root, 'site'), dist, { recursive: true });
 mkdirSync(join(dist, 'files'));
 
-// The shared $OEM$ folder, at the root of the repository, and each browser's.
-const oem = { folders: {}, pins: {}, packages: {} };
-for (const folder of ['', ...BROWSERS.map((browser) => browser.name)]) {
-    const base = join(root, folder);
-    oem.folders[folder] = {};
-    for (const file of walk(join(base, '$OEM$'))) {
-        const path = relative(base, file).split(sep).join('/');
-        const pin = path.match(/^\$OEM\$\/\$\$\/Setup\/Files\/([^/]+)\.json$/);
-        if (pin) oem.pins[pin[1]] = { ...JSON.parse(readFileSync(file, 'utf8')), folder, path };
-        else oem.folders[folder][path] = readFileSync(file).toString('base64');
-    }
+// The repository's $OEM$ folder, with the installers' pins apart.
+const oem = { files: {}, pins: {}, packages: {} };
+for (const file of walk(join(root, '$OEM$'))) {
+    const path = relative(root, file).split(sep).join('/');
+    const pin = path.match(/^\$OEM\$\/\$\$\/Setup\/Files\/([^/]+)\.json$/);
+    if (pin) oem.pins[pin[1]] = { ...JSON.parse(readFileSync(file, 'utf8')), path };
+    else oem.files[path] = readFileSync(file).toString('base64');
 }
 
 // 7-Zip's installer is small enough to serve from here.

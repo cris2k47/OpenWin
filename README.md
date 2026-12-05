@@ -183,16 +183,19 @@ earlier Windows 10 or 11. Otherwise, enter a product key in
 Everything happens in your browser, with the website on [Cloudflare](https://workers.cloudflare.com/):
 
 - [`site/setup.js`](site/setup.js) lists what you can choose and writes the
-  files your choices need: `autounattend.xml`, the scripts it runs during Setup
-  (`RemoveApps.cmd`, `RemoveEdge.cmd`, `RemoveSecHealthUI.cmd` and
-  `RemovePkgs.cmd`) and `OpenWin.reg`, with a comment on each setting saying
-  what it does.
-- The rest comes from this repository's `$OEM$` folders, which the site's build
-  bundles, and from the installers. 7-Zip's is small enough for the site to
-  serve, and Brave's and Chrome's are too big, so [`worker.js`](worker.js)
-  streams them from their official download links, which don't let other
-  websites download from them. Your browser checks every installer against the
-  size and SHA-256 this repository pins for it before adding it.
+  files your choices need: `autounattend.xml`, the scripts that remove the
+  apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
+  `OpenWin.reg`, with a comment on each setting saying what it does, and the
+  default apps and the Start menu's and taskbar's pins, which name your
+  browser.
+- The rest comes from the installers and from this repository's `$OEM$`
+  folder, which the site's build bundles: the files in it that your choices
+  need, such as `RemoveEdge.cmd` and your browser's settings. 7-Zip's
+  installer is small enough for the site to serve, and Brave's and Chrome's
+  are too big, so [`worker.js`](worker.js) streams them from their official
+  download links, which don't let other websites download from them. Your
+  browser checks every installer against the size and SHA-256 this
+  repository pins for it before adding it.
 - [`site/zip.js`](site/zip.js) and [`site/iso.js`](site/iso.js) write the zip
   and the ISO image.
 - The download page's *See what's inside* lists the same files, from
@@ -288,21 +291,17 @@ site/                     The website's pages, and what writes your download
 worker.js                 Streams Brave's and Chrome's installers, and counts downloads
 wrangler.jsonc            How Cloudflare runs the website
 build/                    The site's build, and the packages it makes
-$OEM$/                    Files for every download
-  $$/Setup/Files/         7-Zip.json, which pins 7-Zip's installer
-Brave/$OEM$/              With Brave
-  $$/Setup/Files/         Brave.json, which pins Brave's installer
-  $$/Setup/Scripts/       RemoveEdge.cmd, which uninstalls Edge
-  $$/System32/            Default apps
-  $1/Users/Default/       Brave settings, Start menu and taskbar layout
-Chrome/$OEM$/             With Chrome, laid out like Brave's, without browser settings
-Edge/$OEM$/               With Edge: default apps, Edge settings, Start menu and taskbar layout
+$OEM$/                    The files a download can have as they are
+  $$/Setup/Files/         7-Zip.json, Brave.json and Chrome.json, which pin the installers
+  $$/Setup/Scripts/       RemoveEdge.cmd and RemoveSecHealthUI.cmd
+  $1/Users/Default/       Brave's and Edge's settings for every new user
 .github/                  The workflow that keeps the installers up to date
 docs/                     Screenshots for this README
 ```
 
-Each download has the shared `$OEM$` folder with your browser's added to it.
-Windows Setup copies `$OEM$\$$` to `C:\Windows` and `$OEM$\$1` to `C:\`.
+Each download has the files of `$OEM$` that your choices need, and the ones
+`site/setup.js` writes. Windows Setup copies `$OEM$\$$` to `C:\Windows` and
+`$OEM$\$1` to `C:\`.
 
 ## License
 

@@ -712,15 +712,12 @@ async function renderFiles() {
             : error.message)}</p>`;
         return;
     }
+    // Which files come from the repository's $OEM$ folder as they are:
+    // setup.js writes the rest.
     fileList = [
-        ...setup.files.map((file) => ({ path: file.path, size: file.data.length, data: file.data })),
+        ...setup.files.map((file) => ({ path: file.path, size: file.data.length, data: file.data, repository: data.files[file.path] !== undefined })),
         ...setup.downloads.map((item) => ({ path: item.path, size: item.size, download: item, pin: data.pins[item.name] })),
     ].sort(byPath);
-    // Where each of the repository's files is, the browser's folder or the
-    // shared one: the rest are setup.js's.
-    for (const file of fileList) {
-        if (file.data) file.folder = [choices.browser, ''].find((folder) => data.folders[folder]?.[file.path] !== undefined);
-    }
     const answer = decode(fileList.find((file) => file.path === 'autounattend.xml').data);
     commands = [...answer.matchAll(/<Path>(.*?)<\/Path>/g)].map((match) => match[1].replaceAll('&lt;', '<').replaceAll('&amp;', '&'));
     $('file-tree').innerHTML = treeHtml(fileTree(fileList), 0, '');
@@ -823,11 +820,11 @@ function fileFacts(file) {
         : 'Windows Setup reads it from the drive, and keeps a copy in <code>C:\\Windows\\Panther</code>.']);
     if (item?.version) {
         facts.push(['From', link(file.pin.url, file.pin.url)]);
-        facts.push(['Pinned in', repository(file.pin.folder ? `${file.pin.folder}/${file.pin.path}` : file.pin.path)]);
+        facts.push(['Pinned in', repository(file.pin.path)]);
     } else if (item) {
         facts.push(['From', `This website, which builds it with ${repository('build/packages.mjs')}`]);
-    } else if (file.folder !== undefined) {
-        facts.push(['From', `OpenWin's repository: ${repository(file.folder ? `${file.folder}/${file.path}` : file.path)}`]);
+    } else if (file.repository) {
+        facts.push(['From', `OpenWin's repository: ${repository(file.path)}`]);
     } else {
         facts.push(['From', `Your browser, which writes it for your choices with ${repository('site/setup.js')}`]);
     }
