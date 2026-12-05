@@ -1,11 +1,17 @@
 name: Update installers
 
 # Pins the latest Brave, Google Chrome and 7-Zip, each in its JSON file, and
-# commits the new pins, from which Cloudflare rebuilds the website. An
-# external scheduler (cron-job.org) starts this workflow on main every 5
-# minutes through the workflow_dispatch API, because GitHub's schedule trigger
-# never fired for this repository. Every push to dev starts it on dev too.
+# commits the new pins, from which Cloudflare rebuilds the website. GitHub
+# starts this workflow on main every day, and every push to dev starts it on
+# dev too.
 on:
+  schedule:
+    # At 22:37 UTC, a few hours after the time of day new Chromes usually come
+    # out, so they're pinned the same day: until then, the website can't
+    # download Chrome, as Google publishes every version at the same link. Not
+    # on the hour, when GitHub delays schedules the most. README.md, worker.js
+    # and site/app.js give this time too.
+    - cron: "37 22 * * *"
   workflow_dispatch:
   push:
     branches: [dev]

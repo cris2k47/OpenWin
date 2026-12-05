@@ -539,7 +539,7 @@ async function fetchFile(item, onProgress) {
 }
 
 function mismatch(item) {
-    return `The ${item.file} downloaded isn't the one OpenWin checked${item.version ? `, ${item.name} ${item.version}` : ''}. If ${item.name} was just updated, try again in a few minutes.`;
+    return `The ${item.file} downloaded isn't the one OpenWin checked${item.version ? `, ${item.name} ${item.version}` : ''}. If ${item.name} was just updated, try again after 22:37 UTC, when OpenWin checks for new versions.`;
 }
 
 // The files for your choices: those setup.js writes, and the downloads.

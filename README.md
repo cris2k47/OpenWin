@@ -212,7 +212,7 @@ for privacy.
 
 ## Always up to date
 
-Every 5 minutes, a [GitHub Actions workflow](.github/workflows/update-installers.yml)
+Every day at 22:37 UTC, a [GitHub Actions workflow](.github/workflows/update-installers.yml)
 checks for new releases of Brave, Google Chrome and 7-Zip. When one is out, it
 verifies the official installer and commits its version, download link, size and
 SHA-256 to this repository, in `Brave.json`, `Chrome.json` or `7-Zip.json`, and
@@ -221,9 +221,10 @@ checksums Brave signs, Chrome's against Google's digital signature (Google
 doesn't publish checksums), and 7-Zip's against the checksum GitHub lists for
 it. Edge comes with Windows and updates itself.
 
-Google publishes Chrome's installer at the same link for every version, so for
-the few minutes after a new Chrome comes out, until its new pin is in, the
-website asks you to try again later.
+Google publishes Chrome's installer at the same link for every version, so
+after a new Chrome comes out, until the workflow pins it, the website asks you
+to try again later. The workflow runs a few hours after the time of day new
+Chromes usually come out, to pin them the same day.
 
 The packages that remove system packages aren't in this repository either.
 The site's build makes one for each, such as `OpenWin-OneDrive`, with

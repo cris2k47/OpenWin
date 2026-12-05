@@ -53,7 +53,7 @@ export default {
         if (!response.ok || size !== pin.size) {
             await response.body?.cancel();
             const error = response.ok
-                ? `${name}'s download link no longer has ${name} ${pin.version}, probably because ${name} was just updated. OpenWin checks for new versions every 5 minutes, so try again in a few minutes.`
+                ? `${name}'s download link no longer has ${name} ${pin.version}, probably because ${name} was just updated. OpenWin checks for new versions every day at 22:37 UTC, so try again after that.`
                 : `${name}'s download link answered ${response.status}. Try again in a few minutes.`;
             // What the link answered, to tell why.
             const answer = { status: response.status, size };
