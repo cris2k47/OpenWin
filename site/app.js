@@ -844,12 +844,8 @@ function fileAbout(file) {
     const name = nameOf(file.path);
     if (item?.version) return INSTALLERS[item.name]?.(item.version) ?? `${item.name} ${item.version}'s installer.`;
     if (item) {
-        const owner = [...APPS, ...SYSTEM_PACKAGES].find((each) => each.packages?.includes(item.name));
-        const what = !owner ? 'part of Windows'
-            : owner.browser ? `what Windows' own packages keep of Microsoft Edge, which RemoveEdge.cmd uninstalls as you chose ${browser.title}`
-                : SYSTEM_PACKAGES.includes(owner) ? owner.name
-                    : `what Windows' own packages keep of ${owner.name}, which RemoveApps.cmd removes`;
-        return `OpenWin's package that removes ${what}, which RemovePkgs.cmd installs. It has an empty version of each of the components below, the parts Windows' packages are made of, higher than any Windows ships, so Windows removes the files and registry values of its own and keeps its packages as they are, which keeps Windows Update working. It leaves each language's components, which hold only the text in that language. This website builds it and signs it with a certificate made for each build.`;
+        const owner = SYSTEM_PACKAGES.find((each) => each.packages.includes(item.name));
+        return `OpenWin's package that removes ${owner.name}, which RemovePkgs.cmd installs. It has an empty version of each of the components below, the parts Windows' packages are made of, higher than any Windows ships, so Windows removes the files and registry values of its own and keeps its packages as they are, which keeps Windows Update working. It leaves each language's components, which hold only the text in that language. This website builds it and signs it with a certificate made for each build.`;
     }
     if (PROFILES[browser.name]?.[name] && file.path.includes('/User Data/')) return PROFILES[browser.name][name];
     switch (name) {
@@ -858,7 +854,7 @@ function fileAbout(file) {
         case 'RemoveApps.cmd':
             return `Removes the ${choices.apps.length === 1 ? 'app' : `${choices.apps.length} apps`} you chose for everyone, with DISM. For each, it finds the full name of the app's package in the registry, which has its version, such as Microsoft.BingNews_4.11.6001.0_neutral_~_8wekyb3d8bbwe. Editions without some of them skip those.`;
         case 'RemoveEdge.cmd':
-            return `Uninstalls Microsoft Edge, as you chose ${browser.title}, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards. OpenWin-Edge.cab removes what Windows' own packages keep of Edge.`;
+            return `Uninstalls Microsoft Edge, as you chose ${browser.title}, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards.`;
         case 'RemoveSecHealthUI.cmd':
             return 'Removes Windows Security\'s app for every user, as you chose to remove Microsoft Defender, without which it has nothing to show. Windows marks the app as one that can\'t be removed, so DISM can\'t remove it, and the script uses PowerShell\'s Remove-AppxPackage instead, which also keeps Windows from installing it for new users. It reports an error even so, as Windows keeps the app\'s files for its own account.';
         case 'RemovePkgs.cmd':
