@@ -1,4 +1,4 @@
-![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, seeing what's inside OpenWin.zip and downloading it](docs/website.gif)
+![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
 
 OpenWin installs Windows 11 the way an open-source operating system would ship:
 open-source apps out of the box, without most of the preinstalled apps, and with
