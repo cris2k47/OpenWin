@@ -383,16 +383,9 @@ function renderPreferences() {
     }
 }
 
-async function renderSummary() {
+function renderSummary() {
     const theme = THEMES.find((item) => item.file === choices.theme);
     const browser = BROWSERS.find((item) => item.name === choices.browser);
-    let pins = {};
-    try {
-        pins = (await oem).pins;
-    } catch {
-        // The download says why once it's tried.
-    }
-    const version = (name) => (pins[name] ? ` ${pins[name].version}` : '');
     const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
     const count = appCount();
     const packages = choices.packages.length;
@@ -402,7 +395,7 @@ async function renderSummary() {
         ['Apps', `${count} to remove`, 'apps'],
         ['System packages', `${packages} to remove`, 'packages'],
         ['Settings', `${on} of ${PREFERENCES.length} preferences on`, 'settings'],
-        ['Also installs', `7-Zip${version('7-Zip')}`, null],
+        ['Also installs', '7-Zip, the latest version', null],
     ];
     $('summary').innerHTML = rows.map(([name, value, page]) => `<dt>${name}</dt><dd>${html(value)}</dd><dd>${page ? `<button class="link" type="button" data-page="${page}">Change</button>` : ''}</dd>`).join('');
 }
@@ -520,8 +513,8 @@ async function request(item) {
     return response;
 }
 
-// How big a file to download is: as oem.json says, or for the browser's
-// installer, as worker.js answers for the latest version.
+// How big a file to download is: as oem.json says, or for an installer, as
+// worker.js answers for the latest version.
 const sizeOf = (item, response) => item.size ?? Number(response.headers.get('X-Installer-Size'));
 
 // Downloads a file into memory, checking its size, and its SHA-256 against
@@ -552,15 +545,15 @@ async function fetchFile(item, onProgress, response) {
 
 function mismatch(item) {
     return item.sha256
-        ? `The ${item.file} downloaded isn't the one OpenWin checked${item.version ? `, ${item.name} ${item.version}` : ''}. If the website was just updated, reload the page and try again.`
+        ? `The ${item.file} downloaded isn't the one OpenWin built. If the website was just updated, reload the page and try again.`
         : `${item.file} didn't download in full. Try again.`;
 }
 
 // The files for your choices: those setup.js writes, and the downloads.
 async function gather() {
     const setup = createSetup(choices, await oem);
-    // The browser's installer first: only worker.js's answer tells its size,
-    // the latest version's, which the total needs.
+    // The installers first: only worker.js's answers tell their sizes, the
+    // latest versions', which the total needs.
     const responses = new Map();
     for (const item of setup.downloads) if (!item.size) responses.set(item, await request(item));
     const total = setup.downloads.reduce((sum, item) => sum + sizeOf(item, responses.get(item)), 0);
@@ -568,10 +561,9 @@ async function gather() {
     const files = [...setup.files];
     const rest = setup.downloads.filter((item) => !responses.has(item)).sort((a, b) => a.size - b.size);
     for (const item of [...responses.keys(), ...rest]) {
-        const label = item.version ? `${item.name} ${item.version}` : item.name;
         files.push(await fetchFile(item, (bytes) => {
             received += bytes;
-            status(`Downloading ${label}: ${megabytes(received)} of ${megabytes(total)}`);
+            status(`Downloading ${item.name}: ${megabytes(received)} of ${megabytes(total)}`);
             progress(received / total);
         }, responses.get(item)));
     }
@@ -644,9 +636,8 @@ function save(blob, name) {
 // gather(), in their folders, and the one chosen, with what it's for and
 // what's in it: the text of the files setup.js writes and of those from the
 // repository, and for the installers and packages, where they come from, and
-// for 7-Zip's installer and the packages, the SHA-256 the download checks
-// them against. Choosing a package downloads it, checked the same way, to
-// show the files in it.
+// for the packages, the SHA-256 the download checks them against. Choosing a
+// package downloads it, checked the same way, to show the files in it.
 
 // Where the files come from, in the repository the website is built from.
 const REPOSITORY = 'https://github.com/cris2k47/OpenWin/blob/main/';
@@ -659,9 +650,9 @@ const ICONS = {
 };
 // What the installers are, by name.
 const INSTALLERS = {
-    '7-Zip': (version) => `7-Zip ${version}'s installer, from 7-Zip's releases on GitHub, which installs 7-Zip for everyone. This website serves the same file, and your browser checks its size and SHA-256 against OpenWin's pin of it, 7-Zip.json, before adding it. OpenWin pins each version after checking it against the checksum GitHub lists for it.`,
-    Brave: () => 'Brave\'s offline installer, which installs Brave for everyone: the latest version, from the link to Brave\'s latest release on GitHub. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
-    Chrome: () => 'Google Chrome\'s installer for organizations, which installs Chrome for everyone: the latest version, from the link Google always has it at. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
+    '7-Zip': '7-Zip\'s installer, which installs 7-Zip for everyone: the latest version, from 7-Zip\'s latest release on GitHub. Its name there has the version, such as 7z2606-x64.exe for 7-Zip 26.06, so the download names it 7z-x64.exe for any version. GitHub doesn\'t let other websites download from it, so this website streams the file from there as you download.',
+    Brave: 'Brave\'s offline installer, which installs Brave for everyone: the latest version, from the link to Brave\'s latest release on GitHub. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
+    Chrome: 'Google Chrome\'s installer for organizations, which installs Chrome for everyone: the latest version, from the link Google always has it at. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
 };
 // What the browser's files in the default user's profile are for.
 const PROFILES = {
@@ -749,15 +740,15 @@ async function renderFiles() {
     // setup.js writes the rest.
     fileList = [
         ...setup.files.map((file) => ({ path: file.path, size: file.data.length, data: file.data, repository: data.files[file.path] !== undefined })),
-        ...setup.downloads.map((item) => ({ path: item.path, size: item.size, download: item, pin: data.pins[item.name] })),
+        ...setup.downloads.map((item) => ({ path: item.path, size: item.size, download: item })),
     ].sort(byPath);
     const answer = decode(fileList.find((file) => file.path === 'autounattend.xml').data);
     commands = [...answer.matchAll(/<Path>(.*?)<\/Path>/g)].map((match) => match[1].replaceAll('&lt;', '<').replaceAll('&amp;', '&'));
     $('file-tree').innerHTML = treeHtml(fileTree(fileList), 0, '');
     showCount();
     selectFile(fileList.some((file) => file.path === shownFile) ? shownFile : 'autounattend.xml', false);
-    // The browser's installer is as big as its latest version, which
-    // worker.js asks its link for.
+    // An installer is as big as its latest version, which worker.js asks its
+    // link for.
     const list = fileList;
     for (const file of list.filter((each) => each.size === undefined)) {
         latestSize(file.download).then((bytes) => {
@@ -780,8 +771,8 @@ function showCount() {
     $('file-count').textContent = `${fileList.length} files${sizes.includes(undefined) ? '' : `, ${size(sizes.reduce((total, bytes) => total + bytes, 0))}`}`;
 }
 
-// The size of the latest version of the browser's installer, which this asks
-// worker.js for once.
+// The size of the latest version of an installer, which this asks worker.js
+// for once.
 const latestSizes = new Map();
 function latestSize(item) {
     if (!latestSizes.has(item.url)) {
@@ -861,7 +852,7 @@ function renderFile(file) {
             ? '<p class="file-note">It isn\'t text, so there\'s nothing to show.</p>'
             : section('What\'s in it', `${codeHtml(text)}${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, '<button class="button" type="button" data-copy>Copy</button>');
     } else if (item.link) {
-        content = `<p class="file-note">It's a program, so there's no text to show.${item.sha256 ? ' Its SHA-256, above, is the official file\'s.' : ''}</p>`;
+        content = '<p class="file-note">It\'s a program, so there\'s no text to show.</p>';
     } else {
         const components = COMPONENT_PACKAGES[item.name] ?? [];
         content = section('What it empties', `<ul class="components">${components.map((each) => (typeof each === 'string'
@@ -882,8 +873,7 @@ function section(title, body, button = '') {
 function fileFacts(file) {
     const item = file.download;
     const facts = [];
-    if (item?.version) facts.push(['Version', html(item.version)]);
-    else if (item?.link) facts.push(['Version', 'The latest, when you download it']);
+    if (item?.link) facts.push(['Version', 'The latest, when you download it']);
     if (file.size !== undefined) facts.push(['Size', exactSize(file.size)]);
     if (item?.sha256) facts.push(['SHA-256', `<code>${item.sha256}</code>`]);
     const place = file.path.replace(/^\$OEM\$\/\$\$\//, 'C:/Windows/').replace(/^\$OEM\$\/\$1\//, 'C:/');
@@ -892,7 +882,6 @@ function fileFacts(file) {
         : 'Windows Setup reads it from the drive, and keeps a copy in <code>C:\\Windows\\Panther</code>.']);
     if (item?.link) {
         facts.push(['From', link(item.link, item.link)]);
-        if (file.pin) facts.push(['Pinned in', repository(file.pin.path)]);
     } else if (item) {
         facts.push(['From', `This website, which builds it with ${repository('build/packages.mjs')}`]);
     } else if (file.repository) {
@@ -911,7 +900,7 @@ function fileAbout(file) {
     const browser = BROWSERS.find((item) => item.name === choices.browser);
     const item = file.download;
     const name = nameOf(file.path);
-    if (item?.link) return INSTALLERS[item.name]?.(item.version) ?? `${item.name}'s installer.`;
+    if (item?.link) return INSTALLERS[item.name] ?? `${item.name}'s installer.`;
     if (item) {
         const owner = SYSTEM_PACKAGES.find((each) => each.packages.includes(item.name));
         return `OpenWin's package that removes ${owner.name}, which RemovePkgs.cmd installs. It has an empty version of each of the components below, the parts Windows' packages are made of, higher than any Windows ships, so Windows removes the files and registry values of its own and keeps its packages as they are, which keeps Windows Update working. It leaves each language's components, which hold only the text in that language. This website builds it and signs it with a certificate made for each build.`;

@@ -71,6 +71,18 @@ export const BROWSERS = [
     },
 ];
 
+// 7-Zip, which every download installs for everyone, and which opens the
+// archives and disk images in SEVEN_ZIP_TYPES. Its installer's name has its
+// version, such as 7z2606-x64.exe, so no link always has the latest one:
+// worker.js finds it in the latest release, which GitHub's link to it
+// (release) redirects to, and the download names it 7z-x64.exe (file),
+// whatever its version.
+export const SEVEN_ZIP = {
+    name: '7-Zip',
+    release: 'https://github.com/ip7z/7zip/releases/latest',
+    file: '7z-x64.exe',
+};
+
 // The apps Windows 11 comes with, by the names Windows shows for them and the
 // names of their packages, which RemoveApps.cmd removes for everyone. The
 // recommended ones start checked. Not every edition of Windows has all of
@@ -524,9 +536,9 @@ export function presetChoices(search) {
 
 // What the download has for your choices: the files written here and the
 // ones from oem.json, by their path in the download, and the files to
-// download: 7-Zip's installer and the packages, from this site, each checked
-// against its size and SHA-256 before it's added, and the browser's
-// installer, the latest from its link, through worker.js.
+// download: the installers, the latest from their links, through worker.js,
+// and the packages, from this site, each checked against its size and
+// SHA-256 before it's added.
 export function createSetup(choices, oem) {
     const theme = THEMES.find((item) => item.file === choices.theme);
     const browser = BROWSERS.find((item) => item.name === choices.browser);
@@ -551,31 +563,13 @@ export function createSetup(choices, oem) {
     files.set(`${shell}LayoutModification.json`, startPins(browser));
     files.set(`${shell}LayoutModification.xml`, taskbarPins(browser));
 
-    // The files to download: the installers, in $OEM$\$$\Setup\Files, with
-    // the official link each comes from (link), 7-Zip's as 7-Zip.json pins it
-    // and the browser's as its link has it; and the packages.
-    const folder = '$OEM$/$$/Setup/Files/';
-    const fileOf = (url) => url.slice(url.lastIndexOf('/') + 1);
-    const pin = oem.pins['7-Zip'];
-    if (!pin) throw new Error('7-Zip\'s installer isn\'t pinned.');
-    const sevenZip = {
-        name: '7-Zip',
-        version: pin.version,
-        path: folder + fileOf(pin.url),
-        file: fileOf(pin.url),
-        url: pin.file,
-        link: pin.url,
-        size: pin.size,
-        sha256: pin.sha256,
-    };
+    // The files to download: the installers, in $OEM$\$$\Setup\Files, which
+    // worker.js streams from the official link each comes from (link); and
+    // the packages.
+    const streamed = (name, file, link) => ({ name, path: `$OEM$/$$/Setup/Files/${file}`, file, url: `installer/${name.toLowerCase()}`, link });
+    const sevenZip = streamed(SEVEN_ZIP.name, SEVEN_ZIP.file, SEVEN_ZIP.release);
     const downloads = [sevenZip];
-    const installer = browser.installer && {
-        name: browser.name,
-        path: folder + fileOf(browser.installer),
-        file: fileOf(browser.installer),
-        url: `installer/${browser.name.toLowerCase()}`,
-        link: browser.installer,
-    };
+    const installer = browser.installer && streamed(browser.name, browser.installer.slice(browser.installer.lastIndexOf('/') + 1), browser.installer);
     if (installer) downloads.push(installer);
     for (const name of packages) {
         const built = oem.packages[name];

@@ -2,18 +2,23 @@
 // puts in dist/ as they are, and runs this for any other address, of which
 // only these exist:
 //
-// - /installer/brave and /installer/chrome: the browser's offline installer,
-//   streamed from the link site/setup.js has for it, which always has its
-//   latest version, as those links don't let other websites download from
-//   them. Only those links are fetched. A HEAD answers only the installer's
-//   size, which the page shows before you download.
+// - /installer/7-zip, /installer/brave and /installer/chrome: the latest
+//   installer, streamed from its official link, as those links don't let
+//   other websites download from them: the ones site/setup.js has for Brave
+//   and Chrome, which always have their latest version, and for 7-Zip, the
+//   one in its latest release on GitHub (sevenZipLink). Only those links are
+//   fetched. A HEAD answers only the installer's size, which the page shows
+//   before you download.
 // - /count: the download count, in the D1 database wrangler.jsonc binds as
 //   DB. A POST, which the page sends once it has made a download, unless
 //   openwin.dev/?count=no was opened in that browser, counts it: how many of
 //   each file with each browser, each day (UTC), and in all.
 //   Nothing about who downloaded is kept. A GET answers how many downloads
 //   there have been in all, which the first page shows.
-import { BROWSERS } from './site/setup.js';
+import { BROWSERS, SEVEN_ZIP } from './site/setup.js';
+
+// The installers it streams, by the name in their address.
+const INSTALLERS = new Map([SEVEN_ZIP, ...BROWSERS.filter((browser) => browser.installer)].map((item) => [item.name.toLowerCase(), item]));
 
 // What the page counts: its two files, with each of its browsers.
 const FILES = ['OpenWin.zip', 'autounattend.iso'];
@@ -32,27 +37,35 @@ export default {
         const url = new URL(request.url);
         if (url.pathname === '/count') return request.method === 'GET' ? total(env) : count(request, env, ctx, url);
 
-        const name = url.pathname.match(/^\/installer\/([a-z]+)$/)?.[1];
-        const browser = BROWSERS.find((item) => item.installer && item.name.toLowerCase() === name);
-        if (!browser || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found', { status: 404 });
+        const item = INSTALLERS.get(url.pathname.match(/^\/installer\/([a-z0-9-]+)$/)?.[1]);
+        if (!item || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found', { status: 404 });
 
-        // Uncompressed, as far as Cloudflare lets it be: Google gzips Chrome's
-        // installer for anyone who accepts it, and a gzipped download's
-        // Content-Length is its compressed size, or there's none at all once
-        // Cloudflare unzips it on the way. Google gives the installer's own
-        // size in X-Identity-Content-Length either way.
-        const response = await fetch(browser.installer, { method: request.method, headers: { 'Accept-Encoding': 'identity' } });
+        let link = item.installer;
+        let response;
+        try {
+            link ??= await sevenZipLink();
+            // Uncompressed, as far as Cloudflare lets it be: Google gzips
+            // Chrome's installer for anyone who accepts it, and a gzipped
+            // download's Content-Length is its compressed size, or there's
+            // none at all once Cloudflare unzips it on the way. Google gives
+            // the installer's own size in X-Identity-Content-Length either way.
+            response = await fetch(link, { method: request.method, headers: { 'Accept-Encoding': 'identity' } });
+        } catch (error) {
+            // No link yet if 7-Zip's latest version wasn't found.
+            return failed(link
+                ? `Couldn't reach ${item.name}'s download link. Try again in a few minutes.`
+                : 'Couldn\'t find 7-Zip\'s latest version on GitHub. Try again in a few minutes.', { link, reason: String(error) });
+        }
         const header = (key) => response.headers.get(key);
         const size = Number(header('X-Identity-Content-Length') ?? header('Content-Length'));
         if (!response.ok || !(size > 0)) {
             await response.body?.cancel();
-            const error = response.ok
-                ? `${browser.name}'s download link didn't say how big its installer is. Try again in a few minutes.`
-                : `${browser.name}'s download link answered ${response.status}. Try again in a few minutes.`;
             // What the link answered, to tell why.
-            const answer = { status: response.status, size };
+            const answer = { link, status: response.status, size };
             for (const key of ['Content-Length', 'Content-Encoding', 'X-Identity-Content-Length', 'ETag']) answer[key] = header(key);
-            return Response.json({ error, answer }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+            return failed(response.ok
+                ? `${item.name}'s download link didn't say how big its installer is. Try again in a few minutes.`
+                : `${item.name}'s download link answered ${response.status}. Try again in a few minutes.`, answer);
         }
         // The size in a header of its own too, which the answer to a HEAD
         // keeps.
@@ -66,6 +79,26 @@ export default {
         });
     },
 };
+
+// The link to the latest 7-Zip's installer for x64 PCs. GitHub's link to
+// 7-Zip's latest release redirects to the release's page, such as
+// .../releases/tag/26.06, whose tag is 7-Zip's version, and its installer is
+// .../releases/download/26.06/7z2606-x64.exe. GitHub's API would say the
+// same, but answers only 60 requests an hour from an address without a
+// token, and every website on Cloudflare shares its addresses.
+async function sevenZipLink() {
+    const response = await fetch(SEVEN_ZIP.release, { method: 'HEAD', redirect: 'manual' });
+    const location = response.headers.get('Location');
+    const tag = location?.match(/\/releases\/tag\/((\d+)\.(\d\d))$/);
+    if (!tag) throw new Error(`${SEVEN_ZIP.release} answered ${response.status}${location ? `, to ${location}` : ''}`);
+    return `https://github.com/ip7z/7zip/releases/download/${tag[1]}/7z${tag[2]}${tag[3]}-x64.exe`;
+}
+
+// An answer that the installer couldn't be streamed, with why for the page
+// to show, and what the links answered.
+function failed(error, answer) {
+    return Response.json({ error, answer }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+}
 
 // Adds one to today's count for the file and browser in the address, and to
 // the total, for a POST from the website's own page, which other websites'

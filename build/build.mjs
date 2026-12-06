@@ -2,16 +2,13 @@
 //
 // - The pages, from site/.
 // - oem.json, with the files of the repository's $OEM$ folder, which the page
-//   puts in your download as your choices need them, and the pin of 7-Zip's
-//   installer, 7-Zip.json among them, with its version, link, size and
-//   SHA-256.
-// - files/, with 7-Zip's installer, downloaded from its pinned link and
-//   checked against its pin, and the packages RemovePkgs.cmd installs,
-//   which packages.mjs makes.
+//   puts in your download as your choices need them, and the size and
+//   SHA-256 of each package.
+// - files/, with the packages RemovePkgs.cmd installs, which packages.mjs
+//   makes.
 //
-// Brave's and Chrome's installers are too big for Cloudflare, which serves
-// files of up to 25 MiB, so the page downloads them through worker.js
-// instead, the latest from their links.
+// The installers aren't in it: the page downloads the latest of each from
+// its link through worker.js as you download.
 //
 // Cloudflare runs this as the build command and serves dist/, as
 // wrangler.jsonc says. To try the site on your computer, with Node:
@@ -37,43 +34,15 @@ function* walk(folder) {
     }
 }
 
-async function download(url) {
-    for (let attempt = 1; ; attempt++) {
-        try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-            return Buffer.from(await response.arrayBuffer());
-        } catch (error) {
-            if (attempt === 4) throw error;
-            console.warn(`${error.message}, retrying`);
-            await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
-        }
-    }
-}
-
 rmSync(dist, { recursive: true, force: true });
 cpSync(join(root, 'site'), dist, { recursive: true });
 mkdirSync(join(dist, 'files'));
 
-// The repository's $OEM$ folder, with the installers' pins apart.
-const oem = { files: {}, pins: {}, packages: {} };
+// The repository's $OEM$ folder.
+const oem = { files: {}, packages: {} };
 for (const file of walk(join(root, '$OEM$'))) {
-    const path = relative(root, file).split(sep).join('/');
-    const pin = path.match(/^\$OEM\$\/\$\$\/Setup\/Files\/([^/]+)\.json$/);
-    if (pin) oem.pins[pin[1]] = { ...JSON.parse(readFileSync(file, 'utf8')), path };
-    else oem.files[path] = readFileSync(file).toString('base64');
+    oem.files[relative(root, file).split(sep).join('/')] = readFileSync(file).toString('base64');
 }
-
-// 7-Zip's installer is small enough to serve from here.
-const sevenZip = oem.pins['7-Zip'];
-const name = sevenZip.url.slice(sevenZip.url.lastIndexOf('/') + 1);
-console.log(`Downloading 7-Zip ${sevenZip.version} from ${sevenZip.url}`);
-const installer = await download(sevenZip.url);
-if (installer.length !== sevenZip.size || sha256(installer) !== sevenZip.sha256) {
-    throw new Error(`${sevenZip.url} isn't the pinned 7-Zip ${sevenZip.version}.`);
-}
-writeFileSync(join(dist, 'files', name), installer);
-sevenZip.file = `files/${name}`;
 
 for (const { name, cab } of buildPackages(PACKAGES, COMPONENT_PACKAGES)) {
     writeFileSync(join(dist, 'files', `${name}.cab`), cab);

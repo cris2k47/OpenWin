@@ -31,11 +31,11 @@ you save it as `OpenWin.zip` for a USB drive or as `autounattend.iso` for a
 virtual machine. Before you do, *See what's inside* lists every file in it, with
 what each one is for and exactly what's in it: the text of each file OpenWin
 writes or keeps in this repository, and for the installers and OpenWin's
-packages, where they come from, with the SHA-256 of 7-Zip's installer and of
-each package, and the files in each package. Your browser writes the files
-itself and asks the website only for the installers and packages. The website
-has no accounts and keeps nothing about you, only a count of the downloads each
-day, by file and browser. Its first page shows how many there have been in all.
+packages, where they come from, with the SHA-256 of each package and the files
+in it. Your browser writes the files itself and asks the website only for the
+installers and packages. The website has no accounts and keeps nothing about
+you, only a count of the downloads each day, by file and browser. Its first page
+shows how many there have been in all.
 To keep your downloads out of the count, open
 [openwin.dev/?count=no](https://openwin.dev/?count=no) in your browser, and
 [openwin.dev/?count=yes](https://openwin.dev/?count=yes) to have them counted
@@ -185,21 +185,20 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   `OpenWin.reg`, with a comment on each setting saying what it does, and the
   default apps and the Start menu's and taskbar's pins, which name your
   browser.
-- The rest comes from the installers and from this repository's `$OEM$`
-  folder, which the site's build bundles: the files in it that your choices
-  need, such as `RemoveEdge.cmd` and your browser's settings. 7-Zip's
-  installer is small enough for the site to serve, and your browser checks
-  it against the size and SHA-256 this repository pins for it before adding
-  it. Brave's and Chrome's are too big, so [`worker.js`](worker.js) streams
-  them from the official links that always have their latest version, which
-  don't let other websites download from them.
+- The rest comes from the installers and from this repository's `$OEM$` folder,
+  which the site's build bundles: the files in it that your choices need, such
+  as `RemoveEdge.cmd` and your browser's settings. [`worker.js`](worker.js)
+  streams the installers from their official links, which don't let other
+  websites download from them: the latest 7-Zip from its latest release on
+  GitHub, and Brave or Chrome from the links Brave and Google keep for their
+  latest version.
 - [`site/zip.js`](site/zip.js) and [`site/iso.js`](site/iso.js) write the zip
   and the ISO image.
-- The download page's *See what's inside* lists the same files, from
-  `setup.js`, with what each one is for: its text, or for an installer or a
-  package, where it comes from, and for 7-Zip's installer and a package, the
-  SHA-256 it's checked against. To show what's in a package, your browser
-  downloads it, checks it the same way and lists the files in it.
+- The download page's *See what's inside* lists the same files, from `setup.js`,
+  with what each one is for: its text, or for an installer or a package, where
+  it comes from, and for a package, the SHA-256 it's checked against. To show
+  what's in a package, your browser downloads it, checks it the same way and
+  lists the files in it.
 - Once your download is ready, your browser tells [`worker.js`](worker.js)
   which file it made and with which browser, and that day's count for them
   goes up by one, as does the total that the first page shows, in a
@@ -213,15 +212,12 @@ for privacy.
 
 ## Always up to date
 
-Your download always has the latest Brave or Google Chrome, from the links
-Brave and Google keep for it: the installer in Brave's latest release on
-GitHub, and Google's installer for organizations.
-
-Every day, a [GitHub Actions workflow](.github/workflows/update-installers.yml)
-checks for a new 7-Zip. When one is out, it checks the installer against the
-checksum GitHub lists for it and commits its version, download link, size and
-SHA-256 to this repository, in `7-Zip.json`, and Cloudflare rebuilds the
-website. Edge comes with Windows and updates itself.
+Your download always has the latest 7-Zip and Brave or Google Chrome, which your
+browser downloads as it makes it: Brave and Chrome from the links Brave and
+Google keep for their latest version, and 7-Zip from its latest release on
+GitHub, which `worker.js` finds from GitHub's link to it, as the installer's
+name has its version. The download names it `7z-x64.exe` for any version. Edge
+comes with Windows and updates itself.
 
 The packages that remove system packages aren't in this repository either.
 The site's build makes one for each, such as `OpenWin-OneDrive`, with
@@ -282,14 +278,12 @@ website's.
 
 ```
 site/                     The website's pages, and what writes your download
-worker.js                 Streams Brave's and Chrome's installers, and counts downloads
+worker.js                 Streams the installers, and counts downloads
 wrangler.jsonc            How Cloudflare runs the website
 build/                    The site's build, and the packages it makes
 $OEM$/                    The files a download can have as they are
-  $$/Setup/Files/         7-Zip.json, which pins 7-Zip's installer
   $$/Setup/Scripts/       RemoveEdge.cmd and RemoveSecHealthUI.cmd
   $1/Users/Default/       Brave's and Edge's settings for every new user
-.github/                  The workflow that keeps 7-Zip up to date
 docs/                     Screenshots for this README
 ```
 
