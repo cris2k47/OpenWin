@@ -350,7 +350,7 @@ export const PREFERENCES = [
         id: 'ClassicMenu',
         title: 'Full right-click menu',
         description: 'As in Windows 10, without Show more options.',
-        on: false,
+        on: true,
         windows: false,
         about: 'The full right-click menu, as in Windows 10, for everyone, instead of Windows 11\'s shorter one with the rest under Show more options: an empty InprocServer32 for the shorter menu\'s CLSID has File Explorer show the full one.',
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32': { '': '' } },

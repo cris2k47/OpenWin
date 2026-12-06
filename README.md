@@ -48,7 +48,7 @@ Once you change any of OpenWin's recommendations, the website's address has
 your choices in it, as a short code, and the download page has it to copy: a
 link that opens OpenWin with them already made,
 to share or keep as a preset, such as
-[openwin.dev/?p=QiR0rjk-tuQMoCA](https://openwin.dev/?p=QiR0rjk-tuQMoCA), which
+[openwin.dev/?p=QiR8rjk-tuQMoCA](https://openwin.dev/?p=QiR8rjk-tuQMoCA), which
 has Google Chrome, the Glow theme and OneDrive kept.
 The code has every choice, so a preset stays as it was made, even when OpenWin's
 own recommendations change. Apps, system packages and settings added to the
@@ -105,8 +105,7 @@ website later start as it recommends them.
 **Settings you choose, which start like this**
 - File Explorer shows file name extensions and hidden files, and opens to
   This PC.
-- Windows 11's own right-click menu, as usual. You can have the full one
-  instead, as in Windows 10.
+- The full right-click menu, as in Windows 10.
 - Mouse acceleration is off.
 - No web results in Search.
 - Windows Update installs drivers, as usual. You can turn that off, except on
