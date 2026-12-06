@@ -366,10 +366,10 @@ export const PREFERENCES = [
     },
     {
         id: 'WebSearch',
-        title: 'Web results in Search',
-        description: 'Search also suggests results from the web.',
-        on: false,
-        windows: true,
+        title: 'Disable web results in Search',
+        description: 'Search doesn\'t suggest results from the web.',
+        on: true,
+        windows: false,
         about: 'No web suggestions in Windows Search. Its policy is named Turn off display of recent search entries in the File Explorer search box, which it also does.',
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': { DisableSearchBoxSuggestions: 1 } },
     },
@@ -434,9 +434,9 @@ export function defaultChoices() {
 // lists only ever grow at their end.
 //
 // In bits: the format's version (4), the theme (4), the browser (3), how
-// many settings (6) and each setting (1 if on), how many apps (7) and each
-// app (1 if removed), and how many system packages (6) and each one (1 if
-// removed), in bytes, written in base64url.
+// many settings (6) and each setting (1 if on, or for one in FLIPPED, 1 if
+// off), how many apps (7) and each app (1 if removed), and how many system
+// packages (6) and each one (1 if removed), in bytes, written in base64url.
 //
 // Links of version 3, from before Content Delivery Manager and Copilot were
 // taken out, have them among the system packages, the 2nd and 4th of them.
@@ -450,6 +450,11 @@ const VERSION = 4;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
 const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
 const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
+// The settings whose toggles were turned the other way round after links
+// began, which links have as they were, so that they keep meaning what they
+// did: Disable web results in Search was Web results in Search, so its bit is
+// 1 if web results are on.
+const FLIPPED = ['WebSearch'];
 if (THEMES.length > 16 || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
@@ -471,7 +476,7 @@ export function presetQuery(choices) {
     put(THEMES.findIndex((theme) => theme.file === choices.theme), 4);
     put(BROWSERS.findIndex((browser) => browser.name === choices.browser), 3);
     put(PREFERENCES.length, 6);
-    for (const setting of PREFERENCES) put(choices.preferences[setting.id] ? 1 : 0, 1);
+    for (const setting of PREFERENCES) put(choices.preferences[setting.id] !== FLIPPED.includes(setting.id) ? 1 : 0, 1);
     put(CHOOSABLE.length, 7);
     for (const app of CHOOSABLE) put(choices.apps.includes(app.id) ? 1 : 0, 1);
     put(SYSTEM_PACKAGES.length, 6);
@@ -508,8 +513,8 @@ export function presetChoices(search) {
         const preferences = { ...choices.preferences };
         const settings = get(6);
         for (let i = 0; i < settings; i++) {
-            const on = get(1) === 1;
-            if (PREFERENCES[i]) preferences[PREFERENCES[i].id] = on;
+            const bit = get(1) === 1;
+            if (PREFERENCES[i]) preferences[PREFERENCES[i].id] = bit !== FLIPPED.includes(PREFERENCES[i].id);
         }
         // The apps and system packages to remove, by their IDs, which differ.
         const removed = new Set([...choices.apps, ...choices.packages]);
