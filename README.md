@@ -215,9 +215,9 @@ for privacy.
 Your download always has the latest 7-Zip and Brave or Google Chrome, which your
 browser downloads as it makes it: Brave and Chrome from the links Brave and
 Google keep for their latest version, and 7-Zip from its latest release on
-GitHub, which `worker.js` finds from GitHub's link to it, as the installer's
-name has its version. The download names it `7z-x64.exe` for any version. Edge
-comes with Windows and updates itself.
+GitHub, which `worker.js` looks up, as the installer's name has its version. The
+download names it `7z-x64.exe` for any version. Edge comes with Windows and
+updates itself.
 
 The packages that remove system packages aren't in this repository either.
 The site's build makes one for each, such as `OpenWin-OneDrive`, with

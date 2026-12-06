@@ -74,9 +74,8 @@ export const BROWSERS = [
 // 7-Zip, which every download installs for everyone, and which opens the
 // archives and disk images in SEVEN_ZIP_TYPES. Its installer's name has its
 // version, such as 7z2606-x64.exe, so no link always has the latest one:
-// worker.js finds it in the latest release, which GitHub's link to it
-// (release) redirects to, and the download names it 7z-x64.exe (file),
-// whatever its version.
+// worker.js finds it in 7-Zip's latest release on GitHub (release), and the
+// download names it 7z-x64.exe (file), whatever its version.
 export const SEVEN_ZIP = {
     name: '7-Zip',
     release: 'https://github.com/ip7z/7zip/releases/latest',

@@ -80,17 +80,22 @@ export default {
     },
 };
 
-// The link to the latest 7-Zip's installer for x64 PCs. GitHub's link to
-// 7-Zip's latest release redirects to the release's page, such as
-// .../releases/tag/26.06, whose tag is 7-Zip's version, and its installer is
-// .../releases/download/26.06/7z2606-x64.exe. GitHub's API would say the
-// same, but answers only 60 requests an hour from an address without a
-// token, and every website on Cloudflare shares its addresses.
+// The link to the latest 7-Zip's installer for x64 PCs, whose name has the
+// version, such as .../releases/download/26.06/7z2606-x64.exe. The version
+// comes from GitHub's link to a file of the latest release whose name
+// doesn't have it, 7zr.exe, which 7-Zip's releases have: it redirects to the
+// file in that release, .../releases/download/26.06/7zr.exe. GitHub's links
+// to files, like Brave's, answer Cloudflare reliably, whereas its link to the
+// latest release's page often answers that there have been too many requests
+// from Cloudflare's addresses, which every website on Cloudflare shares, and
+// its API allows only 60 an hour from an address without a token.
+const SEVEN_ZIP_LATEST = 'https://github.com/ip7z/7zip/releases/latest/download/7zr.exe';
+
 async function sevenZipLink() {
-    const response = await fetch(SEVEN_ZIP.release, { method: 'HEAD', redirect: 'manual' });
+    const response = await fetch(SEVEN_ZIP_LATEST, { method: 'HEAD', redirect: 'manual' });
     const location = response.headers.get('Location');
-    const tag = location?.match(/\/releases\/tag\/((\d+)\.(\d\d))$/);
-    if (!tag) throw new Error(`${SEVEN_ZIP.release} answered ${response.status}${location ? `, to ${location}` : ''}`);
+    const tag = location?.match(/\/releases\/download\/((\d+)\.(\d\d))\/7zr\.exe$/);
+    if (!tag) throw new Error(`${SEVEN_ZIP_LATEST} answered ${response.status}${location ? `, to ${location}` : ''}`);
     return `https://github.com/ip7z/7zip/releases/download/${tag[1]}/7z${tag[2]}${tag[3]}-x64.exe`;
 }
 
