@@ -47,6 +47,8 @@
     --window-line: rgb(255 255 255 / 55%);
     --tooltip-fill: #2c2c2c;
     --tooltip-stroke: rgb(117 117 117 / 40%);
+    /* GitHub Sponsors' pink, for the footer's heart. */
+    --sponsor: #db61a2;
     /* The accent color's shades, which app.js sets for the theme chosen. */
     --accent: #4cc2ff;
     --accent-hover: rgb(76 194 255 / 90%);
@@ -104,6 +106,7 @@
     --window-line: rgb(0 0 0 / 35%);
     --tooltip-fill: #f9f9f9;
     --tooltip-stroke: rgb(0 0 0 / 14%);
+    --sponsor: #bf3989;
 }
 
 * {
@@ -1400,6 +1403,18 @@ h3 {
 
 .site-footer a {
     color: inherit;
+}
+
+.site-footer .sponsor {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.site-footer .sponsor svg {
+    width: 12px;
+    height: 12px;
+    fill: var(--sponsor);
 }
 
 .sr-only {
