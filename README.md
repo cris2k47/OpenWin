@@ -38,11 +38,6 @@ you, only a count of the downloads each day, by file and browser. It counts only
 the first download from each web browser, which remembers that it was counted,
 so downloading again doesn't add to the count. Its first page shows how many
 there have been in all.
-To keep your downloads out of the count, open
-[openwin.dev/?count=no](https://openwin.dev/?count=no) in your browser, and
-[openwin.dev/?count=yes](https://openwin.dev/?count=yes) to have them counted
-again. Your browser remembers which, and while your downloads aren't counted,
-the website's address has `?count=no`, so you can see it and bookmark it.
 
 ### Presets
 

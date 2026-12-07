@@ -9,20 +9,6 @@ import { crc32, zip } from './zip.js';
 const PAGES = ['welcome', 'theme', 'browser', 'apps', 'packages', 'settings', 'download', 'files'];
 // The choices the website starts with, or a preset link's.
 const { choices, preset } = presetChoices(location.search);
-// Whether this browser's downloads count (see worker.js): not from when
-// openwin.dev/?count=no is opened in it, as when testing, until
-// openwin.dev/?count=yes is. While they don't, the address has count=no
-// (see updateLink).
-const counted = (() => {
-    const asked = new URLSearchParams(location.search).get('count');
-    try {
-        if (asked === 'no') localStorage.setItem('openwin-count', 'no');
-        if (asked === 'yes') localStorage.removeItem('openwin-count');
-        return localStorage.getItem('openwin-count') !== 'no';
-    } catch {
-        return asked !== 'no';
-    }
-})();
 const oem = fetch('oem.json').then((response) => {
     if (!response.ok) throw new Error(`oem.json: ${response.status}`);
     return response.json();
@@ -403,14 +389,11 @@ function renderSummary() {
 // The address always has the link to your choices, a preset link: reloading
 // the page keeps them, and the download page offers it to copy, to share them
 // or keep them, once they aren't the website's own, when it would only be the
-// website's address. While this browser's downloads don't count, the address
-// also has count=no, which shows it and lets you bookmark it, but the link to
-// share doesn't, so as not to keep others' downloads out of the count too.
+// website's address.
 function updateLink() {
     const query = presetQuery(choices);
     const link = `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
-    const address = counted ? link : `${link}${query ? '&' : '?'}count=no`;
-    history.replaceState(history.state, '', address + location.hash);
+    history.replaceState(history.state, '', link + location.hash);
     $('share-link').value = link;
     $('share-box').hidden = !query;
 }
@@ -617,9 +600,9 @@ async function download() {
         progress(null);
         status(`${name} is ready (${megabytes(blob.size)}). Follow the steps above.`);
         // For the website to count downloads, by file and browser, and
-        // nothing else (see worker.js): this browser's first, unless its
-        // downloads don't count. The first page shows the total.
-        if (counted && firstDownload()) {
+        // nothing else (see worker.js): this browser's first. The first page
+        // shows the total.
+        if (firstDownload()) {
             try {
                 navigator.sendBeacon(`count?${new URLSearchParams({ file: name, browser: choices.browser })}`);
                 if (downloads !== null) showDownloads(downloads + 1);
