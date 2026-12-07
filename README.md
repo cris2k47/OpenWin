@@ -281,11 +281,17 @@ $OEM$/                    The files a download can have as they are
   $$/Setup/Scripts/       RemoveEdge.cmd and RemoveSecHealthUI.cmd
   $1/Users/Default/       Brave's and Edge's settings for every new user
 docs/                     Screenshots for this README
+.github/FUNDING.yml       GitHub's Sponsor button
 ```
 
 Each download has the files of `$OEM$` that your choices need, and the ones
 `site/setup.js` writes. Windows Setup copies `$OEM$\$$` to `C:\Windows` and
 `$OEM$\$1` to `C:\`.
+
+## Support OpenWin
+
+OpenWin is free and open source. If you find it useful, you can support it on
+[GitHub Sponsors](https://github.com/sponsors/cris2k47).
 
 ## License
 
