@@ -571,9 +571,27 @@ async function gather() {
 }
 
 // How many downloads there have been, which the first page shows from the
-// first one: as many as the website counted when the page opened, and those
-// made since on the page.
+// first one: as many as the website counted when the page opened, and this
+// browser's first, if it's made since on the page.
 let downloads = null;
+
+// Whether a download is this browser's first, the only one of its downloads
+// the website counts, so that downloading again doesn't add to the count.
+// The website can't tell who downloads: the browser remembers that it was
+// counted, until its data for the website is cleared, or if it can't, the
+// page does, while it's open.
+let countedOnPage = false;
+function firstDownload() {
+    const first = !countedOnPage;
+    countedOnPage = true;
+    try {
+        if (localStorage.getItem('openwin-counted') === 'yes') return false;
+        localStorage.setItem('openwin-counted', 'yes');
+        return true;
+    } catch {
+        return first;
+    }
+}
 
 function showDownloads(count) {
     downloads = count;
@@ -599,9 +617,9 @@ async function download() {
         progress(null);
         status(`${name} is ready (${megabytes(blob.size)}). Follow the steps above.`);
         // For the website to count downloads, by file and browser, and
-        // nothing else (see worker.js), unless this browser's don't count.
-        // The first page shows the total.
-        if (counted) {
+        // nothing else (see worker.js): this browser's first, unless its
+        // downloads don't count. The first page shows the total.
+        if (counted && firstDownload()) {
             try {
                 navigator.sendBeacon(`count?${new URLSearchParams({ file: name, browser: choices.browser })}`);
                 if (downloads !== null) showDownloads(downloads + 1);

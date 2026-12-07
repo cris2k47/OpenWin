@@ -10,11 +10,12 @@
 //   fetched. A HEAD answers only the installer's size, which the page shows
 //   before you download.
 // - /count: the download count, in the D1 database wrangler.jsonc binds as
-//   DB. A POST, which the page sends once it has made a download, unless
-//   openwin.dev/?count=no was opened in that browser, counts it: how many of
-//   each file with each browser, each day (UTC), and in all.
-//   Nothing about who downloaded is kept. A GET answers how many downloads
-//   there have been in all, which the first page shows.
+//   DB. A POST, which the page sends once it has made a browser's first
+//   download, unless openwin.dev/?count=no was opened in that browser, counts
+//   it: how many of each file with each browser, each day (UTC), and in all.
+//   Nothing about who downloaded is kept: the browser remembers that it was
+//   counted. A GET answers how many downloads there have been in all, which
+//   the first page shows.
 import { BROWSERS, SEVEN_ZIP } from './site/setup.js';
 
 // The installers it streams, by the name in their address.

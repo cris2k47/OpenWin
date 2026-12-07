@@ -34,8 +34,10 @@ writes or keeps in this repository, and for the installers and OpenWin's
 packages, where they come from, with the SHA-256 of each package and the files
 in it. Your browser writes the files itself and asks the website only for the
 installers and packages. The website has no accounts and keeps nothing about
-you, only a count of the downloads each day, by file and browser. Its first page
-shows how many there have been in all.
+you, only a count of the downloads each day, by file and browser. It counts only
+the first download from each web browser, which remembers that it was counted,
+so downloading again doesn't add to the count. Its first page shows how many
+there have been in all.
 To keep your downloads out of the count, open
 [openwin.dev/?count=no](https://openwin.dev/?count=no) in your browser, and
 [openwin.dev/?count=yes](https://openwin.dev/?count=yes) to have them counted
