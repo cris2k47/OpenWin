@@ -13,22 +13,27 @@
 //
 // This runs in the browser, and in Node for build/build.mjs and the tests.
 
-// The themes that come with Windows, in the order Settings lists them, by
-// their file in C:\Windows\Resources\Themes, with their light or dark mode and
-// accent color, and, if its background is a slideshow, a new picture every 30
-// minutes, how many pictures it has. Windows spotlight isn't one of them, as
-// its pictures are downloaded. Preset links refer to them, like the browsers,
-// apps and settings, by their place in their list, so new ones go at its end.
+// The themes that come with Windows, by their file in
+// C:\Windows\Resources\Themes, with their light or dark mode; their
+// background: a picture, by its name, a slideshow, with a new picture every 30
+// minutes, by how many pictures it has, or Windows spotlight, which downloads
+// a new one each day; and their accent color, by its name and value, and the
+// ones Windows makes from it for its apps, as Settings has them: for icons,
+// for what's filled with it, such as buttons and the theme chosen, and for
+// links. Preset links refer to the themes, like the browsers, apps and
+// settings, by their place in this list, so new ones go at its end: Settings
+// lists them in this order, but with Windows spotlight third.
 export const THEMES = [
-    { file: 'aero.theme', name: 'Windows (light)', dark: false, accent: '#0078D4' },
-    { file: 'dark.theme', name: 'Windows (dark)', dark: true, accent: '#0078D4' },
-    { file: 'themeA.theme', name: 'Glow', dark: true, accent: '#680081', pictures: 4 },
-    { file: 'themeB.theme', name: 'Captured Motion', dark: true, accent: '#D0000C', pictures: 4 },
-    { file: 'themeC.theme', name: 'Sunrise', dark: false, accent: '#459BAC', pictures: 4 },
-    { file: 'themeD.theme', name: 'Flow', dark: false, accent: '#506773', pictures: 4 },
+    { file: 'aero.theme', name: 'Windows (light)', dark: false, background: 'Light Bloom', color: 'Blue', accent: '#0078D4', icon: '#0078D4', fill: '#0067C0', link: '#003E92' },
+    { file: 'dark.theme', name: 'Windows (dark)', dark: true, background: 'Dark Bloom', color: 'Blue', accent: '#0078D4', icon: '#0078D4', fill: '#4CC2FF', link: '#99EBFF' },
+    { file: 'themeA.theme', name: 'Glow', dark: true, pictures: 4, color: 'Dark purple', accent: '#680081', icon: '#A94DC1', fill: '#DB9EE5', link: '#F0C0F4' },
+    { file: 'themeB.theme', name: 'Captured Motion', dark: true, pictures: 4, color: 'Red', accent: '#D0000C', icon: '#E2241A', fill: '#F38064', link: '#FAA683' },
+    { file: 'themeC.theme', name: 'Sunrise', dark: false, pictures: 4, color: 'Teal', accent: '#459BAC', icon: '#258292', fill: '#1D6978', link: '#134958' },
+    { file: 'themeD.theme', name: 'Flow', dark: false, pictures: 4, color: 'Blue-gray', accent: '#506773', icon: '#617884', fill: '#4C5F6B', link: '#313F4C' },
+    { file: 'spotlight.theme', name: 'Windows spotlight', dark: false, spotlight: true, color: 'Blue', accent: '#0078D4', icon: '#0078D4', fill: '#0067C0', link: '#003E92' },
 ];
 export const DEFAULT_THEME = 'dark.theme';
-// Windows' own accent color, Windows (light)'s and (dark)'s.
+// Windows' own accent color, Windows (light)'s, (dark)'s and spotlight's.
 export const DEFAULT_ACCENT = '#0078D4';
 
 // The browsers, the first being the default. Brave's and Chrome's installers

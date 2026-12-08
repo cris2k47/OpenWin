@@ -19,14 +19,24 @@ const $ = (id) => document.getElementById(id);
 const html = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// A theme's picture, by its name in images/themes: Windows spotlight's is the
+// one Windows shows until it downloads its first, Light Bloom, as Windows
+// (light) has. Its own picture is for its tile only, as Settings has it.
+const picture = (theme) => (theme.spotlight ? 'aero' : theme.file.replace(/\.theme$/, ''));
 // In single quotes, for a style attribute's double ones.
-const background = (theme) => `url('images/themes/${theme.file.replace(/\.theme$/, '')}.webp')`;
+const background = (theme) => `url('images/themes/${picture(theme)}.webp')`;
 
-// A theme's background, the picture Windows shows for it, with a window on it
-// in the theme's mode, with a button in its accent color.
+// The themes in the order Settings lists them, with Windows spotlight third.
+const spotlight = THEMES.find((theme) => theme.spotlight);
+const SHOWN_THEMES = THEMES.filter((theme) => theme !== spotlight).toSpliced(2, 0, spotlight);
+
+// A theme's tile, as Settings has it: the picture Windows shows for it, with
+// a window on it in the theme's mode, with a button in its accent color, and
+// for Windows spotlight, its own picture, with its badge.
 function wallpaper(element, theme) {
-    element.style.backgroundImage = background(theme);
-    element.innerHTML = `<span class="mini-window${theme.dark ? ' dark' : ''}"><i style="background:${theme.accent}"></i></span>`;
+    element.style.backgroundImage = `url('images/themes/${theme.file.replace(/\.theme$/, '')}.webp')`;
+    const badge = theme.spotlight ? '<svg class="spotlight-badge" aria-hidden="true"><use href="#i-c-spotlight"/></svg>' : '';
+    element.innerHTML = `${badge}<span class="mini-window${theme.dark ? ' dark' : ''}"><i style="background:${theme.accent}"></i></span>`;
 }
 
 // The choices ---------------------------------------------------------------
@@ -35,7 +45,7 @@ function wallpaper(element, theme) {
 // with its name when pointed at. Home has them too, as Settings' Home has.
 function renderThemes() {
     for (const [list, name] of [[$('themes'), 'theme'], [$('home-themes'), 'home-theme']]) {
-        for (const theme of THEMES) {
+        for (const theme of SHOWN_THEMES) {
             const label = document.createElement('label');
             label.className = 'theme-tile';
             label.title = theme.name;
@@ -61,29 +71,32 @@ function desktop(theme) {
 }
 
 // The theme on a screen, as Settings' Themes page shows it: its background,
-// with a window in its mode on the right, and a button in its accent color.
+// with a window in its mode on the right, and a button filled with its accent
+// color.
 function monitor(theme) {
     return `<div class="monitor"><div class="monitor-screen" style="background-image:${background(theme)}">
-        <div class="monitor-window${theme.dark ? ' dark' : ''}"><i></i><i></i><i></i><i></i><b style="--button:${theme.accent}"></b></div>
+        <div class="monitor-window${theme.dark ? ' dark' : ''}"><i></i><i></i><i></i><i></i><b style="background:${theme.fill}"></b></div>
     </div></div>`;
 }
 
 // The theme chosen, on Home and the Theme page, with what it sets, as
-// Settings' Themes page has them. The website takes its accent color, which
-// style.css makes lighter or darker to read on the window, and its
-// background, as Mica.
+// Settings' Themes page has them. The website takes its mode and accent
+// colors, as Settings does, and its background, as Mica.
 function updateTheme() {
     const theme = THEMES.find((item) => item.file === choices.theme);
     for (const input of document.querySelectorAll('.theme-tiles input')) input.checked = input.value === choices.theme;
     $('theme-preview').innerHTML = monitor(theme);
     $('home-preview').innerHTML = desktop(theme);
     $('theme-name').textContent = theme.name;
-    $('theme-background').textContent = theme.pictures ? `Slideshow (${theme.pictures} pictures)` : 'Picture';
-    $('theme-accent').innerHTML = `<i class="dot" style="background:${theme.accent}"></i>${theme.accent}`;
-    $('theme-mode').textContent = theme.dark ? 'Dark' : 'Light';
+    $('theme-background').textContent = theme.background ?? (theme.spotlight ? 'Windows spotlight' : `Slideshow (${theme.pictures} images)`);
+    $('theme-accent').textContent = theme.color;
     $('theme-switch').textContent = `Switch to a ${theme.dark ? 'light' : 'dark'} theme now.`;
-    document.documentElement.style.setProperty('--theme-accent', theme.accent);
-    document.documentElement.toggleAttribute('data-accent', theme.accent !== DEFAULT_ACCENT);
+    const root = document.documentElement;
+    root.dataset.mode = theme.dark ? 'dark' : 'light';
+    // Buttons that point or press darken or fade, as Windows' do.
+    const colors = { '--accent': theme.fill, '--accent-2': `${theme.fill}E6`, '--accent-3': `${theme.fill}CC`, '--accent-icon': theme.icon, '--link': theme.link, '--link-2': theme.fill };
+    for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
+    document.querySelector('meta[name="theme-color"]').content = theme.dark ? '#202020' : '#f3f3f3';
     mica(theme);
     updateLink();
 }
@@ -93,10 +106,11 @@ function updateTheme() {
 // it. Each is made once.
 const micas = new Map();
 function mica(theme) {
+    const name = picture(theme);
     const show = () => {
-        if (choices.theme === theme.file) document.documentElement.style.setProperty('--mica-image', `url(${micas.get(theme.file)})`);
+        if (choices.theme === theme.file) document.documentElement.style.setProperty('--mica-image', `url(${micas.get(name)})`);
     };
-    if (micas.has(theme.file)) return show();
+    if (micas.has(name)) return show();
     const image = new Image();
     image.addEventListener('load', () => {
         // Halved until it's at most 100 pixels wide, as a smaller one in one
@@ -113,10 +127,10 @@ function mica(theme) {
         const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
         blur(pixels.data, canvas.width, canvas.height, 6);
         context.putImageData(pixels, 0, 0);
-        micas.set(theme.file, canvas.toDataURL());
+        micas.set(name, canvas.toDataURL());
         show();
     });
-    image.src = `images/themes/${theme.file.replace(/\.theme$/, '')}.webp`;
+    image.src = `images/themes/${name}.webp`;
 }
 
 // Blurs a picture's pixels: three box blurs across and down, which come close
@@ -1143,7 +1157,7 @@ function findables() {
     const on = (page, list, items) => items.map(([name, value]) => ({ name, page, where: where(page), element: input(list, value) }));
     return [
         ...pages,
-        ...on('theme', 'themes', THEMES.map((theme) => [theme.name, theme.file])),
+        ...on('theme', 'themes', SHOWN_THEMES.map((theme) => [theme.name, theme.file])),
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),

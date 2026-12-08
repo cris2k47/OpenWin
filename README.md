@@ -21,10 +21,11 @@ them: *Home*, with what OpenWin is and your choices so far, then a page for
 each choice:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
-  with Windows: Windows (light) or (dark), Glow, Captured Motion, Sunrise or
-  Flow. Everyone who signs in starts with its background, accent color, and
-  light or dark mode. The website takes its accent color, and its background
-  tints the website as Mica tints Settings.
+  with Windows: Windows (light) or (dark), Windows spotlight, Glow, Captured
+  Motion, Sunrise or Flow. Everyone who signs in starts with its background,
+  accent color, and light or dark mode. The website takes its mode and accent
+  colors, as Settings does, and its background tints the website as Mica
+  tints Settings.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with. The ones OpenWin
   recommends removing are already checked.
