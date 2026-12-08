@@ -4,7 +4,7 @@
 // until you delete them, and works out what the page shows of them, as it
 // shows Windows' own themes: their accent colors, and their first picture,
 // small.
-import { CUSTOM } from './setup.js';
+import { CUSTOM, STORE_ID } from './setup.js';
 import { readTheme } from './themepack.js';
 
 // The Microsoft Store ------------------------------------------------------
@@ -14,7 +14,7 @@ import { readTheme } from './themepack.js';
 // an ms-windows-store: link, or the ID itself, such as 9N6KKQNW55HK.
 export function storeId(text) {
     const value = text.trim();
-    const id = (part) => (/^9[0-9a-z]{11}$/i.test(part ?? '') ? part.toUpperCase() : null);
+    const id = (part) => (STORE_ID.test(part?.toUpperCase() ?? '') ? part.toUpperCase() : null);
     if (id(value)) return id(value);
     let url;
     try {
@@ -30,8 +30,8 @@ export function storeId(text) {
 }
 
 // The theme's package, from worker.js, which streams it from the Store, and
-// says its SHA-256, which it has to match. onProgress(received, total) as
-// it downloads.
+// says its SHA-256, which it has to match. onProgress(received, total, name)
+// as it downloads.
 export async function downloadStoreTheme(id, onProgress, signal) {
     const response = await fetch(`store-theme/${id}`, { signal, cache: 'no-store' });
     if (!response.ok) {
@@ -59,7 +59,7 @@ export async function downloadStoreTheme(id, onProgress, signal) {
         if (done) break;
         chunks.push(value);
         received += value.length;
-        onProgress(received, total);
+        onProgress(received, total, name);
     }
     const bytes = new Uint8Array(received);
     let at = 0;
@@ -81,18 +81,20 @@ async function hex(bytes) {
 
 // Reads a theme from its file's bytes, and keeps it. name is what to call it
 // if its .theme file doesn't say, and source where it's from, which its
-// .theme file in your download says. Gives the theme, and whether your
-// browser kept it: if it didn't, it's here until you close the page. A
+// .theme file in your download says. One from the Microsoft Store is kept by
+// its ID there, store, which links have it by. Gives the theme, and whether
+// your browser kept it: if it didn't, it's here until you close the page. A
 // theme that's already here, with the same name and pictures, isn't added
 // again: that one is given instead.
-export async function addTheme(bytes, name, source, themes) {
+export async function addTheme(bytes, name, source, themes, store = null) {
     const read = readTheme(bytes, name);
     const same = themes.find((theme) => theme.name === read.name && theme.pictures.length === read.pictures.length &&
         theme.pictures.every((picture, i) => picture.name === read.pictures[i].name && picture.data.length === read.pictures[i].data.length));
     if (same) return { theme: same, saved: true, again: true };
     const images = await pictures(read.pictures[0]);
     const record = {
-        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+        id: store ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+        store,
         added: Date.now(),
         source,
         ...read,

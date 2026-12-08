@@ -39,8 +39,10 @@ export const DEFAULT_ACCENT = '#0078D4';
 // A theme you add, from a theme pack or the Microsoft Store, which
 // site/themepack.js reads: its choice is CUSTOM and the ID the page keeps it
 // by in your browser. Your download puts it in Windows for everyone, with
-// Windows' own (see createSetup).
+// Windows' own (see createSetup). One from the Store is kept by its ID in the
+// Store, such as 9N6KKQNW55HK, which is STORE_ID's.
 export const CUSTOM = 'custom:';
+export const STORE_ID = /^9[0-9A-Z]{11}$/;
 
 // The browsers, the first being the default. Brave's and Chrome's installers
 // come from the links their makers keep for the latest version (installer),
@@ -436,7 +438,8 @@ export function defaultChoices() {
 // Preset links: a link to the website that opens it with choices already
 // made, to share them or keep them, such as https://openwin.dev/?p= and a
 // code of 15 letters and digits, however many choices differ from the ones
-// the website starts with.
+// the website starts with, and 12 more for each theme from the Microsoft
+// Store.
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // browser by their place in THEMES and BROWSERS, then each setting by its
@@ -447,15 +450,24 @@ export function defaultChoices() {
 // website's own choices. So that links keep meaning what they did, those
 // lists only ever grow at their end.
 //
-// A theme you added isn't in THEMES, and is only in the browser you added it
-// in: links give it as ADDED_THEME, which opens with the one you chose last
-// in that browser, or Windows' own if it has none.
+// A theme you added isn't in THEMES: links give it as ADDED_THEME. Links
+// have the ones from the Microsoft Store by their ID in the Store, for the
+// page to add them from the Store where a link opens, and say which of them,
+// if any, everyone starts with. One from a theme pack is only in the browser
+// it was added in, so a link that starts everyone with one opens with the
+// one you chose last in that browser, or Windows' own if it has none.
 //
 // In bits: the format's version (4), the theme (4), the browser (3), how
 // many settings (6) and each setting (1 if on, or for one in FLIPPED, 1 if
-// off), how many apps (7) and each app (1 if removed), and how many system
-// packages (6) and each one (1 if removed), in bytes, written in base64url.
+// off), how many apps (7) and each app (1 if removed), how many system
+// packages (6) and each one (1 if removed), and in links of version 5, the
+// ones with themes from the Microsoft Store, how many (4), each one's ID (6
+// for each of its 12 letters and digits, 0 to 9 then A to Z) and which of
+// them everyone starts with (4: its place from 1, or 0 if none of them), in
+// bytes, written in base64url.
 //
+// Links without themes from the Microsoft Store are of version 4, as they
+// were before links had them.
 // Links of version 3, from before Content Delivery Manager and Copilot were
 // taken out, have them among the system packages, the 2nd and 4th of them.
 // Links of version 2, from before Copilot was a system package, have it among
@@ -464,8 +476,9 @@ export function defaultChoices() {
 // apps too, the 17th of them. The website still reads all three, without the
 // choices it no longer has.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
-const VERSION = 4;
+const VERSION = 5;
 const ADDED_THEME = 15;
+const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
 const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
 const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
@@ -474,15 +487,17 @@ const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
 // did: Disable web results in Search was Web results in Search, so its bit is
 // 1 if web results are on.
 const FLIPPED = ['WebSearch'];
-if (THEMES.length > 16 || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63) {
+if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
 
-// The link's query, without its ?, for choices: empty for the ones the
-// website starts with.
-export function presetQuery(choices) {
+// The link's query, without its ?, for choices and the IDs of the themes from
+// the Microsoft Store your download has: empty for the choices the website
+// starts with, and none.
+export function presetQuery(choices, store = []) {
     const start = defaultChoices();
-    const same = choices.theme === start.theme && choices.browser === start.browser &&
+    const ids = [...new Set(store)].filter((id) => STORE_ID.test(id)).slice(0, STORE_THEMES);
+    const same = !ids.length && choices.theme === start.theme && choices.browser === start.browser &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
         CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
         SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
@@ -491,7 +506,7 @@ export function presetQuery(choices) {
     const put = (value, width) => {
         for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
     };
-    put(VERSION, 4);
+    put(ids.length ? VERSION : 4, 4);
     put(choices.theme.startsWith(CUSTOM) ? ADDED_THEME : THEMES.findIndex((theme) => theme.file === choices.theme), 4);
     put(BROWSERS.findIndex((browser) => browser.name === choices.browser), 3);
     put(PREFERENCES.length, 6);
@@ -500,6 +515,11 @@ export function presetQuery(choices) {
     for (const app of CHOOSABLE) put(choices.apps.includes(app.id) ? 1 : 0, 1);
     put(SYSTEM_PACKAGES.length, 6);
     for (const item of SYSTEM_PACKAGES) put(choices.packages.includes(item.id) ? 1 : 0, 1);
+    if (ids.length) {
+        put(ids.length, 4);
+        for (const id of ids) for (const character of id) put(parseInt(character, 36), 6);
+        put(choices.theme.startsWith(CUSTOM) ? ids.indexOf(choices.theme.slice(CUSTOM.length)) + 1 : 0, 4);
+    }
     const bytes = new Uint8Array(Math.ceil(bits.length / 8));
     bits.forEach((bit, i) => {
         if (bit) bytes[i >> 3] |= 0x80 >> (i & 7);
@@ -508,12 +528,13 @@ export function presetQuery(choices) {
     return `p=${code}`;
 }
 
-// The choices a link's query, with or without its ?, makes, and whether it
-// had any: the website's own if it has no code, or one it can't read.
+// The choices a link's query, with or without its ?, makes, whether it had
+// any, and the IDs of the themes from the Microsoft Store it has: the
+// website's own and none if it has no code, or one it can't read.
 export function presetChoices(search) {
     const code = new URLSearchParams(search).get('p');
     const choices = defaultChoices();
-    if (!code) return { choices, preset: false };
+    if (!code) return { choices, preset: false, store: [] };
     try {
         const binary = atob(code.replaceAll('-', '+').replaceAll('_', '/'));
         let position = 0;
@@ -547,15 +568,32 @@ export function presetChoices(search) {
         };
         read(version === 1 ? V1_APPS : version === 2 ? V2_APPS : CHOOSABLE.map((app) => app.id), 7);
         if (version > 1) read(version < 4 ? V3_PACKAGES : SYSTEM_PACKAGES.map((item) => item.id), 6);
+        const store = [];
+        let starting = 0;
+        if (version > 4) {
+            const count = get(4);
+            for (let i = 0; i < count; i++) {
+                let id = '';
+                for (let j = 0; j < 12; j++) {
+                    const value = get(6);
+                    if (value > 35) throw new Error('That isn\'t a letter or digit.');
+                    id += value.toString(36).toUpperCase();
+                }
+                if (!STORE_ID.test(id)) throw new Error('That isn\'t an ID in the Microsoft Store.');
+                store.push(id);
+            }
+            if (count) starting = get(4);
+            if (starting > count) throw new Error('The code has no such theme.');
+        }
         if (theme) choices.theme = theme.file;
-        else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM;
+        else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM + (starting ? store[starting - 1] : '');
         if (browser) choices.browser = browser.name;
         choices.preferences = preferences;
         choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
         choices.packages = SYSTEM_PACKAGES.filter((item) => removed.has(item.id)).map((item) => item.id);
-        return { choices, preset: true };
+        return { choices, preset: true, store: [...new Set(store)] };
     } catch {
-        return { choices: defaultChoices(), preset: false };
+        return { choices: defaultChoices(), preset: false, store: [] };
     }
 }
 

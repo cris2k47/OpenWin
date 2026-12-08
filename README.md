@@ -64,6 +64,10 @@ has Google Chrome, the Glow theme and OneDrive kept.
 The code has every choice, so a preset stays as it was made, even when OpenWin's
 own recommendations change. Apps, system packages and settings added to the
 website later start as it recommends them.
+It has the themes you added from the Microsoft Store too, by their ID in the
+Store, and which one everyone starts with: where it opens, the page adds them
+from the Store, saying how far along it is, and the download waits for them.
+Themes from a theme pack aren't in it, as only your browser has them.
 
 ## What you get
 

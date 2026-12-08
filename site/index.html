@@ -187,6 +187,19 @@
             <header class="page-header">
                 <h1 class="breadcrumb" id="theme-title"><span class="crumb" aria-hidden="true">Personalization</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Theme</span></h1>
             </header>
+            <!-- A preset link's themes from the Microsoft Store being added,
+                 as on the download's page. -->
+            <div class="infobar link-themes" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                <div class="link-themes-body" role="status">
+                    <p><strong></strong><span class="link-themes-text"></span></p>
+                    <div class="custom-progress" hidden><div></div></div>
+                </div>
+                <div class="link-themes-actions">
+                    <button class="button link-themes-retry" type="button" hidden>Try again</button>
+                    <button class="button link-themes-cancel" type="button">Cancel</button>
+                </div>
+            </div>
             <div class="theme-top">
                 <div class="theme-preview" id="theme-preview" aria-hidden="true"></div>
                 <div class="theme-side">
@@ -332,6 +345,17 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
                 <p><strong>Choices already made</strong> This link comes with someone's choices. Check them under Your choices, and change any of them before you download.</p>
             </div>
+            <div class="infobar link-themes" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                <div class="link-themes-body" role="status">
+                    <p><strong></strong><span class="link-themes-text"></span></p>
+                    <div class="custom-progress" hidden><div></div></div>
+                </div>
+                <div class="link-themes-actions">
+                    <button class="button link-themes-retry" type="button" hidden>Try again</button>
+                    <button class="button link-themes-cancel" type="button">Cancel</button>
+                </div>
+            </div>
 
             <div class="update-status" id="download-status" aria-live="polite">
                 <svg class="status-icon" aria-hidden="true"><use href="#i-c-ready"/></svg>
@@ -370,7 +394,7 @@
                 </button>
                 <div class="settings-card share" id="share-box" hidden>
                     <svg class="icon" aria-hidden="true"><use href="#i-c-link"/></svg>
-                    <span class="card-text"><span>Link to your choices</span><small>It opens OpenWin with them, to share them or keep them.</small></span>
+                    <span class="card-text"><span>Link to your choices</span><small>It opens OpenWin with them, to share them or keep them.<span id="share-packs" hidden> It has the themes you added from the Microsoft Store, but not from a theme pack, which only this browser has.</span></small></span>
                     <div class="share-row">
                         <input class="textbox" type="text" id="share-link" readonly aria-label="Link to your choices">
                         <button class="button" type="button" id="share-copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>

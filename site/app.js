@@ -8,8 +8,9 @@ import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, sto
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
 
-// The choices the website starts with, or a preset link's.
-const { choices, preset } = presetChoices(location.search);
+// The choices the website starts with, or a preset link's, with the themes
+// from the Microsoft Store it has.
+const { choices, preset, store: linkStore } = presetChoices(location.search);
 const oem = fetch('oem.json').then((response) => {
     if (!response.ok) throw new Error(`oem.json: ${response.status}`);
     return response.json();
@@ -37,6 +38,10 @@ const SHOWN_THEMES = THEMES.filter((theme) => theme !== spotlight).toSpliced(2, 
 // The themes you added, after Windows' own, once custom.js has read them
 // from your browser, as Settings lists the ones you install.
 let added = [];
+// The themes from the Microsoft Store a preset link has that your browser
+// doesn't, by their ID, which the page adds once it's read the ones it has.
+// Until they're added, the link to your choices keeps them.
+let fromLink = linkStore;
 
 // The theme chosen: Windows' own, or one you added, or until those are read,
 // Windows' own default.
@@ -241,13 +246,18 @@ if (/^win/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? ''))
 const customDialog = $('custom-dialog');
 let adding = null;
 
-function customStatus(text, error = false, fraction) {
-    $('custom-status').textContent = text;
-    $('custom-status').classList.toggle('error', error);
-    const bar = $('custom-progress');
+// A ProgressBar: how far along, from 0 to 1, or null while that isn't
+// known, or undefined to hide it.
+function showProgress(bar, fraction) {
     bar.hidden = fraction === undefined;
     bar.classList.toggle('indeterminate', fraction === null);
     bar.firstElementChild.style.width = fraction ? `${Math.round(fraction * 100)}%` : '';
+}
+
+function customStatus(text, error = false, fraction) {
+    $('custom-status').textContent = text;
+    $('custom-status').classList.toggle('error', error);
+    showProgress($('custom-progress'), fraction);
 }
 
 function setAdding(controller) {
@@ -272,6 +282,13 @@ $('custom-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const id = storeId($('store-link').value);
     if (!id || adding) return;
+    // One you added already is chosen.
+    const have = added.find((theme) => theme.store === id);
+    if (have) {
+        chooseTheme(have.file);
+        customDialog.close();
+        return;
+    }
     addWith(async (signal) => {
         customStatus('Finding it in the Microsoft Store…', false, null);
         let download;
@@ -283,7 +300,7 @@ $('custom-form').addEventListener('submit', (event) => {
             if (error.name === 'TypeError') throw new Error('Couldn\'t reach this website. Check your connection and try again.');
             throw error;
         }
-        return { ...download, source: 'the Microsoft Store' };
+        return { ...download, source: 'the Microsoft Store', store: id };
     });
 });
 $('choose-pack').addEventListener('click', () => $('pack-file').click());
@@ -326,14 +343,14 @@ async function addWith(get) {
     const controller = new AbortController();
     setAdding(controller);
     try {
-        const { bytes, name, source } = await get(controller.signal);
+        const { bytes, name, source, store = null } = await get(controller.signal);
         if (controller.signal.aborted) return;
         customStatus(`Reading ${name}…`, false, null);
         // Reading a big one takes a moment: what it's doing shows first.
         await new Promise((resolve) => setTimeout(resolve, 50));
         let result;
         try {
-            result = await addTheme(bytes, name, source, added);
+            result = await addTheme(bytes, name, source, added, store);
         } catch (error) {
             throw new Error(error instanceof TypeError || error instanceof RangeError ? `It can't be read as a theme. (${error.message})` : error.message);
         }
@@ -343,7 +360,7 @@ async function addWith(get) {
             if (!again) deleteTheme(theme);
             return;
         }
-        if (!again) added = [...added, theme];
+        keep(theme, store);
         chooseTheme(theme.file);
         refreshThemes();
         if (saved) {
@@ -356,6 +373,104 @@ async function addWith(get) {
     } finally {
         if (adding === controller) setAdding(null);
     }
+}
+
+// A theme just added, from the Microsoft Store with the ID store or from a
+// theme pack, among the ones you added, once. A link that has it doesn't
+// add it again.
+function keep(theme, store) {
+    if (!added.some((each) => each.id === theme.id)) added = [...added, theme];
+    if (store) fromLink = fromLink.filter((id) => id !== store);
+}
+
+// A preset link's themes from the Microsoft Store that your browser doesn't
+// have, added one at a time as Use custom theme adds them, with a note on the
+// Theme page and the download's saying how far along it is. If one can't be,
+// the note says why, to try again. Cancel stops it, and leaves out the ones
+// not added yet, as if the link didn't have them. The download waits for
+// them.
+let linking = null;
+
+function linkNote(text, error = false, fraction) {
+    for (const note of document.querySelectorAll('.link-themes')) {
+        note.hidden = text === null;
+        note.classList.toggle('error', error);
+        note.querySelector('.icon use').setAttribute('href', error ? '#i-c-error' : '#i-info');
+        note.querySelector('strong').textContent = error ? 'Couldn\'t add this link\'s themes' : 'Adding this link\'s themes';
+        note.querySelector('.link-themes-text').textContent = text ?? '';
+        note.querySelector('.link-themes-retry').hidden = !error;
+        showProgress(note.querySelector('.custom-progress'), fraction);
+    }
+}
+
+function addFromLink() {
+    const controller = new AbortController();
+    const count = fromLink.length;
+    const run = (async () => {
+        try {
+            while (fromLink.length && !controller.signal.aborted) {
+                const id = fromLink[0];
+                const place = count > 1 ? `${count - fromLink.length + 1} of ${count}: ` : '';
+                // One added since, with Use custom theme.
+                const have = added.find((theme) => theme.store === id);
+                if (have) {
+                    keep(have, id);
+                    continue;
+                }
+                linkNote(`${place}Finding it in the Microsoft Store…`, false, null);
+                let download;
+                try {
+                    download = await downloadStoreTheme(id, (received, total, name) => {
+                        linkNote(`${place}Downloading ${name}: ${themeSize(received)}${total ? ` of ${themeSize(total)}` : ''}`, false, total ? received / total : null);
+                    }, controller.signal);
+                } catch (error) {
+                    if (error.name === 'TypeError') throw new Error('Couldn\'t reach this website. Check your connection and try again.');
+                    throw error;
+                }
+                linkNote(`${place}Reading ${download.name}…`, false, null);
+                await new Promise((resolve) => setTimeout(resolve, 50));
+                let result;
+                try {
+                    result = await addTheme(download.bytes, download.name, 'the Microsoft Store', added, id);
+                } catch (error) {
+                    throw new Error(error instanceof TypeError || error instanceof RangeError ? `${download.name} can't be read as a theme. (${error.message})` : error.message);
+                }
+                // Cancelled while it was read: it's not kept, unless Use
+                // custom theme added it meanwhile.
+                if (controller.signal.aborted) {
+                    if (!result.again && !added.some((theme) => theme.id === result.theme.id)) deleteTheme(result.theme);
+                    return;
+                }
+                const starts = choices.theme === CUSTOM + id;
+                keep(result.theme, id);
+                if (starts) chooseTheme(result.theme.file);
+                refreshThemes();
+            }
+            linkNote(null);
+        } catch (error) {
+            if (!controller.signal.aborted) linkNote(error.message, true);
+        } finally {
+            if (linking?.controller === controller) linking = null;
+        }
+    })();
+    linking = { controller, run };
+}
+
+// Cancel: the ones not added yet are left out, and if everyone was to start
+// with one of them, Windows' own default is instead.
+function cancelFromLink() {
+    linking?.controller.abort();
+    linking = null;
+    const left = fromLink;
+    fromLink = [];
+    linkNote(null);
+    if (left.some((id) => choices.theme === CUSTOM + id)) chooseTheme(DEFAULT_THEME);
+    else updateLink();
+}
+
+for (const note of document.querySelectorAll('.link-themes')) {
+    note.querySelector('.link-themes-retry').addEventListener('click', () => addFromLink());
+    note.querySelector('.link-themes-cancel').addEventListener('click', cancelFromLink);
 }
 
 // A theme you added's menu, where you right-clicked it, or under it from the
@@ -688,12 +803,16 @@ function renderSummary() {
 // The address always has the link to your choices, a preset link: reloading
 // the page keeps them, and the download offers it to copy, to share them or
 // keep them, once they aren't the website's own, when it would only be the
-// website's address. The summary next to the download follows them too.
+// website's address. It has the themes you added from the Microsoft Store,
+// and a link's still being added, but not those from a theme pack, which
+// only your browser has, as the download says. The summary next to the
+// download follows them too.
 // The address as the website last left it, for going back or forward.
 let address = location.href;
 
 function updateLink() {
-    const query = presetQuery(choices);
+    const store = [...added.map((theme) => theme.store).filter(Boolean), ...fromLink];
+    const query = presetQuery(choices, store);
     const link = `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
     // A preset link without a page opens the download, so Home, with choices
     // made, keeps its own address.
@@ -702,6 +821,7 @@ function updateLink() {
     address = location.href;
     $('share-link').value = link;
     $('share-box').hidden = !query;
+    $('share-packs').hidden = added.every((theme) => theme.store);
     renderSummary();
 }
 
@@ -878,7 +998,15 @@ async function download() {
     const { name, make } = TARGETS[target];
     button.disabled = true;
     try {
-        // Every theme you added is in it too.
+        // Every theme you added is in it too, and a link's from the Microsoft
+        // Store, once they're added.
+        await themesLoaded;
+        if (linking) {
+            status('Adding this link\'s themes from the Microsoft Store…');
+            progress(null);
+            await linking.run;
+        }
+        if (fromLink.length) throw new Error('This link\'s themes from the Microsoft Store aren\'t all added. Try again above, or cancel adding them to download without them.');
         const key = JSON.stringify([choices, added.map((theme) => theme.id)]);
         if (gathered?.key !== key) {
             gathered = null;
@@ -1357,12 +1485,16 @@ setPackages(choices.packages);
 updateBrowser();
 updateTheme();
 
-// The themes you added, which custom.js reads from your browser. A preset
-// link with one of them, which it can't say which of, opens with the one you
-// chose last, or Windows' own default if it isn't in this browser.
+// The themes you added, which custom.js reads from your browser, then a
+// preset link's from the Microsoft Store that it doesn't have. A link that
+// starts everyone with one from a theme pack, which it can't say which of,
+// opens with the one you chose last, or Windows' own default if it isn't in
+// this browser.
 const themesLoaded = loadThemes().then((themes) => {
     added = themes;
-    if (choices.theme.startsWith(CUSTOM) && !added.some((theme) => theme.file === choices.theme)) {
+    fromLink = fromLink.filter((id) => !added.some((theme) => theme.store === id));
+    const waiting = fromLink.some((id) => choices.theme === CUSTOM + id);
+    if (choices.theme.startsWith(CUSTOM) && !waiting && !added.some((theme) => theme.file === choices.theme)) {
         let last = null;
         try {
             last = localStorage.getItem(LAST_ADDED);
@@ -1372,6 +1504,7 @@ const themesLoaded = loadThemes().then((themes) => {
         choices.theme = added.some((theme) => theme.id === last) ? CUSTOM + last : DEFAULT_THEME;
     }
     refreshThemes();
+    if (fromLink.length) addFromLink();
 });
 
 $('download-button').addEventListener('click', download);
