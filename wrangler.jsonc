@@ -28,8 +28,9 @@
   // (see container/proxy.mjs), which Cloudflare builds from its Dockerfile:
   // one of the smallest kind, which runs only while themes are being added.
   // Cloudflare's containers are part of its Workers Paid plan: a copy of the
-  // website on the Free plan leaves out this, the migration and the
-  // previews' containers, and adds themes from theme packs only.
+  // website on the Free plan leaves out this, the Durable Object below and
+  // the previews' container and Durable Object, and adds themes from theme
+  // packs only.
   // Wrangler warns that this way of scheduling containers is deprecated, for
   // the one where the Durable Object chooses the image, but previews can't
   // have containers scheduled that way yet, and this way they have the same
@@ -37,18 +38,32 @@
   "containers": [
     { "class_name": "StoreProxy", "image": "./container/Dockerfile", "instance_type": "lite", "max_instances": 2 }
   ],
-  // The Durable Object that starts the container, in worker.js.
+  // The Durable Object that starts the container, in worker.js, which reaches
+  // it as STORE_PROXY.
+  "durable_objects": {
+    "bindings": [
+      { "name": "STORE_PROXY", "class_name": "StoreProxy" }
+    ]
+  },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["StoreProxy"] }
   ],
   // The previews of other branches, which have none of the settings above
   // that aren't for every version, such as the database and the container:
   // they count downloads in the same database, which a preview needs the ID
-  // of, and have a container of their own.
+  // of, and have a container of their own, with its Durable Object bound as
+  // the website's is. Wrangler finds which Durable Object a preview's
+  // container is for through that binding: without one, it looks in the
+  // account's list of Durable Objects and doesn't find it (Wrangler 4.172.0).
   "previews": {
     "d1_databases": [
       { "binding": "DB", "database_name": "openwin-downloads", "database_id": "6dd5120e-d252-4542-8d8a-7bc8c2437e17" }
     ],
+    "durable_objects": {
+      "bindings": [
+        { "name": "STORE_PROXY", "class_name": "StoreProxy" }
+      ]
+    },
     "containers": [
       { "class_name": "StoreProxy", "image": "./container/Dockerfile", "instance_type": "lite", "max_instances": 2 }
     ]

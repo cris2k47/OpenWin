@@ -280,9 +280,9 @@ Themes from the Microsoft Store need Cloudflare's
 [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/)
 plan, for the container `store.js` goes through, which Cloudflare builds from
 [`container/Dockerfile`](container/Dockerfile) and runs only while themes are
-being added. On the Free plan, leave out `containers`, `migrations` and
-`previews.containers` in `wrangler.jsonc`: the copy then adds themes from
-theme packs only.
+being added. On the Free plan, leave out `containers`, `durable_objects` and
+`migrations` in `wrangler.jsonc`, and `containers` and `durable_objects` in its
+`previews`: the copy then adds themes from theme packs only.
 
 To try a branch before merging it into `main`, turn on *Builds for Preview
 branches* in the Worker's *Settings → Builds*, and *Preview* under *Worker URL*

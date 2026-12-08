@@ -18,9 +18,10 @@
 //   website's Home page shows.
 // - /store-theme/9N6KKQNW55HK: the package of the theme in the Microsoft Store
 //   with that ID, which the page adds when you give it a link to the theme.
-//   store.js finds it, through the container wrangler.jsonc has (StoreProxy),
-//   and this streams it from where the Store downloads it, with its name and
-//   SHA-256, which the page checks it against.
+//   store.js finds it, through the container StoreProxy starts, which
+//   wrangler.jsonc binds as STORE_PROXY, and this streams it from where the
+//   Store downloads it, with its name and SHA-256, which the page checks it
+//   against.
 import { DurableObject } from 'cloudflare:workers';
 import { BROWSERS, SEVEN_ZIP } from './site/setup.js';
 import { NotFound, findTheme } from './store.js';
@@ -45,7 +46,7 @@ export default {
         const url = new URL(request.url);
         if (url.pathname === '/count') return request.method === 'GET' ? total(env) : count(request, env, ctx, url);
         const theme = url.pathname.match(/^\/store-theme\/([0-9a-z]{12})$/i)?.[1];
-        if (theme && request.method === 'GET') return storeTheme(theme.toUpperCase(), ctx);
+        if (theme && request.method === 'GET') return storeTheme(theme.toUpperCase(), env);
 
         const item = INSTALLERS.get(url.pathname.match(/^\/installer\/([a-z0-9-]+)$/)?.[1]);
         if (!item || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found', { status: 404 });
@@ -124,12 +125,13 @@ const STORE_CDN = /^http:\/\/([a-z0-9-]+\.)*dl\.delivery\.mp\.microsoft\.com\/fi
 const THEME_LIMIT = 300e6;
 
 // A theme's package, streamed from the Store's CDN.
-async function storeTheme(id, ctx) {
+async function storeTheme(id, env) {
     let theme;
     try {
         // FE3, through the container, which a copy of this website needs
-        // Cloudflare's Workers Paid plan for.
-        const proxy = ctx.exports?.StoreProxy?.getByName?.('fe3');
+        // Cloudflare's Workers Paid plan for: one on the Free plan has no
+        // STORE_PROXY.
+        const proxy = env.STORE_PROXY?.getByName('fe3');
         if (!proxy) return failed('This copy of the website can\'t add themes from the Microsoft Store. Add a theme pack from your PC instead.', { id }, 503);
         theme = await findTheme(id, async (to, envelope) => {
             const response = await proxy.fetch(new Request(`http://container${new URL(to).pathname}`, {
