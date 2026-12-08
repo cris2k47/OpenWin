@@ -3,7 +3,7 @@
 // your browser from oem.json, which build/build.mjs makes, the installers and
 // the files setup.js writes, with every file in it and what's in it, and how
 // to install it.
-import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
+import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -156,11 +156,10 @@ function updateTheme() {
     $('theme-accent').textContent = theme.color;
     $('theme-switch').textContent = `Switch to a ${theme.dark ? 'light' : 'dark'} theme now.`;
     const root = document.documentElement;
-    root.dataset.mode = theme.dark ? 'dark' : 'light';
-    // Buttons that point or press darken or fade, as Windows' do.
-    const colors = { '--accent': theme.fill, '--accent-2': `${theme.fill}E6`, '--accent-3': `${theme.fill}CC`, '--accent-icon': theme.icon, '--link': theme.link, '--link-2': theme.fill };
-    for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
-    document.querySelector('meta[name="theme-color"]').content = theme.dark ? '#202020' : '#f3f3f3';
+    const look = themeLook(theme);
+    root.dataset.mode = look.mode;
+    for (const [name, value] of Object.entries(look.colors)) root.style.setProperty(name, value);
+    document.querySelector('meta[name="theme-color"]').content = look.bar;
     mica(theme);
     updateLink();
 }
@@ -1811,6 +1810,8 @@ window.addEventListener('popstate', (event) => {
 });
 window.addEventListener('hashchange', route);
 route();
+// The page is shown, so what start.js showed until now goes.
+$('start-page')?.remove();
 
 // The download count, on Home, as the website has it.
 fetch('count').then((response) => (response.ok ? response.json() : null)).then((count) => {

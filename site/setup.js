@@ -36,6 +36,19 @@ export const DEFAULT_THEME = 'dark.theme';
 // Windows' own accent color, Windows (light)'s, (dark)'s and spotlight's.
 export const DEFAULT_ACCENT = '#0078D4';
 
+// How a theme looks in the website's window, as Settings takes its mode and
+// accent colors: its mode, style.css's colors for its accent, with buttons
+// that point or press darkened or faded, as Windows' are, and the color for
+// the browser's bar around the page. app.js sets them as you choose it, and
+// start.js before the page first shows, for a preset link's.
+export function themeLook(theme) {
+    return {
+        mode: theme.dark ? 'dark' : 'light',
+        colors: { '--accent': theme.fill, '--accent-2': `${theme.fill}E6`, '--accent-3': `${theme.fill}CC`, '--accent-icon': theme.icon, '--link': theme.link, '--link-2': theme.fill },
+        bar: theme.dark ? '#202020' : '#f3f3f3',
+    };
+}
+
 // A theme you add, from a theme pack or the Microsoft Store, which
 // site/themepack.js reads: its choice is CUSTOM and the ID the page keeps it
 // by in your browser. Your download puts it in Windows for everyone, with

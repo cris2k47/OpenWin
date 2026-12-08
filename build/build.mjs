@@ -1,6 +1,7 @@
 // Builds the website into dist/, which Cloudflare serves:
 //
-// - The pages, from site/.
+// - The pages, from site/, with how each of Windows' themes looks in
+//   start.js.
 // - oem.json, with the files of the repository's $OEM$ folder, which the page
 //   puts in your download as your choices need them, and the size and
 //   SHA-256 of each package.
@@ -19,7 +20,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COMPONENT_PACKAGES, PACKAGES } from '../site/setup.js';
+import { COMPONENT_PACKAGES, PACKAGES, THEMES, themeLook } from '../site/setup.js';
 import { buildPackages } from './packages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,6 +37,12 @@ function* walk(folder) {
 
 rmSync(dist, { recursive: true, force: true });
 cpSync(join(root, 'site'), dist, { recursive: true });
+// How each of Windows' themes looks, by its place in THEMES, for start.js to
+// start the window with a preset link's.
+const start = join(dist, 'start.js');
+const script = readFileSync(start, 'utf8');
+if (!script.includes('const LOOKS = [];')) throw new Error('start.js has no LOOKS to put the themes\' looks in.');
+writeFileSync(start, script.replace('const LOOKS = [];', () => `const LOOKS = ${JSON.stringify(THEMES.map(themeLook))};`));
 mkdirSync(join(dist, 'files'));
 
 // The repository's $OEM$ folder.
