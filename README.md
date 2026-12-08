@@ -15,8 +15,8 @@ machine.
 
 ![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
 
-The website has every choice on one page, with your download next to them,
-which keeps up as you choose:
+The website's first page shows what OpenWin is. Its *Build* page has every
+choice, with your download next to them, which keeps up as you choose:
 
 - **Your theme**, from the ones that come with Windows: Windows (light) or
   (dark), Glow, Captured Motion, Sunrise or Flow. Everyone who signs in starts
@@ -34,19 +34,20 @@ virtual machine. Before you do, *See what's inside* lists every file in it, with
 what each one is for and exactly what's in it: the text of each file OpenWin
 writes or keeps in this repository, and for the installers and OpenWin's
 packages, where they come from, with the SHA-256 of each package and the files
-in it. Your browser writes the files itself and asks the website only for the
+in it. Once you've saved it, the *Install* page has how to install it, as below.
+Your browser writes the files itself and asks the website only for the
 installers and packages. The website has no accounts and keeps nothing about
 you, only a count of the downloads each day, by file and browser. It counts only
 the first download from each web browser, which remembers that it was counted,
-so downloading again doesn't add to the count. The top of the page shows how
-many there have been in all.
+so downloading again doesn't add to the count. The first page shows how many
+there have been in all.
 
 ### Presets
 
 Once you change any of OpenWin's recommendations, the website's address has
 your choices in it, as a short code, and the website shows it under the
-download, to copy: a link that opens OpenWin with them already made, to share
-or keep as a preset, such as
+download, to copy: a link that opens the *Build* page with them already made,
+to share or keep as a preset, such as
 [openwin.dev/?p=QiR8rjk-tuQMoCA](https://openwin.dev/?p=QiR8rjk-tuQMoCA), which
 has Google Chrome, the Glow theme and OneDrive kept.
 The code has every choice, so a preset stays as it was made, even when OpenWin's
@@ -199,7 +200,7 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   the same way and lists the files in it.
 - Once its first download is ready, your browser tells [`worker.js`](worker.js)
   which file it made and with which browser, and that day's count for them
-  goes up by one, as does the total that the top of the page shows, in a
+  goes up by one, as does the total that the first page shows, in a
   [D1](https://developers.cloudflare.com/d1/) database. That's all the website
   keeps.
 
@@ -257,7 +258,7 @@ preview of it, at `<branch>-openwin.<subdomain>.workers.dev`, which counts
 downloads in the same database. Its *Access* tab can keep previews to you.
 
 Cloudflare creates the D1 database for the download counts,
-`openwin-downloads`, on the first deploy. The top of the page shows the total. To
+`openwin-downloads`, on the first deploy. The first page shows the total. To
 see the counts by day, file and browser, open the database in the dashboard
 under *Storage & databases → D1 SQL database*, and run this in its *Console*:
 

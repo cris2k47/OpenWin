@@ -1,6 +1,6 @@
-/* OpenWin's website: one page, which follows your system's light or dark
-   mode, with the choices on the left and your download on the right, which
-   keeps up with them. */
+/* OpenWin's website, which follows your system's light or dark mode: a first
+   page with what OpenWin is; Build, with the choices on the left and your
+   download on the right, which keeps up with them; and Install. */
 
 :root {
     color-scheme: light dark;
@@ -143,6 +143,11 @@ code {
 :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+/* A page's heading, which has the focus when it opens. */
+:is(h1, h2)[tabindex="-1"]:focus {
+    outline: none;
 }
 
 ::selection {
@@ -345,7 +350,8 @@ article[id] {
     text-decoration: none;
 }
 
-.nav a:hover {
+.nav a:hover,
+.nav a[aria-current="page"] {
     background: var(--surface-2);
     color: var(--text);
 }
@@ -664,12 +670,18 @@ h1 {
     font-size: 17px;
 }
 
+.section-head .preset-note {
+    margin-top: 20px;
+    color: var(--text);
+    font-size: 14px;
+}
+
 /* The choices, and the download -------------------------------------------- */
 
-.builder-section {
-    padding: 96px 0;
-    border-block: 1px solid var(--border);
-    background: var(--bg-alt);
+/* Build and Install, each a page of its own after the first. */
+.builder-section,
+.install-section {
+    padding: 56px 0 96px;
 }
 
 .builder {
@@ -1316,6 +1328,24 @@ h1 {
     color: var(--critical);
 }
 
+.next-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.next-step svg {
+    width: 14px;
+    height: 14px;
+}
+
+.next-step:hover {
+    text-decoration: underline;
+}
+
 .progress {
     height: 6px;
     margin-top: 8px;
@@ -1361,10 +1391,6 @@ h1 {
 }
 
 /* How to install it --------------------------------------------------------- */
-
-.install-section {
-    padding: 96px 0;
-}
 
 .install-grid {
     display: grid;
@@ -1474,6 +1500,15 @@ h1 {
     background: var(--surface-2);
     color: var(--text);
     font: 600 12.5px/1 var(--mono);
+}
+
+.install-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 0;
+    color: var(--text-2);
 }
 
 /* The end of the page ------------------------------------------------------- */
@@ -2021,11 +2056,17 @@ dialog.files::backdrop {
         padding-inline: 16px;
     }
 
+    /* Build and Install, which are their own pages; GitHub is in the
+       footer. */
     .header-inner {
-        justify-content: space-between;
+        gap: 12px;
     }
 
-    .nav {
+    .nav a {
+        padding: 8px 10px;
+    }
+
+    .nav a[target] {
         display: none;
     }
 
@@ -2035,7 +2076,7 @@ dialog.files::backdrop {
 
     .builder-section,
     .install-section {
-        padding: 64px 0;
+        padding: 36px 0 64px;
     }
 
     .closing {
@@ -2107,6 +2148,17 @@ dialog.files::backdrop {
         gap: 14px 12px;
     }
 
+    /* The name whole, with light or dark under it. */
+    .theme-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .theme-info strong {
+        white-space: normal;
+    }
+
     .search {
         flex-basis: 100%;
         max-width: none;
@@ -2127,6 +2179,14 @@ dialog.files::backdrop {
 
     .actions .btn-large {
         flex: 1 1 auto;
+    }
+}
+
+/* The narrowest phones, where the brand is its icon: with its name, the
+   header needs 380 pixels. */
+@media (max-width: 379px) {
+    .brand span {
+        display: none;
     }
 }
 

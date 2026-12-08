@@ -327,9 +327,12 @@ function updateTarget() {
     $('files-title').textContent = `What's inside ${TARGETS[target].name}`;
 }
 
-function status(text, error = false) {
+// What the download is doing, and once it's done, a link to how to install
+// it.
+function status(text, error = false, done = false) {
     $('download-text').textContent = text;
     $('download-status').classList.toggle('error', error);
+    $('next-step').hidden = !done;
 }
 
 function progress(fraction) {
@@ -420,8 +423,8 @@ async function gather() {
     return files.sort(byPath);
 }
 
-// How many downloads there have been, which the top of the page shows from
-// the first one: as many as the website counted when the page opened, and this
+// How many downloads there have been, which the first page shows from the
+// first one: as many as the website counted when the page opened, and this
 // browser's first, if it's made since on the page.
 let downloads = null;
 
@@ -465,10 +468,10 @@ async function download() {
         const blob = make(gathered.files);
         save(blob, name);
         progress(null);
-        status(`${name} is ready (${megabytes(blob.size)}). Follow the steps below to install it.`);
+        status(`${name} is ready (${megabytes(blob.size)}).`, false, true);
         // For the website to count downloads, by file and browser, and
-        // nothing else (see worker.js): this browser's first. The top of the
-        // page shows the total.
+        // nothing else (see worker.js): this browser's first. The first page
+        // shows the total.
         if (firstDownload()) {
             try {
                 navigator.sendBeacon(`count?${new URLSearchParams({ file: name, browser: choices.browser })}`);
@@ -919,7 +922,7 @@ $('files').addEventListener('click', (event) => {
 $('files').addEventListener('close', () => {
     if (location.hash !== '#files') return;
     if (history.state?.files) history.back();
-    else history.replaceState(history.state, '', location.pathname + location.search);
+    else history.replaceState(history.state, '', `${location.pathname}${location.search}#build`);
 });
 $('file-tree').addEventListener('click', (event) => {
     const button = event.target.closest('.file');
@@ -943,15 +946,51 @@ $('file-viewer').addEventListener('click', (event) => {
         $('file-tree').querySelector('[aria-current]')?.focus({ preventScroll: true });
     }
 });
-window.addEventListener('popstate', () => {
-    if (location.hash === '#files') openFiles(false);
+// The website's three pages, each with its address, so that the browser's
+// back button goes back to the one before: the first, with what OpenWin is;
+// Build, with the choices and the download, which a preset link opens; and
+// Install, with how to install the download. A link to a step or to the
+// download, as the summary's are, opens Build at it, and #files opens what's
+// inside over it.
+const TITLES = { welcome: 'OpenWin', build: 'Build - OpenWin', install: 'Install - OpenWin' };
+let view = null;
+history.scrollRestoration = 'manual';
+
+function route() {
+    const id = location.hash.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    const next = id === 'files' ? 'build' : target?.closest('[data-view]')?.dataset.view ?? (!id && preset ? 'build' : 'welcome');
+    const changed = next !== view;
+    const first = view === null;
+    view = next;
+    for (const element of document.querySelectorAll('[data-view]')) element.hidden = element.dataset.view !== view;
+    $('skip').href = `#${view}`;
+    for (const link of document.querySelectorAll('.nav a[href^="#"]')) {
+        if (link.hash === `#${view}`) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    }
+    document.title = TITLES[view];
+    if (id === 'files') openFiles(false);
     else if ($('files').open) $('files').close();
+    // Another page opens at its top, or at the step it's linked to; on the
+    // same page, the browser has gone to it.
+    if (changed) {
+        if (target && !target.matches('[data-view]') && id !== 'files') target.scrollIntoView({ behavior: 'instant' });
+        else window.scrollTo({ top: 0, behavior: 'instant' });
+        if (!first) {
+            const heading = document.querySelector(`[data-view="${view}"] :is(h1, h2)`);
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+        }
+    }
     // The address gone back to has the link from when it was left.
     updateLink();
-});
-if (location.hash === '#files') openFiles(false);
+}
 
-// The download count, at the top of the page, as the website has it.
+window.addEventListener('hashchange', route);
+route();
+
+// The download count, on the first page, as the website has it.
 fetch('count').then((response) => (response.ok ? response.json() : null)).then((count) => {
     if (Number.isInteger(count?.downloads)) showDownloads(count.downloads);
 }).catch(() => {

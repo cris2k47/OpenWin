@@ -22,11 +22,11 @@
     <script type="module" src="app.js"></script>
 </head>
 <body>
-    <a class="skip" href="#build">Skip to the choices</a>
+    <a class="skip" id="skip" href="#welcome">Skip to the content</a>
 
     <header class="site-header">
         <div class="wrap header-inner">
-            <a class="brand" href="#top" aria-label="OpenWin, back to the top">
+            <a class="brand" href="#welcome" aria-label="OpenWin, home">
                 <img src="images/icon.svg" width="28" height="28" alt="">
                 <span>OpenWin</span>
             </a>
@@ -42,8 +42,8 @@
         </div>
     </header>
 
-    <main id="top">
-        <section class="hero" id="welcome" aria-labelledby="hero-title">
+    <main>
+        <section class="hero" id="welcome" data-view="welcome" aria-labelledby="hero-title">
             <div class="wrap hero-grid">
                 <div class="hero-text">
                     <p class="pills">
@@ -55,14 +55,10 @@
                     <div class="actions">
                         <a class="btn btn-primary btn-large" href="#build">
                             Start building
-                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10m0 0 4-4m-4 4-4-4"/></svg>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10m0 0-4-4m4 4-4 4"/></svg>
                         </a>
                         <a class="btn btn-secondary btn-large" href="#download">Skip to the download</a>
                     </div>
-                    <p class="preset-note" id="preset-note" hidden>
-                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 9.4a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.4 6.6a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>
-                        <span>This link comes with choices already made, which you'll find below. <a href="#download">Go to the download</a></span>
-                    </p>
                 </div>
 
                 <figure class="diff" aria-label="What OpenWin changes about Windows 11">
@@ -105,12 +101,16 @@
             </div>
         </section>
 
-        <section class="builder-section" id="build" aria-labelledby="build-title">
+        <section class="builder-section" id="build" data-view="build" aria-labelledby="build-title" hidden>
             <div class="wrap">
                 <div class="section-head">
                     <p class="eyebrow">Build</p>
                     <h2 id="build-title">Make it yours</h2>
                     <p>Everything starts at what OpenWin recommends. Change what you like, and your download keeps up with every change.</p>
+                    <p class="preset-note" id="preset-note" hidden>
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 9.4a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.4 6.6a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg>
+                        <span>This link comes with choices already made, which you'll find below. <a href="#download">Go to the download</a></span>
+                    </p>
                 </div>
 
                 <div class="builder">
@@ -229,6 +229,9 @@
                         <div class="download-status" id="download-status" aria-live="polite">
                             <span id="download-text"></span>
                             <div class="progress" id="download-progress" hidden><div></div></div>
+                            <a class="next-step" id="next-step" href="#install" hidden>See how to install it
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4-4 4"/></svg>
+                            </a>
                         </div>
                         <button class="btn btn-secondary btn-block" type="button" id="files-open">
                             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4c0-.8.7-1.5 1.5-1.5h3l1.5 1.5h5.5c.8 0 1.5.7 1.5 1.5V12c0 .8-.7 1.5-1.5 1.5H3c-.8 0-1.5-.7-1.5-1.5z"/></svg>
@@ -247,11 +250,11 @@
             </div>
         </section>
 
-        <section class="install-section" id="install" aria-labelledby="install-title">
+        <section class="install-section" id="install" data-view="install" aria-labelledby="install-title" hidden>
             <div class="wrap">
                 <div class="section-head">
                     <p class="eyebrow">Install</p>
-                    <h2 id="install-title">Then let Windows Setup do the rest</h2>
+                    <h2 id="install-title">Let Windows Setup do the rest</h2>
                     <p>It doesn't ask for a product key or a Microsoft account, skips the privacy screens, and installs on PCs without TPM 2.0 or Secure Boot.</p>
                 </div>
                 <div class="install-grid">
@@ -286,10 +289,11 @@
                         </ol>
                     </article>
                 </div>
+                <p class="install-more">Don't have your download yet? <a class="btn btn-primary btn-small" href="#build">Build yours</a></p>
             </div>
         </section>
 
-        <section class="closing" aria-labelledby="closing-title">
+        <section class="closing" data-view="welcome" aria-labelledby="closing-title">
             <div class="wrap">
                 <div class="closing-card">
                     <h2 id="closing-title">Free, open source, and yours to check</h2>
