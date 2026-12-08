@@ -1405,15 +1405,11 @@ h3 {
     color: inherit;
 }
 
-.site-footer .sponsor {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
 .site-footer .sponsor svg {
     width: 12px;
     height: 12px;
+    margin-right: 4px;
+    vertical-align: -1px;
     fill: var(--sponsor);
 }
 

@@ -291,7 +291,8 @@ Each download has the files of `$OEM$` that your choices need, and the ones
 ## Support OpenWin
 
 OpenWin is free and open source. If you find it useful, you can support it on
-[GitHub Sponsors](https://github.com/sponsors/cris2k47).
+[GitHub Sponsors](https://github.com/sponsors/cris2k47) or
+[Ko-fi](https://ko-fi.com/cris2k47).
 
 ## License
 
