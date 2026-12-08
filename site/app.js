@@ -3,7 +3,8 @@
 // your browser from oem.json, which build/build.mjs makes, the installers and
 // the files setup.js writes, with every file in it and what's in it, and how
 // to install it.
-import { APPS, BROWSERS, COMPONENT_PACKAGES, DEFAULT_ACCENT, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
+import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
+import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
 
@@ -23,18 +24,35 @@ const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${nam
 // one Windows shows until it downloads its first, Light Bloom, as Windows
 // (light) has. Its own picture is for its tile only, as Settings has it.
 const picture = (theme) => (theme.spotlight ? 'aero' : theme.file.replace(/\.theme$/, ''));
+// The picture the previews and Mica show: for a theme you added, its first,
+// small, which custom.js makes, if the browser can show it.
+const pictureUrl = (theme) => (theme.custom ? theme.preview : `images/themes/${picture(theme)}.webp`);
 // In single quotes, for a style attribute's double ones.
-const background = (theme) => `url('images/themes/${picture(theme)}.webp')`;
+const background = (theme) => (pictureUrl(theme) ? `url('${pictureUrl(theme)}')` : 'none');
 
 // The themes in the order Settings lists them, with Windows spotlight third.
 const spotlight = THEMES.find((theme) => theme.spotlight);
 const SHOWN_THEMES = THEMES.filter((theme) => theme !== spotlight).toSpliced(2, 0, spotlight);
 
+// The themes you added, after Windows' own, once custom.js has read them
+// from your browser, as Settings lists the ones you install.
+let added = [];
+
+// The theme chosen: Windows' own, or one you added, or until those are read,
+// Windows' own default.
+function currentTheme() {
+    return THEMES.find((theme) => theme.file === choices.theme) ??
+        added.find((theme) => theme.file === choices.theme) ??
+        THEMES.find((theme) => theme.file === DEFAULT_THEME);
+}
+
 // A theme's tile, as Settings has it: the picture Windows shows for it, with
 // a window on it in the theme's mode, with a button in its accent color, and
 // for Windows spotlight, its own picture, with its badge.
 function wallpaper(element, theme) {
-    element.style.backgroundImage = `url('images/themes/${theme.file.replace(/\.theme$/, '')}.webp')`;
+    const url = theme.custom ? theme.thumbnail : `images/themes/${theme.file.replace(/\.theme$/, '')}.webp`;
+    element.style.backgroundImage = url ? `url('${url}')` : 'none';
+    if (!url) element.style.backgroundColor = theme.fill;
     const badge = theme.spotlight ? '<svg class="spotlight-badge" aria-hidden="true"><use href="#i-c-spotlight"/></svg>' : '';
     element.innerHTML = `${badge}<span class="mini-window${theme.dark ? ' dark' : ''}"><i style="background:${theme.accent}"></i></span>`;
 }
@@ -42,22 +60,63 @@ function wallpaper(element, theme) {
 // The choices ---------------------------------------------------------------
 
 // The themes, as Settings shows them to choose from: each its background,
-// with its name when pointed at. Home has them too, as Settings' Home has.
+// with its name when pointed at, Windows' own, then the ones you added. Home
+// has them too, as Settings' Home has.
 function renderThemes() {
     for (const [list, name] of [[$('themes'), 'theme'], [$('home-themes'), 'home-theme']]) {
-        for (const theme of SHOWN_THEMES) {
+        for (const tile of list.querySelectorAll('.theme-tile')) tile.remove();
+        for (const theme of [...SHOWN_THEMES, ...added]) {
             const label = document.createElement('label');
             label.className = 'theme-tile';
             label.title = theme.name;
-            label.innerHTML = `<input type="radio" name="${name}" value="${theme.file}"><span class="thumbnail"><span class="wallpaper"></span></span><span class="sr-only">${html(theme.name)}, ${theme.dark ? 'dark' : 'light'}</span>`;
+            label.innerHTML = `<input type="radio" name="${name}" value="${html(theme.file)}"><span class="thumbnail"><span class="wallpaper"></span></span><span class="sr-only">${html(theme.name)}, ${theme.dark ? 'dark' : 'light'}</span>`;
+            if (theme.custom) label.dataset.added = theme.id;
             wallpaper(label.querySelector('.wallpaper'), theme);
             list.append(label);
         }
-        list.addEventListener('change', (event) => {
-            choices.theme = event.target.value;
-            updateTheme();
-        });
     }
+}
+
+// The themes again, once you've added or deleted one, or they've been read,
+// and what has them: the search box finds them too.
+function refreshThemes() {
+    renderThemes();
+    updateTheme();
+    findable = null;
+}
+
+for (const list of [$('themes'), $('home-themes')]) {
+    list.addEventListener('change', (event) => chooseTheme(event.target.value));
+    // A theme you added has a menu to delete it, as Settings has, and Delete
+    // deletes it.
+    list.addEventListener('contextmenu', (event) => {
+        const tile = event.target.closest('.theme-tile[data-added]');
+        if (!tile) return;
+        event.preventDefault();
+        openMenu(tile, event);
+    });
+    list.addEventListener('keydown', (event) => {
+        const tile = event.target.closest('.theme-tile[data-added]');
+        if (event.key !== 'Delete' || !tile) return;
+        event.preventDefault();
+        removeTheme(tile.dataset.added, list);
+    });
+}
+
+// A theme you added is the one a preset link with a theme you added opens
+// with, in this browser.
+const LAST_ADDED = 'openwin-theme';
+
+function chooseTheme(file) {
+    choices.theme = file;
+    if (file.startsWith(CUSTOM)) {
+        try {
+            localStorage.setItem(LAST_ADDED, file.slice(CUSTOM.length));
+        } catch {
+            // Links open with Windows' own, then.
+        }
+    }
+    updateTheme();
 }
 
 // A desktop with the theme, as Settings' Home shows it: its background, a
@@ -83,8 +142,8 @@ function monitor(theme) {
 // Settings' Themes page has them. The website takes its mode and accent
 // colors, as Settings does, and its background, as Mica.
 function updateTheme() {
-    const theme = THEMES.find((item) => item.file === choices.theme);
-    for (const input of document.querySelectorAll('.theme-tiles input')) input.checked = input.value === choices.theme;
+    const theme = currentTheme();
+    for (const input of document.querySelectorAll('.theme-tiles input')) input.checked = input.value === theme.file;
     $('theme-preview').innerHTML = monitor(theme);
     $('home-preview').innerHTML = desktop(theme);
     $('theme-name').textContent = theme.name;
@@ -106,10 +165,12 @@ function updateTheme() {
 // it. Each is made once.
 const micas = new Map();
 function mica(theme) {
-    const name = picture(theme);
+    const name = theme.custom ? theme.file : picture(theme);
+    const url = pictureUrl(theme);
     const show = () => {
-        if (choices.theme === theme.file) document.documentElement.style.setProperty('--mica-image', `url(${micas.get(name)})`);
+        if (currentTheme() === theme) document.documentElement.style.setProperty('--mica-image', `url(${micas.get(name)})`);
     };
+    if (!url) return document.documentElement.style.removeProperty('--mica-image');
     if (micas.has(name)) return show();
     const image = new Image();
     image.addEventListener('load', () => {
@@ -130,7 +191,7 @@ function mica(theme) {
         micas.set(name, canvas.toDataURL());
         show();
     });
-    image.src = `images/themes/${name}.webp`;
+    image.src = url;
 }
 
 // Blurs a picture's pixels: three box blurs across and down, which come close
@@ -158,12 +219,196 @@ function blur(data, width, height, radius) {
 // Help with themes: the same theme in the other mode, Windows' own, as
 // Settings has to switch to a dark one.
 $('theme-switch').addEventListener('click', () => {
-    const dark = !THEMES.find((item) => item.file === choices.theme).dark;
-    choices.theme = THEMES.find((item) => item.dark === dark && item.accent === DEFAULT_ACCENT).file;
-    updateTheme();
+    const dark = !currentTheme().dark;
+    chooseTheme(THEMES.find((item) => item.dark === dark && item.accent === DEFAULT_ACCENT).file);
 });
 // Where the download sets it: OpenWin.reg, in what's inside it.
 $('theme-file').addEventListener('click', () => openFiles(true, '$OEM$/$$/Setup/Files/OpenWin.reg'));
+
+// Get more themes from the Microsoft Store: on Windows, in the Store app, at
+// its themes, as the Store's website opens them there, and elsewhere on the
+// Store's website.
+if (/^win/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? '')) {
+    const store = $('store-themes');
+    store.href = 'ms-windows-store://navigatetopage/?PageName=personalize';
+    store.removeAttribute('target');
+    store.removeAttribute('rel');
+}
+
+// Use custom theme: a theme from the Microsoft Store, by a link to it, which
+// worker.js downloads, or a theme pack from your PC. Once it's read, it's
+// chosen, with a tile of its own. Cancel stops it.
+const customDialog = $('custom-dialog');
+let adding = null;
+
+function customStatus(text, error = false, fraction) {
+    $('custom-status').textContent = text;
+    $('custom-status').classList.toggle('error', error);
+    const bar = $('custom-progress');
+    bar.hidden = fraction === undefined;
+    bar.classList.toggle('indeterminate', fraction === null);
+    bar.firstElementChild.style.width = fraction ? `${Math.round(fraction * 100)}%` : '';
+}
+
+function setAdding(controller) {
+    adding = controller;
+    $('store-link').disabled = Boolean(controller);
+    $('choose-pack').disabled = Boolean(controller);
+    $('custom-add').disabled = Boolean(controller) || !storeId($('store-link').value);
+}
+
+$('custom-theme').addEventListener('click', () => {
+    $('store-link').value = '';
+    setAdding(null);
+    customStatus('');
+    customDialog.showModal();
+});
+$('store-link').addEventListener('input', () => {
+    setAdding(adding);
+    const text = $('store-link').value.trim();
+    customStatus(text && !storeId(text) ? 'That isn\'t a link to something in the Microsoft Store.' : '', Boolean(text && !storeId(text)));
+});
+$('custom-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const id = storeId($('store-link').value);
+    if (!id || adding) return;
+    addWith(async (signal) => {
+        customStatus('Finding it in the Microsoft Store…', false, null);
+        let download;
+        try {
+            download = await downloadStoreTheme(id, (received, total) => {
+                customStatus(`Downloading: ${themeSize(received)}${total ? ` of ${themeSize(total)}` : ''}`, false, total ? received / total : null);
+            }, signal);
+        } catch (error) {
+            if (error.name === 'TypeError') throw new Error('Couldn\'t reach this website. Check your connection and try again.');
+            throw error;
+        }
+        return { ...download, source: 'the Microsoft Store' };
+    });
+});
+$('choose-pack').addEventListener('click', () => $('pack-file').click());
+$('pack-file').addEventListener('change', () => {
+    const file = $('pack-file').files[0];
+    $('pack-file').value = '';
+    if (file) addFile(file);
+});
+$('custom-cancel').addEventListener('click', () => customDialog.close());
+customDialog.addEventListener('close', () => adding?.abort());
+// A theme pack dropped on it.
+customDialog.addEventListener('dragover', (event) => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    customDialog.classList.add('dropping');
+});
+customDialog.addEventListener('dragleave', (event) => {
+    if (!customDialog.contains(event.relatedTarget)) customDialog.classList.remove('dropping');
+});
+customDialog.addEventListener('drop', (event) => {
+    event.preventDefault();
+    customDialog.classList.remove('dropping');
+    const file = event.dataTransfer.files[0];
+    if (file && !adding) addFile(file);
+});
+
+// Themes are a few megabytes: to a tenth of one.
+const themeSize = (bytes) => (bytes < 10e6 ? `${(bytes / 1e6).toFixed(1)} MB` : megabytes(bytes));
+
+function addFile(file) {
+    if (file.size > 300e6) return customStatus(`${file.name} is too big to be a theme pack.`, true);
+    return addWith(async () => {
+        customStatus(`Reading ${file.name}…`, false, null);
+        return { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name.replace(/\.[^.]+$/, ''), source: file.name };
+    });
+}
+
+// Gets a theme's file with get, then reads it and keeps it, and chooses it.
+async function addWith(get) {
+    const controller = new AbortController();
+    setAdding(controller);
+    try {
+        const { bytes, name, source } = await get(controller.signal);
+        if (controller.signal.aborted) return;
+        customStatus(`Reading ${name}…`, false, null);
+        // Reading a big one takes a moment: what it's doing shows first.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        let result;
+        try {
+            result = await addTheme(bytes, name, source, added);
+        } catch (error) {
+            throw new Error(error instanceof TypeError || error instanceof RangeError ? `It can't be read as a theme. (${error.message})` : error.message);
+        }
+        const { theme, saved, again } = result;
+        // Cancelled while it was read: it's not kept.
+        if (controller.signal.aborted) {
+            if (!again) deleteTheme(theme);
+            return;
+        }
+        if (!again) added = [...added, theme];
+        chooseTheme(theme.file);
+        refreshThemes();
+        if (saved) {
+            customDialog.close();
+        } else {
+            customStatus(`${theme.name} is added, but your browser didn't keep it, so it's here only until you close this page.`);
+        }
+    } catch (error) {
+        if (!controller.signal.aborted) customStatus(error.message, true);
+    } finally {
+        if (adding === controller) setAdding(null);
+    }
+}
+
+// A theme you added's menu, where you right-clicked it, or under it from the
+// keyboard, with Delete.
+let menuTile = null;
+function openMenu(tile, event) {
+    const menu = $('theme-menu');
+    menuTile = tile;
+    menu.hidden = false;
+    const box = tile.getBoundingClientRect();
+    const [x, y] = event.clientX || event.clientY ? [event.clientX, event.clientY] : [box.left, box.bottom];
+    menu.style.left = `${Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8))}px`;
+    menu.style.top = `${Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8))}px`;
+    $('theme-delete').focus();
+}
+
+function closeMenu(focus) {
+    if ($('theme-menu').hidden) return;
+    $('theme-menu').hidden = true;
+    if (focus) menuTile?.querySelector('input').focus();
+    menuTile = null;
+}
+
+$('theme-delete').addEventListener('click', () => {
+    const tile = menuTile;
+    closeMenu(false);
+    removeTheme(tile.dataset.added, tile.closest('.theme-tiles'));
+});
+$('theme-menu').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' || event.key === 'Tab') {
+        event.preventDefault();
+        closeMenu(true);
+    }
+});
+document.addEventListener('pointerdown', (event) => {
+    if (!$('theme-menu').contains(event.target)) closeMenu(false);
+});
+addEventListener('scroll', () => closeMenu(false), true);
+addEventListener('resize', () => closeMenu(false));
+addEventListener('blur', () => closeMenu(false));
+
+// Deletes a theme you added, from the page and your browser. If it was the
+// one chosen, Windows' own in its mode is instead. The focus stays in the
+// list it was deleted from.
+function removeTheme(id, list) {
+    const theme = added.find((each) => each.id === id);
+    if (!theme) return;
+    added = added.filter((each) => each !== theme);
+    if (choices.theme === theme.file) chooseTheme(THEMES.find((item) => item.dark === theme.dark && item.accent === DEFAULT_ACCENT).file);
+    refreshThemes();
+    list?.querySelector('input:checked')?.focus();
+    deleteTheme(theme);
+}
 
 function renderBrowsers() {
     const list = $('browsers');
@@ -418,7 +663,7 @@ function renderPreferences() {
 
 // Your choices, on Home and with the download, each going to its page.
 function renderSummary() {
-    const theme = THEMES.find((item) => item.file === choices.theme);
+    const theme = currentTheme();
     const browser = BROWSERS.find((item) => item.name === choices.browser);
     const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
     const count = appCount();
@@ -579,7 +824,8 @@ function mismatch(item) {
 
 // The files for your choices: those setup.js writes, and the downloads.
 async function gather() {
-    const setup = createSetup(choices, await oem);
+    await themesLoaded;
+    const setup = createSetup(choices, await oem, added);
     // The installers first: only worker.js's answers tell their sizes, the
     // latest versions', which the total needs.
     const responses = new Map();
@@ -632,7 +878,8 @@ async function download() {
     const { name, make } = TARGETS[target];
     button.disabled = true;
     try {
-        const key = JSON.stringify(choices);
+        // Every theme you added is in it too.
+        const key = JSON.stringify([choices, added.map((theme) => theme.id)]);
         if (gathered?.key !== key) {
             gathered = null;
             status('Getting ready…');
@@ -759,22 +1006,30 @@ function codeHtml(text) {
 const size = (bytes) => (bytes < 999_500 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : megabytes(bytes));
 const exactSize = (bytes) => (bytes === 1 ? '1 byte' : `${bytes.toLocaleString('en')} bytes`);
 
-// Text in UTF-8, as every file of the download that isn't a program or a
-// package is, or null.
+// Text in UTF-8, as every file of the download that isn't a program, a
+// package or a picture is, but for a theme you added's .theme file with a
+// name in other letters, which is in UTF-16, after its byte order mark; or
+// null.
 function decode(bytes) {
     try {
-        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        const utf16 = bytes[0] === 0xff && bytes[1] === 0xfe;
+        return new TextDecoder(utf16 ? 'utf-16le' : 'utf-8', { fatal: true }).decode(bytes);
     } catch {
         return null;
     }
 }
+
+// The picture shown, of a theme you added, which the browser keeps until
+// another file is shown.
+let shownPicture = null;
 
 async function renderFiles() {
     let data;
     let setup;
     try {
         data = await oem;
-        setup = createSetup(choices, data);
+        await themesLoaded;
+        setup = createSetup(choices, data, added);
     } catch (error) {
         $('file-tree').innerHTML = '';
         $('file-count').textContent = '';
@@ -784,9 +1039,14 @@ async function renderFiles() {
         return;
     }
     // Which files come from the repository's $OEM$ folder as they are:
-    // setup.js writes the rest.
+    // setup.js writes the rest. And which are of a theme you added: its
+    // .theme file and its pictures.
+    const themeOf = (path) => {
+        const placed = setup.themes.find((theme) => path === `$OEM$/$$/Resources/Themes/${theme.file}` || path.startsWith(`$OEM$/$$/Web/Wallpaper/${theme.folder}/`));
+        return placed && { ...added.find((theme) => theme.id === placed.id), folder: placed.folder, chosen: choices.theme === CUSTOM + placed.id };
+    };
     fileList = [
-        ...setup.files.map((file) => ({ path: file.path, size: file.data.length, data: file.data, repository: data.files[file.path] !== undefined })),
+        ...setup.files.map((file) => ({ path: file.path, size: file.data.length, data: file.data, repository: data.files[file.path] !== undefined, theme: themeOf(file.path) })),
         ...setup.downloads.map((item) => ({ path: item.path, size: item.size, download: item })),
     ].sort(byPath);
     const answer = decode(fileList.find((file) => file.path === 'autounattend.xml').data);
@@ -892,7 +1152,12 @@ function renderFile(file) {
     const token = ++shown;
     shownText = null;
     let content;
-    if (file.data) {
+    if (shownPicture) URL.revokeObjectURL(shownPicture);
+    shownPicture = null;
+    if (file.data && pictureType(file.path) !== 'application/octet-stream') {
+        shownPicture = URL.createObjectURL(new Blob([file.data], { type: pictureType(file.path) }));
+        content = section('What\'s in it', `<img class="file-picture" src="${shownPicture}" alt="${html(nameOf(file.path))}"><p class="file-note" hidden>Your browser can't show this kind of picture, which Windows can.</p>`);
+    } else if (file.data) {
         const text = decode(file.data);
         shownText = text;
         content = text === null
@@ -908,6 +1173,10 @@ function renderFile(file) {
             section('What\'s in it', '<div class="cabinet" id="cabinet"><p class="file-note">Downloading it from this website…</p></div>');
     }
     viewer.innerHTML = `<h2>${html(nameOf(file.path))}</h2><p class="file-about">${html(fileAbout(file))}</p><dl class="facts">${fileFacts(file).map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('')}</dl>${content}`;
+    viewer.querySelector('.file-picture')?.addEventListener('error', (event) => {
+        event.target.hidden = true;
+        event.target.nextElementSibling.hidden = false;
+    });
     viewer.scrollTop = 0;
     if (item && !item.link) showCabinet(item, token);
 }
@@ -927,7 +1196,12 @@ function fileFacts(file) {
     facts.push(['On the PC', place !== file.path
         ? `<code>${wrapPath(place.replaceAll('/', '\\'))}</code>`
         : 'Windows Setup reads it from the drive, and keeps a copy in <code>C:\\Windows\\Panther</code>.']);
-    if (item?.link) {
+    if (file.theme) {
+        const source = file.theme.source === 'the Microsoft Store' ? 'the theme\'s package from the Microsoft Store' : html(file.theme.source);
+        facts.push(['From', file.path.endsWith('.theme')
+            ? `Your browser, which writes it with ${repository('site/setup.js')} from the one in ${source}`
+            : source.charAt(0).toUpperCase() + source.slice(1)]);
+    } else if (item?.link) {
         facts.push(['From', link(item.link, item.link)]);
     } else if (item) {
         facts.push(['From', `This website, which builds it with ${repository('build/packages.mjs')}`]);
@@ -953,6 +1227,7 @@ function fileAbout(file) {
         return `OpenWin's package that removes ${owner.name}, which RemovePkgs.cmd installs. It has an empty version of each of the components below, the parts Windows' packages are made of, higher than any Windows ships, so Windows removes the files and registry values of its own and keeps its packages as they are, which keeps Windows Update working. It leaves each language's components, which hold only the text in that language. This website builds it and signs it with a certificate made for each build.`;
     }
     if (PROFILES[browser.name]?.[name] && file.path.includes('/User Data/')) return PROFILES[browser.name][name];
+    if (file.theme) return themeAbout(file);
     switch (name) {
         case 'autounattend.xml':
             return `The answer file, which Windows Setup reads from the root of the ${target === 'vm' ? 'second CD/DVD drive' : 'USB drive'}. It has Setup copy the $OEM$ folder into Windows, not ask for a product key, and install on PCs without TPM 2.0, Secure Boot or 4 GB of RAM. As Windows starts for the first time, it runs OpenWin's scripts and installers, in order and without a window. Then Windows asks its own questions, without the screens for a Microsoft account and for privacy, whose optional settings stay off.`;
@@ -977,6 +1252,19 @@ function fileAbout(file) {
         default:
             return 'A file from OpenWin\'s repository.';
     }
+}
+
+// What a theme you added's files are for.
+function themeAbout(file) {
+    const theme = file.theme;
+    const count = theme.pictures.length;
+    if (file.path.endsWith('.theme')) {
+        return `${theme.name}, which you added: its theme file, which Settings lists with Windows' own themes for everyone, as it lists the themes in this folder. It has ${count === 1 ? 'its picture as the background' : `a slideshow of its ${count} pictures`}, its accent color and its ${theme.dark ? 'dark' : 'light'} mode, with Windows' own icons, mouse pointers and sounds. ` +
+            (theme.chosen ? 'OpenWin.reg starts everyone with it, as you chose it.' : `Everyone starts with ${currentTheme().name}, which you chose, and can choose this one in Settings.`);
+    }
+    return count === 1
+        ? `${theme.name}'s picture, its background, in a folder of its own, as Windows' own themes have theirs.`
+        : `One of ${theme.name}'s ${count} pictures, which its slideshow shows in turn, in a folder of its own, as Windows' own themes have theirs.`;
 }
 
 // The files in a package, which this downloads and checks like the download,
@@ -1069,6 +1357,23 @@ setPackages(choices.packages);
 updateBrowser();
 updateTheme();
 
+// The themes you added, which custom.js reads from your browser. A preset
+// link with one of them, which it can't say which of, opens with the one you
+// chose last, or Windows' own default if it isn't in this browser.
+const themesLoaded = loadThemes().then((themes) => {
+    added = themes;
+    if (choices.theme.startsWith(CUSTOM) && !added.some((theme) => theme.file === choices.theme)) {
+        let last = null;
+        try {
+            last = localStorage.getItem(LAST_ADDED);
+        } catch {
+            // Windows' own default, then.
+        }
+        choices.theme = added.some((theme) => theme.id === last) ? CUSTOM + last : DEFAULT_THEME;
+    }
+    refreshThemes();
+});
+
 $('download-button').addEventListener('click', download);
 $('share-copy').addEventListener('click', copyLink);
 $('share-link').addEventListener('focus', (event) => event.target.select());
@@ -1157,7 +1462,7 @@ function findables() {
     const on = (page, list, items) => items.map(([name, value]) => ({ name, page, where: where(page), element: input(list, value) }));
     return [
         ...pages,
-        ...on('theme', 'themes', SHOWN_THEMES.map((theme) => [theme.name, theme.file])),
+        ...on('theme', 'themes', [...SHOWN_THEMES, ...added].map((theme) => [theme.name, theme.file])),
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),

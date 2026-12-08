@@ -1,10 +1,11 @@
 // The website, as Cloudflare runs it: a Worker with static assets. Cloudflare
 // serves the pages and files build/build.mjs puts in dist/, and runs worker.js
-// for the installers and to count downloads. It answers on the domains added
-// to it in Cloudflare's dashboard, openwin.dev and www.openwin.dev, and not on
-// its workers.dev address, but each branch other than main has a preview on
-// workers.dev, such as dev-openwin.<subdomain>.workers.dev for dev, built on
-// each push, to try it before it's merged.
+// for the installers, to count downloads and for themes from the Microsoft
+// Store. It answers on the domains added to it in Cloudflare's dashboard,
+// openwin.dev and www.openwin.dev, and not on its workers.dev address, but
+// each branch other than main has a preview on workers.dev, such as
+// dev-openwin.<subdomain>.workers.dev for dev, built on each push, to try it
+// before it's merged.
 {
   "name": "openwin",
   "main": "worker.js",
@@ -22,12 +23,34 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "openwin-downloads" }
   ],
+  // The container worker.js finds the Microsoft Store's themes through, as
+  // it trusts the Microsoft root the Store's service has a certificate from
+  // (see container/proxy.mjs), which Cloudflare builds from its Dockerfile:
+  // one of the smallest kind, which runs only while themes are being added.
+  // Cloudflare's containers are part of its Workers Paid plan: a copy of the
+  // website on the Free plan leaves out this, the migration and the
+  // previews' containers, and adds themes from theme packs only.
+  // Wrangler warns that this way of scheduling containers is deprecated, for
+  // the one where the Durable Object chooses the image, but previews can't
+  // have containers scheduled that way yet, and this way they have the same
+  // as the website.
+  "containers": [
+    { "class_name": "StoreProxy", "image": "./container/Dockerfile", "instance_type": "lite", "max_instances": 2 }
+  ],
+  // The Durable Object that starts the container, in worker.js.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["StoreProxy"] }
+  ],
   // The previews of other branches, which have none of the settings above
-  // that aren't for every version, such as the database: they count downloads
-  // in the same one, which a preview needs the ID of.
+  // that aren't for every version, such as the database and the container:
+  // they count downloads in the same database, which a preview needs the ID
+  // of, and have a container of their own.
   "previews": {
     "d1_databases": [
       { "binding": "DB", "database_name": "openwin-downloads", "database_id": "6dd5120e-d252-4542-8d8a-7bc8c2437e17" }
+    ],
+    "containers": [
+      { "class_name": "StoreProxy", "image": "./container/Dockerfile", "instance_type": "lite", "max_instances": 2 }
     ]
   }
 }

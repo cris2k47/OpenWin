@@ -16,7 +16,14 @@
 //   Nothing about who downloaded is kept: the browser remembers that it was
 //   counted. A GET answers how many downloads there have been in all, which the
 //   website's Home page shows.
+// - /store-theme/9N6KKQNW55HK: the package of the theme in the Microsoft Store
+//   with that ID, which the page adds when you give it a link to the theme.
+//   store.js finds it, through the container wrangler.jsonc has (StoreProxy),
+//   and this streams it from where the Store downloads it, with its name and
+//   SHA-256, which the page checks it against.
+import { DurableObject } from 'cloudflare:workers';
 import { BROWSERS, SEVEN_ZIP } from './site/setup.js';
+import { NotFound, findTheme } from './store.js';
 
 // The installers it streams, by the name in their address.
 const INSTALLERS = new Map([SEVEN_ZIP, ...BROWSERS.filter((browser) => browser.installer)].map((item) => [item.name.toLowerCase(), item]));
@@ -37,6 +44,8 @@ export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (url.pathname === '/count') return request.method === 'GET' ? total(env) : count(request, env, ctx, url);
+        const theme = url.pathname.match(/^\/store-theme\/([0-9a-z]{12})$/i)?.[1];
+        if (theme && request.method === 'GET') return storeTheme(theme.toUpperCase(), ctx);
 
         const item = INSTALLERS.get(url.pathname.match(/^\/installer\/([a-z0-9-]+)$/)?.[1]);
         if (!item || !['GET', 'HEAD'].includes(request.method)) return new Response('Not found', { status: 404 });
@@ -102,8 +111,98 @@ async function sevenZipLink() {
 
 // An answer that the installer couldn't be streamed, with why for the page
 // to show, and what the links answered.
-function failed(error, answer) {
-    return Response.json({ error, answer }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+function failed(error, answer, status = 502) {
+    return Response.json({ error, answer }, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+// Where the Store downloads packages from: Microsoft's CDN, over HTTP, as the
+// Store app on Windows does, as its HTTPS addresses have other websites'
+// certificates. The page checks what it gets against the SHA-256 FE3 gives
+// for it, over HTTPS.
+const STORE_CDN = /^http:\/\/([a-z0-9-]+\.)*dl\.delivery\.mp\.microsoft\.com\/filestreamingservice\/files\//;
+// Themes are a few megabytes, and the biggest less than a hundred.
+const THEME_LIMIT = 300e6;
+
+// A theme's package, streamed from the Store's CDN.
+async function storeTheme(id, ctx) {
+    let theme;
+    try {
+        // FE3, through the container, which a copy of this website needs
+        // Cloudflare's Workers Paid plan for.
+        const proxy = ctx.exports?.StoreProxy?.getByName?.('fe3');
+        if (!proxy) return failed('This copy of the website can\'t add themes from the Microsoft Store. Add a theme pack from your PC instead.', { id }, 503);
+        theme = await findTheme(id, async (to, envelope) => {
+            const response = await proxy.fetch(new Request(`http://container${new URL(to).pathname}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
+                body: envelope,
+            }));
+            const text = await response.text();
+            if (!response.ok) throw new Error(`FE3 answered ${response.status}: ${text.slice(0, 500)}`);
+            return text;
+        });
+    } catch (error) {
+        if (error instanceof NotFound) return failed(error.message, { id }, 404);
+        console.error(`Couldn't find ${id}'s package: ${error.stack ?? error}`);
+        return failed('Couldn\'t reach the Microsoft Store. Try again in a few minutes.', { id, reason: String(error) });
+    }
+    if (!STORE_CDN.test(theme.url) || !(theme.size > 0) || theme.size > THEME_LIMIT) {
+        return failed(`The Microsoft Store gave a download of ${theme.name} that this website doesn't take.`, { id, url: theme.url, size: theme.size });
+    }
+    let response;
+    try {
+        response = await fetch(theme.url, { headers: { 'Accept-Encoding': 'identity' } });
+    } catch (error) {
+        return failed(`Couldn't download ${theme.name} from the Microsoft Store. Try again in a few minutes.`, { id, reason: String(error) });
+    }
+    const length = response.headers.get('Content-Length');
+    if (!response.ok || (length !== null && Number(length) !== theme.size)) {
+        await response.body?.cancel();
+        return failed(`The Microsoft Store's download of ${theme.name} answered ${response.status}. Try again in a few minutes.`, { id, status: response.status, length, size: theme.size });
+    }
+    return new Response(response.body, {
+        headers: {
+            'Content-Type': 'application/octet-stream',
+            'Content-Length': String(theme.size),
+            'X-Package-Size': String(theme.size),
+            'X-Theme-Name': encodeURIComponent(theme.name),
+            'X-Package-Name': encodeURIComponent(theme.file),
+            'X-Package-SHA256': theme.sha256,
+            'Cache-Control': 'no-store',
+        },
+    });
+}
+
+// The container FE3's requests go through (see container/proxy.mjs), which
+// this Durable Object starts when the first comes, waits for until it
+// answers, and leaves running for ten minutes after the last, for the next
+// theme. It has the internet for FE3, the only place its code goes.
+export class StoreProxy extends DurableObject {
+    async fetch(request) {
+        this.starting ??= this.start().finally(() => {
+            this.starting = null;
+        });
+        await this.starting;
+        return this.ctx.container.getTcpPort(8080).fetch(request);
+    }
+
+    async start() {
+        const container = this.ctx.container;
+        if (!container.running) container.start({ enableInternet: true });
+        await container.setInactivityTimeout(10 * 60 * 1000);
+        const port = container.getTcpPort(8080);
+        for (let attempt = 0; attempt < 100; attempt++) {
+            try {
+                const response = await port.fetch('http://container/health', { signal: AbortSignal.timeout(1000) });
+                await response.body?.cancel();
+                if (response.ok) return;
+            } catch {
+                // Not listening yet.
+            }
+            await scheduler.wait(200);
+        }
+        throw new Error('The container didn\'t start.');
+    }
 }
 
 // Adds one to today's count for the file and browser in the address, and to

@@ -36,6 +36,12 @@ export const DEFAULT_THEME = 'dark.theme';
 // Windows' own accent color, Windows (light)'s, (dark)'s and spotlight's.
 export const DEFAULT_ACCENT = '#0078D4';
 
+// A theme you add, from a theme pack or the Microsoft Store, which
+// site/themepack.js reads: its choice is CUSTOM and the ID the page keeps it
+// by in your browser. Your download puts it in Windows for everyone, with
+// Windows' own (see createSetup).
+export const CUSTOM = 'custom:';
+
 // The browsers, the first being the default. Brave's and Chrome's installers
 // come from the links their makers keep for the latest version (installer),
 // which worker.js streams them from, and RemoveEdge.cmd uninstalls Edge when
@@ -441,6 +447,10 @@ export function defaultChoices() {
 // website's own choices. So that links keep meaning what they did, those
 // lists only ever grow at their end.
 //
+// A theme you added isn't in THEMES, and is only in the browser you added it
+// in: links give it as ADDED_THEME, which opens with the one you chose last
+// in that browser, or Windows' own if it has none.
+//
 // In bits: the format's version (4), the theme (4), the browser (3), how
 // many settings (6) and each setting (1 if on, or for one in FLIPPED, 1 if
 // off), how many apps (7) and each app (1 if removed), and how many system
@@ -455,6 +465,7 @@ export function defaultChoices() {
 // choices it no longer has.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
 const VERSION = 4;
+const ADDED_THEME = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
 const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
 const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
@@ -481,7 +492,7 @@ export function presetQuery(choices) {
         for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
     };
     put(VERSION, 4);
-    put(THEMES.findIndex((theme) => theme.file === choices.theme), 4);
+    put(choices.theme.startsWith(CUSTOM) ? ADDED_THEME : THEMES.findIndex((theme) => theme.file === choices.theme), 4);
     put(BROWSERS.findIndex((browser) => browser.name === choices.browser), 3);
     put(PREFERENCES.length, 6);
     for (const setting of PREFERENCES) put(choices.preferences[setting.id] !== FLIPPED.includes(setting.id) ? 1 : 0, 1);
@@ -516,7 +527,8 @@ export function presetChoices(search) {
         };
         const version = get(4);
         if (version < 1 || version > VERSION) throw new Error('The code is of another version.');
-        const theme = THEMES[get(4)];
+        const themeIndex = get(4);
+        const theme = THEMES[themeIndex];
         const browser = BROWSERS[get(3)];
         const preferences = { ...choices.preferences };
         const settings = get(6);
@@ -536,6 +548,7 @@ export function presetChoices(search) {
         read(version === 1 ? V1_APPS : version === 2 ? V2_APPS : CHOOSABLE.map((app) => app.id), 7);
         if (version > 1) read(version < 4 ? V3_PACKAGES : SYSTEM_PACKAGES.map((item) => item.id), 6);
         if (theme) choices.theme = theme.file;
+        else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM;
         if (browser) choices.browser = browser.name;
         choices.preferences = preferences;
         choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
@@ -551,8 +564,14 @@ export function presetChoices(search) {
 // download: the installers, the latest from their links, through worker.js,
 // and the packages, from this site, each checked against its size and
 // SHA-256 before it's added.
-export function createSetup(choices, oem) {
-    const theme = THEMES.find((item) => item.file === choices.theme);
+//
+// added has the themes you added, as site/themepack.js reads them, each with
+// its ID (id) and where it's from (source). A theme you added that isn't
+// there anymore starts everyone with Windows' own.
+export function createSetup(choices, oem, added = []) {
+    const placed = placeThemes(added);
+    const theme = placed.find((item) => CUSTOM + item.id === choices.theme) ??
+        THEMES.find((item) => item.file === (choices.theme.startsWith(CUSTOM) ? DEFAULT_THEME : choices.theme));
     const browser = BROWSERS.find((item) => item.name === choices.browser);
     if (!theme || !browser) throw new Error('Unknown theme or browser.');
     const chosen = new Set(choices.apps);
@@ -574,6 +593,14 @@ export function createSetup(choices, oem) {
     files.set('$OEM$/$$/System32/OEMDefaultAssociations.xml', defaultApps(browser));
     files.set(`${shell}LayoutModification.json`, startPins(browser));
     files.set(`${shell}LayoutModification.xml`, taskbarPins(browser));
+    // The themes you added, for everyone: each one's .theme file in
+    // C:\Windows\Resources\Themes, with Windows' own, which Settings lists
+    // them from, and its pictures in a folder of its own in
+    // C:\Windows\Web\Wallpaper, as Windows' own themes have theirs.
+    for (const item of placed) {
+        files.set(`$OEM$/$$/Resources/Themes/${item.file}`, item.text);
+        for (const picture of item.pictures) files.set(`$OEM$/$$/Web/Wallpaper/${item.folder}/${picture.name}`, picture.data);
+    }
 
     // The files to download: the installers, in $OEM$\$$\Setup\Files, which
     // worker.js streams from the official link each comes from (link); and
@@ -610,7 +637,9 @@ export function createSetup(choices, oem) {
     if (browser.command) commands.push(browser.command(installer.file));
     // OpenWin.reg sets what every new user starts with in the default user's
     // registry, which reg.exe loads as HKEY_USERS\Default.
-    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry(theme, apps, systemPackages, preferences));
+    // A theme you added by its folder's name, as OpenWin.reg keeps to the
+    // letters reg.exe reads in any language.
+    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, apps, systemPackages, preferences));
     commands.push(
         'reg load "HKU\\Default" "%SYSTEMDRIVE%\\Users\\Default\\NTUSER.DAT"',
         'reg import "%SYSTEMROOT%\\Setup\\Files\\OpenWin.reg"',
@@ -621,7 +650,133 @@ export function createSetup(choices, oem) {
     return {
         files: [...files].map(([path, data]) => ({ path, data: typeof data === 'string' ? new TextEncoder().encode(data) : data })),
         downloads,
+        // Where each theme you added goes: its .theme file and its folder.
+        themes: placed.map(({ id, file, folder }) => ({ id, file, folder })),
     };
+}
+
+// Windows' own themes' files in C:\Windows\Resources\Themes, and the folders
+// with their pictures in C:\Windows\Web\Wallpaper, whose names a theme you
+// added can't take, or its files would replace theirs.
+const WINDOWS_THEME_NAMES = ['aero', 'dark', 'spotlight', 'themeA', 'themeB', 'themeC', 'themeD', 'Windows', 'Extended'];
+
+// The themes you added, with names for their files and folders, and their
+// .theme files. The names are their own, in letters Windows takes in any
+// language, which the download, OpenWin.reg and the zip file keep as they
+// are: without accents, and without the letters of other alphabets. Settings
+// shows each theme's own name, from its .theme file.
+function placeThemes(added) {
+    const used = new Set(WINDOWS_THEME_NAMES.map((name) => name.toLowerCase()));
+    return added.map((theme) => {
+        const name = String(theme.name).replace(/[\x00-\x1f\x7f]/g, '').trim() || 'Custom theme';
+        const folder = unique(fileName(name, 'Custom theme'), used);
+        const names = new Set();
+        const pictures = theme.pictures.map((picture, i) => {
+            const dot = picture.name.lastIndexOf('.');
+            const extension = dot > 0 ? picture.name.slice(dot).toLowerCase() : '.jpg';
+            return { name: unique(fileName(dot > 0 ? picture.name.slice(0, dot) : picture.name, `Picture ${i + 1}`), names, extension), data: picture.data };
+        });
+        const item = { id: theme.id, name, folder, file: `${folder}.theme`, pictures };
+        item.text = themeFile(theme, item);
+        return item;
+    });
+}
+
+function fileName(text, fallback) {
+    const name = text.normalize('NFKD').replace(/[^\x20-\x7e]/g, '').replace(/[<>:"/\\|?*%]/g, '')
+        .replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '');
+    return name && !/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name) ? name : fallback;
+}
+
+// A name not used yet, with (2), (3) and so on after it if it is.
+function unique(name, used, extension = '') {
+    let candidate = name;
+    for (let n = 2; used.has(`${candidate}${extension}`.toLowerCase()); n++) candidate = `${name} (${n})`;
+    used.add(`${candidate}${extension}`.toLowerCase());
+    return `${candidate}${extension}`;
+}
+
+// A theme you added, as Windows' own .theme files are: its name, background,
+// mode and accent color, with Windows' own icons, mouse pointers and sounds,
+// and no screen saver. Windows reads a .theme file as text in its own code
+// page, or as UTF-16 if it starts with UTF-16's byte order mark, which it
+// does for a name in any other letters.
+function themeFile(theme, item) {
+    const path = (picture) => `%SystemRoot%\\Web\\Wallpaper\\${item.folder}\\${picture.name}`;
+    const source = String(theme.source ?? 'a theme pack').replace(/[\x00-\x1f\x7f]/g, '');
+    const number = (value, fallback) => (Number.isInteger(value) && value >= 0 ? value : fallback);
+    const lines = [
+        ...comment(`${item.name}, a theme from ${source}, which OpenWin's download puts in Windows for everyone, with its pictures in C:\\Windows\\Web\\Wallpaper\\${item.folder}.`).split('\n'),
+        '',
+        '[Theme]',
+        `DisplayName=${item.name}`,
+        'SetLogonBackground=0',
+        '',
+        '[CLSID\\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\\DefaultIcon]',
+        'DefaultValue=%SystemRoot%\\System32\\imageres.dll,-109',
+        '',
+        '[CLSID\\{59031A47-3F72-44A7-89C5-5595FE6B30EE}\\DefaultIcon]',
+        'DefaultValue=%SystemRoot%\\System32\\imageres.dll,-123',
+        '',
+        '[CLSID\\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}\\DefaultIcon]',
+        'DefaultValue=%SystemRoot%\\System32\\imageres.dll,-25',
+        '',
+        '[CLSID\\{645FF040-5081-101B-9F08-00AA002F954E}\\DefaultIcon]',
+        'Full=%SystemRoot%\\System32\\imageres.dll,-54',
+        'Empty=%SystemRoot%\\System32\\imageres.dll,-55',
+        '',
+        '[Control Panel\\Cursors]',
+        ...Object.entries({
+            AppStarting: 'aero_working.ani', Arrow: 'aero_arrow.cur', Crosshair: '', Hand: 'aero_link.cur', Help: 'aero_helpsel.cur', IBeam: '',
+            No: 'aero_unavail.cur', NWPen: 'aero_pen.cur', SizeAll: 'aero_move.cur', SizeNESW: 'aero_nesw.cur', SizeNS: 'aero_ns.cur',
+            SizeNWSE: 'aero_nwse.cur', SizeWE: 'aero_ew.cur', UpArrow: 'aero_up.cur', Wait: 'aero_busy.ani',
+        }).map(([key, file]) => `${key}=${file && `%SystemRoot%\\cursors\\${file}`}`),
+        'DefaultValue=Windows Default',
+        'DefaultValue.MUI=@main.cpl,-1020',
+        '',
+        '[Control Panel\\Desktop]',
+        `Wallpaper=${path(item.pictures[0])}`,
+        `TileWallpaper=${theme.tile ? 1 : 0}`,
+        `WallpaperStyle=${number(theme.style, 10)}`,
+        'Pattern=',
+        '',
+        '[VisualStyles]',
+        'Path=%ResourceDir%\\Themes\\Aero\\Aero.msstyles',
+        'ColorStyle=NormalColor',
+        'Size=NormalSize',
+        `AutoColorization=${theme.automatic ? 1 : 0}`,
+        `ColorizationColor=0X${/^[0-9A-F]{8}$/.test(theme.colorization) ? theme.colorization : 'C40078D4'}`,
+        `SystemMode=${theme.systemMode === 'Dark' ? 'Dark' : 'Light'}`,
+        `AppMode=${theme.appMode === 'Dark' ? 'Dark' : 'Light'}`,
+        '',
+        '[boot]',
+        'SCRNSAVE.EXE=',
+        '',
+        '[MasterThemeSelector]',
+        'MTSM=RJSPBS',
+        '',
+        '[Sounds]',
+        'SchemeName=@%SystemRoot%\\System32\\mmres.dll,-800',
+    ];
+    if (item.pictures.length > 1) {
+        lines.push(
+            '',
+            '[Slideshow]',
+            `Interval=${number(theme.interval, 1800000)}`,
+            `Shuffle=${theme.shuffle ? 1 : 0}`,
+            `ImagesRootPath=%SystemRoot%\\Web\\Wallpaper\\${item.folder}`,
+            ...item.pictures.map((picture, i) => `Item${i}Path=${path(picture)}`),
+        );
+    }
+    const text = `${lines.join('\r\n')}\r\n`;
+    if (/^[\x00-\x7f]*$/.test(text)) return text;
+    const bytes = new Uint8Array(2 + text.length * 2);
+    bytes.set([0xff, 0xfe]);
+    for (let i = 0; i < text.length; i++) {
+        bytes[2 + i * 2] = text.charCodeAt(i) & 0xff;
+        bytes[3 + i * 2] = text.charCodeAt(i) >> 8;
+    }
+    return bytes;
 }
 
 // Removes the apps for everyone with DISM, by the full names of their

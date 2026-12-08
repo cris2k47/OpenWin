@@ -22,10 +22,14 @@ each choice:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
   with Windows: Windows (light) or (dark), Windows spotlight, Glow, Captured
-  Motion, Sunrise or Flow. Everyone who signs in starts with its background,
-  accent color, and light or dark mode. The website takes its mode and accent
-  colors, as Settings does, and its background tints the website as Mica
-  tints Settings.
+  Motion, Sunrise or Flow, or one you add with *Use custom theme*: from the
+  Microsoft Store, with a link to it, or a theme pack from your PC.
+  *Browse themes* opens the Store's themes, in the Store app on Windows.
+  Everyone who signs in starts with the theme's background, accent color, and
+  light or dark mode, and Settings has the themes you add for everyone. Your
+  browser keeps them until you delete them, with a right-click. The website
+  takes the theme's mode and accent colors, as Settings does, and its
+  background tints the website as Mica tints Settings.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with. The ones OpenWin
   recommends removing are already checked.
@@ -198,6 +202,16 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   websites download from them: the latest 7-Zip from its latest release on
   GitHub, and Brave or Chrome from the links Brave and Google keep for their
   latest version.
+- The themes you add, which your browser reads: each one's `.theme` file,
+  which `setup.js` writes, goes in `C:\Windows\Resources\Themes` with
+  Windows' own, and its pictures in a folder of its own in
+  `C:\Windows\Web\Wallpaper`. For a theme from the Microsoft Store,
+  [`store.js`](store.js) finds its package as the Store app does, and
+  `worker.js` streams it from Microsoft's servers, which your browser checks
+  against the SHA-256 the Store gives for it. The Store's service has a
+  certificate from Microsoft's own root, which only Windows trusts, so
+  `store.js` reaches it through a small [container](container/proxy.mjs) that
+  trusts that root.
 - [`site/zip.js`](site/zip.js) and [`site/iso.js`](site/iso.js) write the zip
   and the ISO image.
 - *See what's inside*, next to the download button, lists the same files, from
@@ -258,6 +272,14 @@ It answers only on the domains you add in the Worker's *Domains* tab. For a
 copy to answer on its `workers.dev` address too, set `workers_dev` to `true`
 in `wrangler.jsonc`.
 
+Themes from the Microsoft Store need Cloudflare's
+[Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/)
+plan, for the container `store.js` goes through, which Cloudflare builds from
+[`container/Dockerfile`](container/Dockerfile) and runs only while themes are
+being added. On the Free plan, leave out `containers`, `migrations` and
+`previews.containers` in `wrangler.jsonc`: the copy then adds themes from
+theme packs only.
+
 To try a branch before merging it into `main`, turn on *Builds for Preview
 branches* in the Worker's *Settings → Builds*, and *Preview* under *Worker URL*
 in its *Domains* tab. Each push to a branch other than `main` then builds a
@@ -284,13 +306,17 @@ npx wrangler dev
 ```
 
 Downloads you make there count in a local copy of the database, not the
-website's.
+website's. It builds the container with [Docker](https://www.docker.com/);
+without Docker, add `--enable-containers=false`, and the Microsoft Store's
+themes can't be added.
 
 ## Repository layout
 
 ```
 site/                     The website's page, and what writes your download
-worker.js                 Streams the installers, and counts downloads
+worker.js                 Streams the installers and the Store's themes, and counts downloads
+store.js                  Finds a theme's package in the Microsoft Store
+container/                What store.js reaches the Microsoft Store through
 wrangler.jsonc            How Cloudflare runs the website
 build/                    The site's build, and the packages it makes
 $OEM$/                    The files a download can have as they are
@@ -307,7 +333,7 @@ Each download has the files of `$OEM$` that your choices need, and the ones
 ## License
 
 OpenWin is under the [MIT License](LICENSE). Brave, Chrome and 7-Zip, which
-it installs, keep their own licenses.
+it installs, keep their own licenses, as do the themes you add.
 
 ## Credits
 

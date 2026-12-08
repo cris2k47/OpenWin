@@ -189,24 +189,27 @@
             </header>
             <div class="theme-top">
                 <div class="theme-preview" id="theme-preview" aria-hidden="true"></div>
-                <ul class="theme-facts">
-                    <li>
-                        <svg class="icon" aria-hidden="true"><use href="#i-m-image"/></svg>
-                        <span class="card-text"><span>Background</span><span id="theme-background"></span></span>
-                    </li>
-                    <li>
-                        <svg class="icon" aria-hidden="true"><use href="#i-m-color"/></svg>
-                        <span class="card-text"><span>Color</span><span id="theme-accent"></span></span>
-                    </li>
-                    <li>
-                        <svg class="icon" aria-hidden="true"><use href="#i-m-sound"/></svg>
-                        <span class="card-text"><span>Sounds</span><span>Windows Default</span></span>
-                    </li>
-                    <li>
-                        <svg class="icon" aria-hidden="true"><use href="#i-m-cursor"/></svg>
-                        <span class="card-text"><span>Mouse cursor</span><span>Windows Default</span></span>
-                    </li>
-                </ul>
+                <div class="theme-side">
+                    <ul class="theme-facts">
+                        <li>
+                            <svg class="icon" aria-hidden="true"><use href="#i-m-image"/></svg>
+                            <span class="card-text"><span>Background</span><span id="theme-background"></span></span>
+                        </li>
+                        <li>
+                            <svg class="icon" aria-hidden="true"><use href="#i-m-color"/></svg>
+                            <span class="card-text"><span>Color</span><span id="theme-accent"></span></span>
+                        </li>
+                        <li>
+                            <svg class="icon" aria-hidden="true"><use href="#i-m-sound"/></svg>
+                            <span class="card-text"><span>Sounds</span><span>Windows Default</span></span>
+                        </li>
+                        <li>
+                            <svg class="icon" aria-hidden="true"><use href="#i-m-cursor"/></svg>
+                            <span class="card-text"><span>Mouse cursor</span><span>Windows Default</span></span>
+                        </li>
+                    </ul>
+                    <button class="button" type="button" id="custom-theme" aria-haspopup="dialog">Use custom theme</button>
+                </div>
             </div>
             <details class="expander theme-expander" open>
                 <summary>
@@ -218,6 +221,10 @@
                     <fieldset class="theme-tiles" id="themes">
                         <legend class="sr-only">Select a theme to apply</legend>
                     </fieldset>
+                </div>
+                <div class="expander-row">
+                    <span class="card-text">Get more themes from the Microsoft Store</span>
+                    <a class="button" id="store-themes" href="https://apps.microsoft.com/themes" target="_blank" rel="noopener">Browse themes</a>
                 </div>
                 <div class="expander-row">
                     <span class="card-text">See where your download sets it</span>
@@ -240,6 +247,7 @@
                 <ul class="expander-content help-list">
                     <li><button class="link" type="button" id="theme-switch"></button></li>
                     <li>Anyone can change theirs later, in Settings, under Personalization.</li>
+                    <li>To delete a theme you added, right-click it, or select it and press Delete.</li>
                 </ul>
             </details>
         </section>
@@ -453,6 +461,37 @@
             <button class="button accent" type="button" id="files-done">Close</button>
         </div>
     </dialog>
+
+    <!-- Use custom theme: a theme from the Microsoft Store, by a link to it,
+         or a theme pack from your PC, which you can also drop on it. -->
+    <dialog class="dialog custom-dialog" id="custom-dialog" aria-labelledby="custom-title" aria-describedby="custom-intro">
+        <form class="custom-form" id="custom-form" novalidate>
+            <div class="custom-body">
+                <h2 id="custom-title">Use custom theme</h2>
+                <p id="custom-intro">Add a theme from the Microsoft Store, or a theme pack. Your download puts every theme you add in Windows with Windows' own, for everyone, and starts them with the one you choose.</p>
+                <label class="field-label" for="store-link">Link to a theme in the Microsoft Store</label>
+                <input class="textbox" type="url" id="store-link" placeholder="https://apps.microsoft.com/detail/…" autocomplete="off" spellcheck="false" aria-describedby="store-link-help">
+                <p class="field-help" id="store-link-help">Find one with Browse themes, then copy its link: from the address bar, or in the Store app, with Share, then Copy link.</p>
+                <span class="field-label" id="pack-label">Or a theme pack from your PC</span>
+                <div class="pack-row">
+                    <button class="button" type="button" id="choose-pack" aria-describedby="pack-label pack-help">Choose a file</button>
+                    <input type="file" id="pack-file" accept=".themepack,.deskthemepack,.appx,.msix,.appxbundle,.msixbundle" hidden>
+                    <span class="field-help" id="pack-help">A .themepack or .deskthemepack file, which you can also drop here</span>
+                </div>
+                <div class="custom-status" id="custom-status" role="status" aria-live="polite"></div>
+                <div class="custom-progress" id="custom-progress" hidden><div></div></div>
+            </div>
+            <div class="dialog-footer">
+                <button class="button accent" type="submit" id="custom-add" disabled>Add</button>
+                <button class="button" type="button" id="custom-cancel">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- A theme you added's menu, as Settings has when you right-click one. -->
+    <div class="menu" id="theme-menu" role="menu" aria-label="Theme" hidden>
+        <button class="menu-item" type="button" role="menuitem" id="theme-delete">Delete</button>
+    </div>
 
     <!-- The icons: Fluent UI System Icons, https://github.com/microsoft/fluentui-system-icons.
          MIT License, Copyright (c) 2020 Microsoft Corporation.

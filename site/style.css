@@ -1441,6 +1441,13 @@ button.settings-card {
     max-width: 100%;
 }
 
+/* What the theme sets, with Use custom theme under it. */
+.theme-side {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+}
+
 .theme-facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 211px));
@@ -2238,6 +2245,146 @@ dialog.files[open] {
     min-width: 120px;
 }
 
+/* Use custom theme, as a ContentDialog: a box for a link to a theme in the
+   Microsoft Store, a button to choose a theme pack, which can also be
+   dropped on it, what it's doing, and Add and Cancel, side by side. */
+dialog.custom-dialog {
+    width: min(548px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+}
+
+dialog.custom-dialog.dropping {
+    outline: 2px dashed var(--accent);
+    outline-offset: -8px;
+}
+
+.custom-body {
+    padding: 24px;
+}
+
+.custom-body h2 {
+    margin-bottom: 12px;
+    font: 600 20px/28px var(--font-display);
+}
+
+.field-label {
+    display: block;
+    margin: 20px 0 8px;
+}
+
+.custom-body .textbox {
+    width: 100%;
+}
+
+.field-help {
+    margin-top: 6px;
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.pack-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.pack-row .field-help {
+    flex: 1 1 200px;
+    margin: 0;
+}
+
+.custom-status:not(:empty) {
+    margin-top: 20px;
+}
+
+.custom-status.error {
+    color: var(--critical);
+}
+
+/* ProgressBar: the accent filling a thin line, or going along it while how
+   much is left isn't known, or without animations, filling it, faded. */
+.custom-progress {
+    height: 3px;
+    margin-top: 10px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--control-strong-disabled);
+}
+
+.custom-progress > div {
+    width: 0;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    transition: width 0.2s;
+}
+
+.custom-progress.indeterminate > div {
+    width: 100%;
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .custom-progress.indeterminate > div {
+        width: 40%;
+        opacity: 1;
+        animation: indeterminate 1.5s infinite cubic-bezier(0.5, 0, 0.5, 1);
+    }
+}
+
+@keyframes indeterminate {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}
+
+.custom-dialog .dialog-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+/* A theme you added's menu: a MenuFlyout where you right-click. */
+.menu {
+    position: fixed;
+    z-index: 20;
+    min-width: 140px;
+    padding: 4px;
+    border: 1px solid var(--flyout-stroke);
+    border-radius: 8px;
+    background: var(--flyout);
+    box-shadow: var(--shadow-flyout);
+}
+
+.menu-item {
+    display: block;
+    width: 100%;
+    min-height: 32px;
+    padding: 5px 12px 7px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--text-1);
+    font-size: 14px;
+    text-align: left;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+    background: var(--subtle-2);
+}
+
+.menu-item:active {
+    background: var(--subtle-3);
+    color: var(--text-2);
+}
+
 .tree,
 .tree ul {
     margin: 0;
@@ -2423,6 +2570,15 @@ dialog.files[open] {
 
 .code:focus-visible {
     outline-offset: 0;
+}
+
+/* A theme you added's picture, as big as the box lets it be. */
+.file-picture {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--card-stroke);
+    border-radius: 4px;
 }
 
 .file-note {
