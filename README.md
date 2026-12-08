@@ -9,6 +9,8 @@ and an `$OEM$` folder with everything it installs. You add them to the official
 Windows 11 installer from Microsoft, either on a USB drive or in a virtual
 machine.
 
+[![Donate on Ko-fi](docs/donate.svg)](https://ko-fi.com/cris2k47)
+
 ## What you choose
 
 ![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
@@ -280,19 +282,13 @@ build/                    The site's build, and the packages it makes
 $OEM$/                    The files a download can have as they are
   $$/Setup/Scripts/       RemoveEdge.cmd and RemoveSecHealthUI.cmd
   $1/Users/Default/       Brave's and Edge's settings for every new user
-docs/                     Screenshots for this README
+docs/                     Screenshots and the Donate button for this README
 .github/FUNDING.yml       GitHub's Sponsor button
 ```
 
 Each download has the files of `$OEM$` that your choices need, and the ones
 `site/setup.js` writes. Windows Setup copies `$OEM$\$$` to `C:\Windows` and
 `$OEM$\$1` to `C:\`.
-
-## Support OpenWin
-
-OpenWin is free and open source. If you find it useful, you can support it on
-[GitHub Sponsors](https://github.com/sponsors/cris2k47) or
-[Ko-fi](https://ko-fi.com/cris2k47).
 
 ## License
 

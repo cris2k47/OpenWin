@@ -47,8 +47,6 @@
     --window-line: rgb(255 255 255 / 55%);
     --tooltip-fill: #2c2c2c;
     --tooltip-stroke: rgb(117 117 117 / 40%);
-    /* GitHub Sponsors' pink, for the footer's heart. */
-    --sponsor: #db61a2;
     /* The accent color's shades, which app.js sets for the theme chosen. */
     --accent: #4cc2ff;
     --accent-hover: rgb(76 194 255 / 90%);
@@ -106,7 +104,6 @@
     --window-line: rgb(0 0 0 / 35%);
     --tooltip-fill: #f9f9f9;
     --tooltip-stroke: rgb(0 0 0 / 14%);
-    --sponsor: #bf3989;
 }
 
 * {
@@ -1394,6 +1391,7 @@ h3 {
 .site-footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
     gap: 4px 16px;
     margin-top: 16px;
@@ -1405,12 +1403,30 @@ h3 {
     color: inherit;
 }
 
-.site-footer .sponsor svg {
+/* The Donate button, in pink with white, which reads the same in light and
+   dark mode. */
+.site-footer .donate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px 1px;
+    border-radius: 4px;
+    background: #bf3989;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-footer .donate:hover {
+    background: #a8327a;
+    color: #fff;
+}
+
+.site-footer .donate svg {
     width: 12px;
     height: 12px;
-    margin-right: 4px;
-    vertical-align: -1px;
-    fill: var(--sponsor);
+    fill: currentColor;
 }
 
 .sr-only {
