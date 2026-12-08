@@ -70,7 +70,8 @@ function wallpaper(element, theme) {
 function renderThemes() {
     for (const [list, name] of [[$('themes'), 'theme'], [$('home-themes'), 'home-theme']]) {
         for (const tile of list.querySelectorAll('.theme-tile')) tile.remove();
-        for (const theme of [...SHOWN_THEMES, ...added]) {
+        // The themes you added first, as Settings lists them.
+        for (const theme of [...added, ...SHOWN_THEMES]) {
             const label = document.createElement('label');
             label.className = 'theme-tile';
             label.title = theme.name;
@@ -92,13 +93,13 @@ function refreshThemes() {
 
 for (const list of [$('themes'), $('home-themes')]) {
     list.addEventListener('change', (event) => chooseTheme(event.target.value));
-    // A theme you added has a menu to delete it, as Settings has, and Delete
-    // deletes it.
+    // Each theme has a menu, as Settings has, with Delete, for one you added,
+    // and the Delete key deletes one you added too.
     list.addEventListener('contextmenu', (event) => {
-        const tile = event.target.closest('.theme-tile[data-added]');
+        const tile = event.target.closest('.theme-tile');
         if (!tile) return;
         event.preventDefault();
-        openMenu(tile, event);
+        openMenu(tile);
     });
     list.addEventListener('keydown', (event) => {
         const tile = event.target.closest('.theme-tile[data-added]');
@@ -470,29 +471,35 @@ for (const note of document.querySelectorAll('.link-themes')) {
     note.querySelector('.link-themes-cancel').addEventListener('click', cancelFromLink);
 }
 
-// A theme you added's menu, where you right-clicked it, or under it from the
-// keyboard, with Delete.
+// A theme's menu, in the middle above it, as Settings puts it wherever you
+// right-click, or under it if there's no room above. Its Delete is grayed out
+// for Windows' own themes, which can't be deleted.
 let menuTile = null;
-function openMenu(tile, event) {
+function openMenu(tile) {
     const menu = $('theme-menu');
     menuTile = tile;
+    $('theme-delete').setAttribute('aria-disabled', String(!tile.dataset.added));
+    $('menu-backdrop').hidden = false;
     menu.hidden = false;
     const box = tile.getBoundingClientRect();
-    const [x, y] = event.clientX || event.clientY ? [event.clientX, event.clientY] : [box.left, box.bottom];
-    menu.style.left = `${Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8))}px`;
-    menu.style.top = `${Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8))}px`;
+    const left = box.left + (box.width - menu.offsetWidth) / 2;
+    const above = box.top - 6 - menu.offsetHeight;
+    menu.style.left = `${Math.max(8, Math.min(left, innerWidth - menu.offsetWidth - 8))}px`;
+    menu.style.top = `${above >= 8 ? above : Math.min(box.bottom + 6, innerHeight - menu.offsetHeight - 8)}px`;
     $('theme-delete').focus();
 }
 
 function closeMenu(focus) {
     if ($('theme-menu').hidden) return;
     $('theme-menu').hidden = true;
+    $('menu-backdrop').hidden = true;
     if (focus) menuTile?.querySelector('input').focus();
     menuTile = null;
 }
 
 $('theme-delete').addEventListener('click', () => {
     const tile = menuTile;
+    if (!tile?.dataset.added) return;
     closeMenu(false);
     removeTheme(tile.dataset.added, tile.closest('.theme-tiles'));
 });
@@ -502,8 +509,11 @@ $('theme-menu').addEventListener('keydown', (event) => {
         closeMenu(true);
     }
 });
-document.addEventListener('pointerdown', (event) => {
-    if (!$('theme-menu').contains(event.target)) closeMenu(false);
+// A click anywhere else only closes it, as one does in Settings, and the
+// theme has the focus again.
+$('menu-backdrop').addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    closeMenu(true);
 });
 addEventListener('scroll', () => closeMenu(false), true);
 addEventListener('resize', () => closeMenu(false));
@@ -1587,7 +1597,7 @@ function findables() {
     const on = (page, list, items) => items.map(([name, value]) => ({ name, page, where: where(page), element: input(list, value) }));
     return [
         ...pages,
-        ...on('theme', 'themes', [...SHOWN_THEMES, ...added].map((theme) => [theme.name, theme.file])),
+        ...on('theme', 'themes', [...added, ...SHOWN_THEMES].map((theme) => [theme.name, theme.file])),
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),

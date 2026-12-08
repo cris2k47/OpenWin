@@ -2362,23 +2362,43 @@ dialog.custom-dialog.dropping {
     grid-template-columns: 1fr 1fr;
 }
 
-/* A theme you added's menu: a MenuFlyout where you right-click. */
+/* A theme's menu: a MenuFlyout above the theme you right-click. It's of
+   acrylic, which has the hue of the window under it, as Mica has the
+   picture's, at a flyout's lightness. */
 .menu {
     position: fixed;
-    z-index: 20;
-    min-width: 140px;
-    padding: 4px;
+    z-index: 41;
+    min-width: 98px;
+    padding: 2px 4px;
     border: 1px solid var(--flyout-stroke);
     border-radius: 8px;
     background: var(--flyout);
     box-shadow: var(--shadow-flyout);
 }
 
+@media (hover: hover) {
+    .menu {
+        background:
+            linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
+            linear-gradient(var(--flyout), var(--flyout)) fixed,
+            var(--mica-image, none) center / cover no-repeat fixed var(--flyout);
+        background-blend-mode: color, luminosity, normal;
+    }
+}
+
+/* Over the rest of the window while the menu's open, as Settings has: a
+   click on it only closes the menu, and nothing under it lights up. */
+.menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+}
+
 .menu-item {
     display: block;
     width: 100%;
     min-height: 32px;
-    padding: 5px 12px 7px;
+    padding: 6px 11px;
     border: 0;
     border-radius: 4px;
     background: none;
@@ -2395,6 +2415,12 @@ dialog.custom-dialog.dropping {
 .menu-item:active {
     background: var(--subtle-3);
     color: var(--text-2);
+}
+
+/* Grayed out, as Delete is for Windows' own themes. */
+.menu-item[aria-disabled="true"] {
+    background: none;
+    color: var(--text-disabled);
 }
 
 .tree,
