@@ -1,245 +1,120 @@
-/* OpenWin's pages look like the ones Windows asks its own questions on after
-   Setup (OOBE): the same card on every page, with a picture in its left half,
-   and OOBE's type, buttons and lists. They take on the theme you choose: OOBE's
-   colors in light mode, their dark counterparts in dark mode, and the theme's
-   accent color, which app.js sets. */
+/* OpenWin's website: one page, which follows your system's light or dark
+   mode, with the choices on the left and your download on the right, which
+   keeps up with them. */
 
 :root {
-    color-scheme: dark;
-    --page-1: #0e141b;
-    --page-2: #111923;
-    --glow-top: #16355a;
-    --glow-bottom: #1b3766;
-    --card-1: #1d2530;
-    --card-2: #202226;
-    --card-stroke: rgb(255 255 255 / 9%);
-    --shadow-far: rgb(0 0 0 / 30%);
-    --shadow-near: rgb(0 0 0 / 25%);
-    --text-strong: #fff;
-    --text-primary: #e6e6e6;
-    --text-secondary: #adadad;
-    --text-tertiary: #8a8a8a;
-    --text-disabled: rgb(255 255 255 / 36%);
-    --text-critical: #ff99a4;
-    --control-fill: rgb(255 255 255 / 6%);
-    --control-fill-secondary: rgb(255 255 255 / 8%);
-    --control-fill-input: rgb(30 30 30 / 70%);
-    --control-stroke: rgb(255 255 255 / 7%);
-    --control-strong-stroke: rgb(255 255 255 / 55%);
-    --control-strong-stroke-disabled: rgb(255 255 255 / 16%);
-    --subtle-fill-secondary: rgb(255 255 255 / 6%);
-    --subtle-fill-tertiary: rgb(255 255 255 / 4%);
-    --focus-stroke: #fff;
-    --focus-stroke-inner: rgb(0 0 0 / 70%);
-    --accent-disabled: rgb(255 255 255 / 16%);
-    --text-on-accent-disabled: rgb(255 255 255 / 53%);
-    --art-gray: #3e454e;
-    --art-light-gray: #4d555f;
-    --art-white: #353b43;
-    --art-blue: linear-gradient(135deg, #0a72d4, #5545d3);
-    --art-teal: linear-gradient(135deg, #66e6d4, #03bea4);
-    --art-mint: #96e9dc;
-    --art-line: rgb(255 255 255 / 25%);
-    --preview-fill: #000;
-    --logo-tile-fill: #2d3239;
-    --logo-tile-stroke: rgb(255 255 255 / 12%);
-    --window-fill: rgb(28 28 28 / 85%);
-    --window-line: rgb(255 255 255 / 55%);
-    --tooltip-fill: #2c2c2c;
-    --tooltip-stroke: rgb(117 117 117 / 40%);
-    /* The accent color's shades, which app.js sets for the theme chosen. */
-    --accent: #4cc2ff;
-    --accent-hover: rgb(76 194 255 / 90%);
-    --accent-pressed: rgb(76 194 255 / 80%);
-    --accent-text: #99ebff;
-    --accent-text-hover: #99ebff;
-    --accent-text-pressed: #4cc2ff;
-    --text-on-accent: #000;
-    --text-on-accent-pressed: rgb(0 0 0 / 50%);
-    --theme-accent: #0078d4;
-    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--text-primary);
-    background: var(--page-1);
+    color-scheme: light dark;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+    --header: 64px;
+    --donate: #bf3989;
+    --donate-hover: #a8327a;
+
+    --bg: #f6f7f6;
+    --bg-alt: #eef1f0;
+    --surface: #ffffff;
+    --surface-2: #f2f5f4;
+    --surface-3: #e6ebea;
+    --border: #e0e5e3;
+    --border-strong: #c5cfcc;
+    --text: #0e1413;
+    --text-2: #47524f;
+    --text-3: #687471;
+    --accent: #0b7d6e;
+    --accent-hover: #096a5d;
+    --accent-text: #0a7364;
+    --accent-soft: rgb(11 125 110 / 10%);
+    --accent-2: #2f5fd0;
+    --on-accent: #ffffff;
+    --minus: #c0362c;
+    --minus-bg: rgb(192 54 44 / 7%);
+    --plus-bg: rgb(11 125 110 / 8%);
+    --critical: #b42318;
+    --glow: rgb(11 125 110 / 13%);
+    --grid: rgb(14 20 19 / 5%);
+    --tooltip-bg: #0e1413;
+    --tooltip-text: #eef3f2;
+    --shadow: 0 1px 2px rgb(16 24 22 / 5%), 0 2px 8px -2px rgb(16 24 22 / 6%);
+    --shadow-lg: 0 1px 2px rgb(16 24 22 / 5%), 0 16px 40px -12px rgb(16 24 22 / 16%);
+    --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
-:root.light {
-    color-scheme: light;
-    --page-1: #d4e2ec;
-    --page-2: #dfe8f1;
-    --glow-top: #c4dcfa;
-    --glow-bottom: transparent;
-    --card-1: #ecf2fb;
-    --card-2: #f8fafc;
-    --card-stroke: transparent;
-    --shadow-far: rgb(0 0 0 / 11%);
-    --shadow-near: rgb(0 0 0 / 9%);
-    --text-strong: #000;
-    --text-primary: #404040;
-    --text-secondary: #666;
-    --text-tertiary: #8a8a8a;
-    --text-disabled: rgb(0 0 0 / 36%);
-    --text-critical: #c42b1c;
-    --control-fill: #fff;
-    --control-fill-secondary: #f9f9f9;
-    --control-fill-input: #fff;
-    --control-stroke: #e5e5e5;
-    --control-strong-stroke: rgb(0 0 0 / 45%);
-    --control-strong-stroke-disabled: rgb(0 0 0 / 22%);
-    --subtle-fill-secondary: rgb(0 0 0 / 4%);
-    --subtle-fill-tertiary: rgb(0 0 0 / 2.4%);
-    --focus-stroke: rgb(0 0 0 / 89%);
-    --focus-stroke-inner: rgb(255 255 255 / 70%);
-    --accent-disabled: rgb(0 0 0 / 22%);
-    --text-on-accent-disabled: #fff;
-    --art-gray: #e0dedc;
-    --art-light-gray: #ecebea;
-    --art-white: #fff;
-    --art-line: rgb(255 255 255 / 25%);
-    --preview-fill: #1c1c1c;
-    --logo-tile-fill: #fff;
-    --logo-tile-stroke: rgb(0 0 0 / 8%);
-    --window-fill: rgb(249 249 249 / 90%);
-    --window-line: rgb(0 0 0 / 35%);
-    --tooltip-fill: #f9f9f9;
-    --tooltip-stroke: rgb(0 0 0 / 14%);
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #090c0c;
+        --bg-alt: #0d1111;
+        --surface: #111616;
+        --surface-2: #171e1e;
+        --surface-3: #1f2828;
+        --border: #222b2a;
+        --border-strong: #34413f;
+        --text: #e8eeed;
+        --text-2: #a3aead;
+        --text-3: #7f8c8a;
+        --accent: #3fd5bf;
+        --accent-hover: #6ae2d0;
+        --accent-text: #5fdfcb;
+        --accent-soft: rgb(63 213 191 / 12%);
+        --accent-2: #7aa2ff;
+        --on-accent: #042420;
+        --minus: #ff8b7e;
+        --minus-bg: rgb(255 120 100 / 8%);
+        --plus-bg: rgb(63 213 191 / 9%);
+        --critical: #ff8b7e;
+        --glow: rgb(63 213 191 / 11%);
+        --grid: rgb(232 238 237 / 4.5%);
+        --tooltip-bg: #e8eeed;
+        --tooltip-text: #0e1413;
+        --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+        --shadow-lg: 0 1px 2px rgb(0 0 0 / 30%), 0 18px 48px -16px rgb(0 0 0 / 60%);
+        --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23042420' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
 }
 
-* {
+/* Basics ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
-html,
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* No scrolling the page behind the files. */
+html:has(dialog[open]) {
+    overflow: hidden;
+}
+
 body {
     margin: 0;
-    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 52px 16px 16px;
-    background:
-        radial-gradient(ellipse 70% 38% at 50% 0%, var(--glow-top), transparent 70%),
-        radial-gradient(ellipse 60% 30% at 50% 100%, var(--glow-bottom), transparent 70%),
-        linear-gradient(var(--page-1), var(--page-2));
-    background-attachment: fixed;
-    transition: background-color 0.3s;
+img,
+svg {
+    display: block;
 }
 
-/* The card, OOBE's size for the screen. */
-.card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: min(90vw, 1048px);
-    height: min(calc(100vh - 104px), 664px);
-    min-height: 560px;
-    border: 1px solid var(--card-stroke);
-    border-radius: 8px;
-    background: radial-gradient(ellipse 80% 80% at 50% 50%, var(--card-1), var(--card-2));
-    box-shadow: 0 38px 86px var(--shadow-far), 0 7px 22px var(--shadow-near);
-}
-
-@media (min-width: 1441px) and (min-height: 864px) {
-    .card {
-        width: min(90vw, 1200px);
-        height: min(calc(100vh - 104px), 760px);
-    }
-}
-
-@media (min-width: 1921px) and (min-height: 1016px) {
-    .card {
-        width: min(90vw, 1440px);
-        height: min(calc(100vh - 104px), 912px);
-    }
-}
-
-.page {
-    display: none;
-    flex: 1;
-    min-height: 0;
-}
-
-.page.shown {
-    display: flex;
-}
-
-/* A page with a picture: the picture in the left half, the rest in the right. */
-.picture {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 48px;
-}
-
-.picture svg {
-    width: 100%;
-    max-width: 400px;
-    height: auto;
-}
-
-.content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 64px 48px 44px 0;
-}
-
-/* The apps and settings take the whole card. */
-.page.whole .content {
-    padding: 64px 48px 44px;
-}
-
-h1 {
-    margin: 0 0 16px;
-    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-    font-size: 24.5px;
-    font-weight: 400;
-    line-height: 32px;
-    color: var(--text-strong);
-}
-
-.description {
-    margin: 0 0 24px;
-    color: var(--text-secondary);
-}
-
-.description code {
-    font-family: inherit;
-    font-weight: 600;
-}
-
-.body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    /* Room for focus outlines. */
-    margin: -4px;
-    padding: 4px;
-}
-
-/* The bottom of the card: OOBE's links on the left, its button on the right. */
-.footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 16px;
-    margin-top: 16px;
-    min-height: 40px;
-}
-
-.footer .status {
-    flex: 1;
-    min-width: 0;
-    color: var(--text-secondary);
+a {
+    color: var(--accent-text);
+    text-underline-offset: 2px;
 }
 
 button,
@@ -248,745 +123,1229 @@ input {
     color: inherit;
 }
 
-a {
-    color: var(--accent-text);
+fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
-a:hover {
-    color: var(--accent-text-hover);
+code {
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.88em;
 }
 
 :focus-visible {
-    outline: 2px solid var(--focus-stroke);
-    outline-offset: 2px;
-    border-radius: 4px;
-}
-
-/* OOBE's button, in the accent color. */
-.primary {
-    min-width: 128px;
-    height: 40px;
-    padding: 0 16px 1px;
-    border: 0;
-    border-radius: 4px;
-    font-size: 15px;
-    background: var(--accent);
-    color: var(--text-on-accent);
-    cursor: pointer;
-}
-
-.primary:hover {
-    background: var(--accent-hover);
-}
-
-.primary:active {
-    background: var(--accent-pressed);
-    color: var(--text-on-accent-pressed);
-}
-
-.primary:disabled {
-    background: var(--accent-disabled);
-    color: var(--text-on-accent-disabled);
-    cursor: default;
-}
-
-/* OOBE's links next to its button. */
-.link {
-    padding: 4px 0;
-    border: 0;
-    background: none;
-    color: var(--accent-text);
-    cursor: pointer;
-}
-
-.link:hover {
-    color: var(--accent-text-hover);
-    text-decoration: underline;
-}
-
-.link:active {
-    color: var(--accent-text-pressed);
-}
-
-/* OOBE's arrow back, at the top left of the card. */
-.back {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 36px;
-    border: 0;
-    border-radius: 4px;
-    background: none;
-    color: var(--text-strong);
-    cursor: pointer;
-}
-
-.back:hover {
-    background: var(--subtle-fill-secondary);
-}
-
-.back[hidden] {
-    display: none;
-}
-
-/* The pictures' colors, which follow the mode. */
-.art-gray {
-    fill: var(--art-gray);
-}
-
-.art-light-gray {
-    fill: var(--art-light-gray);
-}
-
-.art-white {
-    fill: var(--art-white);
-}
-
-/* The welcome page's points. */
-.points {
-    display: grid;
-    gap: 14px;
-    margin: 0 0 24px;
-    padding: 0;
-    list-style: none;
-}
-
-.points li {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-}
-
-.points svg {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    margin-top: 0;
-    color: var(--accent-text);
-}
-
-.points strong {
-    display: block;
-    font-weight: 600;
-    color: var(--text-strong);
-}
-
-.points span {
-    color: var(--text-secondary);
-}
-
-/* The themes, like the thumbnails in Settings, outlined in the accent color
-   when chosen. */
-.themes {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 112px));
-    gap: 12px;
-    margin: 0 0 24px;
-    padding: 0;
-    border: 0;
-}
-
-.theme {
-    position: relative;
-    display: block;
-    aspect-ratio: 112 / 84;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.theme input {
-    position: absolute;
-    opacity: 0;
-}
-
-.theme .thumbnail {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    border-radius: 6px;
-    outline: 1px solid var(--control-stroke);
-}
-
-.theme:hover .thumbnail {
-    filter: brightness(1.08);
-}
-
-.theme input:checked + .thumbnail {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
-.theme input:focus-visible + .thumbnail {
-    outline: 2px solid var(--focus-stroke);
-    outline-offset: 2px;
+::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-/* A wallpaper with a window on it, in the theme's mode and accent color. */
-.wallpaper {
-    position: relative;
-    display: block;
+.wrap {
     width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--art-gray) center / cover no-repeat;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 24px;
 }
 
-.wallpaper .window {
+section[id],
+aside[id],
+article[id] {
+    scroll-margin-top: calc(var(--header) + 20px);
+}
+
+.sr-only {
     position: absolute;
-    right: 8%;
-    bottom: 10%;
-    width: 38%;
-    height: 44%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    padding-bottom: 12%;
-    border-radius: 4px;
-    background: rgb(249 249 249 / 90%);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-.wallpaper .window.dark {
-    background: rgb(32 32 32 / 85%);
+.skip {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 50;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
 }
 
-.wallpaper .window .bar {
-    width: 50%;
-    height: 12%;
-    border-radius: 99px;
+.skip:focus {
+    transform: none;
 }
 
-/* The big preview, on a screen, with lines of text in its window. */
-.screen {
-    width: 100%;
-    max-width: 400px;
-    aspect-ratio: 400 / 256;
-    padding: 10px;
-    border: 1px solid var(--card-stroke);
-    border-radius: 14px;
-    background: var(--preview-fill);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 12%), 0 8px 24px rgb(0 0 0 / 25%);
-}
+/* Buttons ----------------------------------------------------------------- */
 
-.screen .wallpaper {
-    border-radius: 6px;
-}
-
-.screen .wallpaper .window {
-    right: 6%;
-    bottom: 24%;
-    width: 33%;
-    height: 42%;
-    padding: 6% 4% 5%;
-    gap: 6px;
-    justify-content: flex-start;
-    align-items: stretch;
-}
-
-.screen .wallpaper .line {
-    height: 2px;
-    border-radius: 1px;
-    background: rgb(0 0 0 / 35%);
-}
-
-.screen .wallpaper .window.dark .line {
-    background: rgb(255 255 255 / 55%);
-}
-
-.screen .wallpaper .line:nth-child(4) {
-    margin-right: 30%;
-}
-
-.screen .wallpaper .window .bar {
-    width: 26%;
-    height: 9%;
-    margin-top: auto;
-    align-self: flex-end;
-    border-radius: 2px;
-}
-
-.theme-name {
-    margin: 0 0 4px;
-    font-size: 16px;
-    line-height: 22px;
-    color: var(--text-strong);
-}
-
-.theme-details {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 24px;
-    margin: 0;
-    color: var(--text-primary);
-}
-
-.theme-details span {
+.btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
 }
 
-.theme-details svg {
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+    transform: none;
+}
+
+.btn svg {
+    flex: none;
     width: 16px;
     height: 16px;
-    color: var(--accent-text);
 }
 
-.swatch {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--theme-accent);
+.btn-small {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
 }
 
-/* The browsers, like the items of OOBE's lists, in the accent color once
-   chosen. */
-.browsers {
-    display: grid;
-    gap: 4px;
-    margin: 0;
+.btn-large {
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 12px;
+    font-size: 15px;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.btn-secondary {
+    border-color: var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--surface-2);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--text-2);
+}
+
+.btn-ghost:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+/* The Donate button, in pink with white, which reads the same in light and
+   dark mode, like the one in the README. */
+.btn-donate {
+    background: var(--donate);
+    color: #fff;
+}
+
+.btn-donate:hover {
+    background: var(--donate-hover);
+}
+
+.btn-donate svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+}
+
+/* A button that looks like a link. */
+.link {
     padding: 0;
     border: 0;
-}
-
-.browser {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 12px 16px;
-    border-radius: 4px;
+    background: none;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
     cursor: pointer;
 }
 
-.browser:hover {
-    background: var(--subtle-fill-secondary);
+/* The header, which stays at the top -------------------------------------- */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    backdrop-filter: saturate(1.6) blur(14px);
 }
 
-.browser input {
-    position: absolute;
-    opacity: 0;
-}
-
-.browser:has(input:checked) {
-    background: var(--accent);
-    color: var(--text-on-accent);
-}
-
-.browser:has(input:focus-visible) {
-    outline: 2px solid var(--focus-stroke);
-    outline-offset: 2px;
-}
-
-.browser .tile {
-    flex: none;
+.header-inner {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--logo-tile-stroke);
-    border-radius: 6px;
-    background: var(--logo-tile-fill);
+    gap: 32px;
+    height: var(--header);
 }
 
-.browser .tile img {
-    width: 28px;
-    height: 28px;
-}
-
-.browser strong {
-    display: block;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text-strong);
-}
-
-.browser small {
-    display: block;
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--text-secondary);
-}
-
-.browser:has(input:checked) strong,
-.browser:has(input:checked) small {
-    color: var(--text-on-accent);
-}
-
-/* The apps, all on screen at once in three columns where there's room. */
-.apps-header {
+.brand {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 24px;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
 }
 
-.search {
+.nav {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+}
+
+.nav a {
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--text-2);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.nav a:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+/* The first screen --------------------------------------------------------- */
+
+.hero {
     position: relative;
-    flex: none;
-    width: 240px;
+    padding: 88px 0 80px;
+    overflow: hidden;
 }
 
-.search input {
-    width: 100%;
-    height: 32px;
-    padding: 0 32px 1px 11px;
-    border: 1px solid var(--control-stroke);
-    border-bottom-color: var(--control-strong-stroke);
-    border-radius: 4px;
-    background: var(--control-fill);
-    outline: none;
-}
-
-.search input:hover {
-    background: var(--control-fill-secondary);
-}
-
-.search input:focus {
-    border-bottom: 2px solid var(--accent);
-    background: var(--control-fill-input);
-}
-
-.search input::placeholder {
-    color: var(--text-secondary);
-}
-
-.search svg {
+/* A grid that fades out, and a glow, behind it. */
+.hero::before {
+    content: "";
     position: absolute;
-    top: 9px;
-    right: 11px;
-    width: 14px;
-    height: 14px;
-    color: var(--text-secondary);
+    inset: 0;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-position: center top;
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 75%);
     pointer-events: none;
 }
 
-.apps {
-    columns: 3;
-    column-gap: 24px;
+.hero::after {
+    content: "";
+    position: absolute;
+    top: -260px;
+    left: 50%;
+    width: 1200px;
+    height: 640px;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.hero > .wrap {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 56px;
+}
+
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 24px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.pill-count::before {
+    background: var(--accent-2);
+}
+
+h1 {
+    margin: 0 0 24px;
+    font-size: clamp(42px, 6.2vw, 76px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+}
+
+.gradient {
+    background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.lead {
+    max-width: 36em;
+    margin: 0 0 32px;
+    color: var(--text-2);
+    font-size: clamp(17px, 1.5vw, 19px);
+    line-height: 1.6;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.preset-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 34em;
+    margin: 24px 0 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    font-size: 14px;
+}
+
+.preset-note svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    color: var(--accent-text);
+}
+
+/* What OpenWin changes, as a diff. */
+.diff {
     margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--mono);
+}
+
+.diff-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 42px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+}
+
+.dots {
+    display: flex;
+    gap: 6px;
+}
+
+.dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-strong);
+}
+
+.diff-file {
+    color: var(--text-3);
+    font-size: 12.5px;
+}
+
+.diff-body {
+    padding: 10px 0 14px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.diff-body p {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    margin: 0;
+    padding: 5px 18px 5px 0;
+}
+
+.diff-body .diff-hunk {
+    display: block;
+    padding: 4px 18px 8px;
+    color: var(--text-3);
+    font-size: 13px;
+}
+
+.sign {
+    font-weight: 700;
+    text-align: center;
+    user-select: none;
+}
+
+.minus {
+    background: var(--minus-bg);
+    box-shadow: inset 3px 0 0 color-mix(in srgb, var(--minus) 55%, transparent);
+    color: var(--text-2);
+}
+
+.minus .sign {
+    color: var(--minus);
+}
+
+.minus span + span {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--minus) 50%, transparent);
+    text-decoration-thickness: 1.5px;
+}
+
+.plus {
+    background: var(--plus-bg);
+    box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.plus .sign {
+    color: var(--accent-text);
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .diff-body p {
+        animation: rise 0.45s ease-out both;
+    }
+
+    .diff-body p:nth-child(2) { animation-delay: 0.1s; }
+    .diff-body p:nth-child(3) { animation-delay: 0.16s; }
+    .diff-body p:nth-child(4) { animation-delay: 0.22s; }
+    .diff-body p:nth-child(5) { animation-delay: 0.28s; }
+    .diff-body p:nth-child(6) { animation-delay: 0.34s; }
+    .diff-body p:nth-child(7) { animation-delay: 0.4s; }
+    .diff-body p:nth-child(8) { animation-delay: 0.46s; }
+    .diff-body p:nth-child(9) { animation-delay: 0.52s; }
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 80px 0 0;
     padding: 0;
     list-style: none;
 }
 
-.apps li {
-    break-inside: avoid;
+.features li {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface) 75%, transparent);
 }
 
-.apps li[hidden] {
-    display: none;
+.feature-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.feature-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.features h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+}
+
+.features p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+/* Sections ----------------------------------------------------------------- */
+
+.section-head {
+    max-width: 660px;
+    margin-bottom: 40px;
+}
+
+.eyebrow {
+    margin: 0 0 12px;
+    color: var(--accent-text);
+    font: 600 12.5px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.section-head h2 {
+    margin: 0 0 14px;
+    text-wrap: balance;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.section-head p {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 17px;
+}
+
+/* The choices, and the download -------------------------------------------- */
+
+.builder-section {
+    padding: 96px 0;
+    border-block: 1px solid var(--border);
+    background: var(--bg-alt);
+}
+
+.builder {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+    gap: 32px;
+}
+
+.steps {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+}
+
+.step {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+/* The step a summary's Edit went to, for a moment. */
+@keyframes flash {
+    from {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+}
+
+.step:target {
+    animation: flash 1.8s ease-out;
+}
+
+.step-head {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.step-num {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font: 700 14px/1 var(--mono);
+}
+
+.step-head h3 {
+    margin: 3px 0 6px;
+    font-size: 20px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+.step-head p {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--text-2);
+    font-size: 14.5px;
+}
+
+/* Choices made with a card, whose radio button is hidden but still takes
+   the keyboard. */
+.theme,
+.browser,
+.target {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.theme input,
+.browser input,
+.target input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.theme input:focus-visible + .option,
+.browser input:focus-visible + .option,
+.target input:focus-visible + .option {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* A round mark: empty, or checked when chosen. */
+.thumbnail::after,
+.browser .option::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent) var(--check) center / 14px no-repeat;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s, transform 0.15s;
+}
+
+.theme input:checked + .option .thumbnail::after,
+.browser input:checked + .option::after {
+    opacity: 1;
+    transform: none;
+}
+
+/* The themes, each with its background and a window on it in its mode,
+   with a button in its accent color. */
+.themes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 16px;
+}
+
+.theme .option {
+    display: block;
+    border-radius: 12px;
+}
+
+.thumbnail {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--border);
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.theme:hover .thumbnail {
+    transform: translateY(-2px);
+}
+
+.theme input:checked + .option .thumbnail {
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+
+.wallpaper {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background-position: center;
+    background-size: cover;
+}
+
+.window {
+    position: relative;
+    width: 56%;
+    aspect-ratio: 16 / 10;
+    border-radius: 5px;
+    background: rgb(249 249 249 / 92%);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 28%);
+}
+
+.window.dark {
+    background: rgb(32 32 32 / 92%);
+}
+
+.window::before,
+.window::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    height: 9%;
+    border-radius: 99px;
+    background: rgb(0 0 0 / 13%);
+}
+
+.window::before {
+    top: 16%;
+    width: 52%;
+}
+
+.window::after {
+    top: 34%;
+    width: 36%;
+}
+
+.window.dark::before,
+.window.dark::after {
+    background: rgb(255 255 255 / 18%);
+}
+
+.window .bar {
+    position: absolute;
+    right: 9%;
+    bottom: 13%;
+    width: 30%;
+    height: 15%;
+    border-radius: 3px;
+}
+
+.theme-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 2px 0;
+}
+
+.theme-info strong {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.theme-info small {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-3);
+    font-size: 12px;
+}
+
+.dot {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+
+/* The browsers. */
+.browsers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.browser .option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 18px;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.browser .option::after {
+    top: 16px;
+    right: 16px;
+    opacity: 1;
+    transform: none;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--border-strong);
+}
+
+.browser input:checked + .option::after {
+    background: var(--accent) var(--check) center / 14px no-repeat;
+    box-shadow: none;
+}
+
+.browser:hover .option {
+    border-color: var(--text-3);
+}
+
+.browser input:checked + .option {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.browser img {
+    width: 40px;
+    height: 40px;
+}
+
+.browser strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+
+.browser small {
+    display: block;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* The apps and system packages. */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.search {
+    position: relative;
+    flex: 1 1 240px;
+    max-width: 320px;
+}
+
+.search svg {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    color: var(--text-3);
+    pointer-events: none;
+}
+
+.search input,
+.share input {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search input {
+    height: 36px;
+    padding: 0 12px 0 36px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.search input:focus,
+.share input:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.count {
+    margin-left: auto;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.toolbar-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.checks {
+    margin: 0 -8px;
+    padding: 0;
+    columns: 3 200px;
+    column-gap: 16px;
+    list-style: none;
+}
+
+.checks-two {
+    columns: 2 200px;
+}
+
+.checks li {
+    break-inside: avoid;
 }
 
 .check {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 26px;
-    padding: 1px 0;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.35;
     cursor: pointer;
+}
+
+.check:hover {
+    background: var(--surface-2);
 }
 
 .check input {
     flex: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     margin: 0;
-    border: 1px solid var(--control-strong-stroke);
-    border-radius: 4px;
-    background: var(--subtle-fill-tertiary) no-repeat center / 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--surface) center / 14px no-repeat;
     cursor: pointer;
-}
-
-.check:hover input {
-    background-color: var(--subtle-fill-secondary);
+    appearance: none;
+    transition: background-color 0.12s, border-color 0.12s;
 }
 
 .check input:checked {
     border-color: var(--accent);
     background-color: var(--accent);
-    background-image: var(--check-mark);
+    background-image: var(--check);
 }
 
-.check:hover input:checked {
-    border-color: var(--accent-hover);
-    background-color: var(--accent-hover);
+.check input:focus-visible {
+    outline-offset: 2px;
 }
 
+/* Edge's own app, which goes with the browser, and says why when pointed at
+   or tapped. */
 .check input:disabled {
-    border-color: var(--control-strong-stroke-disabled);
-    background-color: transparent;
-    cursor: default;
+    opacity: 0.5;
+    cursor: help;
 }
 
-.check input:disabled:checked {
-    border-color: transparent;
-    background-color: var(--accent-disabled);
-}
-
-.check:has(input:disabled) {
-    cursor: default;
+.check input:disabled ~ .name {
+    color: var(--text-3);
+    cursor: help;
 }
 
 .check .name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
 }
 
-.check:has(input:disabled) .name {
-    color: var(--text-disabled);
+.empty {
+    margin: 8px 0 0;
+    color: var(--text-3);
+    font-size: 14px;
 }
 
-/* So that pointing at a grayed-out app's box points at the app, and shows
-   its tooltip, as browsers send nothing for a disabled checkbox. */
-.check input:disabled {
-    pointer-events: none;
-}
-
-/* An app's tooltip, like Windows' own. */
-.tooltip {
-    position: fixed;
-    z-index: 10;
-    display: grid;
-    gap: 2px;
-    max-width: 320px;
-    padding: 5px 8px 7px;
-    border: 1px solid var(--tooltip-stroke);
-    border-radius: 4px;
-    background: var(--tooltip-fill);
-    box-shadow: 0 4px 8px rgb(0 0 0 / 14%);
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--text-primary);
-    pointer-events: none;
-    animation: tooltip-in 0.12s ease-out;
-}
-
-.tooltip[hidden] {
-    display: none;
-}
-
-.tooltip-id {
-    overflow-wrap: anywhere;
-    color: var(--text-secondary);
-}
-
-.tooltip-note {
-    margin-top: 4px;
-}
-
-@keyframes tooltip-in {
-    from {
-        opacity: 0;
-    }
-}
-
-.no-apps {
-    color: var(--text-secondary);
-}
-
-/* Two groups side by side, such as the download page's. */
-.groups {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-}
-
-h2 {
-    margin: 0 0 10px;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 22px;
-    color: var(--text-strong);
-}
-
-/* The settings, with toggles like those of Windows Settings, in two columns
-   where there's room, the first filled first, with their rows lined up across
-   them. app.js sets how many rows there are. */
+/* The settings, each with a switch. */
 .preferences {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(var(--rows, 4), auto);
-    grid-auto-flow: column;
-    column-gap: 48px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
 }
 
 .setting {
-    padding: 6px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    min-height: 48px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
     cursor: pointer;
 }
 
 .setting .label {
     display: block;
-    color: var(--text-primary);
+    font-size: 14.5px;
+    font-weight: 600;
 }
 
 .setting small {
     display: block;
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--text-secondary);
+    margin-top: 2px;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.45;
 }
 
-.toggle {
+.switch {
     flex: none;
+    width: 40px;
+    height: 22px;
+    margin: 0;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 11px;
+    background: var(--surface-3) no-repeat 1px center / 16px 16px;
+    background-image: radial-gradient(circle, var(--text-3) 6px, transparent 6.5px);
+    cursor: pointer;
+    appearance: none;
+    transition: background-color 0.15s, border-color 0.15s, background-position 0.15s;
+}
+
+.switch:checked {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    background-image: radial-gradient(circle, var(--on-accent) 6px, transparent 6.5px);
+    background-position: 19px center;
+}
+
+/* Your download, which stays in sight as you choose. */
+.panel {
+    position: sticky;
+    top: calc(var(--header) + 20px);
+    max-height: calc(100vh - var(--header) - 40px);
+    padding: 22px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.panel-head {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 10px;
 }
 
-.toggle .state {
-    min-width: 24px;
-    color: var(--text-primary);
-}
-
-.toggle input {
-    appearance: none;
-    position: relative;
-    width: 40px;
-    height: 20px;
+.panel-head h3 {
     margin: 0;
-    border: 1px solid var(--control-strong-stroke);
-    border-radius: 10px;
-    background: var(--subtle-fill-tertiary);
-    cursor: pointer;
+    font-size: 18px;
+    letter-spacing: -0.01em;
 }
 
-.toggle input::before {
-    content: "";
-    position: absolute;
-    top: 3px;
-    left: 4px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--text-secondary);
-    transition: left 0.15s, width 0.15s;
+.tag {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-3);
+    font: 500 11.5px/1 var(--mono);
 }
 
-.setting:hover .toggle input {
-    background: var(--subtle-fill-secondary);
+.summary {
+    margin: 0 0 18px;
 }
 
-.setting:hover .toggle input::before {
-    width: 14px;
-    top: 2px;
-    height: 14px;
+.summary .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label edit" "value edit";
+    align-items: center;
+    column-gap: 12px;
+    padding: 7px 0;
+    border-top: 1px solid var(--border);
 }
 
-.toggle input:checked {
-    border-color: var(--accent);
-    background: var(--accent);
+.summary .row:last-child {
+    border-bottom: 1px solid var(--border);
 }
 
-.toggle input:checked::before {
-    left: 22px;
-    background: var(--text-on-accent);
+.summary dt {
+    grid-area: label;
+    color: var(--text-3);
+    font-size: 12px;
 }
 
-.setting:hover .toggle input:checked {
-    border-color: var(--accent-hover);
-    background: var(--accent-hover);
+.summary .value {
+    display: flex;
+    grid-area: value;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 550;
 }
 
-.setting:hover .toggle input:checked::before {
-    left: 21px;
+.summary .edit {
+    grid-area: edit;
+    margin: 0;
 }
 
-/* Where to install Windows, like the browsers' list. */
+.summary .edit a {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.summary .edit a:hover {
+    background: var(--accent-soft);
+}
+
 .targets {
     display: grid;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
     margin: 0 0 16px;
+}
+
+.targets legend {
+    margin-bottom: 8px;
     padding: 0;
-    border: 0;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.target {
-    position: relative;
-    display: block;
-    padding: 8px 12px;
-    border-radius: 4px;
-    cursor: pointer;
+.target .option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 9px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
 
-.target:hover {
-    background: var(--subtle-fill-secondary);
+.target:hover .option {
+    border-color: var(--text-3);
 }
 
-.target input {
-    position: absolute;
-    opacity: 0;
-}
-
-.target:has(input:checked) {
-    background: var(--accent);
-}
-
-.target:has(input:focus-visible) {
-    outline: 2px solid var(--focus-stroke);
-    outline-offset: 2px;
+.target svg {
+    grid-row: span 2;
+    width: 20px;
+    height: 20px;
+    color: var(--text-3);
 }
 
 .target strong {
-    display: block;
-    font-weight: 600;
-    color: var(--text-strong);
+    font-size: 13.5px;
+    line-height: 1.3;
 }
 
 .target small {
-    display: block;
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--text-secondary);
+    overflow: hidden;
+    color: var(--text-3);
+    font: 11.5px var(--mono);
+    text-overflow: ellipsis;
 }
 
-.target:has(input:checked) strong,
-.target:has(input:checked) small {
-    color: var(--text-on-accent);
+.target input:checked + .option {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.steps[hidden] {
-    display: none;
+.target input:checked + .option svg {
+    color: var(--accent-text);
 }
 
-/* The welcome page's note on a preset link's choices, like Windows' info bars. */
-.preset-note {
-    margin: 0 0 8px;
-    padding: 10px 14px 11px;
-    border: 1px solid var(--control-stroke);
-    border-radius: 4px;
-    background: var(--subtle-fill-secondary);
-    color: var(--text-primary);
+.download-status {
+    margin: 8px 0;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.5;
 }
 
-.preset-note[hidden] {
-    display: none;
+.download-status.error {
+    color: var(--critical);
 }
 
-.preset-note .link {
-    padding: 0;
+.progress {
+    height: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--surface-3);
 }
 
-/* The link to your choices, in a text box like Windows', with its button. */
-.share-text {
-    margin: 0 0 8px;
-    color: var(--text-secondary);
+.progress > div {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.2s;
 }
 
 .share {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.share p {
+    margin: 0 0 8px;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.share-row {
     display: flex;
     gap: 8px;
 }
@@ -995,115 +1354,288 @@ h2 {
     flex: 1;
     min-width: 0;
     height: 32px;
-    padding: 0 11px 1px;
-    border: 1px solid var(--control-stroke);
-    border-bottom-color: var(--control-strong-stroke);
-    border-radius: 4px;
-    background: var(--control-fill);
-    font-size: 13px;
-    text-overflow: ellipsis;
-    outline: none;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font: 12px var(--mono);
 }
 
-.share input:focus {
-    border-bottom: 2px solid var(--accent);
-    background: var(--control-fill-input);
+/* How to install it --------------------------------------------------------- */
+
+.install-section {
+    padding: 96px 0;
 }
 
-/* Windows' standard button, for what isn't the page's main action. */
-.button {
-    flex: none;
-    min-width: 80px;
-    height: 32px;
-    padding: 0 12px 1px;
-    border: 1px solid var(--control-stroke);
-    border-radius: 4px;
-    background: var(--control-fill);
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
-.button:hover {
-    background: var(--control-fill-secondary);
-}
-
-.button:active {
-    color: var(--text-secondary);
-}
-
-/* The download page's summary of your choices. */
-.summary {
+.install-grid {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 8px 16px;
-    align-items: baseline;
-    margin: 0 0 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
 }
 
-.summary dt {
-    color: var(--text-secondary);
+.install-card {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.summary dd {
+/* The one for the download chosen. */
+.install-card.current {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), var(--shadow-lg);
+}
+
+.install-card header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.install-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text-2);
+}
+
+.current .install-icon {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.install-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.install-card h3 {
     margin: 0;
-    min-width: 0;
-    color: var(--text-strong);
+    font-size: 17px;
+    line-height: 1.3;
 }
 
-.steps {
-    margin: 0;
-    padding-left: 20px;
-    color: var(--text-primary);
+.install-card header p {
+    margin: 2px 0 0;
+    color: var(--text-3);
+    font: 12.5px var(--mono);
 }
 
-.steps li + li {
-    margin-top: 8px;
-}
-
-.steps code {
-    font-family: inherit;
+.current-tag {
+    display: none;
+    flex: none;
+    margin-left: auto;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 12px;
     font-weight: 600;
 }
 
-.progress {
-    height: 4px;
-    margin-top: 8px;
-    overflow: hidden;
-    border-radius: 2px;
-    background: var(--control-strong-stroke-disabled);
+.current .current-tag {
+    display: inline-block;
 }
 
-.progress[hidden] {
-    display: none;
+.install-card ol {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
 }
 
-.progress div {
-    width: 0;
-    height: 100%;
-    border-radius: 2px;
-    background: var(--accent);
-    transition: width 0.2s;
+.install-card li {
+    position: relative;
+    padding-left: 40px;
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.6;
+    counter-increment: step;
 }
 
-.status.error {
-    color: var(--text-critical);
+.install-card li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text);
+    font: 600 12.5px/1 var(--mono);
 }
 
-/* What's inside the download: its files on the left, in their folders as
-   File Explorer's navigation pane has them, and the one chosen on the right,
-   with what's in it. */
-#files .body {
+/* The end of the page ------------------------------------------------------- */
+
+.closing {
+    padding: 0 0 96px;
+}
+
+.closing-card {
+    padding: 64px 32px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: radial-gradient(ellipse 60% 90% at 50% 0%, var(--glow), transparent), var(--surface);
+    text-align: center;
+}
+
+.closing-card h2 {
+    margin: 0 0 14px;
+    font-size: clamp(26px, 3.4vw, 38px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+.closing-card p {
+    max-width: 560px;
+    margin: 0 auto 28px;
+    color: var(--text-2);
+    font-size: 16.5px;
+}
+
+.closing-card .actions {
+    justify-content: center;
+}
+
+.site-footer {
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--border);
+    color: var(--text-3);
+    font-size: 13px;
+}
+
+.footer-inner {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-weight: 700;
+}
+
+.site-footer a {
+    color: var(--text-2);
+}
+
+.footer-inner a:first-of-type {
+    margin-left: auto;
+}
+
+.site-footer a:hover {
+    color: var(--text);
+}
+
+/* An app's or system package's tooltip: its whole name, its packages and
+   its note. */
+.tooltip {
+    position: fixed;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 340px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--tooltip-bg);
+    box-shadow: var(--shadow-lg);
+    color: var(--tooltip-text);
+    font-size: 13px;
+    line-height: 1.45;
+    pointer-events: none;
+}
+
+.tooltip-id {
+    opacity: 0.7;
+    font: 11.5px var(--mono);
+    overflow-wrap: anywhere;
+}
+
+.tooltip-note {
+    margin-top: 4px;
+    opacity: 0.9;
+}
+
+/* What's inside the download: its files in their folders on the left, and
+   the one chosen on the right, with what's in it. ---------------------------- */
+
+dialog.files {
+    width: min(1180px, calc(100vw - 48px));
+    max-width: none;
+    height: min(880px, calc(100dvh - 48px));
+    max-height: none;
+    padding: 0;
     overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+    color: var(--text);
+}
+
+dialog.files[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+dialog.files::backdrop {
+    background: rgb(5 8 8 / 55%);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.files-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px 24px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.files-head h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+}
+
+.files-head p {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--text-2);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+#file-count {
+    color: var(--text);
+    font-weight: 600;
 }
 
 .explorer {
-    flex: 1;
-    min-width: 0;
     display: grid;
+    flex: 1;
     grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    gap: 24px;
+    min-height: 0;
 }
 
 .tree,
@@ -1114,9 +1646,11 @@ h2 {
 }
 
 .tree {
+    padding: 10px;
     overflow-y: auto;
-    padding-right: 12px;
-    border-right: 1px solid var(--control-stroke);
+    border-right: 1px solid var(--border);
+    background: var(--bg-alt);
+    font-size: 13.5px;
 }
 
 .tree .file,
@@ -1127,9 +1661,9 @@ h2 {
     gap: 8px;
     width: 100%;
     min-height: 32px;
-    padding: 5px 8px 5px calc(8px + var(--depth) * 12px);
+    padding: 5px 8px 5px calc(8px + var(--depth) * 14px);
     border: 0;
-    border-radius: 4px;
+    border-radius: 7px;
     background: none;
     text-align: left;
 }
@@ -1138,16 +1672,15 @@ h2 {
     cursor: pointer;
 }
 
-.tree .file:hover,
+.tree .file:hover {
+    background: var(--surface-2);
+}
+
 .tree .file[aria-current="true"] {
-    background: var(--subtle-fill-secondary);
+    background: var(--accent-soft);
+    color: var(--text);
 }
 
-.tree .file:active {
-    background: var(--subtle-fill-tertiary);
-}
-
-/* The file shown, marked like the item chosen in Windows' lists. */
 .tree .file[aria-current="true"]::before {
     content: "";
     position: absolute;
@@ -1171,7 +1704,11 @@ h2 {
 }
 
 .tree .file svg {
-    color: var(--text-secondary);
+    color: var(--text-3);
+}
+
+.tree .file[aria-current="true"] svg {
+    color: var(--accent-text);
 }
 
 .tree .name {
@@ -1182,65 +1719,68 @@ h2 {
 
 .tree .folder .name {
     flex: 0 1 auto;
+    font-weight: 600;
 }
 
 .tree .size,
 .tree .folder small {
     flex: none;
+    color: var(--text-3);
     font-size: 12px;
-    color: var(--text-secondary);
 }
 
 .viewer {
     min-width: 0;
+    padding: 24px 28px 32px;
     overflow-y: auto;
-    padding-right: 4px;
 }
 
 .viewer h2 {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
+    font: 700 19px/1.3 var(--mono);
+    letter-spacing: -0.01em;
     overflow-wrap: anywhere;
 }
 
 .file-about {
-    margin: 0 0 16px;
+    max-width: 80ch;
+    margin: 0 0 18px;
+    color: var(--text-2);
+    font-size: 14.5px;
 }
 
 .facts {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: 6px 16px;
-    margin: 0 0 20px;
+    gap: 8px 18px;
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 13.5px;
 }
 
 .facts dt {
-    color: var(--text-secondary);
+    color: var(--text-3);
 }
 
 .facts dd {
-    margin: 0;
     min-width: 0;
+    margin: 0;
     overflow-wrap: anywhere;
 }
 
-.facts .link {
-    padding: 0;
-}
-
 .facts code,
-.components code,
-.code,
-.cabinet summary .name {
-    font-family: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 12px;
-}
-
-.facts code {
-    color: var(--text-strong);
+.components code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 12.5px;
 }
 
 .file-section + .file-section {
-    margin-top: 20px;
+    margin-top: 24px;
 }
 
 .file-heading {
@@ -1252,24 +1792,21 @@ h2 {
     margin-bottom: 8px;
 }
 
-h3 {
+.file-heading h3 {
     margin: 0;
     font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-    color: var(--text-strong);
+    font-weight: 700;
 }
 
-/* A file's text as it is, in a box like a read-only text box's, each line
-   wrapping to the box's width. */
+/* A file's text as it is, each line wrapping to the box's width. */
 .code {
     margin: 0;
-    padding: 10px 12px;
-    border: 1px solid var(--control-stroke);
-    border-radius: 4px;
-    background: var(--control-fill);
-    line-height: 18px;
-    color: var(--text-strong);
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-alt);
+    color: var(--text);
+    font: 12.5px/1.55 var(--mono);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     tab-size: 4;
@@ -1298,7 +1835,8 @@ h3 {
 
 .file-note {
     margin: 0 0 12px;
-    color: var(--text-secondary);
+    color: var(--text-2);
+    font-size: 14px;
 }
 
 .code + .file-note {
@@ -1306,12 +1844,12 @@ h3 {
 }
 
 .file-note.error {
-    color: var(--text-critical);
+    color: var(--critical);
 }
 
 .components {
     display: grid;
-    gap: 2px;
+    gap: 3px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1323,27 +1861,27 @@ h3 {
 
 .components span {
     margin-left: 8px;
+    color: var(--text-3);
     font-size: 12px;
-    color: var(--text-secondary);
 }
 
 /* The files in a package, each opening to show what's in it. */
 .cabinet details {
-    border-top: 1px solid var(--control-stroke);
+    border-top: 1px solid var(--border);
 }
 
 .cabinet details:last-child {
-    border-bottom: 1px solid var(--control-stroke);
+    border-bottom: 1px solid var(--border);
 }
 
 .cabinet summary {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 6px 4px;
-    border-radius: 4px;
-    cursor: pointer;
+    padding: 7px 4px;
+    border-radius: 6px;
     list-style: none;
+    cursor: pointer;
 }
 
 .cabinet summary::-webkit-details-marker {
@@ -1356,8 +1894,8 @@ h3 {
     width: 6px;
     height: 6px;
     margin: 0 2px;
-    border-right: 1.2px solid var(--text-secondary);
-    border-bottom: 1.2px solid var(--text-secondary);
+    border-right: 1.5px solid var(--text-3);
+    border-bottom: 1.5px solid var(--text-3);
     transform: rotate(-45deg);
     transition: transform 0.15s;
 }
@@ -1367,94 +1905,103 @@ h3 {
 }
 
 .cabinet summary:hover {
-    background: var(--subtle-fill-secondary);
+    background: var(--surface-2);
 }
 
 .cabinet summary .name {
     flex: 1;
     min-width: 0;
+    font: 12.5px var(--mono);
     overflow-wrap: anywhere;
 }
 
 .cabinet summary .size {
     flex: none;
+    color: var(--text-3);
     font-size: 12px;
-    color: var(--text-secondary);
 }
 
 .cabinet details > .code,
 .cabinet details > .file-note {
-    margin: 2px 0 10px;
+    margin: 2px 0 12px;
 }
 
-/* Below the card. */
-.site-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px 16px;
-    margin-top: 16px;
-    font-size: 12px;
-    color: var(--text-tertiary);
+/* Smaller screens ----------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+    .builder {
+        grid-template-columns: minmax(0, 1fr) 320px;
+    }
 }
 
-.site-footer a {
-    color: inherit;
-}
-
-/* The Donate button, in pink with white, which reads the same in light and
-   dark mode. */
-.site-footer .donate {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 10px 1px;
-    border-radius: 4px;
-    background: #bf3989;
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.site-footer .donate:hover {
-    background: #a8327a;
-    color: #fff;
-}
-
-.site-footer .donate svg {
-    width: 12px;
-    height: 12px;
-    fill: currentColor;
-}
-
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-
-/* On smaller screens, the card grows with its page, the picture goes above
-   the rest, and lists take fewer columns. */
-@media (max-width: 900px), (max-height: 600px) {
-    body {
-        justify-content: flex-start;
-        padding-top: 16px;
+/* One column, with your download after the choices. */
+@media (max-width: 960px) {
+    .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 48px;
     }
 
-    .card {
-        height: auto;
-        min-height: 0;
+    .builder {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .body,
-    #files .body,
-    .tree,
+    .panel {
+        position: static;
+        max-height: none;
+        overflow: visible;
+    }
+}
+
+@media (max-width: 760px) {
+    .features,
+    .install-grid,
+    .preferences,
+    .browsers {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .features {
+        margin-top: 56px;
+    }
+
+    .browser .option {
+        flex-direction: row;
+        align-items: flex-start;
+        padding-right: 48px;
+    }
+
+    .browser img {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* The files take the whole screen, with the file chosen below the list. */
+@media (max-width: 860px) {
+    dialog.files {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .files-head {
+        padding: 16px;
+    }
+
+    .explorer {
+        display: block;
+        overflow-y: auto;
+    }
+
+    .tree {
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
     .viewer {
+        padding: 20px 16px 32px;
         overflow: visible;
     }
 
@@ -1465,99 +2012,128 @@ h3 {
     }
 }
 
-@media (max-width: 900px) {
-    .card {
-        width: 100%;
-        max-width: 640px;
+@media (max-width: 640px) {
+    :root {
+        --header: 56px;
     }
 
-    .page.shown {
-        flex-direction: column;
+    .wrap {
+        padding-inline: 16px;
     }
 
-    .picture {
-        padding: 56px 32px 0;
+    .header-inner {
+        justify-content: space-between;
     }
 
-    .picture svg,
-    .picture .screen {
-        max-width: 320px;
+    .nav {
+        display: none;
     }
 
-    .content,
-    .page.whole .content {
-        padding: 32px 24px 24px;
+    .hero {
+        padding: 48px 0 56px;
     }
 
-    .page.whole .content {
-        padding-top: 56px;
+    .builder-section,
+    .install-section {
+        padding: 64px 0;
     }
 
-    .apps {
-        columns: 2;
+    .closing {
+        padding-bottom: 64px;
     }
 
-    .groups {
-        grid-template-columns: 1fr;
-        gap: 24px;
+    .step,
+    .install-card {
+        padding: 20px;
+        border-radius: 16px;
     }
 
-    .preferences {
-        grid-template-columns: 1fr;
-        grid-template-rows: none;
-        grid-auto-flow: row;
+    /* The step's number next to its title, and what it says below both. */
+    .step-head {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        align-items: center;
+        gap: 10px 12px;
+        margin-bottom: 18px;
     }
 
-    .apps-header {
-        flex-direction: column;
-        gap: 0;
+    .step-head > div {
+        display: contents;
     }
 
-    .search {
-        width: 100%;
-        margin-bottom: 16px;
+    .step-head h3 {
+        margin: 0;
     }
 
-    /* The file shown goes below the list. */
-    #files .body {
-        display: block;
+    .step-head p {
+        grid-column: 1 / -1;
     }
 
-    .explorer {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: none;
-        gap: 20px;
+    .diff-body {
+        font-size: 12.5px;
     }
 
-    .tree {
-        padding: 0 0 12px;
-        border-right: 0;
-        border-bottom: 1px solid var(--control-stroke);
+    .diff-body p {
+        grid-template-columns: 28px minmax(0, 1fr);
+        padding-right: 12px;
     }
-}
 
-@media (max-width: 520px) {
-    .apps {
-        columns: 1;
+    .features {
+        gap: 12px;
+    }
+
+    .features li {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        column-gap: 14px;
+        padding: 18px;
+    }
+
+    .feature-icon {
+        grid-row: span 2;
+        margin: 0;
+    }
+
+    .check {
+        padding: 6px 8px;
+    }
+
+    .footer-inner a:first-of-type {
+        margin-left: 0;
     }
 
     .themes {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
     }
 
-    .footer {
-        flex-wrap: wrap;
-    }
-
-    .footer .status {
+    .search {
         flex-basis: 100%;
+        max-width: none;
+    }
+
+    .count {
+        margin-right: auto;
+        margin-left: 0;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .closing-card {
+        padding: 44px 20px;
+    }
+
+    .actions .btn-large {
+        flex: 1 1 auto;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     *,
-    *::before {
+    *::before,
+    *::after {
         transition: none !important;
         animation: none !important;
     }

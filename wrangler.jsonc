@@ -16,7 +16,7 @@
   },
   // Where worker.js counts downloads: a D1 database, which Cloudflare creates
   // with this name on the first deploy and keeps for the next ones, without
-  // its ID here. The total is on the website's first page, and the counts by
+  // its ID here. The total is at the top of the website's page, and the counts by
   // day in the dashboard, under D1.
   "d1_databases": [
     { "binding": "DB", "database_name": "openwin-downloads" }

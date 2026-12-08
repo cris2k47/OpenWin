@@ -14,8 +14,8 @@
 //   download, counts it: how many of each file with each browser, each day
 //   (UTC), and in all.
 //   Nothing about who downloaded is kept: the browser remembers that it was
-//   counted. A GET answers how many downloads there have been in all, which
-//   the first page shows.
+//   counted. A GET answers how many downloads there have been in all, which the
+//   top of the page shows.
 import { BROWSERS, SEVEN_ZIP } from './site/setup.js';
 
 // The installers it streams, by the name in their address.
