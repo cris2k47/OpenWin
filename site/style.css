@@ -1,8 +1,9 @@
 /* OpenWin's website, made to look like Windows 11's Settings app: a title
-   bar, the navigation with OpenWin at its top, a box to find an app or
-   setting and a page for each step, and each page with its title over its
+   bar with a box to find an app or setting, the navigation with OpenWin at
+   its top and a page for each step, and each page with its title over its
    cards, with WinUI's controls, in light or dark mode as your system is. The
-   colors are WinUI's, with Windows' default accent. */
+   colors are WinUI's, with the accent color of the theme you choose, whose
+   background tints the window, as Mica tints Settings' with your desktop's. */
 
 :root {
     color-scheme: light dark;
@@ -15,10 +16,14 @@
     --pane-width: 320px;
     --pane-space: var(--pane-width);
     /* A page's title, which stays at the top, and how wide its cards get. */
-    --header: 72px;
+    --header: 63px;
     --content: 1000px;
 
+    /* Mica: the window's color, with the hue of the picture under it, which
+       app.js sets as --mica-image, at half its saturation in light mode and
+       a fifth in dark mode. */
     --mica: #f3f3f3;
+    --mica-tint: rgb(243 243 243 / 50%);
     --card: rgb(255 255 255 / 70%);
     --card-hover: rgb(249 249 249 / 50%);
     --card-pressed: rgb(249 249 249 / 30%);
@@ -33,6 +38,7 @@
     --accent-3: rgb(0 95 184 / 80%);
     --accent-disabled: rgb(0 0 0 / 21.69%);
     --accent-border: rgb(255 255 255 / 8%) rgb(255 255 255 / 8%) rgb(0 0 0 / 40%);
+    --accent-icon: #0078d4;
     --on-accent: #fff;
     --on-accent-2: rgb(255 255 255 / 70%);
     --link: #005fb8;
@@ -76,6 +82,7 @@
 @media (prefers-color-scheme: dark) {
     :root {
         --mica: #202020;
+        --mica-tint: rgb(32 32 32 / 80%);
         --card: rgb(255 255 255 / 5.12%);
         --card-hover: rgb(255 255 255 / 8.37%);
         --card-pressed: rgb(255 255 255 / 3.26%);
@@ -127,6 +134,32 @@
     }
 }
 
+/* The accent color of the theme you choose, when it isn't Windows' blue,
+   which app.js sets as --theme-accent: darker in light mode and lighter in
+   dark mode, as Windows makes it to read on the window, and as it is for
+   icons. */
+@supports (color: oklch(from red l c h)) {
+    :root[data-accent] {
+        --accent: oklch(from var(--theme-accent) min(l, 0.49) min(c, 0.16) h);
+        --accent-2: oklch(from var(--theme-accent) min(l, 0.49) min(c, 0.16) h / 90%);
+        --accent-3: oklch(from var(--theme-accent) min(l, 0.49) min(c, 0.16) h / 80%);
+        --accent-icon: oklch(from var(--theme-accent) min(l, 0.55) c h);
+        --link: oklch(from var(--theme-accent) min(l, 0.49) min(c, 0.16) h);
+        --link-2: oklch(from var(--theme-accent) min(l, 0.39) min(c, 0.15) h);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root[data-accent] {
+            --accent: oklch(from var(--theme-accent) max(l, 0.76) min(c, 0.14) h);
+            --accent-2: oklch(from var(--theme-accent) max(l, 0.76) min(c, 0.14) h / 90%);
+            --accent-3: oklch(from var(--theme-accent) max(l, 0.76) min(c, 0.14) h / 80%);
+            --accent-icon: oklch(from var(--theme-accent) max(l, 0.62) c h);
+            --link: oklch(from var(--theme-accent) max(l, 0.84) min(c, 0.1) h);
+            --link-2: oklch(from var(--theme-accent) max(l, 0.76) min(c, 0.14) h);
+        }
+    }
+}
+
 /* Basics ------------------------------------------------------------------ */
 
 *,
@@ -152,11 +185,35 @@ html:has(dialog[open]) {
 
 body {
     margin: 0;
-    background: var(--mica);
     color: var(--text-1);
     font: 14px/20px var(--font);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+/* Mica, behind the pages and on what covers them as they scroll: the title
+   bar, the navigation and a page's title, each with the part of the window
+   it's on. As Windows makes it, the picture takes the window color's
+   lightness, keeping its hue, then the window color takes most of its
+   saturation. Only with a mouse, as phones scroll a fixed background. */
+body,
+.titlebar,
+.pane,
+.page-header {
+    background: var(--mica);
+}
+
+@media (hover: hover) {
+    body,
+    .titlebar,
+    .pane,
+    .page-header {
+        background:
+            linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
+            linear-gradient(var(--mica), var(--mica)) fixed,
+            var(--mica-image, none) center / cover no-repeat fixed var(--mica);
+        background-blend-mode: color, luminosity, normal;
+    }
 }
 
 img,
@@ -558,6 +615,13 @@ code {
     height: 20px;
 }
 
+/* An icon has more room after it than before, as WinUI's SettingsCard
+   has. */
+.settings-card > .icon:first-child,
+.expander > summary > .icon:first-child {
+    margin: 0 4px 0 2px;
+}
+
 button.settings-card {
     width: 100%;
     text-align: left;
@@ -610,7 +674,7 @@ button.settings-card {
 }
 
 .group-title {
-    margin: 28px 0 8px;
+    margin: 32px 0 8px;
     font-size: 14px;
     font-weight: 600;
     line-height: 20px;
@@ -648,17 +712,26 @@ button.settings-card {
 
 /* The title bar ------------------------------------------------------------ */
 
+/* Back, the button that opens the navigation and the window's title on the
+   left, and the box to find an app or setting in the middle of the window,
+   or as wide as it can be beside them on a narrow one. */
 .titlebar {
     position: fixed;
     top: 0;
     right: 0;
     left: 0;
     z-index: 30;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 515px) minmax(8px, 1fr);
     align-items: center;
     height: var(--titlebar);
     padding: 0 4px;
-    background: var(--mica);
+}
+
+.titlebar-start {
+    display: flex;
+    align-items: center;
+    padding-right: 8px;
 }
 
 .titlebar-button {
@@ -688,11 +761,7 @@ button.settings-card {
 }
 
 .titlebar-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-left: 10px;
-    padding: 4px 6px;
+    padding: 4px 2px;
     border-radius: 4px;
     color: var(--text-1);
     font-size: 12px;
@@ -702,6 +771,33 @@ button.settings-card {
 
 .titlebar-title:hover {
     color: var(--text-1);
+}
+
+/* Find an app or setting, as Settings' box finds a setting: rounded, with
+   the magnifier first, and what it finds in a list under it. */
+.find {
+    position: relative;
+    min-width: 0;
+}
+
+.find .search-box {
+    display: block;
+    max-width: none;
+}
+
+.find .textbox {
+    padding-right: 12px;
+    padding-left: 38px;
+    border-radius: 16px;
+}
+
+.find .textbox:not(:focus) {
+    border-color: var(--control-border);
+}
+
+.find .search-box .icon {
+    right: auto;
+    left: 12px;
 }
 
 /* The navigation ------------------------------------------------------------ */
@@ -718,7 +814,6 @@ button.settings-card {
     padding-bottom: 8px;
     overflow-x: hidden;
     overflow-y: auto;
-    background: var(--mica);
     scrollbar-width: thin;
 }
 
@@ -727,9 +822,9 @@ button.settings-card {
     display: flex;
     flex: none;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     margin: 4px 4px 0;
-    padding: 12px;
+    padding: 5px 12px;
     border-radius: 4px;
     color: var(--text-1);
     text-decoration: none;
@@ -752,8 +847,8 @@ button.settings-card {
     display: grid;
     flex: none;
     place-items: center;
-    width: 64px;
-    height: 64px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     background: var(--avatar);
 }
@@ -772,20 +867,6 @@ button.settings-card {
     color: var(--text-2);
     font-size: 12px;
     line-height: 16px;
-}
-
-/* Find an app or setting, as Settings' search box finds a setting: what it
-   finds shows in a list under it. */
-.find {
-    position: relative;
-    z-index: 2;
-    flex: none;
-    margin: 4px 16px 12px;
-}
-
-.find .search-box {
-    display: block;
-    max-width: none;
 }
 
 .suggestions {
@@ -838,14 +919,23 @@ button.settings-card {
     list-style: none;
 }
 
+.account + .nav-list {
+    margin-top: 19px;
+}
+
+/* Each link keeps its margins whole, for a page every 40 pixels. */
+.nav-list > li {
+    display: grid;
+}
+
 .nav-item {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     height: 36px;
-    margin: 2px 4px;
-    padding: 0 12px;
+    margin: 2px 24px 2px 16px;
+    padding: 0 8px;
     overflow: hidden;
     border-radius: 4px;
     color: var(--text-1);
@@ -902,8 +992,12 @@ button.settings-card {
 }
 
 .nav-item > .icon:first-child {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
+}
+
+.nav-footer .nav-item > .icon:first-child {
+    padding: 2px;
 }
 
 .nav-item span {
@@ -949,6 +1043,7 @@ button.settings-card {
         border-right: 1px solid var(--flyout-stroke);
         border-top-right-radius: 8px;
         background: var(--flyout);
+        background-blend-mode: normal;
         box-shadow: var(--shadow-flyout);
         visibility: hidden;
         transform: translateX(-100%);
@@ -973,13 +1068,14 @@ button.settings-card {
     container: frame / inline-size;
 }
 
-/* A page, from the left, no wider than Settings' pages are. */
+/* A page, in the middle, no wider than Settings' pages are. */
 .page,
 .site-footer {
     --start: 16px;
     --end: 16px;
     width: 100%;
     max-width: calc(var(--content) + var(--start) + var(--end));
+    margin: 0 auto;
     padding: 0 var(--end) 0 var(--start);
 }
 
@@ -988,15 +1084,6 @@ button.settings-card {
     .site-footer {
         --start: 36px;
         --end: 36px;
-    }
-}
-
-/* Beside the navigation, closer to it. */
-@media (min-width: 1008px) {
-    .page,
-    .site-footer {
-        --start: 20px;
-        --end: 40px;
     }
 }
 
@@ -1019,12 +1106,30 @@ button.settings-card {
     top: var(--titlebar);
     z-index: 5;
     margin: 0 calc(-1 * var(--end)) 0 calc(-1 * var(--start));
-    padding: 16px var(--end) 20px var(--start);
-    background: var(--mica);
+    padding: 9px var(--end) 18px var(--start);
 }
 
 .page-header h1 {
     font: 600 28px/36px var(--font-display);
+}
+
+/* A page's place, as Settings shows a page under another: the one it's
+   under, then it. */
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+}
+
+.breadcrumb .crumb,
+.breadcrumb .icon {
+    color: var(--text-2);
+}
+
+.breadcrumb .icon {
+    width: 20px;
+    height: 20px;
 }
 
 .page-intro {
@@ -1338,63 +1443,130 @@ button.settings-card {
 
 /* Theme ----------------------------------------------------------------------- */
 
-/* The desktop with the theme, and its background, color and mode beside it,
-   as Settings' Themes page has them. */
+/* The theme on a screen, and what it sets beside it, as Settings' Themes page
+   has them. */
 .theme-top {
     display: grid;
-    gap: 16px 32px;
-    align-items: center;
-    margin-bottom: 24px;
+    gap: 20px 32px;
+    align-items: start;
+    margin-bottom: 28px;
 }
 
-@container frame (min-width: 640px) {
+@container frame (min-width: 600px) {
     .theme-top {
-        grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+        grid-template-columns: 250px minmax(0, 1fr);
     }
 }
 
 .theme-preview {
-    max-width: 360px;
+    width: 250px;
+    max-width: 100%;
 }
 
 .theme-facts {
     display: grid;
-    gap: 4px;
+    grid-template-columns: repeat(2, minmax(0, 211px));
+    gap: 14px 24px;
     margin: 0;
-    padding: 0;
+    padding: 7px 0 0;
     list-style: none;
 }
 
 .theme-facts li {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    min-height: 48px;
-}
-
-/* Side by side under the desktop on a phone. */
-@container frame (max-width: 639px) {
-    .theme-facts {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .theme-facts li {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-        min-height: 0;
-    }
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
 }
 
 .theme-facts .icon {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
+    margin-top: 4px;
+    color: var(--accent-icon);
 }
 
-.theme-facts small {
+#theme-accent {
     display: flex;
     align-items: center;
+}
+
+/* The screen: its background, with a window in the theme's mode on its
+   right, which blurs what's under it, with lines of text and a button in the
+   accent color, made to read on it. */
+.monitor {
+    aspect-ratio: 250 / 141;
+    padding: 8px;
+    border-radius: 8px;
+    background: #000;
+}
+
+.monitor-screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 2px;
+    background: center / cover no-repeat;
+}
+
+.monitor-window {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 41%;
+    height: 76%;
+    overflow: hidden;
+    border-radius: 4px;
+    background: rgb(243 243 243 / 72%);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 22%);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+.monitor-window.dark {
+    background: rgb(32 32 32 / 72%);
+}
+
+.monitor-window i {
+    display: block;
+    width: 71px;
+    max-width: calc(100% - 24px);
+    height: 1px;
+    margin: 8px 0 0 12px;
+    background: rgb(0 0 0 / 32%);
+}
+
+.monitor-window.dark i {
+    background: rgb(255 255 255 / 66%);
+}
+
+.monitor-window i:first-child {
+    margin-top: 11px;
+}
+
+.monitor-window i:last-of-type {
+    width: 41px;
+    margin-top: 10px;
+}
+
+.monitor-window b {
+    position: absolute;
+    right: 12px;
+    bottom: 14px;
+    width: 24px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--button);
+}
+
+@supports (color: oklch(from red l c h)) {
+    .monitor-window b {
+        background: oklch(from var(--button) min(l, 0.49) min(c, 0.16) h);
+    }
+
+    .monitor-window.dark b {
+        background: oklch(from var(--button) max(l, 0.76) min(c, 0.14) h);
+    }
 }
 
 /* The theme chosen, as a desktop: its background, with a window in its mode
@@ -1547,7 +1719,7 @@ button.settings-card {
 .expander-chevron {
     box-sizing: content-box;
     padding: 8px;
-    margin: -8px -8px -8px 0;
+    margin: -8px -8px -8px -12px;
     border-radius: 4px;
     transition: transform 0.15s;
 }
@@ -1560,11 +1732,12 @@ button.settings-card {
     transform: rotate(180deg);
 }
 
-/* What's in it, under its header, from where its text starts. */
+/* What's in it, under its header, from where its text starts, and a row
+   with a button lined up with what the header shows on its right. */
 .expander-content,
 .expander-row,
 .expander .steps {
-    padding: 16px 16px 16px 52px;
+    padding: 16px 16px 16px 58px;
     border-top: 1px solid var(--divider);
     background: var(--card-secondary);
 }
@@ -1573,9 +1746,10 @@ button.settings-card {
     display: flex;
     align-items: center;
     gap: 16px;
-    min-height: 60px;
-    padding-top: 12px;
-    padding-bottom: 12px;
+    min-height: 50px;
+    padding-top: 8px;
+    padding-right: 44px;
+    padding-bottom: 8px;
 }
 
 @container frame (max-width: 599px) {
@@ -1586,34 +1760,45 @@ button.settings-card {
     }
 }
 
-/* The themes, with their names when pointed at, as Settings shows them: in
-   one row, or two of three. */
+/* The themes, as Settings shows them to choose from: each its background,
+   with a small window on it in its mode, and its name when pointed at. Three
+   to a row where there isn't room for more. */
 .expander-content,
 .home-card {
     container-type: inline-size;
 }
 
 .theme-tiles {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-@container (min-width: 280px) {
-    .theme-tiles {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@container (min-width: 600px) {
-    .theme-tiles {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .theme-tile {
     position: relative;
-    min-width: 0;
+    flex: none;
+    width: 112px;
+}
+
+@container (max-width: 359px) {
+    .theme-tiles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .theme-tile {
+        width: auto;
+    }
+}
+
+/* On Home, three to a row, across the card. */
+.home-card .theme-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-card .theme-tile {
+    width: auto;
 }
 
 .theme-tile input {
@@ -1624,9 +1809,9 @@ button.settings-card {
 
 .theme-tile .thumbnail {
     display: block;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 112 / 90;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: 4px;
     box-shadow: 0 0 0 1px var(--card-stroke);
 }
 
@@ -1651,29 +1836,54 @@ button.settings-card {
     background: center / cover no-repeat;
 }
 
-/* A small window on it, in the theme's mode, with its accent color. */
+/* A small window in its bottom right corner, in the theme's mode, with a
+   button in its accent color. */
 .mini-window {
     position: absolute;
-    top: 24%;
-    left: 22%;
-    width: 56%;
-    height: 50%;
+    right: 4%;
+    bottom: 4.5%;
+    width: 37%;
+    height: 46%;
     border-radius: 3px;
-    background: rgb(243 243 243 / 92%);
-    box-shadow: 0 3px 8px rgb(0 0 0 / 25%);
+    background: rgb(240 240 240 / 90%);
 }
 
 .mini-window.dark {
-    background: rgb(32 32 32 / 92%);
+    background: rgb(32 32 32 / 76%);
 }
 
 .mini-window i {
     position: absolute;
-    right: 10%;
-    bottom: 14%;
-    width: 32%;
-    height: 16%;
-    border-radius: 2px;
+    bottom: 19%;
+    left: 24%;
+    width: 52%;
+    height: 19%;
+    border-radius: 4px;
+}
+
+.theme-expander .expander-content {
+    padding-top: 24px;
+    padding-bottom: 24px;
+}
+
+/* Links to help, as Settings has them under Related support. */
+.help-list {
+    display: grid;
+    justify-items: start;
+    gap: 9px;
+    margin: 0;
+    padding-top: 18px;
+    padding-bottom: 16px;
+    list-style: none;
+}
+
+.help-list .link {
+    text-align: left;
+    text-decoration: none;
+}
+
+.help-list .link:hover {
+    text-decoration: underline;
 }
 
 /* Browser --------------------------------------------------------------------- */

@@ -15,19 +15,21 @@
 
 // The themes that come with Windows, in the order Settings lists them, by
 // their file in C:\Windows\Resources\Themes, with their light or dark mode and
-// accent color, and whether its background is a slideshow of its pictures, a
-// new one every 30 minutes. Windows spotlight isn't one of them, as its
-// pictures are downloaded. Preset links refer to them, like the browsers, apps
-// and settings, by their place in their list, so new ones go at its end.
+// accent color, and, if its background is a slideshow, a new picture every 30
+// minutes, how many pictures it has. Windows spotlight isn't one of them, as
+// its pictures are downloaded. Preset links refer to them, like the browsers,
+// apps and settings, by their place in their list, so new ones go at its end.
 export const THEMES = [
     { file: 'aero.theme', name: 'Windows (light)', dark: false, accent: '#0078D4' },
     { file: 'dark.theme', name: 'Windows (dark)', dark: true, accent: '#0078D4' },
-    { file: 'themeA.theme', name: 'Glow', dark: true, accent: '#680081', slideshow: true },
-    { file: 'themeB.theme', name: 'Captured Motion', dark: true, accent: '#D0000C', slideshow: true },
-    { file: 'themeC.theme', name: 'Sunrise', dark: false, accent: '#459BAC', slideshow: true },
-    { file: 'themeD.theme', name: 'Flow', dark: false, accent: '#506773', slideshow: true },
+    { file: 'themeA.theme', name: 'Glow', dark: true, accent: '#680081', pictures: 4 },
+    { file: 'themeB.theme', name: 'Captured Motion', dark: true, accent: '#D0000C', pictures: 4 },
+    { file: 'themeC.theme', name: 'Sunrise', dark: false, accent: '#459BAC', pictures: 4 },
+    { file: 'themeD.theme', name: 'Flow', dark: false, accent: '#506773', pictures: 4 },
 ];
 export const DEFAULT_THEME = 'dark.theme';
+// Windows' own accent color, Windows (light)'s and (dark)'s.
+export const DEFAULT_ACCENT = '#0078D4';
 
 // The browsers, the first being the default. Brave's and Chrome's installers
 // come from the links their makers keep for the latest version (installer),

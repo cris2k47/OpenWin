@@ -3,7 +3,7 @@
 // your browser from oem.json, which build/build.mjs makes, the installers and
 // the files setup.js writes, with every file in it and what's in it, and how
 // to install it.
-import { APPS, BROWSERS, COMPONENT_PACKAGES, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
+import { APPS, BROWSERS, COMPONENT_PACKAGES, DEFAULT_ACCENT, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
 
@@ -50,8 +50,8 @@ function renderThemes() {
     }
 }
 
-// A desktop with the theme, as Settings shows it: its background, a window in
-// its mode with a button in its accent color, and the taskbar.
+// A desktop with the theme, as Settings' Home shows it: its background, a
+// window in its mode with a button in its accent color, and the taskbar.
 function desktop(theme) {
     const mode = theme.dark ? ' dark' : '';
     return `<div class="desktop" style="background-image:${background(theme)};--taskbar-accent:${theme.accent}">
@@ -60,19 +60,96 @@ function desktop(theme) {
     </div>`;
 }
 
-// The theme chosen, on Home and the Theme page, with its background, color
-// and mode, as Settings' Themes page has them.
+// The theme on a screen, as Settings' Themes page shows it: its background,
+// with a window in its mode on the right, and a button in its accent color.
+function monitor(theme) {
+    return `<div class="monitor"><div class="monitor-screen" style="background-image:${background(theme)}">
+        <div class="monitor-window${theme.dark ? ' dark' : ''}"><i></i><i></i><i></i><i></i><b style="--button:${theme.accent}"></b></div>
+    </div></div>`;
+}
+
+// The theme chosen, on Home and the Theme page, with what it sets, as
+// Settings' Themes page has them. The website takes its accent color, which
+// style.css makes lighter or darker to read on the window, and its
+// background, as Mica.
 function updateTheme() {
     const theme = THEMES.find((item) => item.file === choices.theme);
     for (const input of document.querySelectorAll('.theme-tiles input')) input.checked = input.value === choices.theme;
-    $('theme-preview').innerHTML = desktop(theme);
+    $('theme-preview').innerHTML = monitor(theme);
     $('home-preview').innerHTML = desktop(theme);
     $('theme-name').textContent = theme.name;
-    $('theme-background').textContent = theme.slideshow ? 'A slideshow, a picture every 30 minutes' : 'A picture';
+    $('theme-background').textContent = theme.pictures ? `Slideshow (${theme.pictures} pictures)` : 'Picture';
     $('theme-accent').innerHTML = `<i class="dot" style="background:${theme.accent}"></i>${theme.accent}`;
     $('theme-mode').textContent = theme.dark ? 'Dark' : 'Light';
+    $('theme-switch').textContent = `Switch to a ${theme.dark ? 'light' : 'dark'} theme now.`;
+    document.documentElement.style.setProperty('--theme-accent', theme.accent);
+    document.documentElement.toggleAttribute('data-accent', theme.accent !== DEFAULT_ACCENT);
+    mica(theme);
     updateLink();
 }
+
+// Mica: the theme's background, small and blurred, which style.css spreads
+// over the window and blends with its color, as Windows blends what's under
+// it. Each is made once.
+const micas = new Map();
+function mica(theme) {
+    const show = () => {
+        if (choices.theme === theme.file) document.documentElement.style.setProperty('--mica-image', `url(${micas.get(theme.file)})`);
+    };
+    if (micas.has(theme.file)) return show();
+    const image = new Image();
+    image.addEventListener('load', () => {
+        // Halved until it's at most 100 pixels wide, as a smaller one in one
+        // step would skip most of its pixels.
+        let canvas = image;
+        do {
+            const half = document.createElement('canvas');
+            half.width = Math.ceil(canvas.width / 2);
+            half.height = Math.ceil(canvas.height / 2);
+            half.getContext('2d').drawImage(canvas, 0, 0, half.width, half.height);
+            canvas = half;
+        } while (canvas.width > 100);
+        const context = canvas.getContext('2d');
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        blur(pixels.data, canvas.width, canvas.height, 6);
+        context.putImageData(pixels, 0, 0);
+        micas.set(theme.file, canvas.toDataURL());
+        show();
+    });
+    image.src = `images/themes/${theme.file.replace(/\.theme$/, '')}.webp`;
+}
+
+// Blurs a picture's pixels: three box blurs across and down, which come close
+// to a Gaussian blur, with its edges' pixels going on past them.
+function blur(data, width, height, radius) {
+    const values = Float32Array.from(data);
+    const line = new Float32Array(Math.max(width, height) * 3);
+    const run = (start, step, length) => {
+        for (let i = 0; i < length; i++) for (let c = 0; c < 3; c++) line[i * 3 + c] = values[start + i * step + c];
+        for (let i = 0; i < length; i++) {
+            for (let c = 0; c < 3; c++) {
+                let sum = 0;
+                for (let k = i - radius; k <= i + radius; k++) sum += line[Math.min(length - 1, Math.max(0, k)) * 3 + c];
+                values[start + i * step + c] = sum / (2 * radius + 1);
+            }
+        }
+    };
+    for (let pass = 0; pass < 3; pass++) {
+        for (let y = 0; y < height; y++) run(y * width * 4, 4, width);
+        for (let x = 0; x < width; x++) run(x * 4, width * 4, height);
+    }
+    data.set(values);
+}
+
+// Help with themes: the same theme in the other mode, Windows' own, as
+// Settings has to switch to a dark one.
+$('theme-switch').addEventListener('click', () => {
+    const dark = !THEMES.find((item) => item.file === choices.theme).dark;
+    choices.theme = THEMES.find((item) => item.dark === dark && item.accent === DEFAULT_ACCENT).file;
+    updateTheme();
+});
+// Where the download sets it: OpenWin.reg, in what's inside it.
+$('theme-file').addEventListener('click', () => openFiles(true, '$OEM$/$$/Setup/Files/OpenWin.reg'));
 
 function renderBrowsers() {
     const list = $('browsers');
@@ -994,10 +1071,15 @@ status('');
 // that the browser's back button closes it and a link with it opens it. The
 // list's arrow keys move from file to file, and the file shown has links to
 // other files and a Copy button.
-function openFiles(push) {
+// What's inside the download, at the file given, if one is.
+function openFiles(push, path) {
+    if (path) shownFile = path;
     if (!$('files').open) {
-        renderFiles();
+        const rendered = renderFiles();
         $('files').showModal();
+        if (path) rendered.then(() => selectFile(path, true));
+    } else if (path) {
+        selectFile(path, true);
     }
     if (push && location.hash !== '#files') {
         history.pushState({ files: true, depth: depth + 1 }, '', '#files');

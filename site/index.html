@@ -24,29 +24,19 @@
 <body>
     <a class="skip" id="skip" href="#home">Skip to the content</a>
 
-    <!-- The window's title bar, as Settings has it: Back, and on a narrow
-         window, the button that opens the navigation. -->
+    <!-- The window's title bar, as Settings has it: Back, on a narrow window
+         the button that opens the navigation, and the box that finds an app
+         or setting, in the middle, with what it finds in a list under it. -->
     <header class="titlebar">
-        <button class="titlebar-button" type="button" id="back" aria-label="Back" disabled>
-            <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
-        </button>
-        <button class="titlebar-button" type="button" id="pane-toggle" aria-label="Navigation" aria-controls="pane" aria-expanded="false">
-            <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
-        </button>
-        <a class="titlebar-title" href="#home">
-            <img src="images/icon.svg" width="16" height="16" alt="">
-            <span>OpenWin</span>
-        </a>
-    </header>
-
-    <!-- The navigation, as Settings': OpenWin where Settings has your account,
-         a box to find an app or setting, and a page for each step, with its
-         icon in color. -->
-    <nav class="pane" id="pane" aria-label="OpenWin">
-        <a class="account" href="#home">
-            <span class="avatar"><img src="images/icon.svg" width="40" height="40" alt=""></span>
-            <span class="account-text"><strong>OpenWin</strong><small>Free and open source</small></span>
-        </a>
+        <div class="titlebar-start">
+            <button class="titlebar-button" type="button" id="back" aria-label="Back" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+            </button>
+            <button class="titlebar-button" type="button" id="pane-toggle" aria-label="Navigation" aria-controls="pane" aria-expanded="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+            </button>
+            <a class="titlebar-title" href="#home">OpenWin</a>
+        </div>
         <div class="find" role="search">
             <label class="search-box">
                 <span class="sr-only">Find an app or setting</span>
@@ -55,6 +45,15 @@
             </label>
             <ul class="suggestions" id="find-results" role="listbox" aria-label="Found" hidden></ul>
         </div>
+    </header>
+
+    <!-- The navigation, as Settings': OpenWin where Settings has your account,
+         and a page for each step, with its icon in color. -->
+    <nav class="pane" id="pane" aria-label="OpenWin">
+        <a class="account" href="#home">
+            <span class="avatar"><img src="images/icon.svg" width="36" height="36" alt=""></span>
+            <span class="account-text"><strong>OpenWin</strong><small>Free and open source</small></span>
+        </a>
         <ul class="nav-list">
             <li><a class="nav-item" href="#home"><svg class="icon" aria-hidden="true"><use href="#i-c-home"/></svg><span>Home</span></a></li>
             <li><a class="nav-item" href="#theme"><svg class="icon" aria-hidden="true"><use href="#i-c-theme"/></svg><span>Theme</span></a></li>
@@ -184,31 +183,36 @@
         </section>
 
         <!-- The theme, as Settings' Themes page shows it: the desktop with
-             it, its background, color and mode, and the themes to choose
-             from. -->
+             it, what it sets, the themes to choose from, and help. -->
         <section class="page" id="theme" data-page="theme" aria-labelledby="theme-title" hidden>
-            <header class="page-header"><h1 id="theme-title">Theme</h1></header>
+            <header class="page-header">
+                <h1 class="breadcrumb" id="theme-title"><span class="crumb" aria-hidden="true">Personalization</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Theme</span></h1>
+            </header>
             <div class="theme-top">
                 <div class="theme-preview" id="theme-preview" aria-hidden="true"></div>
                 <ul class="theme-facts">
                     <li>
-                        <svg class="icon" aria-hidden="true"><use href="#i-l-image"/></svg>
-                        <span class="card-text"><span>Background</span><small id="theme-background"></small></span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-m-image"/></svg>
+                        <span class="card-text"><span>Background</span><span id="theme-background"></span></span>
                     </li>
                     <li>
-                        <svg class="icon" aria-hidden="true"><use href="#i-l-color"/></svg>
-                        <span class="card-text"><span>Color</span><small id="theme-accent"></small></span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-m-color"/></svg>
+                        <span class="card-text"><span>Color</span><span id="theme-accent"></span></span>
                     </li>
                     <li>
-                        <svg class="icon" aria-hidden="true"><use href="#i-l-mode"/></svg>
-                        <span class="card-text"><span>Mode</span><small id="theme-mode"></small></span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-m-mode"/></svg>
+                        <span class="card-text"><span>Mode</span><span id="theme-mode"></span></span>
+                    </li>
+                    <li>
+                        <svg class="icon" aria-hidden="true"><use href="#i-m-cursor"/></svg>
+                        <span class="card-text"><span>Mouse cursor</span><span>Windows Default</span></span>
                     </li>
                 </ul>
             </div>
-            <details class="expander" open>
+            <details class="expander theme-expander" open>
                 <summary>
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-theme"/></svg>
-                    <span class="card-text"><span>Current theme</span><small id="theme-name"></small></span>
+                    <span class="card-text"><span>Current theme</span><small>Everyone who signs in starts with its background, color and mode</small></span>
+                    <span class="card-value" id="theme-name"></span>
                     <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                 </summary>
                 <div class="expander-content">
@@ -217,7 +221,8 @@
                     </fieldset>
                 </div>
                 <div class="expander-row">
-                    <span class="card-text"><span>Everyone who signs in starts with it</span><small>Anyone can change their background, color and mode in Settings, under Personalization.</small></span>
+                    <span class="card-text">See where your download sets it</span>
+                    <button class="button" type="button" id="theme-file">View file</button>
                 </div>
             </details>
             <h2 class="group-title">Next step</h2>
@@ -226,6 +231,18 @@
                 <span class="card-text"><span>Browser</span><small>Your default browser and PDF viewer</small></span>
                 <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
             </a>
+            <h2 class="group-title">Related support</h2>
+            <details class="expander" open>
+                <summary>
+                    <svg class="icon" aria-hidden="true"><use href="#i-l-web-search"/></svg>
+                    <span class="card-text">Help with themes</span>
+                    <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                </summary>
+                <ul class="expander-content help-list">
+                    <li><button class="link" type="button" id="theme-switch"></button></li>
+                    <li>Anyone can change theirs later, in Settings, under Personalization.</li>
+                </ul>
+            </details>
         </section>
 
         <section class="page" id="browser" data-page="browser" aria-labelledby="browser-title" hidden>
@@ -459,7 +476,6 @@
         <symbol id="i-reset" viewBox="0 0 16 16"><path d="M13 8a5 5 0 0 0-9-3h2a.5.5 0 1 1 0 1H2.99a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 1 0v1.53A5.99 5.99 0 0 1 14 8a6 6 0 0 1-11.97.54.5.5 0 0 1 1-.08A5 5 0 0 0 13 8"/></symbol>
         <symbol id="i-download" viewBox="0 0 16 16"><path d="M3.5 13h9a.5.5 0 0 1 .09 1H3.5a.5.5 0 0 1-.09-1zh9zM7.91 1H8a.5.5 0 0 1 .5.41v8.89l2.68-2.69a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.64l-.06.07-3.54 3.53a.5.5 0 0 1-.63.06l-.07-.06L4.1 8.32a.5.5 0 0 1 .64-.77l.07.06L7.5 10.3V1.5a.5.5 0 0 1 .41-.5H8z"/></symbol>
         <symbol id="i-folder-open" viewBox="0 0 16 16"><path d="M2 4.5v4.6l.92-1.6A3 3 0 0 1 5.52 6h6.4c-.21-.58-.77-1-1.42-1H7a.5.5 0 0 1-.35-.15l-1.71-1.7A.5.5 0 0 0 4.59 3H3.5C2.67 3 2 3.67 2 4.5M7.07 14H3.5A2.5 2.5 0 0 1 1 11.5v-7A2.5 2.5 0 0 1 3.5 2h1.09c.4 0 .78.16 1.06.44L7.2 4h3.29a2.5 2.5 0 0 1 2.46 2.04 2.5 2.5 0 0 1 1.7 3.71l-1.58 2.75a3 3 0 0 1-2.6 1.5zM5.52 7A2 2 0 0 0 3.8 8L2.2 10.75A1.5 1.5 0 0 0 3.5 13h6.98a2 2 0 0 0 1.73-1l1.59-2.75A1.5 1.5 0 0 0 12.5 7z"/></symbol>
-        <symbol id="i-l-theme" viewBox="0 0 20 20"><path d="M5.5 2a.5.5 0 0 0-.5.5V11c0 1.1.9 2 2 2h1v3a2 2 0 1 0 4 0v-3h1a2 2 0 0 0 2-2V2.5a.5.5 0 0 0-.5-.5zm.5 8h8v1a1 1 0 0 1-1 1h-1.5a.5.5 0 0 0-.5.5V16a1 1 0 1 1-2 0v-3.5a.5.5 0 0 0-.5-.5H7a1 1 0 0 1-1-1zm8-1H6V3h4v1.5a.5.5 0 0 0 1 0V3h1v2.5a.5.5 0 0 0 1 0V3h1z"/></symbol>
         <symbol id="i-l-browser" viewBox="0 0 20 20"><path d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-15c.66 0 1.4.59 2.02 1.9q.33.71.56 1.6H7.42q.23-.89.56-1.6C8.59 3.6 9.34 3 10 3M7.07 4.49q-.4.9-.68 2.01H3.94A7 7 0 0 1 7.7 3.38q-.36.5-.64 1.1M6.2 7.5a16 16 0 0 0 0 5H3.46a7 7 0 0 1 0-5zm.2 6q.26 1.12.68 2.01.28.61.64 1.1a7 7 0 0 1-3.77-3.11zm1.03 0h5.16a9 9 0 0 1-.56 1.6C11.41 16.4 10.66 17 10 17s-1.4-.59-2.02-1.9q-.33-.71-.56-1.6m5.37-1H7.21a15 15 0 0 1 0-5h5.58a15 15 0 0 1 0 5m.82 1h2.45a7 7 0 0 1-3.77 3.12q.36-.5.64-1.1.4-.9.68-2.02m2.93-1h-2.73a16 16 0 0 0 0-5h2.73a7 7 0 0 1 0 5m-4.25-9.12a7 7 0 0 1 3.77 3.12h-2.45a11 11 0 0 0-.68-2.01q-.28-.61-.64-1.1"/></symbol>
         <symbol id="i-l-apps" viewBox="0 0 20 20"><path d="M4.5 17A1.5 1.5 0 0 1 3 15.65V4.5c0-.78.6-1.42 1.36-1.5H9c.78 0 1.42.6 1.5 1.36v.4l2.19-2.27a1.5 1.5 0 0 1 2-.14l.12.1 2.76 2.72c.55.55.6 1.42.11 2.02l-.1.11-2.31 2.2h.23c.78 0 1.42.6 1.5 1.36v4.64c0 .78-.6 1.42-1.36 1.5H4.5m5-6.5H4v5c0 .22.14.4.33.47l.08.02.09.01h5zm6 0h-5V16h5a.5.5 0 0 0 .5-.4V11a.5.5 0 0 0-.41-.5zm-5-2.79V9.5h1.79zM9 4.01H4.5a.5.5 0 0 0-.5.4v5.1h5.5v-5a.5.5 0 0 0-.33-.48l-.08-.02zm5.12-.84a.5.5 0 0 0-.64-.05l-.07.06-2.62 2.71a.5.5 0 0 0-.05.63l.06.07 2.61 2.62c.17.17.43.2.62.07l.08-.06 2.76-2.63a.5.5 0 0 0 .05-.64l-.05-.06z"/></symbol>
         <symbol id="i-l-packages" viewBox="0 0 20 20"><path d="M11.3 2.48a3.5 3.5 0 0 0-2.6 0l-5.76 2.3A1.5 1.5 0 0 0 2 6.18v7.64c0 .62.37 1.17.94 1.4l5.76 2.3a3.5 3.5 0 0 0 2.6 0l5.76-2.3c.57-.23.94-.78.94-1.4V6.18a1.5 1.5 0 0 0-.94-1.4zm-2.23.93a2.5 2.5 0 0 1 1.86 0l5.22 2.09-2.27.91-6.16-2.46zm-2.7 1.08 6.16 2.46L10 7.96 3.85 5.5zm4.13 4.35 6.5-2.6v7.58a.5.5 0 0 1-.31.47l-5.76 2.3q-.2.09-.43.13zm-1 0v7.88a3 3 0 0 1-.43-.13l-5.76-2.3a.5.5 0 0 1-.31-.47V6.24z"/></symbol>
@@ -477,12 +493,13 @@
         <symbol id="i-l-cloud-off" viewBox="0 0 20 20"><path d="M2.85 2.15a.5.5 0 1 0-.7.7l3.67 3.67q-.37.8-.47 1.73H5.1A3.34 3.34 0 0 0 2 11.62 3.33 3.33 0 0 0 5.28 15h9.01l2.86 2.85a.5.5 0 0 0 .7-.7zM13.3 14h-8A2.33 2.33 0 0 1 3 11.62a2.33 2.33 0 0 1 2.28-2.37h.07a1 1 0 0 0 1-.9q.06-.57.23-1.06zM17 11.62c0 .9-.48 1.68-1.18 2.08l.73.73a3.4 3.4 0 0 0 1.45-2.8 3.33 3.33 0 0 0-3.28-3.38h-.07C14.4 5.92 12.82 4 10 4c-1.2 0-2.2.35-2.94.94l.71.71A3.8 3.8 0 0 1 10 5c2.1 0 3.45 1.32 3.65 3.35a1 1 0 0 0 1 .9h.07A2.33 2.33 0 0 1 17 11.62"/></symbol>
         <symbol id="i-l-browser-made" viewBox="0 0 20 20"><path d="M10 18q.34 0 .67-.03a2 2 0 0 1-1.56-1.32 4 4 0 0 1-1.13-1.56q-.33-.7-.56-1.59H9v-1H7.2a15 15 0 0 1 0-5h5.6q.2 1.17.2 2.5h1q0-1.31-.2-2.5h2.74Q17 8.68 17 10h1a8 8 0 1 0-8 8m0-15c.66 0 1.4.59 2.02 1.9q.33.71.56 1.6H7.42q.23-.89.56-1.6C8.59 3.6 9.34 3 10 3M7.07 4.49q-.4.9-.68 2.01H3.94A7 7 0 0 1 7.7 3.38q-.36.5-.64 1.1M6.2 7.5a16 16 0 0 0 0 5H3.46a7 7 0 0 1 0-5zm.2 6q.26 1.12.68 2.01.28.61.64 1.1a7 7 0 0 1-3.77-3.11zm5.9-10.12a7 7 0 0 1 3.77 3.12h-2.45a11 11 0 0 0-.68-2.01q-.28-.61-.64-1.1M10 12a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2v1h.5a.5.5 0 0 1 0 1h-4a.5.5 0 0 1 0-1h.5v-1h-2a1 1 0 0 1-1-1z"/></symbol>
         <symbol id="i-l-sync" viewBox="0 0 20 20"><path d="M11.41 3.64a.5.5 0 0 0 0-.71L9.3.8a.5.5 0 0 0-.7.7l1 1a7.5 7.5 0 0 0-4.08 13.5.5.5 0 0 0 .6-.8A6.5 6.5 0 0 1 10.14 3.5L8.59 5.04a.5.5 0 0 0 .7.7zM8.6 16.36a.5.5 0 0 0 0 .71l2.12 2.12a.5.5 0 0 0 .7-.7l-1-1a7.5 7.5 0 0 0 4.07-13.5.5.5 0 1 0-.59.8q.37.28.7.61a6.5 6.5 0 0 1-4.73 11.1l1.55-1.55a.5.5 0 1 0-.7-.7z"/></symbol>
-        <symbol id="i-l-mode" viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 1 0 14zm0-1a8 8 0 1 0 0 16 8 8 0 0 0 0-16"/></symbol>
-        <symbol id="i-l-color" viewBox="0 0 20 20"><path d="M10 2a8 8 0 0 1 3.39 15.25c-1.09.5-2.33.44-3.3-.06a2.9 2.9 0 0 1-1.64-2.73q.04-.68.14-1.24.1-.59.14-1.02.03-.44-.08-.73-.09-.3-.45-.57a1 1 0 0 0-.84-.24q-.43.09-1.02.39c-.73.36-1.77.94-2.97.33-1.1-.56-1.43-1.87-1.22-2.92A8 8 0 0 1 10 2m0 1a7 7 0 0 0-6.87 5.66c-.15.78.13 1.54.69 1.83.68.35 1.25.07 2.08-.34.38-.18.83-.4 1.31-.48.52-.07 1.06.03 1.59.43q.58.44.79 1.02c.14.38.16.77.14 1.14s-.1.75-.15 1.12q-.1.55-.13 1.12c-.03.8.42 1.44 1.1 1.8.7.36 1.62.42 2.41.04A7 7 0 0 0 10 3m2.5 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m2-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2m0-3a1 1 0 1 1 0 2 1 1 0 0 1 0-2m-2-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2m-3-.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></symbol>
-        <symbol id="i-l-image" viewBox="0 0 20 20"><path d="M14 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0M3 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm3-2a2 2 0 0 0-2 2v8q0 .56.28 1.02l4.67-4.59a1.5 1.5 0 0 1 2.1 0l4.67 4.59Q16 14.56 16 14V6a2 2 0 0 0-2-2zm0 12h8a2 2 0 0 0 1.01-.27l-4.66-4.58a.5.5 0 0 0-.7 0l-4.66 4.58A2 2 0 0 0 6 16"/></symbol>
         <symbol id="i-l-clear" viewBox="0 0 20 20"><path d="M11.2 2.44a1.5 1.5 0 0 1 2.12 0l4.24 4.24a1.5 1.5 0 0 1 0 2.12L9.36 17h5.14a.5.5 0 1 1 0 1H7.82a1.5 1.5 0 0 1-1.14-.44l-4.24-4.24a1.5 1.5 0 0 1 0-2.12zm1.41.7a.5.5 0 0 0-.7 0L5.53 9.52l4.95 4.95 6.36-6.36a.5.5 0 0 0 0-.71zM9.78 15.18l-4.95-4.95-1.69 1.69a.5.5 0 0 0 0 .7l4.25 4.25c.2.2.5.2.7 0z"/></symbol>
         <symbol id="i-l-dismiss-circle" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14M7.8 7.11l.08.06L10 9.3l2.12-2.12a.5.5 0 0 1 .64-.06l.07.06c.17.18.2.44.06.64l-.06.07L10.7 10l2.12 2.12c.17.17.2.44.06.64l-.06.07a.5.5 0 0 1-.64.06l-.07-.06L10 10.7l-2.12 2.12a.5.5 0 0 1-.64.06l-.07-.06a.5.5 0 0 1-.06-.64l.06-.07L9.3 10 7.17 7.88a.5.5 0 0 1-.06-.64l.06-.07a.5.5 0 0 1 .64-.06"/></symbol>
         <symbol id="i-l-check-circle" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14m3.36 4.65c.17.17.2.44.06.63l-.06.07-4 4a.5.5 0 0 1-.64.07l-.07-.06-2-2a.5.5 0 0 1 .63-.77l.07.06L9 11.3l3.65-3.65c.2-.2.51-.2.7 0"/></symbol>
+        <symbol id="i-m-image" viewBox="0 0 24 24"><path d="M17.75 3C19.55 3 21 4.46 21 6.25v11.5c0 1.8-1.46 3.25-3.25 3.25H6.25A3.25 3.25 0 0 1 3 17.75V6.25C3 4.45 4.46 3 6.25 3zm.58 16.4-5.8-5.69a.75.75 0 0 0-.97-.07l-.08.07-5.81 5.7q.28.09.58.09h11.5q.3 0 .58-.1l-5.8-5.69zm-.58-14.9H6.25c-.97 0-1.75.78-1.75 1.75v11.5q0 .3.1.6l5.83-5.7a2.25 2.25 0 0 1 3.02-.12l.12.11 5.83 5.7q.1-.27.1-.59V6.25c0-.97-.78-1.75-1.75-1.75m-2.5 2a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5m0 1.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5"/></symbol>
+        <symbol id="i-m-color" viewBox="0 0 24 24"><path d="M3.84 5.86C6.78 1.94 12.87.8 17.2 3.5c4.28 2.66 5.86 7.77 4.1 12.57-1.65 4.54-6.01 6.33-9.16 4.05-1.17-.85-1.63-1.92-1.85-3.66l-.1-.99-.05-.4c-.12-.93-.31-1.35-.7-1.57-.54-.3-.9-.3-1.6-.03l-.35.14-.18.08c-1.01.44-1.69.6-2.54.42l-.2-.05-.17-.04c-2.78-.87-3.2-4.65-.56-8.16m.98 6.71.13.04.13.03c.44.09.81.02 1.44-.24l.6-.26c1.2-.5 1.98-.54 3.04.05.92.51 1.28 1.3 1.46 2.66l.06.46.05.53.05.43c.17 1.36.48 2.09 1.24 2.64 2.28 1.65 5.54.3 6.87-3.35 1.52-4.15.18-8.51-3.48-10.79s-8.9-1.3-11.37 1.99c-2.08 2.76-1.82 5.28-.22 5.81m11.23-1.99a1.25 1.25 0 1 1 2.41-.65 1.25 1.25 0 0 1-2.41.65m.5 3.49a1.25 1.25 0 1 1 2.4-.65 1.25 1.25 0 0 1-2.4.65m-2.48-6.5a1.25 1.25 0 1 1 2.41-.64 1.25 1.25 0 0 1-2.41.65m-.03 9a1.25 1.25 0 1 1 2.42-.64 1.25 1.25 0 0 1-2.42.65m-3.5-9.96a1.25 1.25 0 1 1 2.42-.65 1.25 1.25 0 0 1-2.42.65"/></symbol>
+        <symbol id="i-m-mode" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m0-1.5v-17a8.5 8.5 0 0 1 0 17"/></symbol>
+        <symbol id="i-m-cursor" viewBox="0 0 24 24"><path d="M5.5 3.48A1.5 1.5 0 0 1 7.92 2.3L21.44 12.8a1.5 1.5 0 0 1-.93 2.69h-6.85c-.5 0-.98.23-1.3.62l-4.18 5.3a1.5 1.5 0 0 1-2.68-.93zM20.51 14 7 3.48V20.5l4.2-5.3c.59-.75 1.5-1.2 2.46-1.2z"/></symbol>
         <symbol id="i-c-home" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_home_20_color__a)" d="M7 11h6v6H7z"/><path fill="url(#ic_fluent_home_20_color__b)" d="M11 3.38a1.5 1.5 0 0 0-2 0L3.5 8.33c-.32.28-.5.69-.5 1.11v6.06c0 .82.67 1.5 1.5 1.5H8v-5.5c0-.28.22-.5.5-.5h3c.28 0 .5.22.5.5V17h3.5c.83 0 1.5-.68 1.5-1.5V9.44c0-.42-.18-.83-.5-1.11z"/><path fill="url(#ic_fluent_home_20_color__c)" fill-rule="evenodd" d="M10.64 2.24a1 1 0 0 0-1.28 0l-7.03 6.1a.93.93 0 0 0-.09 1.34c.36.4.97.43 1.37.08L10 4.22l6.39 5.54a1 1 0 0 0 1.37-.08c.35-.4.31-.99-.09-1.34z" clip-rule="evenodd"/><path fill="url(#ic_fluent_home_20_color__d)" fill-rule="evenodd" d="M9.36 2.24a1 1 0 0 1 1.28 0l7.03 6.1c.4.35.44.95.09 1.34a1 1 0 0 1-1.37.08L10 4.22 3.61 9.76a1 1 0 0 1-1.37-.08.93.93 0 0 1 .09-1.34z" clip-rule="evenodd"/><defs><linearGradient id="ic_fluent_home_20_color__a" x1="10" x2="6.63" y1="11" y2="18.49" gradientUnits="userSpaceOnUse"><stop stop-color="#944600"/><stop offset="1" stop-color="#cd8e02"/></linearGradient><linearGradient id="ic_fluent_home_20_color__b" x1="4.34" x2="18.07" y1="2.32" y2="13.48" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd394"/><stop offset="1" stop-color="#ffb357"/></linearGradient><linearGradient id="ic_fluent_home_20_color__c" x1="7.41" x2="10.93" y1=".1" y2="9.6" gradientUnits="userSpaceOnUse"><stop stop-color="#ff921f"/><stop offset="1" stop-color="#eb4824"/></linearGradient><linearGradient id="ic_fluent_home_20_color__d" x1="7.41" x2="10.93" y1=".1" y2="9.6" gradientUnits="userSpaceOnUse"><stop stop-color="#ff921f"/><stop offset="1" stop-color="#eb4824"/></linearGradient></defs></g></symbol>
         <symbol id="i-c-theme" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_paint_brush_20_color__a)" d="M5 2.5c0-.28.22-.5.5-.5h9c.28 0 .5.22.5.5V10H5z"/><path fill="url(#ic_fluent_paint_brush_20_color__b)" d="M7 13a2 2 0 0 1-2-2v-1c0-.28.22-.5.5-.5H15V11a2 2 0 0 1-2 2h-1v3a2 2 0 1 1-4 0v-3z"/><path fill="url(#ic_fluent_paint_brush_20_color__c)" d="M5 9.5c0-.28.22-.5.5-.5h9c.28 0 .5.22.5.5v.5H5z"/><path fill="url(#ic_fluent_paint_brush_20_color__d)" d="M10 4.5V2h1v2.5a.5.5 0 0 1-1 0"/><path fill="url(#ic_fluent_paint_brush_20_color__e)" d="M12 5.5V2h1v3.5a.5.5 0 0 1-1 0"/><defs><linearGradient id="ic_fluent_paint_brush_20_color__a" x1="8" x2="13" y1="-.5" y2="12.5" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="#ffcd0f"/><stop offset=".99" stop-color="#e67505"/></linearGradient><linearGradient id="ic_fluent_paint_brush_20_color__b" x1="5" x2="5.87" y1="6.5" y2="20.19" gradientUnits="userSpaceOnUse"><stop offset=".13" stop-color="#ac80ff"/><stop offset="1" stop-color="#5750e2"/></linearGradient><linearGradient id="ic_fluent_paint_brush_20_color__c" x1="7.38" x2="7.45" y1="9.13" y2="10.26" gradientUnits="userSpaceOnUse"><stop offset=".13" stop-color="#9c6cfe"/><stop offset="1" stop-color="#5750e2"/></linearGradient><linearGradient id="ic_fluent_paint_brush_20_color__d" x1="10" x2="13.29" y1=".89" y2="4.94" gradientUnits="userSpaceOnUse"><stop stop-color="#ff921f"/><stop offset="1" stop-color="#eb4824"/></linearGradient><linearGradient id="ic_fluent_paint_brush_20_color__e" x1="10" x2="13.29" y1=".89" y2="4.94" gradientUnits="userSpaceOnUse"><stop stop-color="#ff921f"/><stop offset="1" stop-color="#eb4824"/></linearGradient></defs></g></symbol>
         <symbol id="i-c-browser" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_globe_20_color__a)" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16"/><path fill="url(#ic_fluent_globe_20_color__b)" fill-rule="evenodd" d="M7.85 2.3q-.46.64-.81 1.5c-.37.9-.65 2-.83 3.2H2.58q-.2.49-.33 1H6.1a22 22 0 0 0 0 4H2.25q.13.51.33 1h3.63c.18 1.2.46 2.3.83 3.2q.35.86.81 1.5a8 8 0 0 0 4.3 0q.46-.64.81-1.5c.37-.9.65-2 .83-3.2h3.63q.2-.49.33-1H13.9a22 22 0 0 0 0-4h3.84q-.13-.51-.33-1h-3.63c-.18-1.2-.46-2.3-.83-3.2a7 7 0 0 0-.81-1.5 8 8 0 0 0-4.3 0M7.22 7q.26-1.64.74-2.82.46-1.1 1-1.66Q9.5 1.98 10 2q.5-.02 1.03.52.54.56 1 1.66.5 1.19.75 2.82zM10 18q.5.02 1.03-.52.54-.56 1-1.66.5-1.19.75-2.82H7.22q.26 1.63.74 2.82.46 1.1 1 1.66.54.54 1.04.52m-3-8q0 1.04.1 2h5.8a21 21 0 0 0 0-4H7.1q-.1.96-.1 2" clip-rule="evenodd"/><defs><radialGradient id="ic_fluent_globe_20_color__b" cx="0" cy="0" r="1" gradientTransform="rotate(225 10.4 3.9)scale(12.7313)" gradientUnits="userSpaceOnUse"><stop stop-color="#25a2f0"/><stop offset=".97" stop-color="#3bd5ff"/></radialGradient><linearGradient id="ic_fluent_globe_20_color__a" x1="5.56" x2="17.11" y1="4.67" y2="15.33" gradientUnits="userSpaceOnUse"><stop stop-color="#29c3ff"/><stop offset="1" stop-color="#2052cb"/></linearGradient></defs></g></symbol>

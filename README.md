@@ -16,14 +16,15 @@ machine.
 ![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
 
 The website looks and works like Windows 11's Settings app, with its pages in a
-navigation pane and a box at its top that finds any app or setting on them:
-*Home*, with what OpenWin is and your choices so far, then a page for each
-choice:
+navigation pane and a box in its title bar that finds any app or setting on
+them: *Home*, with what OpenWin is and your choices so far, then a page for
+each choice:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
   with Windows: Windows (light) or (dark), Glow, Captured Motion, Sunrise or
   Flow. Everyone who signs in starts with its background, accent color, and
-  light or dark mode.
+  light or dark mode. The website takes its accent color, and its background
+  tints the website as Mica tints Settings.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with. The ones OpenWin
   recommends removing are already checked.
