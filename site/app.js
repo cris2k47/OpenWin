@@ -31,38 +31,46 @@ function wallpaper(element, theme) {
 
 // The choices ---------------------------------------------------------------
 
-// Each theme, with its name, its mode and its accent color.
+// The themes, as Settings shows them to choose from: each its background,
+// with its name when pointed at. Home has them too, as Settings' Home has.
 function renderThemes() {
-    const list = $('themes');
-    for (const theme of THEMES) {
-        const label = document.createElement('label');
-        label.className = 'theme';
-        label.innerHTML = `<input type="radio" name="theme" value="${theme.file}">
-            <span class="option">
-                <span class="thumbnail"><span class="wallpaper"></span></span>
-                <span class="theme-info"><strong>${html(theme.name)}</strong><small>${theme.dark ? 'Dark' : 'Light'}<i class="dot" style="background:${theme.accent}"></i></small></span>
-            </span>`;
-        wallpaper(label.querySelector('.wallpaper'), theme);
-        list.append(label);
+    for (const [list, name] of [[$('themes'), 'theme'], [$('home-themes'), 'home-theme']]) {
+        for (const theme of THEMES) {
+            const label = document.createElement('label');
+            label.className = 'theme-tile';
+            label.title = theme.name;
+            label.innerHTML = `<input type="radio" name="${name}" value="${theme.file}"><span class="thumbnail"><span class="wallpaper"></span></span><span class="sr-only">${html(theme.name)}, ${theme.dark ? 'dark' : 'light'}</span>`;
+            wallpaper(label.querySelector('.wallpaper'), theme);
+            list.append(label);
+        }
+        list.addEventListener('change', (event) => {
+            choices.theme = event.target.value;
+            updateTheme();
+        });
     }
-    list.addEventListener('change', (event) => {
-        choices.theme = event.target.value;
-        updateTheme();
-    });
 }
 
-// The theme chosen, as Settings shows it: a desktop with its background, a
-// window in its mode with a button in its accent color, and the taskbar.
-function updateTheme() {
-    const theme = THEMES.find((item) => item.file === choices.theme);
-    for (const input of $('themes').querySelectorAll('input')) input.checked = input.value === choices.theme;
+// A desktop with the theme, as Settings shows it: its background, a window in
+// its mode with a button in its accent color, and the taskbar.
+function desktop(theme) {
     const mode = theme.dark ? ' dark' : '';
-    $('theme-preview').innerHTML = `<div class="desktop" style="background-image:${background(theme)};--taskbar-accent:${theme.accent}">
+    return `<div class="desktop" style="background-image:${background(theme)};--taskbar-accent:${theme.accent}">
         <div class="desktop-window${mode}"><i></i><i></i><i></i><b style="background:${theme.accent}"></b></div>
         <div class="desktop-taskbar${mode}"><i></i><i></i><i></i><i></i><i></i></div>
     </div>`;
-    $('theme-mode').textContent = theme.dark ? 'Dark' : 'Light';
+}
+
+// The theme chosen, on Home and the Theme page, with its background, color
+// and mode, as Settings' Themes page has them.
+function updateTheme() {
+    const theme = THEMES.find((item) => item.file === choices.theme);
+    for (const input of document.querySelectorAll('.theme-tiles input')) input.checked = input.value === choices.theme;
+    $('theme-preview').innerHTML = desktop(theme);
+    $('home-preview').innerHTML = desktop(theme);
+    $('theme-name').textContent = theme.name;
+    $('theme-background').textContent = theme.slideshow ? 'A slideshow, a picture every 30 minutes' : 'A picture';
     $('theme-accent').innerHTML = `<i class="dot" style="background:${theme.accent}"></i>${theme.accent}`;
+    $('theme-mode').textContent = theme.dark ? 'Dark' : 'Light';
     updateLink();
 }
 
@@ -150,7 +158,9 @@ function tooltips(lists) {
     };
 
     for (const [list] of lists) {
-        list.addEventListener('pointerover', (event) => {
+        // Each move starts the moment again, so it shows once the pointer
+        // rests, even on the row it was over when a scroll hid it.
+        list.addEventListener('pointermove', (event) => {
             const row = event.target.closest('.check');
             if (!row || row === shownFor || event.pointerType !== 'mouse') return;
             hide();
@@ -274,30 +284,48 @@ const SETTING_ICONS = {
     CloudContent: 'l-cloud-off',
 };
 
+// The settings in groups, as Settings has them, by what they're about.
+const SETTING_GROUPS = [
+    ['File Explorer', ['FileExtensions', 'HiddenFiles', 'ThisPC', 'ClassicMenu']],
+    ['Devices', ['MouseAcceleration', 'DriverInstalls']],
+    ['Search and content', ['WebSearch', 'CloudContent']],
+];
+
 // The settings, each a card with a toggle switch, and On or Off next to it.
 function renderPreferences() {
-    const list = $('preferences');
-    for (const setting of PREFERENCES) {
-        const label = document.createElement('label');
-        label.className = 'settings-card setting';
-        label.innerHTML = `${icon(SETTING_ICONS[setting.id] ?? 'l-settings')}
-            <span class="card-text"><span class="label">${html(setting.title)}</span><small>${html(setting.description)}</small></span>
-            <span class="toggle-state" aria-hidden="true"></span>
-            <input class="toggle" type="checkbox" role="switch" value="${setting.id}">`;
-        const input = label.querySelector('input');
-        const state = () => (label.querySelector('.toggle-state').textContent = input.checked ? 'On' : 'Off');
-        input.checked = choices.preferences[setting.id];
-        state();
-        input.addEventListener('change', () => {
-            choices.preferences[setting.id] = input.checked;
+    const grouped = SETTING_GROUPS.flatMap(([, ids]) => ids);
+    const groups = [...SETTING_GROUPS, ['More', PREFERENCES.map((setting) => setting.id).filter((id) => !grouped.includes(id))]];
+    for (const [title, ids] of groups) {
+        const settings = ids.map((id) => PREFERENCES.find((setting) => setting.id === id)).filter(Boolean);
+        if (!settings.length) continue;
+        const heading = document.createElement('h2');
+        heading.className = 'group-title';
+        heading.textContent = title;
+        const list = document.createElement('div');
+        list.className = 'card-group';
+        $('preferences').append(heading, list);
+        for (const setting of settings) {
+            const label = document.createElement('label');
+            label.className = 'settings-card setting';
+            label.innerHTML = `${icon(SETTING_ICONS[setting.id] ?? 'l-settings')}
+                <span class="card-text"><span class="label">${html(setting.title)}</span><small>${html(setting.description)}</small></span>
+                <span class="toggle-state" aria-hidden="true"></span>
+                <input class="toggle" type="checkbox" role="switch" value="${setting.id}">`;
+            const input = label.querySelector('input');
+            const state = () => (label.querySelector('.toggle-state').textContent = input.checked ? 'On' : 'Off');
+            input.checked = choices.preferences[setting.id];
             state();
-            updateLink();
-        });
-        list.append(label);
+            input.addEventListener('change', () => {
+                choices.preferences[setting.id] = input.checked;
+                state();
+                updateLink();
+            });
+            list.append(label);
+        }
     }
 }
 
-// Your choices, above the download, each a card that goes to its page.
+// Your choices, on Home and with the download, each going to its page.
 function renderSummary() {
     const theme = THEMES.find((item) => item.file === choices.theme);
     const browser = BROWSERS.find((item) => item.name === choices.browser);
@@ -312,12 +340,13 @@ function renderSummary() {
         ['Settings', `${on} of ${PREFERENCES.length} preferences on`, 'settings'],
         ['Also installs', '7-Zip, the latest version', null, 'l-archive'],
     ];
-    $('summary').innerHTML = rows.map(([name, value, page, symbol]) => {
-        const inside = `${icon(symbol ?? `l-${page}`)}<span class="card-text"><span>${name}</span></span><span class="card-value value">${value}</span>`;
-        return page
-            ? `<a class="settings-card summary-row" href="#${page}">${inside}<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>`
-            : `<div class="settings-card summary-row">${inside}</div>`;
-    }).join('');
+    const chevron = '<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>';
+    const inside = (name, value, page, symbol) => `${icon(symbol ?? `l-${page}`)}<span class="card-text"><span>${name}</span></span><span class="card-value value">${value}</span>`;
+    $('summary').innerHTML = rows.map(([name, value, page, symbol]) => (page
+        ? `<a class="settings-card summary-row" href="#${page}">${inside(name, value, page, symbol)}${chevron}</a>`
+        : `<div class="settings-card summary-row">${inside(name, value, page, symbol)}</div>`)).join('');
+    $('home-summary').innerHTML = rows.filter(([, , page]) => page)
+        .map(([name, value, page]) => `<a class="home-row" href="#${page}">${inside(name, value, page)}${chevron}</a>`).join('');
 }
 
 // The address always has the link to your choices, a preset link: reloading
@@ -358,28 +387,35 @@ async function copyLink() {
 // virtual machine, made from the same files, which stay in memory once
 // downloaded until a choice changes.
 const TARGETS = {
-    usb: { name: 'OpenWin.zip', make: zip },
-    vm: { name: 'autounattend.iso', make: iso },
+    usb: { name: 'OpenWin.zip', about: 'With your choices, to copy to a Windows 11 USB drive.', make: zip },
+    vm: { name: 'autounattend.iso', about: 'With your choices, for a virtual machine\'s second CD/DVD drive.', make: iso },
 };
 let target = 'usb';
 let gathered;
 
-// The steps to install it, for both, mark the one for the download chosen.
+// How to install it, for both, opens the one for the download chosen.
 function updateTarget() {
     for (const input of $('targets').querySelectorAll('input')) input.checked = input.value === target;
-    $('steps-usb').classList.toggle('current', target === 'usb');
-    $('steps-vm').classList.toggle('current', target === 'vm');
+    for (const [id, value] of [['steps-usb', 'usb'], ['steps-vm', 'vm']]) {
+        $(id).classList.toggle('current', target === value);
+        $(id).open = target === value;
+    }
     $('download-label').textContent = `Download ${TARGETS[target].name}`;
     $('files-title').textContent = `What's inside ${TARGETS[target].name}`;
 }
 
-// What the download is doing, under it, and once it's done, or if it can't
-// be, an InfoBar that says so, with a link to how to install it.
+// What the download is doing, as Windows Update says what it's doing: its
+// icon, what's happening and how far along it is, and once it's done, a link
+// to how to install it, or if it can't be, why.
 function status(text, outcome = null) {
-    $('download-text').textContent = text;
+    const { name, about } = TARGETS[target];
+    $('download-heading').textContent = outcome === 'done' ? `${name} is ready`
+        : outcome === 'error' ? `Couldn't download ${name}`
+            : text ? `Preparing ${name}` : 'Ready to download';
+    $('download-text').textContent = text || about;
     $('download-status').classList.toggle('error', outcome === 'error');
     $('download-status').classList.toggle('done', outcome === 'done');
-    $('download-status').querySelector('use').setAttribute('href', outcome === 'error' ? '#i-error' : '#i-success');
+    $('download-status').querySelector('.status-icon use').setAttribute('href', `#i-c-${outcome === 'error' ? 'error' : outcome === 'done' ? 'success' : 'ready'}`);
     $('next-step').hidden = outcome !== 'done';
 }
 
@@ -516,7 +552,7 @@ async function download() {
         const blob = make(gathered.files);
         save(blob, name);
         progress(null);
-        status(`${name} is ready (${megabytes(blob.size)}).`, 'done');
+        status(`${megabytes(blob.size)}, downloaded with your choices.`, 'done');
         // For the website to count downloads, by file and browser, and
         // nothing else (see worker.js): this browser's first. Home shows the
         // total.
@@ -952,6 +988,7 @@ $('targets').addEventListener('change', (event) => {
     status('');
 });
 updateTarget();
+status('');
 
 // What's inside, in a dialog over the page, with #files in the address, so
 // that the browser's back button closes it and a link with it opens it. The
@@ -1006,6 +1043,154 @@ $('file-viewer').addEventListener('click', (event) => {
         $('file-tree').querySelector('[aria-current]')?.focus({ preventScroll: true });
     }
 });
+// Find an app or setting ------------------------------------------------------
+
+// The box at the top of the navigation finds what you type in it, as
+// Settings' box finds a setting: a page, or a theme, browser, app, system
+// package or setting on one, which it goes to and lights up, as it is.
+let findable = null;
+let found = [];
+let active = -1;
+// What was found, to show once its page opens.
+let revealing = null;
+
+function findables() {
+    const input = (list, value) => $(list).querySelector(`input[value="${CSS.escape(value)}"]`);
+    const pages = [...document.querySelectorAll('.nav-list .nav-item[href^="#"]')].map((link) => ({ name: link.textContent.trim(), page: link.hash.slice(1), where: 'Page' }));
+    const where = (page) => pages.find((each) => each.page === page).name;
+    const on = (page, list, items) => items.map(([name, value]) => ({ name, page, where: where(page), element: input(list, value) }));
+    return [
+        ...pages,
+        ...on('theme', 'themes', THEMES.map((theme) => [theme.name, theme.file])),
+        ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
+        ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
+        ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
+        ...on('settings', 'preferences', PREFERENCES.map((setting) => [setting.title, setting.id])),
+    ];
+}
+
+// What has every word typed in its name: first what starts with them, then
+// what has a word that does, pages first, up to 8.
+function search(query) {
+    findable ??= findables();
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const rank = (name) => (name.startsWith(words.join(' ')) ? 0 : name.split(/[^a-z0-9]+/).some((word) => word.startsWith(words[0])) ? 1 : 2);
+    return findable
+        .map((item, index) => ({ item, index, name: item.name.toLowerCase() }))
+        .filter(({ name }) => words.every((word) => name.includes(word)))
+        .sort((a, b) => rank(a.name) - rank(b.name) || a.index - b.index)
+        .slice(0, 8)
+        .map(({ item }) => item);
+}
+
+function showFound() {
+    const query = $('find').value.trim();
+    found = query ? search(query) : [];
+    active = -1;
+    $('find-results').innerHTML = found.length
+        ? found.map((item, index) => `<li class="suggestion" id="found-${index}" role="option" aria-selected="false">${icon(`c-${item.page}`)}<span class="card-text"><span>${html(item.name)}</span><small>${html(item.where)}</small></span></li>`).join('')
+        : '<li class="none" role="option" aria-disabled="true">No results</li>';
+    $('find-results').hidden = !query;
+    $('find').setAttribute('aria-expanded', String(Boolean(query)));
+    $('find').removeAttribute('aria-activedescendant');
+}
+
+function closeFound() {
+    $('find-results').hidden = true;
+    $('find').setAttribute('aria-expanded', 'false');
+    $('find').removeAttribute('aria-activedescendant');
+    active = -1;
+}
+
+function activate(index) {
+    const options = [...$('find-results').querySelectorAll('.suggestion')];
+    options.forEach((option, each) => option.setAttribute('aria-selected', String(each === index)));
+    active = index;
+    $('find').setAttribute('aria-activedescendant', options[index].id);
+    options[index].scrollIntoView({ block: 'nearest' });
+}
+
+function choose(item) {
+    $('find').value = '';
+    closeFound();
+    if (item.element) reveal(item.element);
+    else if (item.page === page) {
+        openPane(false);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    } else {
+        location.hash = item.page;
+    }
+}
+
+// Goes to what was found, on its page, opening its page first, and shows it
+// even if the search for apps hides it, or its theme's expander is closed.
+function reveal(element) {
+    if (element.closest('li')?.hidden) {
+        $('search').value = '';
+        $('search').dispatchEvent(new Event('input'));
+    }
+    const details = element.closest('details');
+    if (details) details.open = true;
+    const where = element.closest('[data-page]').dataset.page;
+    if (where === page) {
+        openPane(false);
+        show(element);
+    } else {
+        revealing = element;
+        location.hash = where;
+    }
+}
+
+// It has the focus, or its card does if it's grayed out, and its card lights
+// up for a moment.
+let lit = null;
+function show(element) {
+    const card = element.closest('.check, .choice-card, .settings-card, .theme-tile') ?? element;
+    card.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (element.disabled) card.tabIndex = -1;
+    (element.disabled ? card : element).focus({ preventScroll: true });
+    lit?.classList.remove('found');
+    clearTimeout(show.timer);
+    lit = card;
+    card.classList.add('found');
+    show.timer = setTimeout(() => card.classList.remove('found'), 2000);
+}
+$('find').addEventListener('input', showFound);
+$('find').addEventListener('focus', () => {
+    if ($('find').value.trim()) showFound();
+});
+$('find').addEventListener('blur', closeFound);
+$('find').addEventListener('keydown', (event) => {
+    const open = !$('find-results').hidden;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (!open) showFound();
+        if (!found.length) return;
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        activate(active < 0 ? (step > 0 ? 0 : found.length - 1) : (active + step + found.length) % found.length);
+    } else if (event.key === 'Enter') {
+        if (!open) showFound();
+        if (!found.length) return;
+        event.preventDefault();
+        choose(found[Math.max(active, 0)]);
+    } else if (event.key === 'Escape' && (open || $('find').value)) {
+        // It closes the list, then empties the box, before it closes the
+        // navigation.
+        event.stopPropagation();
+        event.preventDefault();
+        if (open) closeFound();
+        else $('find').value = '';
+    }
+});
+// The box keeps the focus as a result is clicked.
+$('find-results').addEventListener('pointerdown', (event) => event.preventDefault());
+$('find-results').addEventListener('click', (event) => {
+    const option = event.target.closest('.suggestion');
+    if (option) choose(found[Number(option.id.slice('found-'.length))]);
+});
+
+// The pages ---------------------------------------------------------------------
+
 // The website's pages, each with its address, so that the browser's back
 // button, and the title bar's, go back to the one before: Home, with what
 // OpenWin is; a page for each choice; the download, which a preset link
@@ -1049,8 +1234,13 @@ function route(event) {
     if (id === 'files') openFiles(false);
     else if ($('files').open) $('files').close();
     openPane(false);
-    // Another page opens at its top, or at what it's linked to.
-    if (changed) {
+    // What was found to show, on its page, or another page at its top, or at
+    // what it's linked to.
+    const shown = revealing?.closest('[data-page]').dataset.page === page ? revealing : null;
+    revealing = null;
+    if (shown) {
+        show(shown);
+    } else if (changed) {
         if (target && !target.matches('[data-page]') && id !== 'files') target.scrollIntoView({ behavior: 'instant' });
         else window.scrollTo({ top: 0, behavior: 'instant' });
         if (!first) {
@@ -1065,25 +1255,19 @@ function route(event) {
 
 $('back').addEventListener('click', () => history.back());
 
-// The navigation's button: on a wide window, it narrows the navigation to its
-// icons and back, and on a narrower one, where it's its icons or hidden, it
-// opens it over the page, until you choose a page or click beside it.
+// The navigation is always there on a wide window, as in Settings. On a
+// narrower one, the title bar's button opens it over the page, until you
+// choose a page or click beside it.
 const wide = matchMedia('(min-width: 1008px)');
 
 function openPane(open) {
+    open &&= !wide.matches;
     document.body.classList.toggle('pane-open', open);
     $('pane-backdrop').hidden = !open;
-    $('pane-toggle').setAttribute('aria-expanded', String(wide.matches ? !document.body.classList.contains('pane-compact') : open));
+    $('pane-toggle').setAttribute('aria-expanded', String(open));
 }
 
-$('pane-toggle').addEventListener('click', () => {
-    if (wide.matches) {
-        document.body.classList.toggle('pane-compact');
-        openPane(false);
-    } else {
-        openPane(!document.body.classList.contains('pane-open'));
-    }
-});
+$('pane-toggle').addEventListener('click', () => openPane(!document.body.classList.contains('pane-open')));
 $('pane-backdrop').addEventListener('click', () => openPane(false));
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.body.classList.contains('pane-open')) openPane(false);

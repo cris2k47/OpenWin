@@ -1,7 +1,8 @@
-/* OpenWin's website, made to look like a Windows 11 app built with WinUI 3:
-   a title bar, a navigation pane with a page for each step, and the pages on
-   a layer beside it, with Windows' own controls, in light or dark mode as
-   your system is. The colors are WinUI's, with Windows' default accent. */
+/* OpenWin's website, made to look like Windows 11's Settings app: a title
+   bar, the navigation with OpenWin at its top, a box to find an app or
+   setting and a page for each step, and each page with its title over its
+   cards, with WinUI's controls, in light or dark mode as your system is. The
+   colors are WinUI's, with Windows' default accent. */
 
 :root {
     color-scheme: light dark;
@@ -9,13 +10,15 @@
     --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Arial, sans-serif;
     --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
     --titlebar: 48px;
-    /* The room the navigation takes: all of it, its icons, or none. */
-    --pane-space: 280px;
-    --layer-radius: 8px;
+    /* The navigation's width, and the room it takes beside the pages: all of
+       it, or none on a narrower window, where it opens over them. */
+    --pane-width: 320px;
+    --pane-space: var(--pane-width);
+    /* A page's title, which stays at the top, and how wide its cards get. */
+    --header: 72px;
+    --content: 1000px;
 
     --mica: #f3f3f3;
-    --layer: rgb(255 255 255 / 50%);
-    --layer-stroke: rgb(0 0 0 / 5.78%);
     --card: rgb(255 255 255 / 70%);
     --card-hover: rgb(249 249 249 / 50%);
     --card-pressed: rgb(249 249 249 / 30%);
@@ -66,18 +69,13 @@
     --shadow-dialog: 0 32px 64px rgb(0 0 0 / 18.76%), 0 2px 21px rgb(0 0 0 / 14.74%);
     /* A check box's checkmark, in the color on the accent. */
     --checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3 4.8 8.7 9.6 3.5' fill='none' stroke='%23fff' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --hero:
-        radial-gradient(70% 100% at 100% 0%, rgb(0 120 212 / 20%), transparent 70%),
-        radial-gradient(60% 90% at 70% 110%, rgb(96 205 255 / 26%), transparent 70%),
-        radial-gradient(55% 80% at 0% 100%, rgb(143 110 255 / 12%), transparent 70%),
-        rgb(255 255 255 / 70%);
+    /* OpenWin's picture, where Settings has yours. */
+    --avatar: linear-gradient(135deg, #d3e6fb, #e3ddfa);
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
         --mica: #202020;
-        --layer: rgb(58 58 58 / 30%);
-        --layer-stroke: rgb(0 0 0 / 10%);
         --card: rgb(255 255 255 / 5.12%);
         --card-hover: rgb(255 255 255 / 8.37%);
         --card-pressed: rgb(255 255 255 / 3.26%);
@@ -125,11 +123,7 @@
         --shadow-flyout: 0 8px 16px rgb(0 0 0 / 26%);
         --shadow-dialog: 0 32px 64px rgb(0 0 0 / 37%), 0 2px 21px rgb(0 0 0 / 37%);
         --checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3 4.8 8.7 9.6 3.5' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-        --hero:
-            radial-gradient(70% 100% at 100% 0%, rgb(0 120 212 / 38%), transparent 70%),
-            radial-gradient(60% 90% at 70% 110%, rgb(96 205 255 / 18%), transparent 70%),
-            radial-gradient(55% 80% at 0% 100%, rgb(120 80 230 / 20%), transparent 70%),
-            rgb(255 255 255 / 3%);
+        --avatar: linear-gradient(135deg, #1f3c63, #33295a);
     }
 }
 
@@ -145,9 +139,9 @@
     display: none !important;
 }
 
-/* What a link goes to shows below the title bar: a page at its top. */
+/* What a link goes to shows below the title bar and the page's title. */
 html {
-    scroll-padding-top: var(--titlebar);
+    scroll-padding-top: calc(var(--titlebar) + var(--header));
     -webkit-text-size-adjust: 100%;
 }
 
@@ -564,12 +558,17 @@ code {
     height: 20px;
 }
 
-:is(a, label).settings-card:hover {
+button.settings-card {
+    width: 100%;
+    text-align: left;
+}
+
+:is(a, label, button).settings-card:hover {
     background: var(--card-hover);
     color: var(--text-1);
 }
 
-:is(a, label).settings-card:active {
+:is(a, label, button).settings-card:active {
     background: var(--card-pressed);
 }
 
@@ -593,7 +592,9 @@ code {
     text-align: right;
 }
 
-.settings-card .chevron {
+.settings-card > .icon.chevron {
+    width: 16px;
+    height: 16px;
     color: var(--text-1);
 }
 
@@ -655,7 +656,6 @@ code {
     z-index: 30;
     display: flex;
     align-items: center;
-    gap: 0;
     height: var(--titlebar);
     padding: 0 4px;
     background: var(--mica);
@@ -714,13 +714,122 @@ code {
     z-index: 20;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    width: var(--pane-space);
-    padding: 4px 0 8px;
+    width: var(--pane-width);
+    padding-bottom: 8px;
     overflow-x: hidden;
     overflow-y: auto;
     background: var(--mica);
     scrollbar-width: thin;
+}
+
+/* OpenWin, where Settings has your picture, name and email. */
+.account {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 16px;
+    margin: 4px 4px 0;
+    padding: 12px;
+    border-radius: 4px;
+    color: var(--text-1);
+    text-decoration: none;
+}
+
+.account:hover {
+    background: var(--subtle-2);
+    color: var(--text-1);
+}
+
+.account:active {
+    background: var(--subtle-3);
+}
+
+.account:focus-visible {
+    outline-offset: -2px;
+}
+
+.avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--avatar);
+}
+
+.account-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.account-text strong {
+    font-weight: 600;
+}
+
+.account-text small {
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+/* Find an app or setting, as Settings' search box finds a setting: what it
+   finds shows in a list under it. */
+.find {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    margin: 4px 16px 12px;
+}
+
+.find .search-box {
+    display: block;
+    max-width: none;
+}
+
+.suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    max-height: min(424px, 60vh);
+    margin: 0;
+    padding: 2px 0;
+    overflow-y: auto;
+    border: 1px solid var(--flyout-stroke);
+    border-radius: 8px;
+    background: var(--flyout);
+    box-shadow: var(--shadow-flyout);
+    list-style: none;
+    scrollbar-width: thin;
+}
+
+.suggestion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    margin: 2px 4px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    cursor: default;
+}
+
+.suggestion:hover,
+.suggestion[aria-selected="true"] {
+    background: var(--subtle-2);
+}
+
+.suggestion .card-text > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suggestions .none {
+    padding: 9px 16px;
+    color: var(--text-2);
 }
 
 .nav-list {
@@ -792,11 +901,21 @@ code {
     outline-offset: -2px;
 }
 
+.nav-item > .icon:first-child {
+    width: 20px;
+    height: 20px;
+}
+
 .nav-item span {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.nav-footer {
+    margin-top: auto;
+    padding-top: 12px;
 }
 
 .nav-external {
@@ -805,100 +924,47 @@ code {
     color: var(--text-3);
 }
 
-.nav-donate > .icon:first-child {
-    color: var(--heart);
-}
-
-.nav-separator {
-    height: 1px;
-    margin: 6px 4px;
-    background: var(--divider);
-}
-
-.nav-header {
-    padding: 10px 16px 6px;
-    color: var(--text-2);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 16px;
-    white-space: nowrap;
-}
-
 .pane-backdrop {
     position: fixed;
     inset: var(--titlebar) 0 0;
     z-index: 19;
 }
 
-/* The navigation as its icons, between 641 and 1007 pixels wide, or wider
-   when you narrow it with its button. Narrower, it shows over the page when
-   you open it, as it does here. */
+/* On a wide window, the navigation is always there, as Settings has it. On a
+   narrower one, the title bar's button opens it over the page, until you
+   choose a page or click beside it. */
 @media (min-width: 1008px) {
-    body.pane-compact {
-        --pane-space: 48px;
-    }
-
-    body.pane-compact .nav-header {
+    #pane-toggle {
         display: none;
     }
 }
 
 @media (max-width: 1007px) {
     :root {
-        --pane-space: 48px;
+        --pane-space: 0px;
     }
 
-    body:not(.pane-open) .nav-header {
-        display: none;
-    }
-
-    body.pane-open .pane {
-        width: 280px;
+    .pane {
+        width: min(var(--pane-width), 100vw - 40px);
         border-right: 1px solid var(--flyout-stroke);
         border-top-right-radius: 8px;
         background: var(--flyout);
         box-shadow: var(--shadow-flyout);
-    }
-}
-
-@media (max-width: 640px) {
-    :root {
-        --pane-space: 0px;
-        --layer-radius: 0px;
-    }
-
-    body:not(.pane-open) .pane {
         visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1), visibility 0s 0.2s;
     }
-}
 
-/* The layer the pages are on, and its edge, which the pages scroll under. */
-.layer,
-.layer-edge {
-    position: fixed;
-    top: var(--titlebar);
-    right: 0;
-    bottom: 0;
-    left: var(--pane-space);
-    border-top-left-radius: var(--layer-radius);
-    pointer-events: none;
-}
-
-.layer {
-    background: var(--layer);
-}
-
-.layer-edge {
-    z-index: 10;
-    border-top: 1px solid var(--layer-stroke);
-    border-left: 1px solid var(--layer-stroke);
+    body.pane-open .pane {
+        visibility: visible;
+        transform: none;
+        transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+    }
 }
 
 /* The pages ------------------------------------------------------------------ */
 
 .frame {
-    position: relative;
-    z-index: 1;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -907,148 +973,278 @@ code {
     container: frame / inline-size;
 }
 
-.page {
+/* A page, from the left, no wider than Settings' pages are. */
+.page,
+.site-footer {
+    --start: 16px;
+    --end: 16px;
     width: 100%;
-    max-width: 1112px;
-    margin: 0 auto;
-    padding: 32px 16px 40px;
+    max-width: calc(var(--content) + var(--start) + var(--end));
+    padding: 0 var(--end) 0 var(--start);
 }
 
 @container frame (min-width: 600px) {
     .page,
     .site-footer {
-        padding-right: 36px;
-        padding-left: 36px;
+        --start: 36px;
+        --end: 36px;
     }
 }
 
-@container frame (min-width: 1000px) {
+/* Beside the navigation, closer to it. */
+@media (min-width: 1008px) {
     .page,
     .site-footer {
-        padding-right: 56px;
-        padding-left: 56px;
+        --start: 20px;
+        --end: 40px;
     }
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .page {
-        animation: page-in 0.4s cubic-bezier(0.1, 0.9, 0.2, 1);
+        animation: page-in 0.35s cubic-bezier(0.1, 0.9, 0.2, 1);
     }
 }
 
 @keyframes page-in {
     from {
         opacity: 0;
-        transform: translateY(32px);
+        transform: translateY(24px);
     }
 }
 
+/* The page's title, which stays at the top as the page scrolls under it. */
 .page-header {
-    margin-bottom: 24px;
+    position: sticky;
+    top: var(--titlebar);
+    z-index: 5;
+    margin: 0 calc(-1 * var(--end)) 0 calc(-1 * var(--start));
+    padding: 16px var(--end) 20px var(--start);
+    background: var(--mica);
 }
 
 .page-header h1 {
     font: 600 28px/36px var(--font-display);
 }
 
-.page-header p {
+.page-intro {
     max-width: 75ch;
-    margin-top: 8px;
-    color: var(--text-2);
+    margin-bottom: 20px;
 }
 
-.page-header .page-step {
-    margin: 0 0 4px;
+/* What Find an app or setting found, which lights up for a moment. */
+.found {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Get help and Give feedback, at the end of every page, as Settings has
+   them. */
+.site-footer {
+    margin-top: auto;
+    padding-top: 32px;
+    padding-bottom: 32px;
     color: var(--text-2);
     font-size: 12px;
     line-height: 16px;
 }
 
-/* Back and Next, at the end of each step. */
-.page-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 32px;
-    padding-top: 24px;
-    border-top: 1px solid var(--divider);
+.help-links {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.help-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.help-links .icon {
+    width: 20px;
+    height: 20px;
 }
 
 /* Home ------------------------------------------------------------------------ */
 
-.hero {
+/* Where Settings' Home shows your PC: the desktop with the theme you chose,
+   and what OpenWin is. */
+.banner {
     display: grid;
-    gap: 32px;
+    gap: 20px 32px;
     align-items: center;
-    padding: 40px 24px;
-    border: 1px solid var(--card-stroke);
-    border-radius: 8px;
-    background: var(--hero);
+    margin-bottom: 28px;
 }
 
-@container frame (min-width: 600px) {
-    .hero {
-        padding: 48px 40px;
+@container frame (min-width: 720px) {
+    .banner {
+        grid-template-columns: 280px minmax(0, 1fr);
     }
 }
 
-@container frame (min-width: 1000px) {
-    .hero {
-        grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr);
-        gap: 48px;
+.banner-device {
+    width: 100%;
+    max-width: 240px;
+}
+
+@container frame (min-width: 720px) {
+    .banner-device {
+        max-width: none;
     }
 }
 
-.hero-meta {
+.banner-text h2 {
+    font: 600 20px/28px var(--font-display);
+    text-wrap: balance;
+}
+
+.banner-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    margin-bottom: 12px;
+    gap: 4px 12px;
+    margin: 2px 0 10px;
     color: var(--text-2);
     font-size: 12px;
     line-height: 16px;
 }
 
-.hero-count::before {
+#download-count::before {
     content: "";
     display: inline-block;
-    width: 4px;
-    height: 4px;
-    margin: 0 16px 2px 0;
+    width: 3px;
+    height: 3px;
+    margin: 0 12px 3px 0;
     border-radius: 50%;
     background: var(--text-3);
 }
 
-.hero h1 {
-    max-width: 13em;
-    font: 600 40px/52px var(--font-display);
-    text-wrap: balance;
+.banner-text p {
+    max-width: 70ch;
 }
 
-.hero-lead {
-    max-width: 60ch;
-    margin: 16px 0 28px;
+.banner .button-row {
+    margin-top: 16px;
+}
+
+/* The cards under it, in two columns on a wide window, as Settings' Home has
+   them. */
+.home-grid {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+}
+
+@container frame (min-width: 840px) {
+    .home-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.home-column {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.home-card {
+    min-width: 0;
+    padding: 16px 20px 20px;
+    overflow: hidden;
+    border: 1px solid var(--card-stroke);
+    border-radius: 8px;
+    background: var(--card);
+}
+
+.home-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.home-card-header > .icon {
+    width: 28px;
+    height: 28px;
+}
+
+.home-card-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+/* A link across the end of a card. */
+.home-card-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    margin: 16px -20px -20px;
+    padding: 8px 20px;
+    border-top: 1px solid var(--divider);
+    color: var(--text-1);
+    text-decoration: none;
+}
+
+.home-card-link:hover {
+    background: var(--subtle-2);
+    color: var(--text-1);
+}
+
+.home-card-link:active {
+    background: var(--subtle-3);
     color: var(--text-2);
-    font-size: 16px;
-    line-height: 24px;
+}
+
+.home-card-link:focus-visible,
+.home-row:focus-visible {
+    outline-offset: -2px;
+}
+
+/* Your choices, each in a row that goes to its page. */
+.home-list {
+    margin: 0 -20px;
+}
+
+.home-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 48px;
+    padding: 8px 20px;
+    border-top: 1px solid var(--divider);
+    color: var(--text-1);
+    text-decoration: none;
+}
+
+.home-row:hover {
+    background: var(--subtle-2);
+    color: var(--text-1);
+}
+
+.home-row:active {
+    background: var(--subtle-3);
+}
+
+.home-row > .icon:first-child {
+    width: 20px;
+    height: 20px;
+}
+
+.home-list + .home-card-link {
+    margin-top: 0;
 }
 
 /* What OpenWin changes about Windows 11 Setup. */
 .changes {
-    padding: 16px 20px 6px;
-    border-radius: 8px;
-    background: var(--flyout);
-    box-shadow: var(--shadow-flyout);
-}
-
-.changes h2 {
-    margin-bottom: 4px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.changes ul {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1058,6 +1254,14 @@ code {
     display: grid;
     gap: 4px;
     padding: 10px 0;
+}
+
+.changes li:first-child {
+    padding-top: 0;
+}
+
+.changes li:last-child {
+    padding-bottom: 0;
 }
 
 .changes li + li {
@@ -1091,87 +1295,106 @@ code {
     color: var(--success);
 }
 
-.page-content {
-    margin-top: 24px;
-}
-
 .features {
     display: grid;
-    gap: 12px;
+    gap: 16px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-@container frame (min-width: 840px) {
-    .features {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
 .features li {
-    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
 }
 
-.feature-icon.icon {
-    width: 24px;
-    height: 24px;
-    margin-bottom: 16px;
-    color: var(--accent);
+.features .icon {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
 }
 
-.features h2,
-.closing h2 {
-    margin-bottom: 4px;
+.features h3 {
     font-size: 14px;
     font-weight: 600;
+    line-height: 20px;
 }
 
-.features p,
-.closing p {
+.features p {
     color: var(--text-2);
 }
 
-.closing {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 32px;
-    margin-top: 12px;
-    padding: 20px;
+.home-card-footer {
+    margin: 20px -20px -20px;
+    padding: 16px 20px 20px;
+    border-top: 1px solid var(--divider);
 }
 
-.closing > div:first-child {
-    flex: 1 1 360px;
-}
-
-.closing p {
-    max-width: 70ch;
-}
-
-.heart {
-    color: var(--heart);
+.home-card-footer p {
+    margin-bottom: 12px;
+    color: var(--text-2);
 }
 
 /* Theme ----------------------------------------------------------------------- */
 
-.theme-picker {
+/* The desktop with the theme, and its background, color and mode beside it,
+   as Settings' Themes page has them. */
+.theme-top {
     display: grid;
-    gap: 24px 32px;
-    padding: 20px;
+    gap: 16px 32px;
+    align-items: center;
+    margin-bottom: 24px;
 }
 
-/* Above the themes, no bigger than beside them. */
-.theme-preview {
-    max-width: 420px;
-}
-
-@container frame (min-width: 760px) {
-    .theme-picker {
-        grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
-        align-items: start;
+@container frame (min-width: 640px) {
+    .theme-top {
+        grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
     }
+}
+
+.theme-preview {
+    max-width: 360px;
+}
+
+.theme-facts {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.theme-facts li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 48px;
+}
+
+/* Side by side under the desktop on a phone. */
+@container frame (max-width: 639px) {
+    .theme-facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .theme-facts li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        min-height: 0;
+    }
+}
+
+.theme-facts .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.theme-facts small {
+    display: flex;
+    align-items: center;
 }
 
 /* The theme chosen, as a desktop: its background, with a window in its mode
@@ -1180,7 +1403,7 @@ code {
     position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: 8px;
     background: center / cover no-repeat;
     box-shadow: 0 0 0 1px var(--card-stroke), 0 2px 8px rgb(0 0 0 / 12%);
 }
@@ -1283,59 +1506,139 @@ code {
     background: var(--taskbar-accent);
 }
 
-.themes {
+/* Expander: a card that opens to show more, as Settings' do, with its
+   chevron's button on the right. */
+.expander {
+    overflow: hidden;
+    border: 1px solid var(--card-stroke);
+    border-radius: 4px;
+    background: var(--card);
+}
+
+.expander > summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 68px;
+    padding: 12px 16px;
+    list-style: none;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.expander > summary::-webkit-details-marker {
+    display: none;
+}
+
+.expander > summary:hover {
+    background: var(--card-hover);
+}
+
+.expander > summary:focus-visible {
+    outline-offset: -2px;
+}
+
+.expander > summary > .icon:first-child {
+    width: 20px;
+    height: 20px;
+}
+
+.expander-chevron {
+    box-sizing: content-box;
+    padding: 8px;
+    margin: -8px -8px -8px 0;
+    border-radius: 4px;
+    transition: transform 0.15s;
+}
+
+.expander > summary:hover .expander-chevron {
+    background: var(--subtle-2);
+}
+
+.expander[open] > summary .expander-chevron {
+    transform: rotate(180deg);
+}
+
+/* What's in it, under its header, from where its text starts. */
+.expander-content,
+.expander-row,
+.expander .steps {
+    padding: 16px 16px 16px 52px;
+    border-top: 1px solid var(--divider);
+    background: var(--card-secondary);
+}
+
+.expander-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 60px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+@container frame (max-width: 599px) {
+    .expander-content,
+    .expander-row,
+    .expander .steps {
+        padding-left: 16px;
+    }
+}
+
+/* The themes, with their names when pointed at, as Settings shows them: in
+   one row, or two of three. */
+.expander-content,
+.home-card {
+    container-type: inline-size;
+}
+
+.theme-tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
-@container frame (min-width: 480px) {
-    .themes {
+@container (min-width: 280px) {
+    .theme-tiles {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-/* Its legend in the grid, above the themes. */
-.themes legend {
-    float: left;
-    grid-column: 1 / -1;
-    margin-bottom: 4px;
-    padding: 0;
-    font-weight: 600;
+@container (min-width: 600px) {
+    .theme-tiles {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
 }
 
-.theme {
+.theme-tile {
     position: relative;
     min-width: 0;
 }
 
-.theme input {
+.theme-tile input {
     position: absolute;
     opacity: 0;
     pointer-events: none;
 }
 
-.theme .option {
-    display: block;
-}
-
-.theme .thumbnail {
+.theme-tile .thumbnail {
     display: block;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-radius: 4px;
+    border-radius: 6px;
     box-shadow: 0 0 0 1px var(--card-stroke);
 }
 
-.theme:hover .thumbnail {
+.theme-tile:hover .thumbnail {
     box-shadow: 0 0 0 1px var(--control-strong);
 }
 
-.theme input:checked + .option .thumbnail {
+.theme-tile input:checked + .thumbnail {
     box-shadow: 0 0 0 2px var(--accent), inset 0 0 0 1px rgb(255 255 255 / 60%);
 }
 
-.theme input:focus-visible + .option .thumbnail {
+.theme-tile input:focus-visible + .thumbnail {
     outline: 2px solid var(--focus);
     outline-offset: 4px;
 }
@@ -1373,42 +1676,6 @@ code {
     border-radius: 2px;
 }
 
-/* Its name, and Light or Dark next to it, or under it if there isn't room. */
-.theme-info {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 8px;
-    padding: 8px 2px 0;
-}
-
-.theme-info strong {
-    max-width: 100%;
-    overflow: hidden;
-    font-weight: 400;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.theme-info small {
-    display: flex;
-    flex: none;
-    align-items: center;
-    color: var(--text-2);
-    font-size: 12px;
-}
-
-.theme-info .dot {
-    width: 10px;
-    height: 10px;
-    margin: 0 0 0 6px;
-}
-
-.theme-picker + .card-group {
-    margin-top: 4px;
-}
-
 /* Browser --------------------------------------------------------------------- */
 
 .choices > .browser img {
@@ -1417,14 +1684,15 @@ code {
     height: 32px;
 }
 
-/* Apps and system packages ---------------------------------------------------- */
+/* Apps and system packages, as Settings lists the apps installed ------------- */
 
 .command-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 8px 12px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
 }
 
 .search-box {
@@ -1447,17 +1715,12 @@ code {
 }
 
 .count {
-    margin-right: auto;
+    margin-bottom: 8px;
     color: var(--text-2);
-}
-
-.search-box + .count {
-    margin-left: 4px;
 }
 
 .check-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap: 4px;
     margin: 0;
     padding: 0;
@@ -1467,7 +1730,7 @@ code {
 .check {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     min-height: 56px;
     padding: 8px 16px;
     border: 1px solid var(--card-stroke);
@@ -1517,28 +1780,61 @@ code {
     text-align: center;
 }
 
-/* Download -------------------------------------------------------------------- */
-
-#preset-note {
-    margin-bottom: 24px;
-}
-
-/* Where to install it, with the download, and your choices: side by side on a
-   wide window, and the download first on a narrower one. */
-.download-layout {
-    display: grid;
-    gap: 28px 32px;
-    align-items: start;
-}
-
-.download-layout .group-title:first-child {
+/* Settings, in groups, as Settings has them. */
+.setting-groups .group-title:first-child {
     margin-top: 0;
 }
 
-@container frame (min-width: 1000px) {
-    .download-layout {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+/* Download -------------------------------------------------------------------- */
+
+#preset-note {
+    margin-bottom: 20px;
+}
+
+/* What the download is doing, as Windows Update says what it's doing: a big
+   icon, what's happening, and the button to start. */
+.update-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 20px;
+    padding-bottom: 8px;
+}
+
+.status-icon {
+    flex: none;
+    width: 64px;
+    height: 64px;
+}
+
+.status-text {
+    display: flex;
+    flex: 1 1 260px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.status-text h2 {
+    font: 600 20px/28px var(--font-display);
+}
+
+#download-text {
+    color: var(--text-2);
+}
+
+.status-text .progress {
+    max-width: 480px;
+    margin-top: 10px;
+}
+
+#next-step {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.update-status > .button {
+    flex: none;
 }
 
 .summary-row .card-value {
@@ -1547,70 +1843,11 @@ code {
     justify-content: flex-end;
 }
 
-.download-card {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-top: 16px;
-    padding: 20px;
-}
-
-.download-status {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 4px 12px;
-    color: var(--text-2);
-}
-
-.download-status:not(.done, .error) .status-icon {
-    display: none;
-}
-
-.download-status:not(.done, .error):has(#download-text:empty) {
-    display: none;
-}
-
-/* Done, or not, as an InfoBar. */
-.download-status.done,
-.download-status.error {
-    padding: 13px 16px;
-    border: 1px solid var(--card-stroke);
-    border-radius: 4px;
-    color: var(--text-1);
-}
-
-.download-status.done {
-    background: var(--success-bg);
-}
-
-.download-status.error {
-    background: var(--critical-bg);
-}
-
-.status-icon {
-    margin-top: 2px;
-}
-
-.done .status-icon {
-    color: var(--success);
-}
-
-.error .status-icon {
-    color: var(--critical);
-}
-
-#download-text {
-    flex: 1 1 200px;
-}
-
-/* The link and Copy under the card's text, in a column as narrow as half the
-   page. */
+/* The link and Copy under the card's text. */
 .share {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 12px 16px;
-    margin-top: 4px;
 }
 
 .share-row {
@@ -1625,39 +1862,10 @@ code {
 
 /* Install --------------------------------------------------------------------- */
 
-.install-grid {
-    display: grid;
-    gap: 12px;
-}
-
-@container frame (min-width: 800px) {
-    .install-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-.install-card {
-    padding: 0 20px 20px;
-}
-
-.install-card header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-height: 68px;
-    margin: 0 -20px 16px;
-    padding: 12px 20px;
-    border-bottom: 1px solid var(--divider);
-}
-
-.install-card header > .icon {
-    width: 20px;
-    height: 20px;
-}
-
-.install-card h2 {
+.install-steps h2 {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 400;
+    line-height: 20px;
 }
 
 .badge {
@@ -1673,30 +1881,31 @@ code {
 }
 
 /* The one for the download chosen. */
-.install-card.current {
-    border-color: var(--accent);
-}
-
-.install-card.current .badge {
+.install-steps.current .badge {
     display: block;
 }
 
-.install-card ol {
+.steps {
     display: grid;
     gap: 14px;
     margin: 0;
-    padding: 0;
     list-style: none;
     counter-reset: step;
 }
 
-.install-card li {
+.expander .steps {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.steps li {
     position: relative;
+    max-width: 75ch;
     padding-left: 36px;
     counter-increment: step;
 }
 
-.install-card li::before {
+.steps li::before {
     content: counter(step);
     position: absolute;
     top: -2px;
@@ -1710,30 +1919,6 @@ code {
     color: var(--text-1);
     font-size: 12px;
     font-weight: 600;
-}
-
-.install-more {
-    flex-wrap: wrap;
-    margin-top: 24px;
-}
-
-/* The end of the pages. */
-.site-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 16px;
-    width: 100%;
-    max-width: 1112px;
-    margin: auto auto 0;
-    padding: 8px 16px 32px;
-    color: var(--text-2);
-    font-size: 12px;
-    line-height: 16px;
-}
-
-.site-footer span {
-    margin-right: auto;
 }
 
 /* An app's or system package's tooltip, like WinUI's ToolTip: its whole name,
@@ -2195,39 +2380,21 @@ dialog.files[open] {
 /* Phones --------------------------------------------------------------------- */
 
 @media (max-width: 640px) {
-    .hero h1 {
-        font-size: 32px;
-        line-height: 40px;
-    }
-
-    .hero .button-row .button {
-        flex: 1 1 auto;
-    }
-
     .card-value {
         max-width: 45%;
     }
 
-    .download-card .button-row .button {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
-    .page-nav .button {
-        flex: 1 1 auto;
-    }
-
-    .count {
-        flex-basis: 100%;
-        order: 2;
+    .search-box {
+        max-width: none;
     }
 
     .command-bar .button-row {
-        order: 1;
+        flex: 1 1 100%;
     }
 
-    .search-box {
-        max-width: none;
+    :is(.command-bar, .banner) .button-row .button,
+    .update-status > .button {
+        flex: 1 1 auto;
     }
 }
 

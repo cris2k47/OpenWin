@@ -15,12 +15,15 @@ machine.
 
 ![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the settings, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
 
-The website looks and works like a Windows 11 app, with its pages in a
-navigation pane: *Home*, with what OpenWin is, then a page for each choice:
+The website looks and works like Windows 11's Settings app, with its pages in a
+navigation pane and a box at its top that finds any app or setting on them:
+*Home*, with what OpenWin is and your choices so far, then a page for each
+choice:
 
-- **Your theme**, from the ones that come with Windows: Windows (light) or
-  (dark), Glow, Captured Motion, Sunrise or Flow. Everyone who signs in starts
-  with its background, accent color, and light or dark mode.
+- **Your theme**, on a page like Settings' *Themes*, from the ones that come
+  with Windows: Windows (light) or (dark), Glow, Captured Motion, Sunrise or
+  Flow. Everyone who signs in starts with its background, accent color, and
+  light or dark mode.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with. The ones OpenWin
   recommends removing are already checked.
@@ -28,8 +31,9 @@ navigation pane: *Home*, with what OpenWin is, then a page for each choice:
   than as apps, such as OneDrive. Here too, the recommended ones are checked.
 - **Your settings**, which everyone who signs in starts with.
 
-Then the *Download* page has all your choices, each a link back to its page.
-There, your browser puts the download together, with the latest installers, and
+Then the *Download* page, which shows it as Windows Update shows an update, has
+all your choices, each a link back to its page. There, your browser puts the
+download together, with the latest installers, and
 you save it as `OpenWin.zip` for a USB drive or as `autounattend.iso` for a
 virtual machine. Before you do, *See what's inside* lists every file in it, with
 what each one is for and exactly what's in it: the text of each file OpenWin
@@ -46,8 +50,8 @@ been in all.
 ### Presets
 
 Once you change any of OpenWin's recommendations, the website's address has
-your choices in it, as a short code, and the *Download* page has it under your
-choices, to copy: a link that opens that page with them already made, to share
+your choices in it, as a short code, and the *Download* page has it under *More
+options*, to copy: a link that opens that page with them already made, to share
 or keep as a preset, such as
 [openwin.dev/?p=QiR8rjk-tuQMoCA](https://openwin.dev/?p=QiR8rjk-tuQMoCA), which
 has Google Chrome, the Glow theme and OneDrive kept.

@@ -15,16 +15,17 @@
 
 // The themes that come with Windows, in the order Settings lists them, by
 // their file in C:\Windows\Resources\Themes, with their light or dark mode and
-// accent color. Windows spotlight isn't one of them, as its pictures are
-// downloaded. Preset links refer to them, like the browsers, apps and
-// settings, by their place in their list, so new ones go at its end.
+// accent color, and whether its background is a slideshow of its pictures, a
+// new one every 30 minutes. Windows spotlight isn't one of them, as its
+// pictures are downloaded. Preset links refer to them, like the browsers, apps
+// and settings, by their place in their list, so new ones go at its end.
 export const THEMES = [
     { file: 'aero.theme', name: 'Windows (light)', dark: false, accent: '#0078D4' },
     { file: 'dark.theme', name: 'Windows (dark)', dark: true, accent: '#0078D4' },
-    { file: 'themeA.theme', name: 'Glow', dark: true, accent: '#680081' },
-    { file: 'themeB.theme', name: 'Captured Motion', dark: true, accent: '#D0000C' },
-    { file: 'themeC.theme', name: 'Sunrise', dark: false, accent: '#459BAC' },
-    { file: 'themeD.theme', name: 'Flow', dark: false, accent: '#506773' },
+    { file: 'themeA.theme', name: 'Glow', dark: true, accent: '#680081', slideshow: true },
+    { file: 'themeB.theme', name: 'Captured Motion', dark: true, accent: '#D0000C', slideshow: true },
+    { file: 'themeC.theme', name: 'Sunrise', dark: false, accent: '#459BAC', slideshow: true },
+    { file: 'themeD.theme', name: 'Flow', dark: false, accent: '#506773', slideshow: true },
 ];
 export const DEFAULT_THEME = 'dark.theme';
 

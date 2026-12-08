@@ -24,13 +24,13 @@
 <body>
     <a class="skip" id="skip" href="#home">Skip to the content</a>
 
-    <!-- The window's title bar, with Back and the button that shows or hides
-         the navigation. -->
+    <!-- The window's title bar, as Settings has it: Back, and on a narrow
+         window, the button that opens the navigation. -->
     <header class="titlebar">
         <button class="titlebar-button" type="button" id="back" aria-label="Back" disabled>
             <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
         </button>
-        <button class="titlebar-button" type="button" id="pane-toggle" aria-label="Navigation" aria-controls="pane" aria-expanded="true">
+        <button class="titlebar-button" type="button" id="pane-toggle" aria-label="Navigation" aria-controls="pane" aria-expanded="false">
             <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
         <a class="titlebar-title" href="#home">
@@ -39,44 +39,54 @@
         </a>
     </header>
 
-    <!-- The navigation, with a page for each step: the choices in order, then
-         the download and how to install it. -->
+    <!-- The navigation, as Settings': OpenWin where Settings has your account,
+         a box to find an app or setting, and a page for each step, with its
+         icon in color. -->
     <nav class="pane" id="pane" aria-label="OpenWin">
+        <a class="account" href="#home">
+            <span class="avatar"><img src="images/icon.svg" width="40" height="40" alt=""></span>
+            <span class="account-text"><strong>OpenWin</strong><small>Free and open source</small></span>
+        </a>
+        <div class="find" role="search">
+            <label class="search-box">
+                <span class="sr-only">Find an app or setting</span>
+                <input class="textbox" type="search" id="find" placeholder="Find an app or setting" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            </label>
+            <ul class="suggestions" id="find-results" role="listbox" aria-label="Found" hidden></ul>
+        </div>
         <ul class="nav-list">
-            <li><a class="nav-item" href="#home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a></li>
-            <li class="nav-separator" role="separator"></li>
-            <li class="nav-header" aria-hidden="true"><span>Your choices</span></li>
-            <li><a class="nav-item" href="#theme"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg><span>Theme</span></a></li>
-            <li><a class="nav-item" href="#browser"><svg class="icon" aria-hidden="true"><use href="#i-browser"/></svg><span>Browser</span></a></li>
-            <li><a class="nav-item" href="#apps"><svg class="icon" aria-hidden="true"><use href="#i-apps"/></svg><span>Apps</span></a></li>
-            <li><a class="nav-item" href="#packages"><svg class="icon" aria-hidden="true"><use href="#i-packages"/></svg><span>System packages</span></a></li>
-            <li><a class="nav-item" href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a></li>
-            <li class="nav-separator" role="separator"></li>
-            <li><a class="nav-item" href="#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></a></li>
-            <li><a class="nav-item" href="#install"><svg class="icon" aria-hidden="true"><use href="#i-install"/></svg><span>Install</span></a></li>
+            <li><a class="nav-item" href="#home"><svg class="icon" aria-hidden="true"><use href="#i-c-home"/></svg><span>Home</span></a></li>
+            <li><a class="nav-item" href="#theme"><svg class="icon" aria-hidden="true"><use href="#i-c-theme"/></svg><span>Theme</span></a></li>
+            <li><a class="nav-item" href="#browser"><svg class="icon" aria-hidden="true"><use href="#i-c-browser"/></svg><span>Browser</span></a></li>
+            <li><a class="nav-item" href="#apps"><svg class="icon" aria-hidden="true"><use href="#i-c-apps"/></svg><span>Apps</span></a></li>
+            <li><a class="nav-item" href="#packages"><svg class="icon" aria-hidden="true"><use href="#i-c-packages"/></svg><span>System packages</span></a></li>
+            <li><a class="nav-item" href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-c-settings"/></svg><span>Settings</span></a></li>
+            <li><a class="nav-item" href="#download"><svg class="icon" aria-hidden="true"><use href="#i-c-download"/></svg><span>Download</span></a></li>
+            <li><a class="nav-item" href="#install"><svg class="icon" aria-hidden="true"><use href="#i-c-install"/></svg><span>Install</span></a></li>
         </ul>
         <ul class="nav-list nav-footer">
             <li><a class="nav-item" href="https://github.com/cris2k47/OpenWin" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span><svg class="icon nav-external" aria-hidden="true"><use href="#i-open"/></svg></a></li>
-            <li><a class="nav-item nav-donate" href="https://ko-fi.com/cris2k47" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span>Donate</span><svg class="icon nav-external" aria-hidden="true"><use href="#i-open"/></svg></a></li>
+            <li><a class="nav-item" href="https://ko-fi.com/cris2k47" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-c-heart"/></svg><span>Donate</span><svg class="icon nav-external" aria-hidden="true"><use href="#i-open"/></svg></a></li>
         </ul>
     </nav>
     <div class="pane-backdrop" id="pane-backdrop" hidden></div>
 
-    <!-- The layer the pages are on, with its rounded corner, which stays put
-         as they scroll. -->
-    <div class="layer" aria-hidden="true"></div>
-    <div class="layer-edge" aria-hidden="true"></div>
-
     <main class="frame" id="main">
-        <section class="page page-home" id="home" data-page="home" aria-labelledby="home-title">
-            <div class="hero">
-                <div class="hero-text">
-                    <p class="hero-meta">
+        <section class="page" id="home" data-page="home" aria-labelledby="home-title">
+            <header class="page-header"><h1 id="home-title">Home</h1></header>
+
+            <!-- Where Settings shows your PC: the desktop with the theme you
+                 chose, and what OpenWin is. -->
+            <div class="banner">
+                <div class="banner-device" id="home-preview" aria-hidden="true"></div>
+                <div class="banner-text">
+                    <h2>What if Windows were open source?</h2>
+                    <p class="banner-meta">
                         <span>Free and open source</span>
-                        <span class="hero-count" id="download-count" hidden></span>
+                        <span id="download-count" hidden></span>
                     </p>
-                    <h1 id="home-title">What if Windows were open source?</h1>
-                    <p class="hero-lead">OpenWin installs Windows 11 the way an open-source operating system would ship: with the browser you choose, without the apps you don't, and with a local account. Make your choices, and your browser puts together what Windows Setup needs.</p>
+                    <p>OpenWin installs Windows 11 the way an open-source operating system would ship: with the browser you choose, without the apps you don't, and with a local account. Make your choices, and your browser puts together what Windows Setup needs.</p>
                     <div class="button-row">
                         <a class="button accent" href="#theme">
                             Start building
@@ -85,279 +95,330 @@
                         <a class="button" href="#download">Skip to the download</a>
                     </div>
                 </div>
-
-                <section class="card changes" aria-labelledby="changes-title">
-                    <h2 id="changes-title">Windows 11 Setup, with OpenWin</h2>
-                    <ul>
-                        <li>
-                            <span class="removed"><svg class="icon" aria-hidden="true"><use href="#i-l-dismiss-circle"/></svg><span><span class="sr-only">Instead of: </span>Sign in with a Microsoft account</span></span>
-                            <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-l-check-circle"/></svg><span>A local account, no internet needed</span></span>
-                        </li>
-                        <li>
-                            <span class="removed"><svg class="icon" aria-hidden="true"><use href="#i-l-dismiss-circle"/></svg><span><span class="sr-only">Instead of: </span>Microsoft Edge</span></span>
-                            <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-l-check-circle"/></svg><span>Brave, or the browser you'd rather have</span></span>
-                        </li>
-                        <li>
-                            <span class="removed"><svg class="icon" aria-hidden="true"><use href="#i-l-dismiss-circle"/></svg><span><span class="sr-only">Instead of: </span>Preinstalled apps you didn't ask for</span></span>
-                            <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-l-check-circle"/></svg><span>Only the apps you keep</span></span>
-                        </li>
-                        <li>
-                            <span class="removed"><svg class="icon" aria-hidden="true"><use href="#i-l-dismiss-circle"/></svg><span><span class="sr-only">Instead of: </span>OneDrive</span></span>
-                            <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-l-check-circle"/></svg><span>7-Zip, for archives and disk images</span></span>
-                        </li>
-                    </ul>
-                </section>
             </div>
 
-            <div class="page-content">
-                <ul class="features">
-                    <li class="card">
-                        <svg class="icon feature-icon" aria-hidden="true"><use href="#i-l-browser-made"/></svg>
-                        <h2>Made in your browser</h2>
-                        <p>Your browser puts the download together on your device, with the installers from their makers' own links, always the latest version.</p>
-                    </li>
-                    <li class="card">
-                        <svg class="icon feature-icon" aria-hidden="true"><use href="#i-l-eye"/></svg>
-                        <h2>Nothing hidden</h2>
-                        <p>See every file and script before you download it, with what each one does. The source code is on GitHub for anyone to check.</p>
-                    </li>
-                    <li class="card">
-                        <svg class="icon feature-icon" aria-hidden="true"><use href="#i-l-sync"/></svg>
-                        <h2>Windows Update keeps working</h2>
-                        <p>Apps are removed with Windows' own tools, and system packages are emptied rather than deleted, so updates keep installing.</p>
-                    </li>
-                </ul>
+            <div class="home-grid">
+                <div class="home-column">
+                    <section class="home-card" aria-labelledby="changes-title">
+                        <div class="home-card-header">
+                            <svg class="icon" aria-hidden="true"><use href="#i-c-install"/></svg>
+                            <div class="card-text"><h2 id="changes-title">Windows 11 Setup, with OpenWin</h2><small>What it does differently</small></div>
+                        </div>
+                        <ul class="changes">
+                            <li>
+                                <span class="removed"><svg class="icon" aria-hidden="true"><use href="#i-l-dismiss-circle"/></svg><span><span class="sr-only">Instead of: </span>Sign in with a Microsoft account</span></span>
+                                <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-l-check-circle"/></svg><span>A local account, no internet needed</span></span>
+                            </li>
+                            <li>
+                                <span class="removed"><svg class="icon" aria-hidden="true"><use href="#i-l-dismiss-circle"/></svg><span><span class="sr-only">Instead of: </span>Microsoft Edge</span></span>
+                                <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-l-check-circle"/></svg><span>Brave, or the browser you'd rather have</span></span>
+                            </li>
+                            <li>
+                                <span class="removed"><svg class="icon" aria-hidden="true"><use href="#i-l-dismiss-circle"/></svg><span><span class="sr-only">Instead of: </span>Preinstalled apps you didn't ask for</span></span>
+                                <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-l-check-circle"/></svg><span>Only the apps you keep</span></span>
+                            </li>
+                            <li>
+                                <span class="removed"><svg class="icon" aria-hidden="true"><use href="#i-l-dismiss-circle"/></svg><span><span class="sr-only">Instead of: </span>OneDrive</span></span>
+                                <span class="added"><svg class="icon" aria-hidden="true"><use href="#i-l-check-circle"/></svg><span>7-Zip, for archives and disk images</span></span>
+                            </li>
+                        </ul>
+                    </section>
 
-                <section class="card closing" aria-labelledby="closing-title">
-                    <div>
-                        <h2 id="closing-title">Free, open source, and yours to check</h2>
-                        <p>OpenWin is under the MIT License, and every script it runs is on GitHub. If it saved you an afternoon of setting up Windows, a donation keeps it going.</p>
-                    </div>
-                    <div class="button-row">
-                        <a class="button" href="https://github.com/cris2k47/OpenWin" target="_blank" rel="noopener">
-                            <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-                            Source code on GitHub
-                        </a>
-                        <a class="button" href="https://ko-fi.com/cris2k47" target="_blank" rel="noopener">
-                            <svg class="icon heart" aria-hidden="true"><use href="#i-heart"/></svg>
-                            Donate
-                        </a>
-                    </div>
-                </section>
+                    <section class="home-card" aria-labelledby="personalize-title">
+                        <div class="home-card-header">
+                            <svg class="icon" aria-hidden="true"><use href="#i-c-theme"/></svg>
+                            <div class="card-text"><h2 id="personalize-title">Personalize your device</h2><small>Select a theme to apply</small></div>
+                        </div>
+                        <fieldset class="theme-tiles" id="home-themes">
+                            <legend class="sr-only">Theme</legend>
+                        </fieldset>
+                        <a class="home-card-link" href="#theme"><span>Background, color and mode</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                    </section>
+                </div>
+
+                <div class="home-column">
+                    <section class="home-card" aria-labelledby="choices-title">
+                        <div class="home-card-header">
+                            <svg class="icon" aria-hidden="true"><use href="#i-c-settings"/></svg>
+                            <div class="card-text"><h2 id="choices-title">Your choices</h2><small>Change any of them before you download</small></div>
+                        </div>
+                        <div class="home-list" id="home-summary"></div>
+                        <a class="home-card-link" href="#download"><span>Go to the download</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                    </section>
+
+                    <section class="home-card" aria-labelledby="why-title">
+                        <div class="home-card-header">
+                            <svg class="icon" aria-hidden="true"><use href="#i-c-shield"/></svg>
+                            <div class="card-text"><h2 id="why-title">Why OpenWin</h2><small>Free, open source, and yours to check</small></div>
+                        </div>
+                        <ul class="features">
+                            <li>
+                                <svg class="icon" aria-hidden="true"><use href="#i-l-browser-made"/></svg>
+                                <div class="card-text"><h3>Made in your browser</h3><p>Your browser puts the download together on your device, with the installers from their makers' own links, always the latest version.</p></div>
+                            </li>
+                            <li>
+                                <svg class="icon" aria-hidden="true"><use href="#i-l-eye"/></svg>
+                                <div class="card-text"><h3>Nothing hidden</h3><p>See every file and script before you download it, with what each one does. The source code is on GitHub for anyone to check.</p></div>
+                            </li>
+                            <li>
+                                <svg class="icon" aria-hidden="true"><use href="#i-l-sync"/></svg>
+                                <div class="card-text"><h3>Windows Update keeps working</h3><p>Apps are removed with Windows' own tools, and system packages are emptied rather than deleted, so updates keep installing.</p></div>
+                            </li>
+                        </ul>
+                        <div class="home-card-footer">
+                            <p>OpenWin is under the MIT License. If it saved you an afternoon of setting up Windows, a donation keeps it going.</p>
+                            <div class="button-row">
+                                <a class="button" href="https://github.com/cris2k47/OpenWin" target="_blank" rel="noopener">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+                                    Source code on GitHub
+                                </a>
+                                <a class="button" href="https://ko-fi.com/cris2k47" target="_blank" rel="noopener">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-c-heart"/></svg>
+                                    Donate
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
             </div>
         </section>
 
+        <!-- The theme, as Settings' Themes page shows it: the desktop with
+             it, its background, color and mode, and the themes to choose
+             from. -->
         <section class="page" id="theme" data-page="theme" aria-labelledby="theme-title" hidden>
-            <header class="page-header">
-                <p class="page-step">Step 1 of 5</p>
-                <h1 id="theme-title">Theme</h1>
-                <p>Everyone who signs in starts with its background, accent color, and light or dark mode. Anyone can change theirs in Settings.</p>
-            </header>
-            <div class="card theme-picker">
+            <header class="page-header"><h1 id="theme-title">Theme</h1></header>
+            <div class="theme-top">
                 <div class="theme-preview" id="theme-preview" aria-hidden="true"></div>
-                <fieldset class="themes" id="themes">
-                    <legend>Select a theme</legend>
-                </fieldset>
+                <ul class="theme-facts">
+                    <li>
+                        <svg class="icon" aria-hidden="true"><use href="#i-l-image"/></svg>
+                        <span class="card-text"><span>Background</span><small id="theme-background"></small></span>
+                    </li>
+                    <li>
+                        <svg class="icon" aria-hidden="true"><use href="#i-l-color"/></svg>
+                        <span class="card-text"><span>Color</span><small id="theme-accent"></small></span>
+                    </li>
+                    <li>
+                        <svg class="icon" aria-hidden="true"><use href="#i-l-mode"/></svg>
+                        <span class="card-text"><span>Mode</span><small id="theme-mode"></small></span>
+                    </li>
+                </ul>
             </div>
-            <div class="card-group">
-                <div class="settings-card">
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-mode"/></svg>
-                    <span class="card-text"><span>Mode</span><small>Windows and apps in light or dark colors</small></span>
-                    <span class="card-value" id="theme-mode"></span>
+            <details class="expander" open>
+                <summary>
+                    <svg class="icon" aria-hidden="true"><use href="#i-l-theme"/></svg>
+                    <span class="card-text"><span>Current theme</span><small id="theme-name"></small></span>
+                    <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                </summary>
+                <div class="expander-content">
+                    <fieldset class="theme-tiles" id="themes">
+                        <legend class="sr-only">Select a theme to apply</legend>
+                    </fieldset>
                 </div>
-                <div class="settings-card">
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-color"/></svg>
-                    <span class="card-text"><span>Accent color</span><small>For Start, the taskbar's highlights, and buttons in apps</small></span>
-                    <span class="card-value" id="theme-accent"></span>
+                <div class="expander-row">
+                    <span class="card-text"><span>Everyone who signs in starts with it</span><small>Anyone can change their background, color and mode in Settings, under Personalization.</small></span>
                 </div>
-            </div>
-            <nav class="page-nav" aria-label="Steps">
-                <a class="button" href="#home"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Home</a>
-                <a class="button accent" href="#browser">Next: Browser<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
-            </nav>
+            </details>
+            <h2 class="group-title">Next step</h2>
+            <a class="settings-card" href="#browser">
+                <svg class="icon" aria-hidden="true"><use href="#i-c-browser"/></svg>
+                <span class="card-text"><span>Browser</span><small>Your default browser and PDF viewer</small></span>
+                <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
         </section>
 
         <section class="page" id="browser" data-page="browser" aria-labelledby="browser-title" hidden>
-            <header class="page-header">
-                <p class="page-step">Step 2 of 5</p>
-                <h1 id="browser-title">Browser</h1>
-                <p>It becomes your default browser and PDF viewer, pinned to Start and the taskbar. Microsoft Edge is uninstalled unless you choose it.</p>
-            </header>
+            <header class="page-header"><h1 id="browser-title">Browser</h1></header>
+            <p class="page-intro">It becomes your default browser and PDF viewer, pinned to Start and the taskbar. Microsoft Edge is uninstalled unless you choose it.</p>
             <fieldset class="card-group choices" id="browsers">
                 <legend class="sr-only">Browser</legend>
             </fieldset>
-            <nav class="page-nav" aria-label="Steps">
-                <a class="button" href="#theme"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Theme</a>
-                <a class="button accent" href="#apps">Next: Apps<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
-            </nav>
+            <h2 class="group-title">Next step</h2>
+            <a class="settings-card" href="#apps">
+                <svg class="icon" aria-hidden="true"><use href="#i-c-apps"/></svg>
+                <span class="card-text"><span>Apps</span><small>The apps that come with Windows, to remove</small></span>
+                <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
         </section>
 
+        <!-- The apps, as Settings lists the installed ones. -->
         <section class="page" id="apps" data-page="apps" aria-labelledby="apps-title" hidden>
-            <header class="page-header">
-                <p class="page-step">Step 3 of 5</p>
-                <h1 id="apps-title">Apps</h1>
-                <p>These apps come with Windows. The checked ones are removed for everyone, and most can be reinstalled from Microsoft Store. Editions without some of them skip those.</p>
-            </header>
+            <header class="page-header"><h1 id="apps-title">Apps</h1></header>
+            <p class="page-intro">These apps come with Windows. The checked ones are removed for everyone, and most can be reinstalled from Microsoft Store. Editions without some of them skip those.</p>
             <div class="command-bar">
                 <label class="search-box">
                     <span class="sr-only">Search apps</span>
                     <input class="textbox" type="search" id="search" placeholder="Search apps" autocomplete="off">
                     <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
                 </label>
-                <span class="count" id="app-count" aria-live="polite"></span>
                 <div class="button-row">
                     <button class="button" type="button" id="recommended"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Recommended</button>
                     <button class="button" type="button" id="clear"><svg class="icon" aria-hidden="true"><use href="#i-l-clear"/></svg>Clear all</button>
                 </div>
             </div>
+            <p class="count" id="app-count" aria-live="polite"></p>
             <ul class="check-list" id="app-list"></ul>
             <p class="empty" id="no-apps" hidden>No apps match your search.</p>
-            <nav class="page-nav" aria-label="Steps">
-                <a class="button" href="#browser"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Browser</a>
-                <a class="button accent" href="#packages">Next: System packages<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
-            </nav>
+            <h2 class="group-title">Next step</h2>
+            <a class="settings-card" href="#packages">
+                <svg class="icon" aria-hidden="true"><use href="#i-c-packages"/></svg>
+                <span class="card-text"><span>System packages</span><small>OneDrive and Microsoft Defender, to remove</small></span>
+                <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
         </section>
 
         <section class="page" id="packages" data-page="packages" aria-labelledby="packages-title" hidden>
-            <header class="page-header">
-                <p class="page-step">Step 4 of 5</p>
-                <h1 id="packages-title">System packages</h1>
-                <p>These come with Windows in its own system packages, not as apps. The checked ones have their parts replaced with empty ones for everyone, so they're gone and Windows Update keeps working.</p>
-            </header>
+            <header class="page-header"><h1 id="packages-title">System packages</h1></header>
+            <p class="page-intro">These come with Windows in its own system packages, not as apps. The checked ones have their parts replaced with empty ones for everyone, so they're gone and Windows Update keeps working.</p>
             <div class="command-bar">
-                <span class="count" id="package-count" aria-live="polite"></span>
                 <div class="button-row">
                     <button class="button" type="button" id="packages-recommended"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Recommended</button>
                     <button class="button" type="button" id="packages-clear"><svg class="icon" aria-hidden="true"><use href="#i-l-clear"/></svg>Clear all</button>
                 </div>
             </div>
+            <p class="count" id="package-count" aria-live="polite"></p>
             <ul class="check-list" id="package-list"></ul>
-            <nav class="page-nav" aria-label="Steps">
-                <a class="button" href="#apps"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Apps</a>
-                <a class="button accent" href="#settings">Next: Settings<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
-            </nav>
+            <h2 class="group-title">Next step</h2>
+            <a class="settings-card" href="#settings">
+                <svg class="icon" aria-hidden="true"><use href="#i-c-settings"/></svg>
+                <span class="card-text"><span>Settings</span><small>File Explorer, the mouse, Search and Windows Update</small></span>
+                <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
         </section>
 
         <section class="page" id="settings" data-page="settings" aria-labelledby="settings-title" hidden>
-            <header class="page-header">
-                <p class="page-step">Step 5 of 5</p>
-                <h1 id="settings-title">Settings</h1>
-                <p>Everyone who signs in starts with these, and anyone can change theirs in Settings.</p>
-            </header>
-            <div class="card-group" id="preferences"></div>
-            <nav class="page-nav" aria-label="Steps">
-                <a class="button" href="#packages"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>System packages</a>
-                <a class="button accent" href="#download">Next: Download<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
-            </nav>
+            <header class="page-header"><h1 id="settings-title">Settings</h1></header>
+            <p class="page-intro">Everyone who signs in starts with these, and anyone can change theirs in Settings.</p>
+            <div class="setting-groups" id="preferences"></div>
+            <h2 class="group-title">Next step</h2>
+            <a class="settings-card" href="#download">
+                <svg class="icon" aria-hidden="true"><use href="#i-c-download"/></svg>
+                <span class="card-text"><span>Download</span><small>What Windows Setup needs, with your choices</small></span>
+                <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
         </section>
 
+        <!-- The download, as Windows Update shows updates: what it's doing,
+             with the button to start, then where it's for, more options and
+             your choices. -->
         <section class="page" id="download" data-page="download" aria-labelledby="download-title" hidden>
-            <header class="page-header">
-                <h1 id="download-title">Download</h1>
-                <p>Pick where you'll install Windows, check your choices, and download it. Your browser puts it together on your device, with the latest installers.</p>
-            </header>
+            <header class="page-header"><h1 id="download-title">Download</h1></header>
             <div class="infobar" id="preset-note" hidden>
                 <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
                 <p><strong>Choices already made</strong> This link comes with someone's choices. Check them under Your choices, and change any of them before you download.</p>
             </div>
 
-            <div class="download-layout">
-                <div>
-                    <h2 class="group-title" id="targets-title">Where will you install it?</h2>
-                    <fieldset class="card-group choices" id="targets" aria-labelledby="targets-title">
-                        <label class="choice-card target">
-                            <input class="radio" type="radio" name="target" value="usb" checked>
-                            <svg class="icon" aria-hidden="true"><use href="#i-l-usb"/></svg>
-                            <span class="card-text"><span>On a PC, from a USB drive</span><small>OpenWin.zip, to copy to a Windows 11 USB drive</small></span>
-                        </label>
-                        <label class="choice-card target">
-                            <input class="radio" type="radio" name="target" value="vm">
-                            <svg class="icon" aria-hidden="true"><use href="#i-l-vm"/></svg>
-                            <span class="card-text"><span>In a virtual machine</span><small>autounattend.iso, for its second CD/DVD drive</small></span>
-                        </label>
-                    </fieldset>
-
-                    <div class="card download-card">
-                        <div class="button-row">
-                            <button class="button accent" type="button" id="download-button">
-                                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-                                <span id="download-label">Download OpenWin.zip</span>
-                            </button>
-                            <button class="button" type="button" id="files-open">
-                                <svg class="icon" aria-hidden="true"><use href="#i-folder-open"/></svg>
-                                See what's inside
-                            </button>
-                        </div>
-                        <div class="progress" id="download-progress" hidden><div></div></div>
-                        <div class="download-status" id="download-status" aria-live="polite">
-                            <svg class="icon status-icon" aria-hidden="true"><use href="#i-success"/></svg>
-                            <span id="download-text"></span>
-                            <a class="hyperlink" id="next-step" href="#install" hidden>See how to install it</a>
-                        </div>
-                    </div>
+            <div class="update-status" id="download-status" aria-live="polite">
+                <svg class="status-icon" aria-hidden="true"><use href="#i-c-ready"/></svg>
+                <div class="status-text">
+                    <h2 id="download-heading">Ready to download</h2>
+                    <p id="download-text"></p>
+                    <div class="progress" id="download-progress" hidden><div></div></div>
+                    <a class="hyperlink" id="next-step" href="#install" hidden>See how to install it</a>
                 </div>
+                <button class="button accent" type="button" id="download-button">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+                    <span id="download-label">Download OpenWin.zip</span>
+                </button>
+            </div>
 
-                <div>
-                    <h2 class="group-title">Your choices</h2>
-                    <div class="card-group" id="summary"></div>
-                    <div class="settings-card share" id="share-box" hidden>
-                        <svg class="icon" aria-hidden="true"><use href="#i-l-link"/></svg>
-                        <span class="card-text"><span>Link to your choices</span><small>It opens OpenWin with them, to share them or keep them.</small></span>
-                        <div class="share-row">
-                            <input class="textbox" type="text" id="share-link" readonly aria-label="Link to your choices">
-                            <button class="button" type="button" id="share-copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
-                        </div>
+            <h2 class="group-title" id="targets-title">Where will you install it?</h2>
+            <fieldset class="card-group choices" id="targets" aria-labelledby="targets-title">
+                <label class="choice-card target">
+                    <input class="radio" type="radio" name="target" value="usb" checked>
+                    <svg class="icon" aria-hidden="true"><use href="#i-l-usb"/></svg>
+                    <span class="card-text"><span>On a PC, from a USB drive</span><small>OpenWin.zip, to copy to a Windows 11 USB drive</small></span>
+                </label>
+                <label class="choice-card target">
+                    <input class="radio" type="radio" name="target" value="vm">
+                    <svg class="icon" aria-hidden="true"><use href="#i-l-vm"/></svg>
+                    <span class="card-text"><span>In a virtual machine</span><small>autounattend.iso, for its second CD/DVD drive</small></span>
+                </label>
+            </fieldset>
+
+            <h2 class="group-title">More options</h2>
+            <div class="card-group">
+                <button class="settings-card" type="button" id="files-open">
+                    <svg class="icon" aria-hidden="true"><use href="#i-c-files"/></svg>
+                    <span class="card-text"><span>See what's inside</span><small>Every file and script in it, and what each one does</small></span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </button>
+                <div class="settings-card share" id="share-box" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-c-link"/></svg>
+                    <span class="card-text"><span>Link to your choices</span><small>It opens OpenWin with them, to share them or keep them.</small></span>
+                    <div class="share-row">
+                        <input class="textbox" type="text" id="share-link" readonly aria-label="Link to your choices">
+                        <button class="button" type="button" id="share-copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
                     </div>
                 </div>
             </div>
-            <nav class="page-nav" aria-label="Steps">
-                <a class="button" href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Settings</a>
-                <a class="button" href="#install">How to install it<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
-            </nav>
+
+            <h2 class="group-title">Your choices</h2>
+            <div class="card-group" id="summary"></div>
+
+            <h2 class="group-title">Next step</h2>
+            <a class="settings-card" href="#install">
+                <svg class="icon" aria-hidden="true"><use href="#i-c-install"/></svg>
+                <span class="card-text"><span>Install</span><small>How to install Windows with it</small></span>
+                <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </a>
         </section>
 
+        <!-- How to install it, for each download, the one chosen open. -->
         <section class="page" id="install" data-page="install" aria-labelledby="install-title" hidden>
-            <header class="page-header">
-                <h1 id="install-title">Install</h1>
-                <p>Windows Setup does the rest. It doesn't ask for a product key or a Microsoft account, skips the privacy screens, and installs on PCs without TPM 2.0 or Secure Boot.</p>
-            </header>
-            <div class="install-grid">
-                <article class="card install-card" id="steps-usb" aria-labelledby="steps-usb-title">
-                    <header>
+            <header class="page-header"><h1 id="install-title">Install</h1></header>
+            <p class="page-intro">Windows Setup does the rest. It doesn't ask for a product key or a Microsoft account, skips the privacy screens, and installs on PCs without TPM 2.0 or Secure Boot.</p>
+            <div class="card-group">
+                <details class="expander install-steps" id="steps-usb">
+                    <summary>
                         <svg class="icon" aria-hidden="true"><use href="#i-l-usb"/></svg>
-                        <span class="card-text"><h2 id="steps-usb-title">On a PC, from a USB drive</h2><small>With OpenWin.zip</small></span>
+                        <h2 class="card-text"><span>On a PC, from a USB drive</span><small>With OpenWin.zip</small></h2>
                         <span class="badge">Your choice</span>
-                    </header>
-                    <ol>
+                        <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <ol class="steps">
                         <li>Make a Windows 11 USB drive with Microsoft's <a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Media Creation Tool</a>.</li>
                         <li>Extract OpenWin.zip and copy <code>autounattend.xml</code> and the <code>$OEM$</code> folder to the root of the drive, next to <code>setup.exe</code>.</li>
                         <li>Boot the PC from the drive. Setup can erase the drive you install Windows on, so back up first.</li>
                     </ol>
-                </article>
-                <article class="card install-card" id="steps-vm" aria-labelledby="steps-vm-title">
-                    <header>
+                </details>
+                <details class="expander install-steps" id="steps-vm">
+                    <summary>
                         <svg class="icon" aria-hidden="true"><use href="#i-l-vm"/></svg>
-                        <span class="card-text"><h2 id="steps-vm-title">In a virtual machine</h2><small>With autounattend.iso</small></span>
+                        <h2 class="card-text"><span>In a virtual machine</span><small>With autounattend.iso</small></h2>
                         <span class="badge">Your choice</span>
-                    </header>
-                    <ol>
+                        <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <ol class="steps">
                         <li>Download the Windows 11 ISO from <a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Microsoft</a>.</li>
                         <li>Create the virtual machine with at least 2 CPUs and the Windows 11 ISO as its CD/DVD drive, and add a second CD/DVD drive with autounattend.iso.</li>
                         <li>Start it and press a key when it says <em>Press any key to boot from CD or DVD</em>. <a href="https://github.com/cris2k47/OpenWin#install-in-a-virtual-machine" target="_blank" rel="noopener">Tips for VirtualBox, VMware and Hyper-V</a></li>
                     </ol>
-                </article>
+                </details>
             </div>
-            <div class="settings-card install-more">
-                <svg class="icon" aria-hidden="true"><use href="#i-l-download"/></svg>
-                <span class="card-text"><span>Don't have your download yet?</span><small>Your choices are kept as you go.</small></span>
-                <a class="button accent" href="#download">Go to the download</a>
+            <h2 class="group-title">Related</h2>
+            <div class="card-group">
+                <a class="settings-card" href="#download">
+                    <svg class="icon" aria-hidden="true"><use href="#i-c-download"/></svg>
+                    <span class="card-text"><span>Download</span><small>Don't have your download yet? Your choices are kept as you go.</small></span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </a>
+                <a class="settings-card" href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">
+                    <svg class="icon" aria-hidden="true"><use href="#i-c-install"/></svg>
+                    <span class="card-text"><span>Windows 11, from Microsoft</span><small>Its Media Creation Tool, and its ISO for a virtual machine</small></span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-open"/></svg>
+                </a>
             </div>
         </section>
 
+        <!-- Where Settings has Get help and Give feedback. -->
         <footer class="site-footer">
-            <span>OpenWin is open source, under the MIT License. It isn't affiliated with Microsoft.</span>
-            <a class="hyperlink" href="https://github.com/cris2k47/OpenWin" target="_blank" rel="noopener">GitHub</a>
-            <a class="hyperlink" href="https://ko-fi.com/cris2k47" target="_blank" rel="noopener">Ko-fi</a>
+            <ul class="help-links">
+                <li><a class="hyperlink" href="https://github.com/cris2k47/OpenWin#readme" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-c-help"/></svg>Get help</a></li>
+                <li><a class="hyperlink" href="https://github.com/cris2k47/OpenWin/issues" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-c-feedback"/></svg>Give feedback</a></li>
+            </ul>
+            <p>OpenWin is open source, under the MIT License. It isn't affiliated with Microsoft.</p>
         </footer>
     </main>
 
@@ -384,28 +445,20 @@
          THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          But for GitHub's mark, at the end. -->
     <svg class="sprite" aria-hidden="true">
-        <symbol id="i-home" viewBox="0 0 16 16"><path d="M7.31 1.26a1 1 0 0 1 1.38 0l4.84 4.58c.3.28.47.68.47 1.1v5.56c0 .83-.67 1.5-1.5 1.5h-2A1.5 1.5 0 0 1 9 12.5V10a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v2.5c0 .83-.67 1.5-1.5 1.5h-2A1.5 1.5 0 0 1 2 12.5V6.93q.01-.63.47-1.09zM8 2 3.16 6.57a.5.5 0 0 0-.16.36v5.57c0 .28.22.5.5.5h2a.5.5 0 0 0 .5-.5V10c0-.83.67-1.5 1.5-1.5h1c.83 0 1.5.67 1.5 1.5v2.5c0 .28.22.5.5.5h2a.5.5 0 0 0 .5-.5V6.93a.5.5 0 0 0-.16-.36z"/></symbol>
-        <symbol id="i-theme" viewBox="0 0 16 16"><path d="M3.5 1a.5.5 0 0 0-.5.5V9c0 1.1.9 2 2 2h1v2a2 2 0 1 0 4 0v-2h1a2 2 0 0 0 2-2V1.5a.5.5 0 0 0-.5-.5zM4 7V2h4v1.5a.5.5 0 0 0 1 0V2h1v2.5a.5.5 0 0 0 1 0V2h1v5zm0 1h8v1a1 1 0 0 1-1 1H9.5a.5.5 0 0 0-.5.5V13a1 1 0 1 1-2 0v-2.5a.5.5 0 0 0-.5-.5H5a1 1 0 0 1-1-1z"/></symbol>
-        <symbol id="i-browser" viewBox="0 0 16 16"><path d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12M8 3c.37 0 .88.36 1.31 1.32q.14.3.26.68H6.43q.12-.37.26-.68C7.12 3.36 7.63 3 8 3m-2.22.9q-.23.5-.4 1.1H4a5 5 0 0 1 2.04-1.6q-.14.24-.26.5M5.16 6a12 12 0 0 0 0 4H3.42a5 5 0 0 1 0-4zm.22 5a8 8 0 0 0 .66 1.6A5 5 0 0 1 4 11zm1.05 0h3.14a6 6 0 0 1-.26.68C8.88 12.64 8.37 13 8 13s-.88-.36-1.31-1.32a6 6 0 0 1-.26-.68m3.4-1H6.17a11 11 0 0 1 0-4h3.64a11 11 0 0 1 0 4m.79 1H12a5 5 0 0 1-2.04 1.6q.15-.24.26-.5.23-.5.4-1.1m1.96-1h-1.74a12 12 0 0 0 0-4h1.74a5 5 0 0 1 0 4M9.96 3.4c.81.35 1.52.9 2.04 1.6h-1.38a8 8 0 0 0-.66-1.6"/></symbol>
-        <symbol id="i-apps" viewBox="0 0 16 16"><path d="M11.81 2.45a1.5 1.5 0 0 0-2.12 0L7.96 4.18A1.5 1.5 0 0 0 6.5 3h-3C2.67 3 2 3.67 2 4.5v8A1.5 1.5 0 0 0 3.5 14h8c.83 0 1.5-.67 1.5-1.5v-3c0-.7-.48-1.29-1.13-1.45l1.71-1.7a1.5 1.5 0 0 0 0-2.13zM9.58 8H8V6.42zm.82-4.84c.2-.2.5-.2.7 0l1.77 1.77c.2.2.2.5 0 .7L11.1 7.4a.5.5 0 0 1-.7 0L8.63 5.63a.5.5 0 0 1 0-.7zM7 4.5V8H3V4.5c0-.28.22-.5.5-.5h3c.27 0 .5.22.5.5m-4 8V9h4v4H3.5a.5.5 0 0 1-.5-.5M8 9h3.5c.28 0 .5.22.5.5v3a.5.5 0 0 1-.5.5H8z"/></symbol>
-        <symbol id="i-packages" viewBox="0 0 16 16"><path d="M6.92 1.38a3 3 0 0 1 2.16 0l4.96 1.9c.58.23.96.79.96 1.4v6.63a1.5 1.5 0 0 1-.96 1.4l-4.96 1.91a3 3 0 0 1-2.16 0l-4.96-1.9a1.5 1.5 0 0 1-.96-1.4V4.68c0-.62.38-1.18.96-1.4zm1.8.93a2 2 0 0 0-1.44 0l-1.38.53 5.59 2.12 1.95-.83zM14 4.97 8.5 7.33v6.43l.22-.07 4.96-1.91a.5.5 0 0 0 .32-.47zm-6.5 8.79V7.33L2 4.97v6.34c0 .2.13.4.32.47l4.96 1.9zM2.56 4.13 8 6.46l2.16-.93L4.5 3.38z"/></symbol>
-        <symbol id="i-settings" viewBox="0 0 16 16"><path d="M6 4a1 1 0 1 1-2 0 1 1 0 0 1 2 0M2 4a3 3 0 0 1 3-3h6a3 3 0 1 1 0 6H5a3 3 0 0 1-3-3m3-2a2 2 0 1 0 0 4h6a2 2 0 1 0 0-4zm6 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9-1a3 3 0 0 1 3-3h6a3 3 0 1 1 0 6H5a3 3 0 0 1-3-3m3-2a2 2 0 1 0 0 4h6a2 2 0 1 0 0-4z"/></symbol>
-        <symbol id="i-download" viewBox="0 0 16 16"><path d="M3.5 13h9a.5.5 0 0 1 .09 1H3.5a.5.5 0 0 1-.09-1zh9zM7.91 1H8a.5.5 0 0 1 .5.41v8.89l2.68-2.69a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.64l-.06.07-3.54 3.53a.5.5 0 0 1-.63.06l-.07-.06L4.1 8.32a.5.5 0 0 1 .64-.77l.07.06L7.5 10.3V1.5a.5.5 0 0 1 .41-.5H8z"/></symbol>
-        <symbol id="i-install" viewBox="0 0 16 16"><path d="M4.5 4C3.67 4 3 4.67 3 5.5v4c0 .83.67 1.5 1.5 1.5h7c.83 0 1.5-.67 1.5-1.5v-4c0-.83-.67-1.5-1.5-1.5zM4 5.5c0-.28.22-.5.5-.5h7c.28 0 .5.22.5.5v4a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zM2.5 12a.5.5 0 0 0 0 1h11a.5.5 0 0 0 0-1z"/></symbol>
-        <symbol id="i-heart" viewBox="0 0 16 16"><path d="M7.54 3.95a3.25 3.25 0 0 0-4.6-.01 3.25 3.25 0 0 0 .02 4.6l4.7 4.7c.2.2.52.2.71 0l4.69-4.68a3.25 3.25 0 0 0-4.61-4.6l-.46.44zm4.8 3.9-4.32 4.33-4.36-4.36a2.25 2.25 0 0 1 0-3.18c.87-.87 2.3-.87 3.17.01l.81.81c.2.2.53.2.72 0l.79-.8c.88-.88 2.3-.87 3.19.01.88.88.88 2.3 0 3.18"/></symbol>
         <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 3.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0 4c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0 4c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5"/></symbol>
         <symbol id="i-back" viewBox="0 0 16 16"><path d="M13.5 8.5a.5.5 0 0 0 0-1H3.8l4.03-3.63a.5.5 0 1 0-.66-.74l-5 4.5a.5.5 0 0 0 0 .74l5 4.5a.5.5 0 1 0 .66-.74L3.8 8.5z"/></symbol>
         <symbol id="i-next" viewBox="0 0 16 16"><path d="M2.5 7.5a.5.5 0 1 0 0 1h9.7l-4.03 3.63a.5.5 0 1 0 .66.74l5-4.5a.5.5 0 0 0 0-.74l-5-4.5a.5.5 0 0 0-.66.74L12.2 7.5z"/></symbol>
         <symbol id="i-search" viewBox="0 0 16 16"><path d="M11.02 11.73a5.5 5.5 0 1 1 .7-.7l3.13 3.12a.5.5 0 0 1-.7.7zM12 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0"/></symbol>
         <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M5.65 3.15a.5.5 0 0 0 0 .7L9.79 8l-4.14 4.15a.5.5 0 0 0 .7.7l4.5-4.5a.5.5 0 0 0 0-.7l-4.5-4.5a.5.5 0 0 0-.7 0"/></symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M3.15 5.65c.2-.2.5-.2.7 0L8 9.79l4.15-4.14a.5.5 0 0 1 .7.7l-4.5 4.5a.5.5 0 0 1-.7 0l-4.5-4.5a.5.5 0 0 1 0-.7"/></symbol>
         <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5 6H3.5C2.67 6 2 6.67 2 7.5v5c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5V12h1v.5A2.5 2.5 0 0 1 7.5 15h-4A2.5 2.5 0 0 1 1 12.5v-5A2.5 2.5 0 0 1 3.5 5H5zm7.5-5A2.5 2.5 0 0 1 15 3.5v5a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 6 8.5v-5A2.5 2.5 0 0 1 8.5 1zm-4 1C7.67 2 7 2.67 7 3.5v5c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5v-5c0-.83-.67-1.5-1.5-1.5z"/></symbol>
-        <symbol id="i-folder-open" viewBox="0 0 16 16"><path d="M2 4.5v4.6l.92-1.6A3 3 0 0 1 5.52 6h6.4c-.21-.58-.77-1-1.42-1H7a.5.5 0 0 1-.35-.15l-1.71-1.7A.5.5 0 0 0 4.59 3H3.5C2.67 3 2 3.67 2 4.5M7.07 14H3.5A2.5 2.5 0 0 1 1 11.5v-7A2.5 2.5 0 0 1 3.5 2h1.09c.4 0 .78.16 1.06.44L7.2 4h3.29a2.5 2.5 0 0 1 2.46 2.04 2.5 2.5 0 0 1 1.7 3.71l-1.58 2.75a3 3 0 0 1-2.6 1.5zM5.52 7A2 2 0 0 0 3.8 8L2.2 10.75A1.5 1.5 0 0 0 3.5 13h6.98a2 2 0 0 0 1.73-1l1.59-2.75A1.5 1.5 0 0 0 12.5 7z"/></symbol>
         <symbol id="i-document" viewBox="0 0 16 16"><path d="M5 1a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h6a2 2 0 0 0 2-2V5.41c0-.4-.16-.78-.44-1.06L9.65 1.44A1.5 1.5 0 0 0 8.59 1zM4 3a1 1 0 0 1 1-1h3v2.5C8 5.33 8.67 6 9.5 6H12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm7.8 2H9.5a.5.5 0 0 1-.5-.5V2.2z"/></symbol>
+        <symbol id="i-packages" viewBox="0 0 16 16"><path d="M6.92 1.38a3 3 0 0 1 2.16 0l4.96 1.9c.58.23.96.79.96 1.4v6.63a1.5 1.5 0 0 1-.96 1.4l-4.96 1.91a3 3 0 0 1-2.16 0l-4.96-1.9a1.5 1.5 0 0 1-.96-1.4V4.68c0-.62.38-1.18.96-1.4zm1.8.93a2 2 0 0 0-1.44 0l-1.38.53 5.59 2.12 1.95-.83zM14 4.97 8.5 7.33v6.43l.22-.07 4.96-1.91a.5.5 0 0 0 .32-.47zm-6.5 8.79V7.33L2 4.97v6.34c0 .2.13.4.32.47l4.96 1.9zM2.56 4.13 8 6.46l2.16-.93L4.5 3.38z"/></symbol>
         <symbol id="i-info" viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1m0 5.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m.5 1.25a.5.5 0 0 0-1 0v3a.5.5 0 0 0 1 0z"/></symbol>
-        <symbol id="i-success" viewBox="0 0 16 16"><path d="M1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8m9.85-1.15a.5.5 0 0 0-.7-.7l-2.9 2.9-1.4-1.4a.5.5 0 1 0-.7.7L6.9 10.1c.2.2.5.2.7 0z"/></symbol>
-        <symbol id="i-error" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14M6.35 5.65 8 7.29l1.65-1.64a.5.5 0 0 1 .7.7L8.71 8l1.64 1.65a.5.5 0 0 1-.7.7L8 8.71l-1.65 1.64a.5.5 0 0 1-.7-.7L7.29 8 5.65 6.35a.5.5 0 1 1 .7-.7"/></symbol>
         <symbol id="i-open" viewBox="0 0 16 16"><path d="M4.5 3C3.67 3 3 3.67 3 4.5v7c0 .83.67 1.5 1.5 1.5h7c.83 0 1.5-.67 1.5-1.5V9.27a.5.5 0 0 1 1 0v2.23a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 11.5v-7A2.5 2.5 0 0 1 4.5 2h2.23a.5.5 0 0 1 0 1zm4.27-.5c0-.28.22-.5.5-.5h4.23c.28 0 .5.22.5.5v4.23a.5.5 0 0 1-1 0V3.71L9.62 7.08a.5.5 0 1 1-.7-.7L12.29 3H9.27a.5.5 0 0 1-.5-.5"/></symbol>
         <symbol id="i-reset" viewBox="0 0 16 16"><path d="M13 8a5 5 0 0 0-9-3h2a.5.5 0 1 1 0 1H2.99a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 1 0v1.53A5.99 5.99 0 0 1 14 8a6 6 0 0 1-11.97.54.5.5 0 0 1 1-.08A5 5 0 0 0 13 8"/></symbol>
+        <symbol id="i-download" viewBox="0 0 16 16"><path d="M3.5 13h9a.5.5 0 0 1 .09 1H3.5a.5.5 0 0 1-.09-1zh9zM7.91 1H8a.5.5 0 0 1 .5.41v8.89l2.68-2.69a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.64l-.06.07-3.54 3.53a.5.5 0 0 1-.63.06l-.07-.06L4.1 8.32a.5.5 0 0 1 .64-.77l.07.06L7.5 10.3V1.5a.5.5 0 0 1 .41-.5H8z"/></symbol>
+        <symbol id="i-folder-open" viewBox="0 0 16 16"><path d="M2 4.5v4.6l.92-1.6A3 3 0 0 1 5.52 6h6.4c-.21-.58-.77-1-1.42-1H7a.5.5 0 0 1-.35-.15l-1.71-1.7A.5.5 0 0 0 4.59 3H3.5C2.67 3 2 3.67 2 4.5M7.07 14H3.5A2.5 2.5 0 0 1 1 11.5v-7A2.5 2.5 0 0 1 3.5 2h1.09c.4 0 .78.16 1.06.44L7.2 4h3.29a2.5 2.5 0 0 1 2.46 2.04 2.5 2.5 0 0 1 1.7 3.71l-1.58 2.75a3 3 0 0 1-2.6 1.5zM5.52 7A2 2 0 0 0 3.8 8L2.2 10.75A1.5 1.5 0 0 0 3.5 13h6.98a2 2 0 0 0 1.73-1l1.59-2.75A1.5 1.5 0 0 0 12.5 7z"/></symbol>
         <symbol id="i-l-theme" viewBox="0 0 20 20"><path d="M5.5 2a.5.5 0 0 0-.5.5V11c0 1.1.9 2 2 2h1v3a2 2 0 1 0 4 0v-3h1a2 2 0 0 0 2-2V2.5a.5.5 0 0 0-.5-.5zm.5 8h8v1a1 1 0 0 1-1 1h-1.5a.5.5 0 0 0-.5.5V16a1 1 0 1 1-2 0v-3.5a.5.5 0 0 0-.5-.5H7a1 1 0 0 1-1-1zm8-1H6V3h4v1.5a.5.5 0 0 0 1 0V3h1v2.5a.5.5 0 0 0 1 0V3h1z"/></symbol>
         <symbol id="i-l-browser" viewBox="0 0 20 20"><path d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-15c.66 0 1.4.59 2.02 1.9q.33.71.56 1.6H7.42q.23-.89.56-1.6C8.59 3.6 9.34 3 10 3M7.07 4.49q-.4.9-.68 2.01H3.94A7 7 0 0 1 7.7 3.38q-.36.5-.64 1.1M6.2 7.5a16 16 0 0 0 0 5H3.46a7 7 0 0 1 0-5zm.2 6q.26 1.12.68 2.01.28.61.64 1.1a7 7 0 0 1-3.77-3.11zm1.03 0h5.16a9 9 0 0 1-.56 1.6C11.41 16.4 10.66 17 10 17s-1.4-.59-2.02-1.9q-.33-.71-.56-1.6m5.37-1H7.21a15 15 0 0 1 0-5h5.58a15 15 0 0 1 0 5m.82 1h2.45a7 7 0 0 1-3.77 3.12q.36-.5.64-1.1.4-.9.68-2.02m2.93-1h-2.73a16 16 0 0 0 0-5h2.73a7 7 0 0 1 0 5m-4.25-9.12a7 7 0 0 1 3.77 3.12h-2.45a11 11 0 0 0-.68-2.01q-.28-.61-.64-1.1"/></symbol>
         <symbol id="i-l-apps" viewBox="0 0 20 20"><path d="M4.5 17A1.5 1.5 0 0 1 3 15.65V4.5c0-.78.6-1.42 1.36-1.5H9c.78 0 1.42.6 1.5 1.36v.4l2.19-2.27a1.5 1.5 0 0 1 2-.14l.12.1 2.76 2.72c.55.55.6 1.42.11 2.02l-.1.11-2.31 2.2h.23c.78 0 1.42.6 1.5 1.36v4.64c0 .78-.6 1.42-1.36 1.5H4.5m5-6.5H4v5c0 .22.14.4.33.47l.08.02.09.01h5zm6 0h-5V16h5a.5.5 0 0 0 .5-.4V11a.5.5 0 0 0-.41-.5zm-5-2.79V9.5h1.79zM9 4.01H4.5a.5.5 0 0 0-.5.4v5.1h5.5v-5a.5.5 0 0 0-.33-.48l-.08-.02zm5.12-.84a.5.5 0 0 0-.64-.05l-.07.06-2.62 2.71a.5.5 0 0 0-.05.63l.06.07 2.61 2.62c.17.17.43.2.62.07l.08-.06 2.76-2.63a.5.5 0 0 0 .05-.64l-.05-.06z"/></symbol>
@@ -414,7 +467,6 @@
         <symbol id="i-l-archive" viewBox="0 0 20 20"><path d="M8.5 10a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM2 4.75C2 3.78 2.78 3 3.75 3h12.5c.97 0 1.75.78 1.75 1.75v1.5c0 .7-.4 1.3-1 1.58V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7.83c-.6-.28-1-.88-1-1.58zM3.75 4a.75.75 0 0 0-.75.75v1.5c0 .41.34.75.75.75h12.5c.41 0 .75-.34.75-.75v-1.5a.75.75 0 0 0-.75-.75zM4 8v6c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V8z"/></symbol>
         <symbol id="i-l-usb" viewBox="0 0 20 20"><path d="M7.5 2h5c.28 0 .5.22.5.5V6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8c0-1.1.9-2 2-2V2.5c0-.28.22-.5.5-.5M12 6V3H8v3zM7 7a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/></symbol>
         <symbol id="i-l-vm" viewBox="0 0 20 20"><path d="M4 2a2 2 0 0 0-2 2v9c0 1.1.9 2 2 2h3v2H5.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1H13v-2h3a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm8 13v2H8v-2zM3 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
-        <symbol id="i-l-link" viewBox="0 0 20 20"><path d="M8 6a.5.5 0 0 1 .09 1H6a3 3 0 0 0-.2 6H8a.5.5 0 0 1 .09 1H6a4 4 0 0 1-.22-8H8m6 0a4 4 0 0 1 .22 8H12a.5.5 0 0 1-.09-1H14a3 3 0 0 0 .2-6H12a.5.5 0 0 1-.09-1H14M6 9.5h8a.5.5 0 0 1 .09 1H6a.5.5 0 0 1-.09-1zh8z"/></symbol>
         <symbol id="i-l-file-extensions" viewBox="0 0 20 20"><path d="M6.5 10a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zM4 4c0-1.1.9-2 2-2h4.59q.62.01 1.06.44l3.91 3.91c.28.28.44.67.44 1.06V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8h-3.5A1.5 1.5 0 0 1 10 6.5V3zm5.5 4h3.3L11 3.2v3.3c0 .28.22.5.5.5"/></symbol>
         <symbol id="i-l-eye" viewBox="0 0 20 20"><path d="M3.26 11.6A7 7 0 0 1 10 6c3.2 0 6.06 2.33 6.74 5.6a.5.5 0 0 0 .98-.2A8 8 0 0 0 10 5a8 8 0 0 0-7.72 6.4.5.5 0 0 0 .98.2M10 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7m-2.5 3.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0"/></symbol>
         <symbol id="i-l-this-pc" viewBox="0 0 20 20"><path d="M2 12q0-.61.24-1.16l2.41-5.63A2 2 0 0 1 6.5 4h7.1c.75 0 1.43.41 1.77 1.09a55 55 0 0 1 2.45 5.77q.2.56.19 1.14v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm11.6-7H6.48a1 1 0 0 0-.92.6l-1.9 4.43L4 10h12q.23 0 .45.05a57 57 0 0 0-2-4.52A1 1 0 0 0 13.6 5M16 15a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1zm-1.25-1.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5"/></symbol>
@@ -427,10 +479,28 @@
         <symbol id="i-l-sync" viewBox="0 0 20 20"><path d="M11.41 3.64a.5.5 0 0 0 0-.71L9.3.8a.5.5 0 0 0-.7.7l1 1a7.5 7.5 0 0 0-4.08 13.5.5.5 0 0 0 .6-.8A6.5 6.5 0 0 1 10.14 3.5L8.59 5.04a.5.5 0 0 0 .7.7zM8.6 16.36a.5.5 0 0 0 0 .71l2.12 2.12a.5.5 0 0 0 .7-.7l-1-1a7.5 7.5 0 0 0 4.07-13.5.5.5 0 1 0-.59.8q.37.28.7.61a6.5 6.5 0 0 1-4.73 11.1l1.55-1.55a.5.5 0 1 0-.7-.7z"/></symbol>
         <symbol id="i-l-mode" viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 1 0 14zm0-1a8 8 0 1 0 0 16 8 8 0 0 0 0-16"/></symbol>
         <symbol id="i-l-color" viewBox="0 0 20 20"><path d="M10 2a8 8 0 0 1 3.39 15.25c-1.09.5-2.33.44-3.3-.06a2.9 2.9 0 0 1-1.64-2.73q.04-.68.14-1.24.1-.59.14-1.02.03-.44-.08-.73-.09-.3-.45-.57a1 1 0 0 0-.84-.24q-.43.09-1.02.39c-.73.36-1.77.94-2.97.33-1.1-.56-1.43-1.87-1.22-2.92A8 8 0 0 1 10 2m0 1a7 7 0 0 0-6.87 5.66c-.15.78.13 1.54.69 1.83.68.35 1.25.07 2.08-.34.38-.18.83-.4 1.31-.48.52-.07 1.06.03 1.59.43q.58.44.79 1.02c.14.38.16.77.14 1.14s-.1.75-.15 1.12q-.1.55-.13 1.12c-.03.8.42 1.44 1.1 1.8.7.36 1.62.42 2.41.04A7 7 0 0 0 10 3m2.5 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2m2-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2m0-3a1 1 0 1 1 0 2 1 1 0 0 1 0-2m-2-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2m-3-.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></symbol>
+        <symbol id="i-l-image" viewBox="0 0 20 20"><path d="M14 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0M3 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm3-2a2 2 0 0 0-2 2v8q0 .56.28 1.02l4.67-4.59a1.5 1.5 0 0 1 2.1 0l4.67 4.59Q16 14.56 16 14V6a2 2 0 0 0-2-2zm0 12h8a2 2 0 0 0 1.01-.27l-4.66-4.58a.5.5 0 0 0-.7 0l-4.66 4.58A2 2 0 0 0 6 16"/></symbol>
         <symbol id="i-l-clear" viewBox="0 0 20 20"><path d="M11.2 2.44a1.5 1.5 0 0 1 2.12 0l4.24 4.24a1.5 1.5 0 0 1 0 2.12L9.36 17h5.14a.5.5 0 1 1 0 1H7.82a1.5 1.5 0 0 1-1.14-.44l-4.24-4.24a1.5 1.5 0 0 1 0-2.12zm1.41.7a.5.5 0 0 0-.7 0L5.53 9.52l4.95 4.95 6.36-6.36a.5.5 0 0 0 0-.71zM9.78 15.18l-4.95-4.95-1.69 1.69a.5.5 0 0 0 0 .7l4.25 4.25c.2.2.5.2.7 0z"/></symbol>
         <symbol id="i-l-dismiss-circle" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14M7.8 7.11l.08.06L10 9.3l2.12-2.12a.5.5 0 0 1 .64-.06l.07.06c.17.18.2.44.06.64l-.06.07L10.7 10l2.12 2.12c.17.17.2.44.06.64l-.06.07a.5.5 0 0 1-.64.06l-.07-.06L10 10.7l-2.12 2.12a.5.5 0 0 1-.64.06l-.07-.06a.5.5 0 0 1-.06-.64l.06-.07L9.3 10 7.17 7.88a.5.5 0 0 1-.06-.64l.06-.07a.5.5 0 0 1 .64-.06"/></symbol>
         <symbol id="i-l-check-circle" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14m3.36 4.65c.17.17.2.44.06.63l-.06.07-4 4a.5.5 0 0 1-.64.07l-.07-.06-2-2a.5.5 0 0 1 .63-.77l.07.06L9 11.3l3.65-3.65c.2-.2.51-.2.7 0"/></symbol>
-        <symbol id="i-l-download" viewBox="0 0 20 20"><path d="M15.5 17a.5.5 0 0 1 .09 1H4.5a.5.5 0 0 1-.09-1H15.5M10 2a.5.5 0 0 1 .5.41V14.3l3.64-3.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.63l-.06.07-4.5 4.5a.5.5 0 0 1-.25.14L10 16a.5.5 0 0 1-.4-.2l-4.46-4.45a.5.5 0 0 1 .64-.76l.07.06 3.65 3.64V2.5c0-.27.22-.5.5-.5"/></symbol>
+        <symbol id="i-c-home" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_home_20_color__a)" d="M7 11h6v6H7z"/><path fill="url(#ic_fluent_home_20_color__b)" d="M11 3.38a1.5 1.5 0 0 0-2 0L3.5 8.33c-.32.28-.5.69-.5 1.11v6.06c0 .82.67 1.5 1.5 1.5H8v-5.5c0-.28.22-.5.5-.5h3c.28 0 .5.22.5.5V17h3.5c.83 0 1.5-.68 1.5-1.5V9.44c0-.42-.18-.83-.5-1.11z"/><path fill="url(#ic_fluent_home_20_color__c)" fill-rule="evenodd" d="M10.64 2.24a1 1 0 0 0-1.28 0l-7.03 6.1a.93.93 0 0 0-.09 1.34c.36.4.97.43 1.37.08L10 4.22l6.39 5.54a1 1 0 0 0 1.37-.08c.35-.4.31-.99-.09-1.34z" clip-rule="evenodd"/><path fill="url(#ic_fluent_home_20_color__d)" fill-rule="evenodd" d="M9.36 2.24a1 1 0 0 1 1.28 0l7.03 6.1c.4.35.44.95.09 1.34a1 1 0 0 1-1.37.08L10 4.22 3.61 9.76a1 1 0 0 1-1.37-.08.93.93 0 0 1 .09-1.34z" clip-rule="evenodd"/><defs><linearGradient id="ic_fluent_home_20_color__a" x1="10" x2="6.63" y1="11" y2="18.49" gradientUnits="userSpaceOnUse"><stop stop-color="#944600"/><stop offset="1" stop-color="#cd8e02"/></linearGradient><linearGradient id="ic_fluent_home_20_color__b" x1="4.34" x2="18.07" y1="2.32" y2="13.48" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd394"/><stop offset="1" stop-color="#ffb357"/></linearGradient><linearGradient id="ic_fluent_home_20_color__c" x1="7.41" x2="10.93" y1=".1" y2="9.6" gradientUnits="userSpaceOnUse"><stop stop-color="#ff921f"/><stop offset="1" stop-color="#eb4824"/></linearGradient><linearGradient id="ic_fluent_home_20_color__d" x1="7.41" x2="10.93" y1=".1" y2="9.6" gradientUnits="userSpaceOnUse"><stop stop-color="#ff921f"/><stop offset="1" stop-color="#eb4824"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-theme" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_paint_brush_20_color__a)" d="M5 2.5c0-.28.22-.5.5-.5h9c.28 0 .5.22.5.5V10H5z"/><path fill="url(#ic_fluent_paint_brush_20_color__b)" d="M7 13a2 2 0 0 1-2-2v-1c0-.28.22-.5.5-.5H15V11a2 2 0 0 1-2 2h-1v3a2 2 0 1 1-4 0v-3z"/><path fill="url(#ic_fluent_paint_brush_20_color__c)" d="M5 9.5c0-.28.22-.5.5-.5h9c.28 0 .5.22.5.5v.5H5z"/><path fill="url(#ic_fluent_paint_brush_20_color__d)" d="M10 4.5V2h1v2.5a.5.5 0 0 1-1 0"/><path fill="url(#ic_fluent_paint_brush_20_color__e)" d="M12 5.5V2h1v3.5a.5.5 0 0 1-1 0"/><defs><linearGradient id="ic_fluent_paint_brush_20_color__a" x1="8" x2="13" y1="-.5" y2="12.5" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="#ffcd0f"/><stop offset=".99" stop-color="#e67505"/></linearGradient><linearGradient id="ic_fluent_paint_brush_20_color__b" x1="5" x2="5.87" y1="6.5" y2="20.19" gradientUnits="userSpaceOnUse"><stop offset=".13" stop-color="#ac80ff"/><stop offset="1" stop-color="#5750e2"/></linearGradient><linearGradient id="ic_fluent_paint_brush_20_color__c" x1="7.38" x2="7.45" y1="9.13" y2="10.26" gradientUnits="userSpaceOnUse"><stop offset=".13" stop-color="#9c6cfe"/><stop offset="1" stop-color="#5750e2"/></linearGradient><linearGradient id="ic_fluent_paint_brush_20_color__d" x1="10" x2="13.29" y1=".89" y2="4.94" gradientUnits="userSpaceOnUse"><stop stop-color="#ff921f"/><stop offset="1" stop-color="#eb4824"/></linearGradient><linearGradient id="ic_fluent_paint_brush_20_color__e" x1="10" x2="13.29" y1=".89" y2="4.94" gradientUnits="userSpaceOnUse"><stop stop-color="#ff921f"/><stop offset="1" stop-color="#eb4824"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-browser" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_globe_20_color__a)" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16"/><path fill="url(#ic_fluent_globe_20_color__b)" fill-rule="evenodd" d="M7.85 2.3q-.46.64-.81 1.5c-.37.9-.65 2-.83 3.2H2.58q-.2.49-.33 1H6.1a22 22 0 0 0 0 4H2.25q.13.51.33 1h3.63c.18 1.2.46 2.3.83 3.2q.35.86.81 1.5a8 8 0 0 0 4.3 0q.46-.64.81-1.5c.37-.9.65-2 .83-3.2h3.63q.2-.49.33-1H13.9a22 22 0 0 0 0-4h3.84q-.13-.51-.33-1h-3.63c-.18-1.2-.46-2.3-.83-3.2a7 7 0 0 0-.81-1.5 8 8 0 0 0-4.3 0M7.22 7q.26-1.64.74-2.82.46-1.1 1-1.66Q9.5 1.98 10 2q.5-.02 1.03.52.54.56 1 1.66.5 1.19.75 2.82zM10 18q.5.02 1.03-.52.54-.56 1-1.66.5-1.19.75-2.82H7.22q.26 1.63.74 2.82.46 1.1 1 1.66.54.54 1.04.52m-3-8q0 1.04.1 2h5.8a21 21 0 0 0 0-4H7.1q-.1.96-.1 2" clip-rule="evenodd"/><defs><radialGradient id="ic_fluent_globe_20_color__b" cx="0" cy="0" r="1" gradientTransform="rotate(225 10.4 3.9)scale(12.7313)" gradientUnits="userSpaceOnUse"><stop stop-color="#25a2f0"/><stop offset=".97" stop-color="#3bd5ff"/></radialGradient><linearGradient id="ic_fluent_globe_20_color__a" x1="5.56" x2="17.11" y1="4.67" y2="15.33" gradientUnits="userSpaceOnUse"><stop stop-color="#29c3ff"/><stop offset="1" stop-color="#2052cb"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-apps" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_apps_20_color__a)" d="M3 4.5C3 3.67 3.67 3 4.5 3H9c.83 0 1.5.67 1.5 1.5V9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path fill="url(#ic_fluent_apps_20_color__b)" d="M15.5 9.5c.83 0 1.5.67 1.5 1.5v4.5c0 .83-.67 1.5-1.5 1.5H11a1 1 0 0 1-1-1v-5.5a1 1 0 0 1 1-1z"/><path fill="url(#ic_fluent_apps_20_color__c)" d="M10.5 16a1 1 0 0 1-1 1h-5A1.5 1.5 0 0 1 3 15.5v-5a1 1 0 0 1 1-1h5.5a1 1 0 0 1 1 1z"/><path fill="url(#ic_fluent_apps_20_color__d)" d="M12.94 2.44a1.5 1.5 0 0 1 2.12 0l2.5 2.5a1.5 1.5 0 0 1 0 2.12l-2.5 2.5a1.5 1.5 0 0 1-2.12 0l-2.5-2.5a1.5 1.5 0 0 1 0-2.12z"/><defs><linearGradient id="ic_fluent_apps_20_color__a" x1="3" x2="9.98" y1="3" y2="10.48" gradientUnits="userSpaceOnUse"><stop stop-color="#b9c0c7"/><stop offset="1" stop-color="#889096"/></linearGradient><linearGradient id="ic_fluent_apps_20_color__b" x1="17" x2="10.05" y1="16.46" y2="9.98" gradientUnits="userSpaceOnUse"><stop stop-color="#63686e"/><stop offset="1" stop-color="#889096"/></linearGradient><linearGradient id="ic_fluent_apps_20_color__c" x1="3" x2="10.5" y1="9.5" y2="14.32" gradientUnits="userSpaceOnUse"><stop stop-color="#55595e"/><stop offset="1" stop-color="#383b3d"/></linearGradient><linearGradient id="ic_fluent_apps_20_color__d" x1="16.56" x2="12.12" y1="8.15" y2="2.68" gradientUnits="userSpaceOnUse"><stop stop-color="#2764e7"/><stop offset="1" stop-color="#36dff1"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-packages" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_puzzle_piece_20_color__a)" d="M11 2a2 2 0 0 0-2 2H6.5C5.67 4 5 4.67 5 5.5V8a2 2 0 1 0 0 4v2.5c0 .83.67 1.5 1.5 1.5H9a2 2 0 1 0 4 0h2.5c.83 0 1.5-.67 1.5-1.5V12h-1a2 2 0 1 1 0-4h1V5.5c0-.83-.67-1.5-1.5-1.5H13a2 2 0 0 0-2-2"/><path fill="url(#ic_fluent_puzzle_piece_20_color__b)" fill-opacity=".7" d="M11 2a2 2 0 0 0-2 2H6.5C5.67 4 5 4.67 5 5.5V8a2 2 0 1 0 0 4v2.5c0 .83.67 1.5 1.5 1.5H9a2 2 0 1 0 4 0h2.5c.83 0 1.5-.67 1.5-1.5V12h-1a2 2 0 1 1 0-4h1V5.5c0-.83-.67-1.5-1.5-1.5H13a2 2 0 0 0-2-2"/><defs><linearGradient id="ic_fluent_puzzle_piece_20_color__a" x1="5.33" x2="14.03" y1="1.11" y2="18.02" gradientUnits="userSpaceOnUse"><stop stop-color="#1ec8b0"/><stop offset="1" stop-color="#2764e7"/></linearGradient><linearGradient id="ic_fluent_puzzle_piece_20_color__b" x1="12.17" x2="15.75" y1="3.96" y2="19.54" gradientUnits="userSpaceOnUse"><stop offset=".53" stop-color="#ff6ce8" stop-opacity="0"/><stop offset="1" stop-color="#ff6ce8"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-settings" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_options_20_color__a)" d="M2 5.75c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 5.75"/><path fill="url(#ic_fluent_options_20_color__b)" d="M2 5.75c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 5.75"/><path fill="url(#ic_fluent_options_20_color__c)" d="M2 5.75c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 5.75"/><path fill="url(#ic_fluent_options_20_color__d)" d="M2 14.25c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75"/><path fill="url(#ic_fluent_options_20_color__e)" d="M2 14.25c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75"/><path fill="url(#ic_fluent_options_20_color__f)" d="M2 14.25c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75"/><circle cx="7.5" cy="14.25" r="2.5" fill="url(#ic_fluent_options_20_color__g)"/><circle cx="12.5" cy="5.75" r="2.5" fill="url(#ic_fluent_options_20_color__h)"/><defs><radialGradient id="ic_fluent_options_20_color__b" cx="0" cy="0" r="1" gradientTransform="matrix(3.33334 -.125 .09112 2.42978 12.67 5.63)" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#70777d"/><stop offset="1" stop-color="#70777d" stop-opacity="0"/></radialGradient><radialGradient id="ic_fluent_options_20_color__c" cx="0" cy="0" r="1" gradientTransform="matrix(3.5 0 0 2.55127 7.5 14)" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#70777d"/><stop offset="1" stop-color="#70777d" stop-opacity="0"/></radialGradient><radialGradient id="ic_fluent_options_20_color__e" cx="0" cy="0" r="1" gradientTransform="matrix(3.33334 -.125 .09112 2.42978 12.67 5.63)" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#70777d"/><stop offset="1" stop-color="#70777d" stop-opacity="0"/></radialGradient><radialGradient id="ic_fluent_options_20_color__f" cx="0" cy="0" r="1" gradientTransform="matrix(3.5 0 0 2.55127 7.5 14)" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#70777d"/><stop offset="1" stop-color="#70777d" stop-opacity="0"/></radialGradient><linearGradient id="ic_fluent_options_20_color__a" x1="19" x2="10.18" y1="16" y2="-1.8" gradientUnits="userSpaceOnUse"><stop stop-color="#8c959b"/><stop offset="1" stop-color="#a3acb5"/></linearGradient><linearGradient id="ic_fluent_options_20_color__d" x1="19" x2="10.18" y1="16" y2="-1.8" gradientUnits="userSpaceOnUse"><stop stop-color="#8c959b"/><stop offset="1" stop-color="#a3acb5"/></linearGradient><linearGradient id="ic_fluent_options_20_color__g" x1="5.5" x2="9.5" y1="11.75" y2="16.75" gradientUnits="userSpaceOnUse"><stop stop-color="#29b4fb"/><stop offset="1" stop-color="#2764e7"/></linearGradient><linearGradient id="ic_fluent_options_20_color__h" x1="10.5" x2="14.5" y1="3.25" y2="8.25" gradientUnits="userSpaceOnUse"><stop stop-color="#29b4fb"/><stop offset="1" stop-color="#2764e7"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-download" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_arrow_square_down_20_color__a)" d="M5 3a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/><path fill="url(#ic_fluent_arrow_square_down_20_color__b)" d="M10.5 6.5a.5.5 0 0 0-1 0v5.8L6.85 9.64a.5.5 0 1 0-.7.7l3.5 3.5c.2.2.5.2.7 0l3.5-3.5a.5.5 0 0 0-.7-.7l-2.65 2.64z"/><defs><linearGradient id="ic_fluent_arrow_square_down_20_color__a" x1="3.5" x2="14.5" y1="5.63" y2="14.38" gradientUnits="userSpaceOnUse"><stop stop-color="#36dff1"/><stop offset="1" stop-color="#2764e7"/></linearGradient><linearGradient id="ic_fluent_arrow_square_down_20_color__b" x1="7.54" x2="14" y1="6.62" y2="20.62" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#b3e0ff"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-install" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_laptop_20_color__a)" d="m4.5 14 5-.5 6 .5h.26a1 1 0 0 1 .45.1l1.34.68a.8.8 0 0 1 .45.72H2c0-.3.17-.59.45-.72l1.34-.67a1 1 0 0 1 .45-.11z"/><path fill="url(#ic_fluent_laptop_20_color__b)" d="M2.5 15a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1z"/><path fill="url(#ic_fluent_laptop_20_color__c)" d="M4.5 5C3.67 5 3 5.67 3 6.5v6c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5v-6c0-.83-.67-1.5-1.5-1.5z"/><defs><linearGradient id="ic_fluent_laptop_20_color__a" x1="18" x2="17.2" y1="15.98" y2="11.16" gradientUnits="userSpaceOnUse"><stop stop-color="#63686e"/><stop offset="1" stop-color="#889096"/></linearGradient><linearGradient id="ic_fluent_laptop_20_color__b" x1="18" x2="17.88" y1="15.93" y2="14.08" gradientUnits="userSpaceOnUse"><stop stop-color="#889096"/><stop offset="1" stop-color="#aab3bd"/></linearGradient><linearGradient id="ic_fluent_laptop_20_color__c" x1="12.8" x2="13.28" y1="5" y2="15.3" gradientUnits="userSpaceOnUse"><stop stop-color="#6ce0ff"/><stop offset="1" stop-color="#4894fe"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-heart" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_heart_20_color__a)" d="M9.39 4.29a4.3 4.3 0 0 0-6.13-.02 4.4 4.4 0 0 0 .02 6.2l6.27 6.33c.26.27.69.27.95 0l6.24-6.3a4.4 4.4 0 0 0-.02-6.19 4.3 4.3 0 0 0-6.13-.01l-.6.6z"/><defs><linearGradient id="ic_fluent_heart_20_color__a" x1="-1.5" x2="7.07" y1="-1" y2="16.99" gradientUnits="userSpaceOnUse"><stop stop-color="#f97dbd"/><stop offset="1" stop-color="#d7257d"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-help" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_question_circle_20_color__a)" d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16"/><path fill="url(#ic_fluent_question_circle_20_color__b)" d="M10 13.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5m0-8A2.5 2.5 0 0 0 7.5 8a.5.5 0 0 0 1 0 1.5 1.5 0 1 1 2.63.98l-.1.11-.12.1-.25.19q-.19.14-.35.32A3.2 3.2 0 0 0 9.5 12a.5.5 0 0 0 1 0c0-.76.2-1.25.53-1.61l.08-.08.08-.07.09-.07.22-.17.15-.12A2.5 2.5 0 0 0 10 5.5"/><defs><linearGradient id="ic_fluent_question_circle_20_color__a" x1="2" x2="18" y1="2" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#0fafff"/><stop offset="1" stop-color="#2764e7"/></linearGradient><linearGradient id="ic_fluent_question_circle_20_color__b" x1="7.94" x2="10.77" y1="5.67" y2="15.26" gradientUnits="userSpaceOnUse"><stop stop-color="#fdfdfd"/><stop offset="1" stop-color="#cceaff"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-feedback" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_person_feedback_20_color__a)" d="M10.5 12c.83 0 1.5.67 1.5 1.5v.5c0 1.97-1.86 4-5 4s-5-2.03-5-4v-.5c0-.83.67-1.5 1.5-1.5z"/><path fill="url(#ic_fluent_person_feedback_20_color__b)" d="M10.5 12c.83 0 1.5.67 1.5 1.5v.5c0 1.97-1.86 4-5 4s-5-2.03-5-4v-.5c0-.83.67-1.5 1.5-1.5z"/><path fill="url(#ic_fluent_person_feedback_20_color__c)" d="M7 5.5A2.75 2.75 0 1 1 7 11a2.75 2.75 0 0 1 0-5.5"/><path fill="url(#ic_fluent_person_feedback_20_color__d)" fill-rule="evenodd" d="M12 2a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2v1.23a.78.78 0 0 0 1.4.48L14.72 8H16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z" clip-rule="evenodd"/><defs><linearGradient id="ic_fluent_person_feedback_20_color__a" x1="4.38" x2="6.62" y1="12.8" y2="18.75" gradientUnits="userSpaceOnUse"><stop offset=".13" stop-color="#9c6cfe"/><stop offset="1" stop-color="#7a41dc"/></linearGradient><linearGradient id="ic_fluent_person_feedback_20_color__b" x1="7" x2="10.16" y1="11.29" y2="21.14" gradientUnits="userSpaceOnUse"><stop stop-color="#885edb" stop-opacity="0"/><stop offset="1" stop-color="#e362f8"/></linearGradient><linearGradient id="ic_fluent_person_feedback_20_color__c" x1="5.56" x2="8.36" y1="6.23" y2="10.71" gradientUnits="userSpaceOnUse"><stop offset=".13" stop-color="#9c6cfe"/><stop offset="1" stop-color="#7a41dc"/></linearGradient><radialGradient id="ic_fluent_person_feedback_20_color__d" cx="0" cy="0" r="1" gradientTransform="rotate(49.6 4.58 8.6)scale(14.8043 26.6633)" gradientUnits="userSpaceOnUse"><stop stop-color="#fab500"/><stop offset=".54" stop-color="#fe8401"/><stop offset="1" stop-color="#fb5937"/></radialGradient></defs></g></symbol>
+        <symbol id="i-c-files" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_document_text_20_color__a)" d="m10 2 2 4 4 2v8.5c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 16.5v-13C4 2.67 4.67 2 5.5 2z"/><path fill="url(#ic_fluent_document_text_20_color__b)" fill-opacity=".5" d="m10 2 2 4 4 2v8.5c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 16.5v-13C4 2.67 4.67 2 5.5 2z"/><path fill="url(#ic_fluent_document_text_20_color__c)" d="M10.01 6.5V2l6 6h-4.5a1.5 1.5 0 0 1-1.5-1.5"/><path fill="url(#ic_fluent_document_text_20_color__d)" fill-opacity=".9" d="M6.5 10a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1z"/><defs><linearGradient id="ic_fluent_document_text_20_color__a" x1="12.4" x2="13.78" y1="2" y2="15.48" gradientUnits="userSpaceOnUse"><stop stop-color="#6ce0ff"/><stop offset="1" stop-color="#4894fe"/></linearGradient><linearGradient id="ic_fluent_document_text_20_color__c" x1="13" x2="11.5" y1="4.5" y2="7" gradientUnits="userSpaceOnUse"><stop stop-color="#9ff0f9"/><stop offset="1" stop-color="#b3e0ff"/></linearGradient><linearGradient id="ic_fluent_document_text_20_color__d" x1="14" x2="9.4" y1="17" y2="6.51" gradientUnits="userSpaceOnUse"><stop stop-color="#9deaff"/><stop offset="1" stop-color="#fff"/></linearGradient><radialGradient id="ic_fluent_document_text_20_color__b" cx="0" cy="0" r="1" gradientTransform="rotate(131.78 7.7 4.94)scale(9.75567 5.7303)" gradientUnits="userSpaceOnUse"><stop offset=".36" stop-color="#4a43cb"/><stop offset="1" stop-color="#4a43cb" stop-opacity="0"/></radialGradient></defs></g></symbol>
+        <symbol id="i-c-link" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_link_20_color__a)" d="M14 6a4 4 0 0 1 .2 8H12a.75.75 0 0 1-.1-1.5H14a2.5 2.5 0 0 0 .16-5H12a.75.75 0 0 1-.1-1.5H14M8 6a.75.75 0 0 1 .1 1.5H6a2.5 2.5 0 0 0-.16 5H8a.75.75 0 0 1 .1 1.5H6a4 4 0 0 1-.2-8H8M6.25 9.25h7.5a.75.75 0 0 1 .1 1.5h-7.6a.75.75 0 0 1-.1-1.5zh7.5z"/><defs><linearGradient id="ic_fluent_link_20_color__a" x1="-3.14" x2="3.2" y1="2.5" y2="21.58" gradientUnits="userSpaceOnUse"><stop stop-color="#36dff1"/><stop offset="1" stop-color="#2764e7"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-shield" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_shield_checkmark_20_color__a)" d="M9.72 2.08a.5.5 0 0 1 .56 0q2.9 1.94 6.3 2.43A.5.5 0 0 1 17 5v4.5c0 3.9-2.3 6.73-6.82 8.47a.5.5 0 0 1-.36 0C5.31 16.23 3 13.39 3 9.5V5a.5.5 0 0 1 .43-.5 15 15 0 0 0 6.3-2.42"/><path fill="url(#ic_fluent_shield_checkmark_20_color__b)" fill-opacity=".5" d="M9.72 2.08a.5.5 0 0 1 .56 0q2.9 1.94 6.3 2.43A.5.5 0 0 1 17 5v4.5c0 3.9-2.3 6.73-6.82 8.47a.5.5 0 0 1-.36 0C5.31 16.23 3 13.39 3 9.5V5a.5.5 0 0 1 .43-.5 15 15 0 0 0 6.3-2.42"/><path fill="url(#ic_fluent_shield_checkmark_20_color__c)" d="M19 14.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0"/><path fill="url(#ic_fluent_shield_checkmark_20_color__d)" fill-rule="evenodd" d="M16.85 12.65c.2.2.2.5 0 .7l-3 3a.5.5 0 0 1-.7 0l-1-1a.5.5 0 0 1 .7-.7l.65.64 2.65-2.64c.2-.2.5-.2.7 0" clip-rule="evenodd"/><defs><radialGradient id="ic_fluent_shield_checkmark_20_color__a" cx="0" cy="0" r="1" gradientTransform="rotate(55.26 5.44 -5.89)scale(37.726 33.0102)" gradientUnits="userSpaceOnUse"><stop offset=".34" stop-color="#0fafff"/><stop offset=".53" stop-color="#367af2"/><stop offset=".68" stop-color="#5750e2"/><stop offset=".86" stop-color="#cc23d1"/></radialGradient><radialGradient id="ic_fluent_shield_checkmark_20_color__b" cx="0" cy="0" r="1" gradientTransform="rotate(90 -.5 15)scale(6.5)" gradientUnits="userSpaceOnUse"><stop offset=".5" stop-color="#1e1868"/><stop offset="1" stop-color="#1e1868" stop-opacity="0"/></radialGradient><linearGradient id="ic_fluent_shield_checkmark_20_color__c" x1="10.32" x2="16.53" y1="11.69" y2="18.14" gradientUnits="userSpaceOnUse"><stop stop-color="#52d17c"/><stop offset="1" stop-color="#22918b"/></linearGradient><linearGradient id="ic_fluent_shield_checkmark_20_color__d" x1="12.94" x2="13.95" y1="12.91" y2="17.36" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#e3ffd9"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-sync" viewBox="0 0 20 20"><g fill="none"><path fill="url(#ic_fluent_arrow_sync_20_color__a)" fill-rule="evenodd" d="M8.3.3a1 1 0 0 1 1.4 0l2.5 2.5a1 1 0 0 1 0 1.4L9.7 6.7a1 1 0 0 1-1.4-1.4l.7-.7a5.5 5.5 0 0 0-2.51 9.63 1 1 0 0 1-1.28 1.54A7.49 7.49 0 0 1 9.14 2.55l-.85-.84a1 1 0 0 1 0-1.42m5.11 4.08a1 1 0 0 1 1.41-.12 7.49 7.49 0 0 1-3.96 13.2l.85.83a1 1 0 0 1-1.42 1.42l-2.5-2.5a1 1 0 0 1 0-1.42l2.5-2.5a1 1 0 0 1 1.42 1.42l-.7.7a5.5 5.5 0 0 0 2.53-9.62 1 1 0 0 1-.13-1.41" clip-rule="evenodd"/><defs><linearGradient id="ic_fluent_arrow_sync_20_color__a" x1="14" x2="6" y1="16.5" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#22918b"/><stop offset="1" stop-color="#20ac9d"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-ready" viewBox="0 0 32 32"><g fill="none"><path fill="url(#ic_fluent_arrow_square_down_32_color__a)" d="M3 7.5A4.5 4.5 0 0 1 7.5 3h17A4.5 4.5 0 0 1 29 7.5v17a4.5 4.5 0 0 1-4.5 4.5h-17A4.5 4.5 0 0 1 3 24.5z"/><path fill="url(#ic_fluent_arrow_square_down_32_color__b)" d="M22.7 15.3a1 1 0 0 0-1.4 0L17 19.58V10a1 1 0 1 0-2 0v9.59l-4.3-4.3a1 1 0 0 0-1.4 1.42l6 6a1 1 0 0 0 1.4 0l6-6a1 1 0 0 0 0-1.42"/><defs><linearGradient id="ic_fluent_arrow_square_down_32_color__a" x1="3.93" x2="24.36" y1="7.88" y2="24.13" gradientUnits="userSpaceOnUse"><stop stop-color="#36dff1"/><stop offset="1" stop-color="#2764e7"/></linearGradient><linearGradient id="ic_fluent_arrow_square_down_32_color__b" x1="11.69" x2="23" y1="10.08" y2="34.58" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#b3e0ff"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-success" viewBox="0 0 48 48"><g fill="none"><path fill="url(#ic_fluent_checkmark_circle_48_color__a)" d="M24 4a20 20 0 1 1 0 40 20 20 0 0 1 0-40"/><path fill="url(#ic_fluent_checkmark_circle_48_color__b)" d="M32.63 17.62c.5.48.5 1.28 0 1.76l-11 11c-.48.5-1.28.5-1.76 0l-4.5-4.5a1.25 1.25 0 0 1 1.76-1.76l3.62 3.61 10.12-10.11a1.25 1.25 0 0 1 1.76 0"/><defs><linearGradient id="ic_fluent_checkmark_circle_48_color__a" x1="5.43" x2="33.03" y1="11.5" y2="40.18" gradientUnits="userSpaceOnUse"><stop stop-color="#52d17c"/><stop offset="1" stop-color="#22918b"/></linearGradient><linearGradient id="ic_fluent_checkmark_circle_48_color__b" x1="18.38" x2="21.59" y1="18.63" y2="33.74" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#e3ffd9"/></linearGradient></defs></g></symbol>
+        <symbol id="i-c-error" viewBox="0 0 48 48"><g fill="none"><path fill="url(#ic_fluent_error_circle_48_color__a)" d="M24 4a20 20 0 1 1 0 40 20 20 0 0 1 0-40"/><path fill="url(#ic_fluent_error_circle_48_color__b)" d="M24 13c.69 0 1.25.56 1.25 1.25v12.5a1.25 1.25 0 1 1-2.5 0v-12.5c0-.69.56-1.25 1.25-1.25m0 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/><defs><linearGradient id="ic_fluent_error_circle_48_color__a" x1="10.25" x2="36.5" y1="-2.25" y2="47.75" gradientUnits="userSpaceOnUse"><stop stop-color="#ffcd0f"/><stop offset="1" stop-color="#fe8401"/></linearGradient><linearGradient id="ic_fluent_error_circle_48_color__b" x1="18.67" x2="29.07" y1="13" y2="34.13" gradientUnits="userSpaceOnUse"><stop stop-color="#4a4a4a"/><stop offset="1" stop-color="#212121"/></linearGradient></defs></g></symbol>
         <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></symbol>
     </svg>
 </body>
