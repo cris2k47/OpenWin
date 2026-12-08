@@ -1,8 +1,8 @@
-// OpenWin's page: the theme, browser, apps, system packages and settings, and
-// next to them your download, which keeps up with them, and which this puts
-// together in your browser from oem.json, which build/build.mjs makes, the
-// installers and the files setup.js writes, and every file in it, with what's
-// in it.
+// OpenWin's pages: the theme, browser, apps, system packages and settings,
+// each on a page of its own, then your download, which this puts together in
+// your browser from oem.json, which build/build.mjs makes, the installers and
+// the files setup.js writes, with every file in it and what's in it, and how
+// to install it.
 import { APPS, BROWSERS, COMPONENT_PACKAGES, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery } from './setup.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -18,11 +18,15 @@ oem.catch(() => {});
 const $ = (id) => document.getElementById(id);
 const html = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// In single quotes, for a style attribute's double ones.
+const background = (theme) => `url('images/themes/${theme.file.replace(/\.theme$/, '')}.webp')`;
+
 // A theme's background, the picture Windows shows for it, with a window on it
 // in the theme's mode, with a button in its accent color.
 function wallpaper(element, theme) {
-    element.style.backgroundImage = `url("images/themes/${theme.file.replace(/\.theme$/, '')}.webp")`;
-    element.innerHTML = `<span class="window${theme.dark ? ' dark' : ''}"><span class="bar" style="background:${theme.accent}"></span></span>`;
+    element.style.backgroundImage = background(theme);
+    element.innerHTML = `<span class="mini-window${theme.dark ? ' dark' : ''}"><i style="background:${theme.accent}"></i></span>`;
 }
 
 // The choices ---------------------------------------------------------------
@@ -47,8 +51,18 @@ function renderThemes() {
     });
 }
 
+// The theme chosen, as Settings shows it: a desktop with its background, a
+// window in its mode with a button in its accent color, and the taskbar.
 function updateTheme() {
+    const theme = THEMES.find((item) => item.file === choices.theme);
     for (const input of $('themes').querySelectorAll('input')) input.checked = input.value === choices.theme;
+    const mode = theme.dark ? ' dark' : '';
+    $('theme-preview').innerHTML = `<div class="desktop" style="background-image:${background(theme)};--taskbar-accent:${theme.accent}">
+        <div class="desktop-window${mode}"><i></i><i></i><i></i><b style="background:${theme.accent}"></b></div>
+        <div class="desktop-taskbar${mode}"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>`;
+    $('theme-mode').textContent = theme.dark ? 'Dark' : 'Light';
+    $('theme-accent').innerHTML = `<i class="dot" style="background:${theme.accent}"></i>${theme.accent}`;
     updateLink();
 }
 
@@ -56,13 +70,11 @@ function renderBrowsers() {
     const list = $('browsers');
     for (const browser of BROWSERS) {
         const label = document.createElement('label');
-        label.className = 'browser';
+        label.className = 'choice-card browser';
         label.innerHTML = `
-            <input type="radio" name="browser" value="${browser.name}">
-            <span class="option">
-                <img src="images/${browser.name.toLowerCase()}.png" alt="">
-                <span><strong>${html(browser.title)}</strong><small>${html(browser.description)}</small></span>
-            </span>`;
+            <input class="radio" type="radio" name="browser" value="${browser.name}">
+            <img src="images/${browser.name.toLowerCase()}.png" width="32" height="32" alt="">
+            <span class="card-text"><span>${html(browser.title)}</span><small>${html(browser.description)}</small></span>`;
         list.append(label);
     }
     list.addEventListener('change', (event) => {
@@ -77,8 +89,10 @@ function updateBrowser() {
     // browser, and kept with Edge.
     for (const input of $('app-list').querySelectorAll('input:disabled')) {
         const app = APPS.find((item) => item.id === input.value);
+        const row = input.closest('.check');
         input.checked = app.browser !== choices.browser;
-        input.closest('.check').querySelector('.browser-note').textContent = note(app);
+        row.querySelector('.id').textContent = app.browser === choices.browser ? 'Kept with Microsoft Edge, your browser' : 'Removed with Microsoft Edge';
+        row.querySelector('.browser-note').textContent = note(app);
     }
     updateAppCount();
 }
@@ -179,7 +193,8 @@ function renderApps() {
         const item = document.createElement('li');
         item.dataset.name = app.name.toLowerCase();
         item.innerHTML = `<label class="check">
-            <input type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}><span class="name">${html(app.name)}</span>${app.browser ? '<span class="sr-only browser-note"></span>' : ''}</label>`;
+            <input class="checkbox" type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}>
+            <span class="card-text"><span class="name">${html(app.name)}</span><small class="id">${html(app.id)}</small></span>${app.browser ? '<span class="sr-only browser-note"></span>' : ''}</label>`;
         list.append(item);
     }
     list.addEventListener('change', () => {
@@ -222,7 +237,9 @@ function renderPackages() {
     const items = [...SYSTEM_PACKAGES].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
     for (const item of items) {
         const row = document.createElement('li');
-        row.innerHTML = `<label class="check"><input type="checkbox" value="${item.id}"><span class="name">${html(item.name)}</span></label>`;
+        row.innerHTML = `<label class="check">
+            <input class="checkbox" type="checkbox" value="${item.id}">
+            <span class="card-text"><span class="name">${html(item.name)}</span><small class="id">${html(item.packages.join(', '))}</small></span></label>`;
         list.append(row);
     }
     list.addEventListener('change', () => {
@@ -245,25 +262,42 @@ function updatePackageCount() {
     updateLink();
 }
 
+// Each setting's icon, as Settings might show it.
+const SETTING_ICONS = {
+    FileExtensions: 'l-file-extensions',
+    HiddenFiles: 'l-eye',
+    ThisPC: 'l-this-pc',
+    ClassicMenu: 'l-classic-menu',
+    MouseAcceleration: 'l-mouse',
+    WebSearch: 'l-web-search',
+    DriverInstalls: 'l-drivers',
+    CloudContent: 'l-cloud-off',
+};
+
+// The settings, each a card with a toggle switch, and On or Off next to it.
 function renderPreferences() {
     const list = $('preferences');
     for (const setting of PREFERENCES) {
         const label = document.createElement('label');
-        label.className = 'setting';
-        label.innerHTML = `
-            <span><span class="label">${html(setting.title)}</span><small>${html(setting.description)}</small></span>
-            <input class="switch" type="checkbox" role="switch" value="${setting.id}">`;
+        label.className = 'settings-card setting';
+        label.innerHTML = `${icon(SETTING_ICONS[setting.id] ?? 'l-settings')}
+            <span class="card-text"><span class="label">${html(setting.title)}</span><small>${html(setting.description)}</small></span>
+            <span class="toggle-state" aria-hidden="true"></span>
+            <input class="toggle" type="checkbox" role="switch" value="${setting.id}">`;
         const input = label.querySelector('input');
+        const state = () => (label.querySelector('.toggle-state').textContent = input.checked ? 'On' : 'Off');
         input.checked = choices.preferences[setting.id];
+        state();
         input.addEventListener('change', () => {
             choices.preferences[setting.id] = input.checked;
+            state();
             updateLink();
         });
         list.append(label);
     }
 }
 
-// Your choices, next to the download, each with a link to change it.
+// Your choices, above the download, each a card that goes to its page.
 function renderSummary() {
     const theme = THEMES.find((item) => item.file === choices.theme);
     const browser = BROWSERS.find((item) => item.name === choices.browser);
@@ -276,30 +310,42 @@ function renderSummary() {
         ['Apps', `${count} to remove`, 'apps'],
         ['System packages', `${packages} to remove`, 'packages'],
         ['Settings', `${on} of ${PREFERENCES.length} preferences on`, 'settings'],
-        ['Also installs', '7-Zip, the latest version', null],
+        ['Also installs', '7-Zip, the latest version', null, 'l-archive'],
     ];
-    $('summary').innerHTML = rows.map(([name, value, step]) => `<div class="row"><dt>${name}</dt><dd class="value">${value}</dd>${step ? `<dd class="edit"><a href="#${step}" aria-label="Change your ${name.toLowerCase()}">Edit</a></dd>` : ''}</div>`).join('');
+    $('summary').innerHTML = rows.map(([name, value, page, symbol]) => {
+        const inside = `${icon(symbol ?? `l-${page}`)}<span class="card-text"><span>${name}</span></span><span class="card-value value">${value}</span>`;
+        return page
+            ? `<a class="settings-card summary-row" href="#${page}">${inside}<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>`
+            : `<div class="settings-card summary-row">${inside}</div>`;
+    }).join('');
 }
 
 // The address always has the link to your choices, a preset link: reloading
 // the page keeps them, and the download offers it to copy, to share them or
 // keep them, once they aren't the website's own, when it would only be the
 // website's address. The summary next to the download follows them too.
+// The address as the website last left it, for going back or forward.
+let address = location.href;
+
 function updateLink() {
     const query = presetQuery(choices);
     const link = `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
-    history.replaceState(history.state, '', link + location.hash);
+    // A preset link without a page opens the download, so Home, with choices
+    // made, keeps its own address.
+    const hash = location.hash || (query && !preset ? '#home' : '');
+    history.replaceState(history.state, '', link + hash);
+    address = location.href;
     $('share-link').value = link;
     $('share-box').hidden = !query;
     renderSummary();
 }
 
 async function copyLink() {
-    const button = $('share-copy');
+    const label = $('share-copy').querySelector('span');
     try {
         await navigator.clipboard.writeText($('share-link').value);
-        button.textContent = 'Copied';
-        setTimeout(() => (button.textContent = 'Copy'), 2000);
+        label.textContent = 'Copied';
+        setTimeout(() => (label.textContent = 'Copy'), 2000);
     } catch {
         // Without the clipboard, selected for you to copy.
         $('share-link').select();
@@ -327,12 +373,14 @@ function updateTarget() {
     $('files-title').textContent = `What's inside ${TARGETS[target].name}`;
 }
 
-// What the download is doing, and once it's done, a link to how to install
-// it.
-function status(text, error = false, done = false) {
+// What the download is doing, under it, and once it's done, or if it can't
+// be, an InfoBar that says so, with a link to how to install it.
+function status(text, outcome = null) {
     $('download-text').textContent = text;
-    $('download-status').classList.toggle('error', error);
-    $('next-step').hidden = !done;
+    $('download-status').classList.toggle('error', outcome === 'error');
+    $('download-status').classList.toggle('done', outcome === 'done');
+    $('download-status').querySelector('use').setAttribute('href', outcome === 'error' ? '#i-error' : '#i-success');
+    $('next-step').hidden = outcome !== 'done';
 }
 
 function progress(fraction) {
@@ -423,9 +471,9 @@ async function gather() {
     return files.sort(byPath);
 }
 
-// How many downloads there have been, which the first page shows from the
-// first one: as many as the website counted when the page opened, and this
-// browser's first, if it's made since on the page.
+// How many downloads there have been, which Home shows from the first one: as
+// many as the website counted when the page opened, and this browser's first,
+// if it's made since on the page.
 let downloads = null;
 
 // Whether a download is this browser's first, the only one of its downloads
@@ -468,10 +516,10 @@ async function download() {
         const blob = make(gathered.files);
         save(blob, name);
         progress(null);
-        status(`${name} is ready (${megabytes(blob.size)}).`, false, true);
+        status(`${name} is ready (${megabytes(blob.size)}).`, 'done');
         // For the website to count downloads, by file and browser, and
-        // nothing else (see worker.js): this browser's first. The first page
-        // shows the total.
+        // nothing else (see worker.js): this browser's first. Home shows the
+        // total.
         if (firstDownload()) {
             try {
                 navigator.sendBeacon(`count?${new URLSearchParams({ file: name, browser: choices.browser })}`);
@@ -484,7 +532,7 @@ async function download() {
         progress(null);
         status(error.message.startsWith('oem.json') || error instanceof TypeError
             ? `Couldn't reach OpenWin's files. Check your connection and try again. (${error.message})`
-            : error.message, true);
+            : error.message, 'error');
     } finally {
         button.disabled = false;
     }
@@ -514,10 +562,11 @@ function save(blob, name) {
 const REPOSITORY = 'https://github.com/cris2k47/OpenWin/blob/main/';
 // Where Windows Setup copies $OEM$'s folders.
 const PLACES = { '$OEM$/$$/': 'C:\\Windows', '$OEM$/$1/': 'C:\\' };
+// A folder as File Explorer shows it, and a file and a package.
 const ICONS = {
     folder: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#e8a52a" d="M1 3.5C1 2.7 1.7 2 2.5 2h3.4l1.6 1.6h6c.8 0 1.5.7 1.5 1.5v7.4c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5z"/><path fill="#ffc83d" d="M1 5.8h14v6.7c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5z"/></svg>',
-    file: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h5.8l3.2 3.2v9.8h-9zM9.3 1.5v3.2h3.2"/></svg>',
-    package: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5l6 3v7l-6 3-6-3v-7zM2 4.5l6 3 6-3M8 7.5v7"/></svg>',
+    file: icon('document'),
+    package: icon('packages'),
 };
 // What the installers are, by name.
 const INSTALLERS = {
@@ -721,7 +770,7 @@ function renderFile(file) {
         shownText = text;
         content = text === null
             ? '<p class="file-note">It isn\'t text, so there\'s nothing to show.</p>'
-            : section('What\'s in it', `${codeHtml(text)}${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, '<button class="btn btn-secondary btn-small" type="button" data-copy>Copy</button>');
+            : section('What\'s in it', `${codeHtml(text)}${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, `<button class="button" type="button" data-copy>${icon('copy')}<span>Copy</span></button>`);
     } else if (item.link) {
         content = '<p class="file-note">It\'s a program, so there\'s no text to show.</p>';
     } else {
@@ -869,10 +918,11 @@ function cabinetFiles(bytes) {
 }
 
 async function copyFile(button) {
+    const label = button.querySelector('span');
     try {
         await navigator.clipboard.writeText(shownText);
-        button.textContent = 'Copied';
-        setTimeout(() => (button.textContent = 'Copy'), 2000);
+        label.textContent = 'Copied';
+        setTimeout(() => (label.textContent = 'Copy'), 2000);
     } catch {
         // Without the clipboard, selected for you to copy.
         getSelection().selectAllChildren($('file-viewer').querySelector('.code'));
@@ -908,9 +958,16 @@ updateTarget();
 // list's arrow keys move from file to file, and the file shown has links to
 // other files and a Copy button.
 function openFiles(push) {
-    renderFiles();
-    if (!$('files').open) $('files').showModal();
-    if (push && location.hash !== '#files') history.pushState({ files: true }, '', '#files');
+    if (!$('files').open) {
+        renderFiles();
+        $('files').showModal();
+    }
+    if (push && location.hash !== '#files') {
+        history.pushState({ files: true, depth: depth + 1 }, '', '#files');
+        address = location.href;
+        depth++;
+        $('back').disabled = false;
+    }
 }
 
 $('files-open').addEventListener('click', () => openFiles(true));
@@ -922,7 +979,10 @@ $('files').addEventListener('click', (event) => {
 $('files').addEventListener('close', () => {
     if (location.hash !== '#files') return;
     if (history.state?.files) history.back();
-    else history.replaceState(history.state, '', `${location.pathname}${location.search}#build`);
+    else {
+        history.replaceState(history.state, '', `${location.pathname}${location.search}#download`);
+        address = location.href;
+    }
 });
 $('file-tree').addEventListener('click', (event) => {
     const button = event.target.closest('.file');
@@ -946,39 +1006,55 @@ $('file-viewer').addEventListener('click', (event) => {
         $('file-tree').querySelector('[aria-current]')?.focus({ preventScroll: true });
     }
 });
-// The website's three pages, each with its address, so that the browser's
-// back button goes back to the one before: the first, with what OpenWin is;
-// Build, with the choices and the download, which a preset link opens; and
-// Install, with how to install the download. A link to a step or to the
-// download, as the summary's are, opens Build at it, and #files opens what's
-// inside over it.
-const TITLES = { welcome: 'OpenWin', build: 'Build - OpenWin', install: 'Install - OpenWin' };
-let view = null;
+// The website's pages, each with its address, so that the browser's back
+// button, and the title bar's, go back to the one before: Home, with what
+// OpenWin is; a page for each choice; the download, which a preset link
+// opens; and how to install it. #files opens what's inside over the
+// download.
+const TITLES = {
+    home: 'OpenWin',
+    theme: 'Theme - OpenWin',
+    browser: 'Browser - OpenWin',
+    apps: 'Apps - OpenWin',
+    packages: 'System packages - OpenWin',
+    settings: 'Settings - OpenWin',
+    download: 'Download - OpenWin',
+    install: 'Install - OpenWin',
+};
+let page = null;
+// How many of the website's pages back the browser can go, which the title
+// bar's Back button can, kept with each of them in the browser's history.
+let depth = history.state?.depth ?? 0;
 history.scrollRestoration = 'manual';
 
-function route() {
+function route(event) {
+    // A page gone to by a link, rather than back or forward, is one more, and
+    // the first is none.
+    if (history.state?.depth === undefined) history.replaceState({ ...history.state, depth: event ? depth + 1 : 0 }, '');
+    depth = history.state?.depth ?? 0;
+    $('back').disabled = depth === 0;
     const id = location.hash.slice(1);
     const target = id ? document.getElementById(id) : null;
-    const next = id === 'files' ? 'build' : target?.closest('[data-view]')?.dataset.view ?? (!id && preset ? 'build' : 'welcome');
-    const changed = next !== view;
-    const first = view === null;
-    view = next;
-    for (const element of document.querySelectorAll('[data-view]')) element.hidden = element.dataset.view !== view;
-    $('skip').href = `#${view}`;
-    for (const link of document.querySelectorAll('.nav a[href^="#"]')) {
-        if (link.hash === `#${view}`) link.setAttribute('aria-current', 'page');
+    const next = id === 'files' ? 'download' : target?.closest('[data-page]')?.dataset.page ?? (!id && preset ? 'download' : 'home');
+    const changed = next !== page;
+    const first = page === null;
+    page = next;
+    for (const element of document.querySelectorAll('[data-page]')) element.hidden = element.dataset.page !== page;
+    $('skip').href = `#${page}`;
+    for (const link of document.querySelectorAll('.nav-item[href^="#"]')) {
+        if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
-    document.title = TITLES[view];
+    document.title = TITLES[page];
     if (id === 'files') openFiles(false);
     else if ($('files').open) $('files').close();
-    // Another page opens at its top, or at the step it's linked to; on the
-    // same page, the browser has gone to it.
+    openPane(false);
+    // Another page opens at its top, or at what it's linked to.
     if (changed) {
-        if (target && !target.matches('[data-view]') && id !== 'files') target.scrollIntoView({ behavior: 'instant' });
+        if (target && !target.matches('[data-page]') && id !== 'files') target.scrollIntoView({ behavior: 'instant' });
         else window.scrollTo({ top: 0, behavior: 'instant' });
         if (!first) {
-            const heading = document.querySelector(`[data-view="${view}"] :is(h1, h2)`);
+            const heading = document.querySelector(`[data-page="${page}"] h1`);
             heading.tabIndex = -1;
             heading.focus({ preventScroll: true });
         }
@@ -987,10 +1063,45 @@ function route() {
     updateLink();
 }
 
+$('back').addEventListener('click', () => history.back());
+
+// The navigation's button: on a wide window, it narrows the navigation to its
+// icons and back, and on a narrower one, where it's its icons or hidden, it
+// opens it over the page, until you choose a page or click beside it.
+const wide = matchMedia('(min-width: 1008px)');
+
+function openPane(open) {
+    document.body.classList.toggle('pane-open', open);
+    $('pane-backdrop').hidden = !open;
+    $('pane-toggle').setAttribute('aria-expanded', String(wide.matches ? !document.body.classList.contains('pane-compact') : open));
+}
+
+$('pane-toggle').addEventListener('click', () => {
+    if (wide.matches) {
+        document.body.classList.toggle('pane-compact');
+        openPane(false);
+    } else {
+        openPane(!document.body.classList.contains('pane-open'));
+    }
+});
+$('pane-backdrop').addEventListener('click', () => openPane(false));
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && document.body.classList.contains('pane-open')) openPane(false);
+});
+wide.addEventListener('change', () => openPane(false));
+
+// A link, or going back or forward to an address that's only another page,
+// fires popstate and then hashchange, once the browser has gone to the page,
+// which route() waits for. To an address with other choices in it, as they
+// were when it was left, it fires only popstate.
+const withoutHash = (url) => url.replace(/#.*$/, '');
+window.addEventListener('popstate', (event) => {
+    if (withoutHash(location.href) !== withoutHash(address) || location.href === address) route(event);
+});
 window.addEventListener('hashchange', route);
 route();
 
-// The download count, on the first page, as the website has it.
+// The download count, on Home, as the website has it.
 fetch('count').then((response) => (response.ok ? response.json() : null)).then((count) => {
     if (Number.isInteger(count?.downloads)) showDownloads(count.downloads);
 }).catch(() => {
