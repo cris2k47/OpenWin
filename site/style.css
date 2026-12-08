@@ -561,11 +561,12 @@ code {
 }
 
 /* SettingsCard: an icon, what it's about, and its value or control on the
-   right. One that's a link goes to another page. */
+   right. One that's a link goes to another page. Its fill stops at its
+   border, as WinUI's do, so its edge is drawn on the window's background. */
 .card {
     border: 1px solid var(--card-stroke);
     border-radius: 4px;
-    background: var(--card);
+    background: var(--card) padding-box;
 }
 
 .card-group {
@@ -582,7 +583,7 @@ code {
     padding: 12px 16px;
     border: 1px solid var(--card-stroke);
     border-radius: 4px;
-    background: var(--card);
+    background: var(--card) padding-box;
     color: var(--text-1);
     text-decoration: none;
 }
@@ -605,12 +606,12 @@ button.settings-card {
 }
 
 :is(a, label, button).settings-card:hover {
-    background: var(--card-hover);
+    background: var(--card-hover) padding-box;
     color: var(--text-1);
 }
 
 :is(a, label, button).settings-card:active {
-    background: var(--card-pressed);
+    background: var(--card-pressed) padding-box;
 }
 
 .card-text {
@@ -666,11 +667,11 @@ button.settings-card {
     padding: 12px 16px;
     border: 1px solid var(--card-stroke);
     border-radius: 4px;
-    background: var(--card);
+    background: var(--card) padding-box;
 }
 
 .choice-card:hover {
-    background: var(--card-hover);
+    background: var(--card-hover) padding-box;
 }
 
 .choice-card > .icon {
@@ -1241,7 +1242,7 @@ button.settings-card {
     overflow: hidden;
     border: 1px solid var(--card-stroke);
     border-radius: 8px;
-    background: var(--card);
+    background: var(--card) padding-box;
 }
 
 .home-card-header {
@@ -1489,14 +1490,16 @@ button.settings-card {
     height: 76%;
     overflow: hidden;
     border-radius: 4px;
-    background: rgb(243 243 243 / 90%);
+    background: rgb(252 252 252 / 84%);
     box-shadow: 0 4px 12px rgb(0 0 0 / 22%);
-    -webkit-backdrop-filter: blur(20px) saturate(1.8);
-    backdrop-filter: blur(20px) saturate(1.8);
+    -webkit-backdrop-filter: blur(35px) saturate(1.2);
+    backdrop-filter: blur(35px) saturate(1.2);
 }
 
 .monitor-window.dark {
-    background: rgb(32 32 32 / 62%);
+    background: rgb(49 49 49 / 62%);
+    -webkit-backdrop-filter: blur(45px) saturate(2.2);
+    backdrop-filter: blur(45px) saturate(2.2);
 }
 
 .monitor-window i {
@@ -1640,24 +1643,31 @@ button.settings-card {
 }
 
 /* Expander: a card that opens to show more, as Settings' do, with its
-   chevron's button on the right. */
+   chevron on the right. Its header is filled and bordered as a button when
+   pointed at, and each part under it is a card of its own, with the lines
+   between them drawn on the window's background. */
 .expander {
     overflow: hidden;
-    border: 1px solid var(--card-stroke);
     border-radius: 4px;
-    background: var(--card);
 }
 
 .expander > summary {
     display: flex;
     align-items: center;
     gap: 16px;
-    min-height: 68px;
+    min-height: 70px;
     padding: 12px 16px;
+    border: 1px solid var(--card-stroke);
+    border-radius: 4px;
+    background: var(--control) padding-box;
     list-style: none;
     cursor: default;
     -webkit-user-select: none;
     user-select: none;
+}
+
+.expander[open] > summary {
+    border-radius: 4px 4px 0 0;
 }
 
 .expander > summary::-webkit-details-marker {
@@ -1665,7 +1675,13 @@ button.settings-card {
 }
 
 .expander > summary:hover {
-    background: var(--card-hover);
+    border-color: var(--control-border);
+    background: var(--control-2) padding-box;
+}
+
+.expander > summary:active {
+    border-color: var(--control-stroke);
+    background: var(--control-3) padding-box;
 }
 
 .expander > summary:focus-visible {
@@ -1678,15 +1694,8 @@ button.settings-card {
 }
 
 .expander-chevron {
-    box-sizing: content-box;
-    padding: 8px;
-    margin: -8px -8px -8px -12px;
-    border-radius: 4px;
+    margin-left: -4px;
     transition: transform 0.15s;
-}
-
-.expander > summary:hover .expander-chevron {
-    background: var(--subtle-2);
 }
 
 .expander[open] > summary .expander-chevron {
@@ -1699,8 +1708,13 @@ button.settings-card {
 .expander-row,
 .expander .steps {
     padding: 16px 16px 16px 58px;
-    border-top: 1px solid var(--divider);
-    background: var(--card-secondary);
+    border: 1px solid var(--card-stroke);
+    border-top: 0;
+    background: var(--card) padding-box;
+}
+
+.expander > :not(summary):last-child {
+    border-radius: 0 0 4px 4px;
 }
 
 .expander-row {
@@ -1921,11 +1935,11 @@ button.settings-card {
     padding: 8px 16px;
     border: 1px solid var(--card-stroke);
     border-radius: 4px;
-    background: var(--card);
+    background: var(--card) padding-box;
 }
 
 .check:hover {
-    background: var(--card-hover);
+    background: var(--card-hover) padding-box;
 }
 
 .check:has(.checkbox:focus-visible) {
@@ -2208,7 +2222,7 @@ dialog.files[open] {
     overflow: hidden;
     border: 1px solid var(--card-stroke);
     border-radius: 4px;
-    background: var(--card-secondary);
+    background: var(--card-secondary) padding-box;
 }
 
 .dialog-footer {
@@ -2338,7 +2352,7 @@ dialog.files[open] {
     padding: 12px 16px;
     border: 1px solid var(--card-stroke);
     border-radius: 4px;
-    background: var(--card-secondary);
+    background: var(--card-secondary) padding-box;
 }
 
 .facts dt {
@@ -2462,7 +2476,7 @@ dialog.files[open] {
     margin-top: 4px;
     border: 1px solid var(--card-stroke);
     border-radius: 4px;
-    background: var(--card);
+    background: var(--card) padding-box;
 }
 
 .cabinet summary {
