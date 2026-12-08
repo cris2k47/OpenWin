@@ -227,8 +227,6 @@ $('theme-switch').addEventListener('click', () => {
     const dark = !currentTheme().dark;
     chooseTheme(THEMES.find((item) => item.dark === dark && item.accent === DEFAULT_ACCENT).file);
 });
-// Where the download sets it: OpenWin.reg, in what's inside it.
-$('theme-file').addEventListener('click', () => openFiles(true, '$OEM$/$$/Setup/Files/OpenWin.reg'));
 
 // Get more themes from the Microsoft Store: on Windows, in the Store app, at
 // its themes, as the Store's website opens them there, and elsewhere on the
@@ -1523,15 +1521,10 @@ status('');
 // that the browser's back button closes it and a link with it opens it. The
 // list's arrow keys move from file to file, and the file shown has links to
 // other files and a Copy button.
-// What's inside the download, at the file given, if one is.
-function openFiles(push, path) {
-    if (path) shownFile = path;
+function openFiles(push) {
     if (!$('files').open) {
-        const rendered = renderFiles();
+        renderFiles();
         $('files').showModal();
-        if (path) rendered.then(() => selectFile(path, true));
-    } else if (path) {
-        selectFile(path, true);
     }
     if (push && location.hash !== '#files') {
         history.pushState({ files: true, depth: depth + 1 }, '', '#files');
