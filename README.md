@@ -250,6 +250,12 @@ It answers only on the domains you add in the Worker's *Domains* tab. For a
 copy to answer on its `workers.dev` address too, set `workers_dev` to `true`
 in `wrangler.jsonc`.
 
+To try a branch before merging it into `main`, turn on *Builds for Preview
+branches* in the Worker's *Settings → Builds*, and *Preview* under *Worker URL*
+in its *Domains* tab. Each push to a branch other than `main` then builds a
+preview of it, at `<branch>-openwin.<subdomain>.workers.dev`, which counts
+downloads in the same database. Its *Access* tab can keep previews to you.
+
 Cloudflare creates the D1 database for the download counts,
 `openwin-downloads`, on the first deploy. The top of the page shows the total. To
 see the counts by day, file and browser, open the database in the dashboard
