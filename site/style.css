@@ -1047,19 +1047,17 @@ button.settings-card {
 }
 
 /* A page, in the middle, no wider than Settings' pages are. */
-.page,
-.site-footer {
+.page {
     --start: 16px;
     --end: 16px;
     width: 100%;
     max-width: calc(var(--content) + var(--start) + var(--end));
     margin: 0 auto;
-    padding: 0 var(--end) 0 var(--start);
+    padding: 0 var(--end) 32px var(--start);
 }
 
 @container frame (min-width: 600px) {
-    .page,
-    .site-footer {
+    .page {
         --start: 36px;
         --end: 36px;
     }
@@ -1121,40 +1119,6 @@ button.settings-card {
     outline-offset: 2px;
 }
 
-/* Get help and Give feedback, at the end of every page, as Settings has
-   them. */
-.site-footer {
-    margin-top: auto;
-    padding-top: 32px;
-    padding-bottom: 32px;
-    color: var(--text-2);
-    font-size: 12px;
-    line-height: 16px;
-}
-
-.help-links {
-    display: grid;
-    justify-items: start;
-    gap: 4px;
-    margin: 0 0 20px;
-    padding: 0;
-    list-style: none;
-    font-size: 14px;
-    line-height: 20px;
-}
-
-.help-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 4px 0;
-}
-
-.help-links .icon {
-    width: 20px;
-    height: 20px;
-}
-
 /* Home ------------------------------------------------------------------------ */
 
 /* Where Settings' Home shows your PC: the desktop with the theme you chose,
@@ -1188,22 +1152,27 @@ button.settings-card {
     text-wrap: balance;
 }
 
+/* Free and open source, not affiliated with Microsoft, and how many have
+   downloaded it, with a dot between each, as the Microsoft Store has under an
+   app's name. Each dot is in the space before its words, so one that would
+   start a line is cut off. */
 .banner-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: 4px 27px;
     margin: 2px 0 10px;
+    overflow: hidden;
     color: var(--text-2);
     font-size: 12px;
     line-height: 16px;
 }
 
-#download-count::before {
+.banner-meta > span + span::before {
     content: "";
     display: inline-block;
     width: 3px;
     height: 3px;
-    margin: 0 12px 3px 0;
+    margin: 0 12px 3px -15px;
     border-radius: 50%;
     background: var(--text-3);
 }
