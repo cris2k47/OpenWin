@@ -1,9 +1,10 @@
-// OpenWin's pages: the theme, browser, apps, system packages and settings,
-// each on a page of its own, then your download, which this puts together in
+// OpenWin's pages: the theme and taskbar, under Personalization, the browser,
+// apps, system packages and settings, each on a page of its own, then your
+// download, which this puts together in
 // your browser from oem.json, which build/build.mjs makes, the installers and
 // the files setup.js writes, with every file in it and what's in it, and how
 // to install it.
-import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PREFERENCES, SYSTEM_PACKAGES, THEMES, createSetup, presetChoices, presetQuery, themeLook } from './setup.js';
+import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, createSetup, presetChoices, presetQuery, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -66,9 +67,11 @@ function wallpaper(element, theme) {
 
 // The themes, as Settings shows them to choose from: each its background,
 // with its name when pointed at, Windows' own, then the ones you added. Home
-// has them too, as Settings' Home has.
+// and Personalization have them too, as Settings' have.
+const THEME_LISTS = [[$('themes'), 'theme'], [$('home-themes'), 'home-theme'], [$('personalization-themes'), 'personalization-theme']];
+
 function renderThemes() {
-    for (const [list, name] of [[$('themes'), 'theme'], [$('home-themes'), 'home-theme']]) {
+    for (const [list, name] of THEME_LISTS) {
         for (const tile of list.querySelectorAll('.theme-tile')) tile.remove();
         // The themes you added first, as Settings lists them.
         for (const theme of [...added, ...SHOWN_THEMES]) {
@@ -91,7 +94,7 @@ function refreshThemes() {
     findable = null;
 }
 
-for (const list of [$('themes'), $('home-themes')]) {
+for (const [list] of THEME_LISTS) {
     list.addEventListener('change', (event) => chooseTheme(event.target.value));
     // Each theme has a menu, as Settings has, with Delete, for one you added,
     // and the Delete key deletes one you added too.
@@ -126,13 +129,21 @@ function chooseTheme(file) {
 }
 
 // A desktop with the theme, as Settings' Home shows it: its background, a
-// window in its mode with a button in its accent color, and the taskbar.
+// window in its mode with a button in its accent color, and the taskbar,
+// where you chose it, with its icons lined up as you chose.
 function desktop(theme) {
     const mode = theme.dark ? ' dark' : '';
+    const { Position, Alignment, Size } = choices.taskbar;
     return `<div class="desktop" style="background-image:${background(theme)};--taskbar-accent:${theme.accent}">
         <div class="desktop-window${mode}"><i></i><i></i><i></i><b style="background:${theme.accent}"></b></div>
-        <div class="desktop-taskbar${mode}"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="desktop-taskbar${mode}" data-edge="${edge(Position)}" data-align="${Alignment === 0 ? 'start' : 'center'}" data-size="${Size === 1 ? 'small' : 'default'}"><i></i><i></i><i></i><i></i><i></i></div>
     </div>`;
+}
+
+// The desktops: on Home and Personalization.
+function desktops(theme) {
+    $('home-preview').innerHTML = desktop(theme);
+    $('personalization-preview').innerHTML = desktop(theme);
 }
 
 // The theme on a screen, as Settings' Themes page shows it: its background,
@@ -144,14 +155,19 @@ function monitor(theme) {
     </div></div>`;
 }
 
-// The theme chosen, on Home and the Theme page, with what it sets, as
-// Settings' Themes page has them. The website takes its mode and accent
-// colors, as Settings does, and its background, as Mica.
+// The theme chosen, on Home, Personalization and the Themes page, with what
+// it sets, as Settings' Themes page has them, and on the taskbar's positions.
+// The website takes its mode and accent colors, as Settings does, and its
+// background, as Mica.
 function updateTheme() {
     const theme = currentTheme();
     for (const input of document.querySelectorAll('.theme-tiles input')) input.checked = input.value === theme.file;
     $('theme-preview').innerHTML = monitor(theme);
-    $('home-preview').innerHTML = desktop(theme);
+    desktops(theme);
+    for (const picture of document.querySelectorAll('.screen-picture')) {
+        picture.style.backgroundImage = background(theme);
+        picture.style.backgroundColor = pictureUrl(theme) ? '' : theme.fill;
+    }
     $('theme-name').textContent = theme.name;
     $('theme-background').textContent = theme.background ?? (theme.spotlight ? 'Windows spotlight' : `Slideshow (${theme.pictures} images)`);
     $('theme-accent').textContent = theme.color;
@@ -383,7 +399,7 @@ function keep(theme, store) {
 
 // A preset link's themes from the Microsoft Store that your browser doesn't
 // have, added one at a time as Use custom theme adds them, with a note on the
-// Theme page and the download's saying how far along it is. If one can't be,
+// Themes page and the download's saying how far along it is. If one can't be,
 // the note says why, to try again. Cancel stops it, and leaves out the ones
 // not added yet, as if the link didn't have them. The download waits for
 // them.
@@ -510,14 +526,24 @@ $('theme-menu').addEventListener('keydown', (event) => {
     }
 });
 // A click anywhere else only closes it, as one does in Settings, and the
-// theme has the focus again.
+// theme has the focus again. A ComboBox's options close the same way.
 $('menu-backdrop').addEventListener('pointerdown', (event) => {
     event.preventDefault();
     closeMenu(true);
+    closeCombo(true);
 });
-addEventListener('scroll', () => closeMenu(false), true);
-addEventListener('resize', () => closeMenu(false));
-addEventListener('blur', () => closeMenu(false));
+addEventListener('scroll', (event) => {
+    closeMenu(false);
+    if (!$('combo-list').contains(event.target)) closeCombo(false);
+}, true);
+addEventListener('resize', () => {
+    closeMenu(false);
+    closeCombo(false);
+});
+addEventListener('blur', () => {
+    closeMenu(false);
+    closeCombo(false);
+});
 
 // Deletes a theme you added, from the page and your browser. If it was the
 // one chosen, Windows' own in its mode is instead. The focus stays in the
@@ -783,6 +809,200 @@ function renderPreferences() {
     }
 }
 
+// The taskbar ------------------------------------------------------------------
+
+// The taskbar's settings, as Settings' Taskbar page has them: Search, its
+// alignment and size, each a ComboBox, Task view a toggle switch, and its
+// position a picture of the screen for each side, with the theme's
+// background. Each has its setting's ID (data-setting), from setup.js.
+const taskbarSetting = (id) => TASKBAR.find((setting) => setting.id === id);
+// The side a position is on, as style.css has it: bottom, top, left or right.
+const edge = (value) => taskbarSetting('Position').options.find(([, each]) => each === value)[0].toLowerCase();
+// An option's place in its setting's options, and its name, as Settings
+// calls it: Left is Top for a taskbar on the left or right.
+const optionIndex = (setting) => setting.options.findIndex(([, value]) => value === choices.taskbar[setting.id]);
+function optionName(setting, index) {
+    const vertical = ['left', 'right'].includes(edge(choices.taskbar.Position));
+    return (vertical && setting.vertical?.[index]) || setting.options[index][0];
+}
+
+function renderTaskbar() {
+    const tiles = document.querySelector('.position-tiles');
+    tiles.innerHTML = taskbarSetting('Position').options.map(([name, value]) => `<label class="position-tile" data-edge="${name.toLowerCase()}">
+        <input type="radio" name="taskbar-position" value="${value}">
+        <span class="screen" aria-hidden="true"><span class="screen-picture"></span><span class="screen-bar"><i></i><i></i><i></i><i></i><i></i></span></span>
+        <span>${html(name)}</span>
+    </label>`).join('');
+    tiles.addEventListener('change', (event) => setTaskbar('Position', Number(event.target.value)));
+    const toggle = document.querySelector('.toggle[data-setting="TaskView"]');
+    toggle.addEventListener('change', () => setTaskbar('TaskView', toggle.checked ? 1 : 0));
+    for (const combo of document.querySelectorAll('.combo')) makeCombo(combo);
+}
+
+function setTaskbar(id, value) {
+    choices.taskbar[id] = value;
+    updateTaskbar();
+}
+
+// The taskbar as chosen, on its page and the desktops.
+function updateTaskbar() {
+    for (const combo of document.querySelectorAll('.combo')) {
+        const setting = taskbarSetting(combo.dataset.setting);
+        combo.querySelector('.combo-value').textContent = optionName(setting, optionIndex(setting));
+    }
+    const toggle = document.querySelector('.toggle[data-setting="TaskView"]');
+    toggle.checked = choices.taskbar.TaskView === 1;
+    toggle.closest('label').querySelector('.toggle-state').textContent = toggle.checked ? 'On' : 'Off';
+    for (const input of document.querySelectorAll('.position-tiles input')) input.checked = Number(input.value) === choices.taskbar.Position;
+    desktops(currentTheme());
+    updateLink();
+}
+
+// What the summary says of it: where it is and how its icons line up, and
+// if it's small.
+function taskbarSummary() {
+    const side = edge(choices.taskbar.Position);
+    const where = { bottom: 'At the bottom', top: 'At the top', left: 'On the left', right: 'On the right' }[side];
+    const icons = choices.taskbar.Alignment === 1 ? 'centered' : ['left', 'right'].includes(side) ? 'icons at the top' : 'icons on the left';
+    return `${where}, ${icons}${choices.taskbar.Size === 1 ? ', small' : ''}`;
+}
+
+// ComboBox: the option chosen, which opens the options over it, as WinUI's
+// does, with the one chosen where it is. With the keyboard, the arrow keys,
+// Home and End choose another without opening them, and Enter, Space,
+// Alt+Down or F4 open them, where the arrow keys go through them, Enter or
+// Space chooses one, Tab chooses one and goes on, and Escape closes them as
+// they were. Typing an option's first letters goes to it, either way. The
+// options are in one list for every ComboBox (combo-list), which the
+// ComboBox keeps the focus while it's open, and the backdrop behind it closes
+// it, as the theme's menu's does.
+const comboList = $('combo-list');
+let openCombo = null;
+let comboActive = -1;
+let typed = '';
+let typedTimer = 0;
+
+function makeCombo(combo) {
+    combo.id = `combo-${combo.dataset.setting}`;
+    combo.tabIndex = 0;
+    combo.setAttribute('role', 'combobox');
+    combo.setAttribute('aria-haspopup', 'listbox');
+    combo.setAttribute('aria-expanded', 'false');
+    combo.setAttribute('aria-controls', 'combo-list');
+    combo.innerHTML = `<span class="combo-value"></span>${icon('chevron-down')}`;
+    combo.addEventListener('click', () => openComboList(combo, false));
+    combo.addEventListener('keydown', (event) => comboKey(combo, event));
+    combo.addEventListener('blur', () => {
+        if (openCombo === combo) closeCombo(false);
+    });
+}
+
+function chooseOption(combo, index) {
+    const setting = taskbarSetting(combo.dataset.setting);
+    if (setting.options[index]) setTaskbar(setting.id, setting.options[index][1]);
+}
+
+function openComboList(combo, keyboard) {
+    closeMenu(false);
+    const setting = taskbarSetting(combo.dataset.setting);
+    const chosen = optionIndex(setting);
+    openCombo = combo;
+    comboList.innerHTML = setting.options.map((option, index) => `<div class="combo-option" role="option" id="combo-option-${index}" aria-selected="${index === chosen}">${html(optionName(setting, index))}</div>`).join('');
+    comboList.setAttribute('aria-labelledby', combo.getAttribute('aria-labelledby'));
+    comboList.classList.toggle('keyboard', keyboard);
+    comboList.hidden = false;
+    $('menu-backdrop').hidden = false;
+    combo.setAttribute('aria-expanded', 'true');
+    // Where WinUI puts it: at least as wide as the box, with the option
+    // chosen over the box and its name where the box's is, on the screen.
+    const box = combo.getBoundingClientRect();
+    comboList.style.minWidth = `${box.width + 10}px`;
+    const option = comboList.children[Math.max(chosen, 0)];
+    const top = box.top + box.height / 2 - (comboList.clientTop + option.offsetTop + option.offsetHeight / 2);
+    comboList.style.left = `${Math.max(8, Math.min(box.left - 5, innerWidth - comboList.offsetWidth - 8))}px`;
+    comboList.style.top = `${Math.max(8, Math.min(top, innerHeight - comboList.offsetHeight - 8))}px`;
+    activateOption(Math.max(chosen, 0));
+}
+
+function activateOption(index) {
+    const options = [...comboList.children];
+    if (!options[index]) return;
+    options.forEach((option, each) => option.classList.toggle('active', each === index));
+    comboActive = index;
+    openCombo.setAttribute('aria-activedescendant', options[index].id);
+    options[index].scrollIntoView({ block: 'nearest' });
+}
+
+function closeCombo(focus) {
+    if (!openCombo) return;
+    const combo = openCombo;
+    openCombo = null;
+    comboList.hidden = true;
+    $('menu-backdrop').hidden = true;
+    combo.setAttribute('aria-expanded', 'false');
+    combo.removeAttribute('aria-activedescendant');
+    if (focus) combo.focus();
+}
+
+function comboKey(combo, event) {
+    const setting = taskbarSetting(combo.dataset.setting);
+    const count = setting.options.length;
+    const open = openCombo === combo;
+    const at = open ? comboActive : optionIndex(setting);
+    const go = (index) => {
+        const next = Math.max(0, Math.min(count - 1, index));
+        if (open) {
+            comboList.classList.add('keyboard');
+            activateOption(next);
+        } else {
+            chooseOption(combo, next);
+        }
+    };
+    if (event.key === 'ArrowDown' && event.altKey && !open || event.key === 'F4' && !open) {
+        openComboList(combo, true);
+    } else if (event.key === 'ArrowUp' && event.altKey && open || event.key === 'F4' && open) {
+        chooseOption(combo, comboActive);
+        closeCombo(true);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        go(at + (event.key === 'ArrowDown' ? 1 : -1));
+    } else if (event.key === 'Home' || event.key === 'End') {
+        go(event.key === 'Home' ? 0 : count - 1);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+        if (open) {
+            chooseOption(combo, comboActive);
+            closeCombo(true);
+        } else {
+            openComboList(combo, true);
+        }
+    } else if (event.key === 'Escape' && open) {
+        // It closes the list before the navigation.
+        event.stopPropagation();
+        closeCombo(true);
+    } else if (event.key === 'Tab' && open) {
+        chooseOption(combo, comboActive);
+        closeCombo(false);
+        return;
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        clearTimeout(typedTimer);
+        typed += event.key.toLowerCase();
+        typedTimer = setTimeout(() => (typed = ''), 700);
+        const index = setting.options.findIndex((option, each) => optionName(setting, each).toLowerCase().startsWith(typed));
+        if (index >= 0) go(index);
+    } else {
+        return;
+    }
+    event.preventDefault();
+}
+
+comboList.addEventListener('pointerdown', (event) => event.preventDefault());
+comboList.addEventListener('click', (event) => {
+    const option = event.target.closest('.combo-option');
+    if (!option || !openCombo) return;
+    const combo = openCombo;
+    chooseOption(combo, [...comboList.children].indexOf(option));
+    closeCombo(true);
+});
+
 // Your choices, on Home and with the download, each going to its page.
 function renderSummary() {
     const theme = currentTheme();
@@ -792,6 +1012,7 @@ function renderSummary() {
     const packages = choices.packages.length;
     const rows = [
         ['Theme', `<i class="dot" style="background:${theme.accent}"></i>${html(theme.name)}`, 'theme'],
+        ['Taskbar', taskbarSummary(), 'taskbar'],
         ['Browser', html(browser.installer ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`), 'browser'],
         ['Apps', `${count} to remove`, 'apps'],
         ['System packages', `${packages} to remove`, 'packages'],
@@ -1486,11 +1707,13 @@ renderBrowsers();
 renderApps();
 renderPackages();
 renderPreferences();
+renderTaskbar();
 tooltips([[$('app-list'), APPS], [$('package-list'), SYSTEM_PACKAGES]]);
 setApps(choices.apps);
 setPackages(choices.packages);
 updateBrowser();
 updateTheme();
+updateTaskbar();
 
 // The themes you added, which custom.js reads from your browser, then a
 // preset link's from the Microsoft Store that it doesn't have. A link that
@@ -1593,11 +1816,15 @@ let revealing = null;
 function findables() {
     const input = (list, value) => $(list).querySelector(`input[value="${CSS.escape(value)}"]`);
     const pages = [...document.querySelectorAll('.nav-list .nav-item[href^="#"]')].map((link) => ({ name: link.textContent.trim(), page: link.hash.slice(1), where: 'Page' }));
-    const where = (page) => pages.find((each) => each.page === page).name;
+    // The pages under Personalization, by its links to them.
+    const under = [...document.querySelectorAll('#personalization a.settings-card')].map((link) => ({ name: link.querySelector('.card-text > span').textContent, page: link.hash.slice(1), where: 'Personalization' }));
+    const where = (page) => [...pages, ...under].find((each) => each.page === page).name;
     const on = (page, list, items) => items.map(([name, value]) => ({ name, page, where: where(page), element: input(list, value) }));
     return [
         ...pages,
+        ...under,
         ...on('theme', 'themes', [...added, ...SHOWN_THEMES].map((theme) => [theme.name, theme.file])),
+        ...TASKBAR.map((setting) => ({ name: setting.title, page: 'taskbar', where: where('taskbar'), element: document.querySelector(`[data-setting="${setting.id}"]`) })),
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
@@ -1624,11 +1851,18 @@ function showFound() {
     found = query ? search(query) : [];
     active = -1;
     $('find-results').innerHTML = found.length
-        ? found.map((item, index) => `<li class="suggestion" id="found-${index}" role="option" aria-selected="false">${icon(`c-${item.page}`)}<span class="card-text"><span>${html(item.name)}</span><small>${html(item.where)}</small></span></li>`).join('')
+        ? found.map((item, index) => `<li class="suggestion" id="found-${index}" role="option" aria-selected="false">${icon(navIcon(item.page))}<span class="card-text"><span>${html(item.name)}</span><small>${html(item.where)}</small></span></li>`).join('')
         : '<li class="none" role="option" aria-disabled="true">No results</li>';
     $('find-results').hidden = !query;
     $('find').setAttribute('aria-expanded', String(Boolean(query)));
     $('find').removeAttribute('aria-activedescendant');
+}
+
+// A page's icon, as the navigation has it, or for a page under another, as
+// Personalization's, the one it's under's.
+function navIcon(page) {
+    const nav = document.querySelector(`[data-page="${page}"]`).dataset.nav ?? page;
+    return document.querySelector(`.nav-item[href="#${nav}"] use`).getAttribute('href').slice('#i-'.length);
 }
 
 function closeFound() {
@@ -1681,10 +1915,12 @@ function reveal(element) {
 // up for a moment.
 let lit = null;
 function show(element) {
-    const card = element.closest('.check, .choice-card, .settings-card, .theme-tile') ?? element;
+    const card = element.closest('.check, .choice-card, .settings-card, .theme-tile, .taskbar-setting') ?? element;
     card.scrollIntoView({ block: 'center', behavior: 'instant' });
     if (element.disabled) card.tabIndex = -1;
-    (element.disabled ? card : element).focus({ preventScroll: true });
+    // The taskbar's position, by the one chosen.
+    const target = element.matches('fieldset') ? element.querySelector('input:checked') ?? element.querySelector('input') : element;
+    (element.disabled ? card : target).focus({ preventScroll: true });
     lit?.classList.remove('found');
     clearTimeout(show.timer);
     lit = card;
@@ -1729,12 +1965,14 @@ $('find-results').addEventListener('click', (event) => {
 
 // The website's pages, each with its address, so that the browser's back
 // button, and the title bar's, go back to the one before: Home, with what
-// OpenWin is; a page for each choice; the download, which a preset link
-// opens; and how to install it. #files opens what's inside over the
-// download.
+// OpenWin is; a page for each choice, with the theme and taskbar on pages of
+// their own under Personalization; the download, which a preset link opens;
+// and how to install it. #files opens what's inside over the download.
 const TITLES = {
     home: 'OpenWin',
-    theme: 'Theme - OpenWin',
+    personalization: 'Personalization - OpenWin',
+    theme: 'Themes - OpenWin',
+    taskbar: 'Taskbar - OpenWin',
     browser: 'Browser - OpenWin',
     apps: 'Apps - OpenWin',
     packages: 'System packages - OpenWin',
@@ -1762,8 +2000,11 @@ function route(event) {
     page = next;
     for (const element of document.querySelectorAll('[data-page]')) element.hidden = element.dataset.page !== page;
     $('skip').href = `#${page}`;
+    // A page under another, as Themes and Taskbar are under
+    // Personalization, has the one it's under lit in the navigation.
+    const nav = document.querySelector(`[data-page="${page}"]`).dataset.nav ?? page;
     for (const link of document.querySelectorAll('.nav-item[href^="#"]')) {
-        if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
+        if (link.hash === `#${nav}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
     document.title = TITLES[page];

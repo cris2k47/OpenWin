@@ -18,7 +18,8 @@ machine.
 The website looks and works like Windows 11's Settings app, with its pages in a
 navigation pane and a box in its title bar that finds any app or setting on
 them: *Home*, with what OpenWin is and your choices so far, then a page for
-each choice:
+each choice, with the theme and the taskbar under *Personalization*, as in
+Settings:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
   with Windows: Windows (light) or (dark), Windows spotlight, Glow, Captured
@@ -30,6 +31,12 @@ each choice:
   browser keeps them until you delete them, with a right-click. The website
   takes the theme's mode and accent colors, as Settings does, and its
   background tints the website as Mica tints Settings.
+- **Your taskbar**, on a page like Settings' *Taskbar*: Search as a box, an
+  icon with or without its label, or not at all, whether it has Task view, and
+  its position, the alignment of its icons and its size. Everyone who signs in
+  starts with them. Windows is turning on positions other than the bottom for
+  a few PCs at a time, and until a PC has them, its taskbar stays at the
+  bottom.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with. The ones OpenWin
   recommends removing are already checked.

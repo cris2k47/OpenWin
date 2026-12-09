@@ -426,6 +426,70 @@ export const PREFERENCES = [
     },
 ];
 
+// The taskbar, as Settings has it under Personalization, Taskbar: the buttons
+// on it, under Taskbar items, then where it is, how its icons line up and how
+// big it is, under Taskbar behaviors. Each is a value in the user's registry,
+// by the key under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion
+// that has it, and each of its options by its name in Settings and the value
+// Settings writes for it, in the order Settings lists them, as Windows'
+// Settings and taskbar read and write them. Each starts with Windows' own
+// (windows), which isn't in OpenWin.reg: the others are, in the default
+// user's registry, HKEY_USERS\Default, for every new user. Preset links refer
+// to them, and to their options, by their place in these lists, so new ones
+// go at their end.
+export const TASKBAR = [
+    {
+        id: 'Search',
+        title: 'Search',
+        key: 'Search',
+        name: 'SearchboxTaskbarMode',
+        options: [['Hide', 0], ['Search icon only', 1], ['Search icon and label', 3], ['Search box', 2]],
+        windows: 2,
+    },
+    {
+        id: 'TaskView',
+        title: 'Task view',
+        key: 'Explorer\\Advanced',
+        name: 'ShowTaskViewButton',
+        options: [['Off', 0], ['On', 1]],
+        windows: 1,
+    },
+    {
+        id: 'Position',
+        title: 'Taskbar position',
+        description: 'Choose where the taskbar is positioned on your screen',
+        key: 'Explorer\\Advanced',
+        name: 'TaskbarLocation',
+        options: [['Bottom', 3], ['Top', 1], ['Left', 0], ['Right', 2]],
+        windows: 3,
+        // Windows has the taskbar elsewhere than at the bottom only once it
+        // turns on the feature for it, which it's turning on for a few PCs at
+        // a time. Until then, the taskbar stays at the bottom, and the value
+        // waits.
+        about: 'Windows is turning on taskbar positions other than the bottom for a few PCs at a time: until a PC has them, its taskbar stays at the bottom.',
+    },
+    {
+        id: 'Alignment',
+        title: 'Taskbar icon alignment',
+        description: 'Choose how your icons are positioned on the taskbar',
+        key: 'Explorer\\Advanced',
+        name: 'TaskbarAl',
+        // Left is Top for a taskbar on the left or right, as Settings calls
+        // it then.
+        options: [['Left', 0], ['Center', 1]],
+        vertical: ['Top', 'Center'],
+        windows: 1,
+    },
+    {
+        id: 'Size',
+        title: 'Taskbar size',
+        key: 'Explorer\\Advanced',
+        name: 'TaskbarSize',
+        options: [['Default', 0], ['Small', 1]],
+        windows: 0,
+    },
+];
+
 // The archives and disk images 7-Zip opens, with the number of 7-Zip's icon
 // for each in 7z.dll.
 const SEVEN_ZIP_TYPES = [
@@ -445,23 +509,27 @@ export function defaultChoices() {
         apps: APPS.filter((app) => app.recommended).map((app) => app.id),
         packages: SYSTEM_PACKAGES.filter((item) => item.recommended).map((item) => item.id),
         preferences: Object.fromEntries(PREFERENCES.map((setting) => [setting.id, setting.on])),
+        // The taskbar's settings, by the values Settings writes for them.
+        taskbar: Object.fromEntries(TASKBAR.map((setting) => [setting.id, setting.windows])),
     };
 }
 
 // Preset links: a link to the website that opens it with choices already
 // made, to share them or keep them, such as https://openwin.dev/?p= and a
 // code of 15 letters and digits, however many choices differ from the ones
-// the website starts with, and 12 more for each theme from the Microsoft
-// Store.
+// the website starts with, 4 more with the taskbar's, and 12 more for each
+// theme from the Microsoft Store.
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // browser by their place in THEMES and BROWSERS, then each setting by its
 // place in PREFERENCES, each app by its place in APPS, leaving out Edge's own
-// app, which goes with the browser, and each system package by its place in
-// SYSTEM_PACKAGES. It says how many settings, apps and system packages it
-// has, so that a link made before the website added more gives those the
-// website's own choices. So that links keep meaning what they did, those
-// lists only ever grow at their end.
+// app, which goes with the browser, each system package by its place in
+// SYSTEM_PACKAGES, and each of the taskbar's settings by its place in
+// TASKBAR, with its option's place in its options. It says how many
+// settings, apps, system packages and taskbar settings it has, so that a link
+// made before the website added more gives those the website's own choices.
+// So that links keep meaning what they did, those lists only ever grow at
+// their end.
 //
 // A theme you added isn't in THEMES: links give it as ADDED_THEME. Links
 // have the ones from the Microsoft Store by their ID in the Store, for the
@@ -473,14 +541,16 @@ export function defaultChoices() {
 // In bits: the format's version (4), the theme (4), the browser (3), how
 // many settings (6) and each setting (1 if on, or for one in FLIPPED, 1 if
 // off), how many apps (7) and each app (1 if removed), how many system
-// packages (6) and each one (1 if removed), and in links of version 5, the
-// ones with themes from the Microsoft Store, how many (4), each one's ID (6
-// for each of its 12 letters and digits, 0 to 9 then A to Z) and which of
-// them everyone starts with (4: its place from 1, or 0 if none of them), in
-// bytes, written in base64url.
+// packages (6) and each one (1 if removed); in links of version 5 and later,
+// the themes from the Microsoft Store, how many (4), each one's ID (6 for
+// each of its 12 letters and digits, 0 to 9 then A to Z) and, if any, which
+// of them everyone starts with (4: its place from 1, or 0 if none of them);
+// and in links of version 6, how many taskbar settings (4) and each one's
+// option (3), in bytes, written in base64url.
 //
-// Links without themes from the Microsoft Store are of version 4, as they
-// were before links had them.
+// Links with the taskbar as Windows has it are of version 5, or without
+// themes from the Microsoft Store of version 4, as they were before links had
+// them.
 // Links of version 3, from before Content Delivery Manager and Copilot were
 // taken out, have them among the system packages, the 2nd and 4th of them.
 // Links of version 2, from before Copilot was a system package, have it among
@@ -489,7 +559,7 @@ export function defaultChoices() {
 // apps too, the 17th of them. The website still reads all three, without the
 // choices it no longer has.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
-const VERSION = 5;
+const VERSION = 6;
 const ADDED_THEME = 15;
 const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
@@ -500,7 +570,8 @@ const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
 // did: Disable web results in Search was Web results in Search, so its bit is
 // 1 if web results are on.
 const FLIPPED = ['WebSearch'];
-if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63) {
+if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63 ||
+    TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8)) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
 
@@ -510,16 +581,21 @@ if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || PREFERENCES.length > 6
 export function presetQuery(choices, store = []) {
     const start = defaultChoices();
     const ids = [...new Set(store)].filter((id) => STORE_ID.test(id)).slice(0, STORE_THEMES);
-    const same = !ids.length && choices.theme === start.theme && choices.browser === start.browser &&
+    // A taskbar setting's option, by its place in its options, or Windows'
+    // own for one it doesn't have.
+    const option = (setting) => Math.max(0, setting.options.findIndex(([, value]) => value === (choices.taskbar?.[setting.id] ?? setting.windows)));
+    const taskbar = TASKBAR.some((setting) => setting.options[option(setting)][1] !== setting.windows);
+    const same = !ids.length && !taskbar && choices.theme === start.theme && choices.browser === start.browser &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
         CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
         SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
     if (same) return '';
+    const version = taskbar ? 6 : ids.length ? 5 : 4;
     const bits = [];
     const put = (value, width) => {
         for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
     };
-    put(ids.length ? VERSION : 4, 4);
+    put(version, 4);
     put(choices.theme.startsWith(CUSTOM) ? ADDED_THEME : THEMES.findIndex((theme) => theme.file === choices.theme), 4);
     put(BROWSERS.findIndex((browser) => browser.name === choices.browser), 3);
     put(PREFERENCES.length, 6);
@@ -528,10 +604,14 @@ export function presetQuery(choices, store = []) {
     for (const app of CHOOSABLE) put(choices.apps.includes(app.id) ? 1 : 0, 1);
     put(SYSTEM_PACKAGES.length, 6);
     for (const item of SYSTEM_PACKAGES) put(choices.packages.includes(item.id) ? 1 : 0, 1);
-    if (ids.length) {
+    if (version > 4) {
         put(ids.length, 4);
         for (const id of ids) for (const character of id) put(parseInt(character, 36), 6);
-        put(choices.theme.startsWith(CUSTOM) ? ids.indexOf(choices.theme.slice(CUSTOM.length)) + 1 : 0, 4);
+        if (ids.length) put(choices.theme.startsWith(CUSTOM) ? ids.indexOf(choices.theme.slice(CUSTOM.length)) + 1 : 0, 4);
+    }
+    if (version > 5) {
+        put(TASKBAR.length, 4);
+        for (const setting of TASKBAR) put(option(setting), 3);
     }
     const bytes = new Uint8Array(Math.ceil(bits.length / 8));
     bits.forEach((bit, i) => {
@@ -598,10 +678,21 @@ export function presetChoices(search) {
             if (count) starting = get(4);
             if (starting > count) throw new Error('The code has no such theme.');
         }
+        // The taskbar's settings: one or an option the website doesn't have
+        // anymore keeps Windows' own.
+        const taskbar = { ...choices.taskbar };
+        if (version > 5) {
+            const count = get(4);
+            for (let i = 0; i < count; i++) {
+                const option = TASKBAR[i]?.options[get(3)];
+                if (option) taskbar[TASKBAR[i].id] = option[1];
+            }
+        }
         if (theme) choices.theme = theme.file;
         else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM + (starting ? store[starting - 1] : '');
         if (browser) choices.browser = browser.name;
         choices.preferences = preferences;
+        choices.taskbar = taskbar;
         choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
         choices.packages = SYSTEM_PACKAGES.filter((item) => removed.has(item.id)).map((item) => item.id);
         return { choices, preset: true, store: [...new Set(store)] };
@@ -631,6 +722,10 @@ export function createSetup(choices, oem, added = []) {
     const removals = apps.map((app) => app.id);
     const packages = systemPackages.flatMap((item) => item.packages);
     const preferences = PREFERENCES.filter((setting) => (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
+    // The taskbar's settings that aren't as Windows has them, with the
+    // options chosen.
+    const taskbar = TASKBAR.map((setting) => ({ setting, option: setting.options.find(([, value]) => value === choices.taskbar?.[setting.id]) }))
+        .filter(({ setting, option }) => option && option[1] !== setting.windows);
 
     const files = new Map();
     // The repository's $OEM$ folder, without the other browsers' settings.
@@ -690,7 +785,7 @@ export function createSetup(choices, oem, added = []) {
     // registry, which reg.exe loads as HKEY_USERS\Default.
     // A theme you added by its folder's name, as OpenWin.reg keeps to the
     // letters reg.exe reads in any language.
-    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, apps, systemPackages, preferences));
+    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, apps, systemPackages, preferences, taskbar));
     commands.push(
         'reg load "HKU\\Default" "%SYSTEMDRIVE%\\Users\\Default\\NTUSER.DAT"',
         'reg import "%SYSTEMROOT%\\Setup\\Files\\OpenWin.reg"',
@@ -989,8 +1084,9 @@ function answerFile(commands) {
 }
 
 // OpenWin.reg: what isn't a choice, such as the Start menu's pins and 7-Zip's
-// file types, then the theme and settings chosen.
-function registry(theme, apps, systemPackages, preferences) {
+// file types, then the theme, taskbar and settings chosen.
+function registry(theme, apps, systemPackages, preferences, taskbar) {
+    const vertical = taskbar.some(({ setting, option }) => setting.id === 'Position' && ['Left', 'Right'].includes(option[0]));
     const sections = [
         comment('OpenWin\'s settings. autounattend.xml imports this file with reg.exe while Windows starts for the first time, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with.'),
     ];
@@ -1003,6 +1099,15 @@ function registry(theme, apps, systemPackages, preferences) {
     sections.push(
         comment(`The policy Load a specific theme: everyone starts with ${theme.name} at their first sign-in, with its background, accent color, and light or dark mode, and can change theirs in Settings.`) + '\n' +
             keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization': { ThemeFile: `C:\\Windows\\Resources\\Themes\\${theme.file}` } }),
+        ...taskbar.map(({ setting, option }) => {
+            const windows = setting.options.find(([, value]) => value === setting.windows);
+            // With the taskbar on the left or right, Settings names some
+            // options otherwise, as the website does.
+            const name = vertical && setting.vertical ? setting.vertical[setting.options.indexOf(option)] : option[0];
+            const also = name === option[0] ? '' : ` With the taskbar on the left or right, Settings has ${name} in place of ${option[0]}.`;
+            return comment(`${setting.title}, as Settings has it under Personalization, Taskbar: everyone starts with ${option[0]} (${setting.name} ${option[1]}), where Windows has ${windows[0]} (${windows[1]}), and can change theirs in Settings.${setting.about ? ` ${setting.about}` : ''}${also}`) + '\n' +
+                keys({ [`HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\${setting.key}`]: { [setting.name]: option[1] } });
+        }),
         comment('ConfigureStartPins and ConfigureStartPinsJSON: every new user\'s Start menu pins the apps in LayoutModification.json, which $OEM$ puts in the default user\'s profile for the browser chosen.') + '\n' +
             keys({
                 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': {

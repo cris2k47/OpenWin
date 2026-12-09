@@ -59,6 +59,12 @@
     --subtle-2: rgb(0 0 0 / 3.73%);
     --subtle-3: rgb(0 0 0 / 2.41%);
     --divider: rgb(0 0 0 / 8.03%);
+    /* An opaque control's fill, as between a GridView item and its ring. */
+    --control-solid: #fff;
+    /* The taskbar positions' pictures: their lines and dots, and their
+       taskbar. */
+    --screen-line: #8a8a8a;
+    --screen-bar: #eee;
     --smoke: rgb(0 0 0 / 30%);
     --dialog: #fff;
     --dialog-footer: #f3f3f3;
@@ -119,6 +125,9 @@
     --subtle-2: rgb(255 255 255 / 6.05%);
     --subtle-3: rgb(255 255 255 / 4.19%);
     --divider: rgb(255 255 255 / 8.37%);
+    --control-solid: #454545;
+    --screen-line: #9a9a9a;
+    --screen-bar: #282828;
     --dialog: #2b2b2b;
     --dialog-footer: #202020;
     --flyout: #2c2c2c;
@@ -1108,15 +1117,35 @@ button.settings-card {
     height: 20px;
 }
 
+/* The page it's under goes back to it, and lights up when pointed at, as
+   Settings' does. */
+.breadcrumb a.crumb {
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+.breadcrumb a.crumb:hover {
+    color: var(--text-1);
+}
+
+.breadcrumb a.crumb:active {
+    color: var(--text-3);
+}
+
 .page-intro {
     max-width: 75ch;
     margin-bottom: 20px;
 }
 
-/* What Find an app or setting found, which lights up for a moment. */
+/* What Find an app or setting found, which lights up for a moment: inside
+   its edge for a row under an expander, which would cut it off. */
 .found {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+.found.taskbar-setting {
+    outline-offset: -2px;
 }
 
 /* Home ------------------------------------------------------------------------ */
@@ -1388,6 +1417,32 @@ button.settings-card {
     color: var(--text-2);
 }
 
+/* Personalization ------------------------------------------------------------- */
+
+/* The desktop with the theme chosen, and the themes to choose from beside
+   it, as Settings' Personalization page has them, over its pages. */
+.personalize {
+    display: grid;
+    gap: 20px 32px;
+    align-items: start;
+    margin-bottom: 28px;
+}
+
+@container frame (min-width: 720px) {
+    .personalize {
+        grid-template-columns: 300px minmax(0, 1fr);
+    }
+}
+
+.personalize-preview {
+    width: 300px;
+    max-width: 100%;
+}
+
+.personalize-themes > p {
+    margin-bottom: 12px;
+}
+
 /* Theme ----------------------------------------------------------------------- */
 
 /* The theme on a screen, and what it sets beside it, as Settings' Themes page
@@ -1576,6 +1631,7 @@ button.settings-card {
 }
 
 .desktop-taskbar {
+    --line: rgb(0 0 0 / 8%);
     position: absolute;
     right: 0;
     bottom: 0;
@@ -1585,12 +1641,12 @@ button.settings-card {
     justify-content: center;
     gap: 2.4%;
     height: 10%;
-    border-top: 1px solid rgb(0 0 0 / 8%);
+    border-top: 1px solid var(--line);
     background: rgb(238 238 238 / 88%);
 }
 
 .desktop-taskbar.dark {
-    border-top-color: rgb(255 255 255 / 8%);
+    --line: rgb(255 255 255 / 8%);
     background: rgb(28 28 28 / 88%);
 }
 
@@ -1616,6 +1672,77 @@ button.settings-card {
     height: 14%;
     border-radius: 2px;
     background: var(--taskbar-accent);
+}
+
+/* The taskbar where you chose it, its icons lined up as you chose, and
+   smaller if you chose it small. On the left or right, the line by the app
+   that's open is beside it. */
+.desktop-taskbar[data-edge="top"] {
+    top: 0;
+    bottom: auto;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.desktop-taskbar:is([data-edge="left"], [data-edge="right"]) {
+    top: 0;
+    flex-direction: column;
+    gap: 3.8%;
+    width: 6.25%;
+    height: auto;
+    border-top: 0;
+}
+
+.desktop-taskbar[data-edge="left"] {
+    right: auto;
+    border-right: 1px solid var(--line);
+}
+
+.desktop-taskbar[data-edge="right"] {
+    left: auto;
+    border-left: 1px solid var(--line);
+}
+
+.desktop-taskbar:is([data-edge="left"], [data-edge="right"]) i {
+    width: 67%;
+}
+
+.desktop-taskbar:is([data-edge="left"], [data-edge="right"]) i:nth-child(3)::after {
+    bottom: 30%;
+    left: -32%;
+    width: 14%;
+    height: 40%;
+}
+
+.desktop-taskbar[data-edge="right"] i:nth-child(3)::after {
+    right: -32%;
+    left: auto;
+}
+
+.desktop-taskbar[data-align="start"] {
+    justify-content: flex-start;
+    padding: 0 1.6%;
+}
+
+.desktop-taskbar[data-align="start"]:is([data-edge="left"], [data-edge="right"]) {
+    padding: 2.6% 0;
+}
+
+.desktop-taskbar[data-size="small"] {
+    height: 8%;
+}
+
+.desktop-taskbar[data-size="small"] i {
+    width: 3.4%;
+}
+
+.desktop-taskbar[data-size="small"]:is([data-edge="left"], [data-edge="right"]) {
+    width: 5%;
+    height: auto;
+}
+
+.desktop-taskbar[data-size="small"]:is([data-edge="left"], [data-edge="right"]) i {
+    width: 67%;
 }
 
 /* Expander: a card that opens to show more, as Settings' do, with its
@@ -1850,6 +1977,240 @@ button.settings-card {
 
 .help-list .link:hover {
     text-decoration: underline;
+}
+
+/* Taskbar --------------------------------------------------------------------- */
+
+/* Its settings, each a row under its expander's header, as Settings has them:
+   an icon closer to its name than on a card, and a row with a toggle switch
+   taller than one with a ComboBox. */
+.expander-row.taskbar-setting {
+    min-height: 51px;
+    padding-top: 9px;
+}
+
+.taskbar-setting > .icon:first-child {
+    width: 20px;
+    height: 20px;
+    margin: 0 -6px 0 2px;
+}
+
+.expander-row.taskbar-toggle {
+    min-height: 59px;
+}
+
+/* ComboBox: the option chosen, and a chevron, which opens its options. */
+.combo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-width: 130px;
+    height: 32px;
+    padding: 0 13px 0 11px;
+    border: 1px solid;
+    border-color: var(--control-border);
+    border-radius: 4px;
+    background: var(--control);
+    color: var(--text-1);
+    white-space: nowrap;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.combo:hover {
+    background: var(--control-2);
+}
+
+.combo:active,
+.combo[aria-expanded="true"] {
+    border-color: var(--control-stroke);
+    background: var(--control-3);
+    color: var(--text-2);
+}
+
+.combo-value {
+    flex: 1;
+}
+
+.combo .icon {
+    width: 12px;
+    height: 12px;
+}
+
+/* Its options, in a flyout over it, the one chosen with the accent's pill
+   beside it, as WinUI's has. */
+.menu.combo-list {
+    max-height: calc(100vh - 16px);
+    padding: 3px 0;
+    overflow-y: auto;
+}
+
+.combo-option {
+    position: relative;
+    min-height: 32px;
+    margin: 2px 5px;
+    padding: 5px 11px 7px;
+    border-radius: 4px;
+    color: var(--text-1);
+    white-space: nowrap;
+}
+
+.combo-option:hover,
+.combo-option[aria-selected="true"] {
+    background: var(--subtle-2);
+}
+
+.combo-option[aria-selected="true"]:hover,
+.combo-option:active {
+    background: var(--subtle-3);
+}
+
+.combo-option:active {
+    color: var(--text-2);
+}
+
+.combo-option[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 3px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 1.5px;
+    background: var(--accent);
+}
+
+/* The option the arrow keys are on. */
+.combo-list.keyboard .combo-option.active {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+/* Taskbar position: a picture of the screen for each, with the theme's
+   background and the taskbar on that side, the one chosen with a ring in
+   the accent color. */
+.expander-content.taskbar-position {
+    padding-top: 10px;
+    padding-bottom: 18px;
+}
+
+.position-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-top: 14px;
+}
+
+.position-tile {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    width: 108px;
+}
+
+.position-tile input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.screen {
+    display: flex;
+    flex-direction: column;
+    height: 84px;
+    overflow: hidden;
+    border: 1px solid var(--screen-line);
+    border-radius: 4px;
+    background: var(--screen-bar);
+}
+
+.position-tile:hover .screen {
+    box-shadow: 0 0 0 1px var(--screen-line);
+}
+
+.position-tile input:checked + .screen {
+    box-shadow: 0 0 0 2px var(--control-solid), 0 0 0 4px var(--accent);
+}
+
+.position-tile input:focus-visible + .screen {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+}
+
+.screen-picture {
+    flex: 1;
+    background: center / cover no-repeat;
+}
+
+/* The taskbar, with five apps on it. */
+.screen-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 11px;
+    border-top: 1px solid var(--screen-line);
+}
+
+.screen-bar i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--screen-line);
+}
+
+.position-tile[data-edge="top"] .screen {
+    flex-direction: column-reverse;
+}
+
+.position-tile[data-edge="top"] .screen-bar {
+    border-top: 0;
+    border-bottom: 1px solid var(--screen-line);
+}
+
+.position-tile[data-edge="left"] .screen {
+    flex-direction: row-reverse;
+}
+
+.position-tile[data-edge="right"] .screen {
+    flex-direction: row;
+}
+
+.position-tile:is([data-edge="left"], [data-edge="right"]) .screen-bar {
+    flex-direction: column;
+    width: 11px;
+    height: auto;
+    border-top: 0;
+}
+
+.position-tile[data-edge="left"] .screen-bar {
+    border-right: 1px solid var(--screen-line);
+}
+
+.position-tile[data-edge="right"] .screen-bar {
+    border-left: 1px solid var(--screen-line);
+}
+
+/* A note under a setting, as Settings has them, with an icon in the accent
+   color. */
+.inline-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.inline-note .icon {
+    width: 12px;
+    height: 12px;
+    margin-top: 2px;
+    color: var(--accent-icon);
 }
 
 /* Browser --------------------------------------------------------------------- */
