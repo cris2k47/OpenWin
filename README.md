@@ -23,9 +23,9 @@ Settings:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
   with Windows: Windows (light) or (dark), Windows spotlight, Glow, Captured
-  Motion, Sunrise or Flow, or one you add with *Use custom theme*: from the
-  Microsoft Store, with a link to it, or a theme pack from your PC.
-  *Browse themes* opens the Store's themes, in the Store app on Windows.
+  Motion, Sunrise or Flow, or one from the Microsoft Store, which you add
+  with *Use custom theme*, with a link to it. *Browse themes* opens the
+  Store's themes, in the Store app on Windows.
   Everyone who signs in starts with the theme's background, accent color, and
   light or dark mode, and Settings has the themes you add for everyone. Your
   browser keeps them until you delete them, with a right-click. The website
@@ -74,7 +74,6 @@ website later start as it recommends them.
 It has the themes you added from the Microsoft Store too, by their ID in the
 Store, and which one everyone starts with: where it opens, the page adds them
 from the Store, saying how far along it is, and the download waits for them.
-Themes from a theme pack aren't in it, as only your browser has them.
 
 ## What you get
 
@@ -213,10 +212,10 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   websites download from them: the latest 7-Zip from its latest release on
   GitHub, and Brave or Chrome from the links Brave and Google keep for their
   latest version.
-- The themes you add, which your browser reads: each one's `.theme` file,
-  which `setup.js` writes, goes in `C:\Windows\Resources\Themes` with
-  Windows' own, and its pictures in a folder of its own in
-  `C:\Windows\Web\Wallpaper`. For a theme from the Microsoft Store,
+- The themes you add from the Microsoft Store, which your browser reads:
+  each one's `.theme` file, which `setup.js` writes, goes in
+  `C:\Windows\Resources\Themes` with Windows' own, and its pictures in a
+  folder of its own in `C:\Windows\Web\Wallpaper`.
   [`store.js`](store.js) finds its package as the Store app does, and
   `worker.js` streams it from Microsoft's servers, which your browser checks
   against the SHA-256 the Store gives for it. The Store's service has a
@@ -289,7 +288,7 @@ plan, for the container `store.js` goes through, which Cloudflare builds from
 [`container/Dockerfile`](container/Dockerfile) and runs only while themes are
 being added. On the Free plan, leave out `containers`, `durable_objects` and
 `migrations` in `wrangler.jsonc`, and `containers` and `durable_objects` in its
-`previews`: the copy then adds themes from theme packs only.
+`previews`: the copy then has only Windows' own themes.
 
 To try a branch before merging it into `main`, turn on *Builds for Preview
 branches* in the Worker's *Settings → Builds*, and *Preview* under *Worker URL*

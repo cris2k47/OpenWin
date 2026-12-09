@@ -49,11 +49,10 @@ export function themeLook(theme) {
     };
 }
 
-// A theme you add, from a theme pack or the Microsoft Store, which
-// site/themepack.js reads: its choice is CUSTOM and the ID the page keeps it
-// by in your browser. Your download puts it in Windows for everyone, with
-// Windows' own (see createSetup). One from the Store is kept by its ID in the
-// Store, such as 9N6KKQNW55HK, which is STORE_ID's.
+// A theme you add from the Microsoft Store, which site/themepack.js reads:
+// its choice is CUSTOM and its ID in the Store, such as 9N6KKQNW55HK, which
+// is STORE_ID's, as the page keeps it by in your browser. Your download puts
+// it in Windows for everyone, with Windows' own (see createSetup).
 export const CUSTOM = 'custom:';
 export const STORE_ID = /^9[0-9A-Z]{11}$/;
 
@@ -534,9 +533,7 @@ export function defaultChoices() {
 // A theme you added isn't in THEMES: links give it as ADDED_THEME. Links
 // have the ones from the Microsoft Store by their ID in the Store, for the
 // page to add them from the Store where a link opens, and say which of them,
-// if any, everyone starts with. One from a theme pack is only in the browser
-// it was added in, so a link that starts everyone with one opens with the
-// one you chose last in that browser, or Windows' own if it has none.
+// if any, everyone starts with.
 //
 // In bits: the format's version (4), the theme (4), the browser (3), how
 // many settings (6) and each setting (1 if on, or for one in FLIPPED, 1 if
@@ -708,8 +705,8 @@ export function presetChoices(search) {
 // SHA-256 before it's added.
 //
 // added has the themes you added, as site/themepack.js reads them, each with
-// its ID (id) and where it's from (source). A theme you added that isn't
-// there anymore starts everyone with Windows' own.
+// its ID in the Microsoft Store (id). A theme you added that isn't there
+// anymore starts everyone with Windows' own.
 export function createSetup(choices, oem, added = []) {
     const placed = placeThemes(added);
     const theme = placed.find((item) => CUSTOM + item.id === choices.theme) ??
@@ -849,10 +846,9 @@ function unique(name, used, extension = '') {
 // does for a name in any other letters.
 function themeFile(theme, item) {
     const path = (picture) => `%SystemRoot%\\Web\\Wallpaper\\${item.folder}\\${picture.name}`;
-    const source = String(theme.source ?? 'a theme pack').replace(/[\x00-\x1f\x7f]/g, '');
     const number = (value, fallback) => (Number.isInteger(value) && value >= 0 ? value : fallback);
     const lines = [
-        ...comment(`${item.name}, a theme from ${source}, which OpenWin's download puts in Windows for everyone, with its pictures in C:\\Windows\\Web\\Wallpaper\\${item.folder}.`).split('\n'),
+        ...comment(`${item.name}, a theme from the Microsoft Store, which OpenWin's download puts in Windows for everyone, with its pictures in C:\\Windows\\Web\\Wallpaper\\${item.folder}.`).split('\n'),
         '',
         '[Theme]',
         `DisplayName=${item.name}`,

@@ -1,6 +1,6 @@
-// The themes you add with Use custom theme: a theme pack from your PC, or a
-// theme in the Microsoft Store, from a link to it, which worker.js downloads.
-// themepack.js reads each one. This keeps them in your browser, in IndexedDB,
+// The themes you add with Use custom theme: themes in the Microsoft Store,
+// from a link to them, which worker.js downloads and themepack.js reads.
+// This keeps them in your browser, in IndexedDB,
 // until you delete them, and works out what the page shows of them, as it
 // shows Windows' own themes: their accent colors, and their first picture,
 // small.
@@ -79,24 +79,22 @@ async function hex(bytes) {
 
 // Adding and keeping them --------------------------------------------------
 
-// Reads a theme from its file's bytes, and keeps it. name is what to call it
-// if its .theme file doesn't say, and source where it's from, which its
-// .theme file in your download says. One from the Microsoft Store is kept by
-// its ID there, store, which links have it by. Gives the theme, and whether
-// your browser kept it: if it didn't, it's here until you close the page. A
-// theme that's already here, with the same name and pictures, isn't added
-// again: that one is given instead.
-export async function addTheme(bytes, name, source, themes, store = null) {
+// Reads a theme from its package's bytes, and keeps it, by its ID in the
+// Microsoft Store, store, which links have it by. name is what to call it if
+// its .theme file doesn't say. Gives the theme, and whether your browser kept
+// it: if it didn't, it's here until you close the page. A theme that's
+// already here, with the same name and pictures, isn't added again: that one
+// is given instead.
+export async function addTheme(bytes, name, store, themes) {
     const read = readTheme(bytes, name);
     const same = themes.find((theme) => theme.name === read.name && theme.pictures.length === read.pictures.length &&
         theme.pictures.every((picture, i) => picture.name === read.pictures[i].name && picture.data.length === read.pictures[i].data.length));
     if (same) return { theme: same, saved: true, again: true };
     const images = await pictures(read.pictures[0]);
     const record = {
-        id: store ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+        id: store,
         store,
         added: Date.now(),
-        source,
         ...read,
         // Windows works out an automatic accent color from the background,
         // as this does, near enough, for the page to show.

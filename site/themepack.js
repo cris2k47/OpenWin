@@ -1,6 +1,6 @@
-// Reads a theme you add: a theme pack, .themepack (Windows 7's) or
-// .deskthemepack (Windows 8's and later), or a theme's package from the
-// Microsoft Store, which has a .deskthemepack in it. Gives what the page shows
+// Reads a theme you add: its package from the Microsoft Store, which has a
+// theme pack in it, a .deskthemepack, as Windows 8 and later have them, or a
+// .themepack, as Windows 7 had them. Gives what the page shows
 // of it and what setup.js puts in your download: its name, its pictures, and
 // the settings of its .theme file that Windows 11 still has, its mode and
 // accent color and how it shows its pictures. The rest of it, such as its
@@ -12,13 +12,11 @@ import { readCab, readZip } from './unpack.js';
 // The pictures Windows can show as a background.
 const PICTURE = /\.(jpe?g|jfif|png|bmp|gif|tiff?)$/i;
 
-// A theme pack, a Store package, or a .zip of either, from its bytes; name is
-// the theme's name if its .theme file has none, as packs often don't: its
-// file's name, or the Store's name for it.
+// A Store package, from its bytes; name is the theme's name if its .theme
+// file has none, as packs often don't: the Store's name for it.
 export function readTheme(bytes, name) {
-    if (bytes[0] === 0x4d && bytes[1] === 0x53 && bytes[2] === 0x43 && bytes[3] === 0x46) return readThemePack(bytes, name);
     if (bytes[0] === 0x50 && bytes[1] === 0x4b) return readPackage(bytes, name, 0);
-    throw new Error('It isn\'t a theme pack, a .themepack or .deskthemepack file.');
+    throw new Error('It isn\'t a theme\'s package from the Microsoft Store.');
 }
 
 // A Store package: an AppX or MSIX package, with a .deskthemepack in it, or a
@@ -36,7 +34,7 @@ function readPackage(bytes, name, depth) {
     const pack = entries.find((entry) => /\.(desk)?themepack$/i.test(entry.path));
     if (pack) return readThemePack(pack.read(), name);
     if (depth < 2) {
-        for (const inner of entries.filter((entry) => /\.(appx|msix|zip)$/i.test(entry.path)).sort((a, b) => b.size - a.size)) {
+        for (const inner of entries.filter((entry) => /\.(appx|msix)$/i.test(entry.path)).sort((a, b) => b.size - a.size)) {
             try {
                 return readPackage(inner.read(), name, depth + 1);
             } catch {
@@ -82,7 +80,7 @@ function sections(text) {
 
 const baseName = (path) => path.slice(path.lastIndexOf('/') + 1);
 
-export function readThemePack(bytes, name) {
+function readThemePack(bytes, name) {
     const files = readCab(bytes);
     const themeFile = files.find((file) => /\.theme$/i.test(file.name));
     if (!themeFile) throw new Error('There\'s no .theme file in it.');

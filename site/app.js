@@ -112,19 +112,8 @@ for (const [list] of THEME_LISTS) {
     });
 }
 
-// A theme you added is the one a preset link with a theme you added opens
-// with, in this browser.
-const LAST_ADDED = 'openwin-theme';
-
 function chooseTheme(file) {
     choices.theme = file;
-    if (file.startsWith(CUSTOM)) {
-        try {
-            localStorage.setItem(LAST_ADDED, file.slice(CUSTOM.length));
-        } catch {
-            // Links open with Windows' own, then.
-        }
-    }
     updateTheme();
 }
 
@@ -255,8 +244,8 @@ if (/^win/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? ''))
 }
 
 // Use custom theme: a theme from the Microsoft Store, by a link to it, which
-// worker.js downloads, or a theme pack from your PC. Once it's read, it's
-// chosen, with a tile of its own. Cancel stops it.
+// worker.js downloads. Once it's read, it's chosen, with a tile of its own.
+// Cancel stops it.
 const customDialog = $('custom-dialog');
 let adding = null;
 
@@ -277,7 +266,6 @@ function customStatus(text, error = false, fraction) {
 function setAdding(controller) {
     adding = controller;
     $('store-link').disabled = Boolean(controller);
-    $('choose-pack').disabled = Boolean(controller);
     $('custom-add').disabled = Boolean(controller) || !storeId($('store-link').value);
 }
 
@@ -314,57 +302,29 @@ $('custom-form').addEventListener('submit', (event) => {
             if (error.name === 'TypeError') throw new Error('Couldn\'t reach this website. Check your connection and try again.');
             throw error;
         }
-        return { ...download, source: 'the Microsoft Store', store: id };
+        return { ...download, store: id };
     });
-});
-$('choose-pack').addEventListener('click', () => $('pack-file').click());
-$('pack-file').addEventListener('change', () => {
-    const file = $('pack-file').files[0];
-    $('pack-file').value = '';
-    if (file) addFile(file);
 });
 $('custom-cancel').addEventListener('click', () => customDialog.close());
 customDialog.addEventListener('close', () => adding?.abort());
-// A theme pack dropped on it.
-customDialog.addEventListener('dragover', (event) => {
-    if (!event.dataTransfer.types.includes('Files')) return;
-    event.preventDefault();
-    customDialog.classList.add('dropping');
-});
-customDialog.addEventListener('dragleave', (event) => {
-    if (!customDialog.contains(event.relatedTarget)) customDialog.classList.remove('dropping');
-});
-customDialog.addEventListener('drop', (event) => {
-    event.preventDefault();
-    customDialog.classList.remove('dropping');
-    const file = event.dataTransfer.files[0];
-    if (file && !adding) addFile(file);
-});
 
 // Themes are a few megabytes: to a tenth of one.
 const themeSize = (bytes) => (bytes < 10e6 ? `${(bytes / 1e6).toFixed(1)} MB` : megabytes(bytes));
 
-function addFile(file) {
-    if (file.size > 300e6) return customStatus(`${file.name} is too big to be a theme pack.`, true);
-    return addWith(async () => {
-        customStatus(`Reading ${file.name}…`, false, null);
-        return { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name.replace(/\.[^.]+$/, ''), source: file.name };
-    });
-}
-
-// Gets a theme's file with get, then reads it and keeps it, and chooses it.
+// Gets a theme's package with get, then reads it and keeps it, and chooses
+// it.
 async function addWith(get) {
     const controller = new AbortController();
     setAdding(controller);
     try {
-        const { bytes, name, source, store = null } = await get(controller.signal);
+        const { bytes, name, store } = await get(controller.signal);
         if (controller.signal.aborted) return;
         customStatus(`Reading ${name}…`, false, null);
         // Reading a big one takes a moment: what it's doing shows first.
         await new Promise((resolve) => setTimeout(resolve, 50));
         let result;
         try {
-            result = await addTheme(bytes, name, source, added, store);
+            result = await addTheme(bytes, name, store, added);
         } catch (error) {
             throw new Error(error instanceof TypeError || error instanceof RangeError ? `It can't be read as a theme. (${error.message})` : error.message);
         }
@@ -389,12 +349,11 @@ async function addWith(get) {
     }
 }
 
-// A theme just added, from the Microsoft Store with the ID store or from a
-// theme pack, among the ones you added, once. A link that has it doesn't
-// add it again.
+// A theme just added from the Microsoft Store, with the ID store, among the
+// ones you added, once. A link that has it doesn't add it again.
 function keep(theme, store) {
     if (!added.some((each) => each.id === theme.id)) added = [...added, theme];
-    if (store) fromLink = fromLink.filter((id) => id !== store);
+    fromLink = fromLink.filter((id) => id !== store);
 }
 
 // A preset link's themes from the Microsoft Store that your browser doesn't
@@ -445,7 +404,7 @@ function addFromLink() {
                 await new Promise((resolve) => setTimeout(resolve, 50));
                 let result;
                 try {
-                    result = await addTheme(download.bytes, download.name, 'the Microsoft Store', added, id);
+                    result = await addTheme(download.bytes, download.name, id, added);
                 } catch (error) {
                     throw new Error(error instanceof TypeError || error instanceof RangeError ? `${download.name} can't be read as a theme. (${error.message})` : error.message);
                 }
@@ -1032,14 +991,13 @@ function renderSummary() {
 // the page keeps them, and the download offers it to copy, to share them or
 // keep them, once they aren't the website's own, when it would only be the
 // website's address. It has the themes you added from the Microsoft Store,
-// and a link's still being added, but not those from a theme pack, which
-// only your browser has, as the download says. The summary next to the
-// download follows them too.
+// and a link's still being added. The summary next to the download follows
+// them too.
 // The address as the website last left it, for going back or forward.
 let address = location.href;
 
 function updateLink() {
-    const store = [...added.map((theme) => theme.store).filter(Boolean), ...fromLink];
+    const store = [...added.map((theme) => theme.store), ...fromLink];
     const query = presetQuery(choices, store);
     const link = `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
     // A preset link without a page opens the download, so Home, with choices
@@ -1049,7 +1007,6 @@ function updateLink() {
     address = location.href;
     $('share-link').value = link;
     $('share-box').hidden = !query;
-    $('share-packs').hidden = added.every((theme) => theme.store);
     renderSummary();
 }
 
@@ -1553,10 +1510,9 @@ function fileFacts(file) {
         ? `<code>${wrapPath(place.replaceAll('/', '\\'))}</code>`
         : 'Windows Setup reads it from the drive, and keeps a copy in <code>C:\\Windows\\Panther</code>.']);
     if (file.theme) {
-        const source = file.theme.source === 'the Microsoft Store' ? 'the theme\'s package from the Microsoft Store' : html(file.theme.source);
         facts.push(['From', file.path.endsWith('.theme')
-            ? `Your browser, which writes it with ${repository('site/setup.js')} from the one in ${source}`
-            : source.charAt(0).toUpperCase() + source.slice(1)]);
+            ? `Your browser, which writes it with ${repository('site/setup.js')} from the one in the theme's package from the Microsoft Store`
+            : 'The theme\'s package from the Microsoft Store']);
     } else if (item?.link) {
         facts.push(['From', link(item.link, item.link)]);
     } else if (item) {
@@ -1717,22 +1673,13 @@ updateTaskbar();
 
 // The themes you added, which custom.js reads from your browser, then a
 // preset link's from the Microsoft Store that it doesn't have. A link that
-// starts everyone with one from a theme pack, which it can't say which of,
-// opens with the one you chose last, or Windows' own default if it isn't in
-// this browser.
+// starts everyone with a theme you added that it doesn't have opens with
+// Windows' own default.
 const themesLoaded = loadThemes().then((themes) => {
     added = themes;
     fromLink = fromLink.filter((id) => !added.some((theme) => theme.store === id));
     const waiting = fromLink.some((id) => choices.theme === CUSTOM + id);
-    if (choices.theme.startsWith(CUSTOM) && !waiting && !added.some((theme) => theme.file === choices.theme)) {
-        let last = null;
-        try {
-            last = localStorage.getItem(LAST_ADDED);
-        } catch {
-            // Windows' own default, then.
-        }
-        choices.theme = added.some((theme) => theme.id === last) ? CUSTOM + last : DEFAULT_THEME;
-    }
+    if (choices.theme.startsWith(CUSTOM) && !waiting && !added.some((theme) => theme.file === choices.theme)) choices.theme = DEFAULT_THEME;
     refreshThemes();
     if (fromLink.length) addFromLink();
 });

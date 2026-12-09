@@ -132,7 +132,7 @@ async function storeTheme(id, env) {
         // Cloudflare's Workers Paid plan for: one on the Free plan has no
         // STORE_PROXY.
         const proxy = env.STORE_PROXY?.getByName('fe3');
-        if (!proxy) return failed('This copy of the website can\'t add themes from the Microsoft Store. Add a theme pack from your PC instead.', { id }, 503);
+        if (!proxy) return failed('This copy of the website can\'t add themes from the Microsoft Store.', { id }, 503);
         theme = await findTheme(id, async (to, envelope) => {
             const response = await proxy.fetch(new Request(`http://container${new URL(to).pathname}`, {
                 method: 'POST',

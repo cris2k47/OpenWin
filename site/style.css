@@ -2619,17 +2619,11 @@ dialog.files[open] {
 }
 
 /* Use custom theme, as a ContentDialog: a box for a link to a theme in the
-   Microsoft Store, a button to choose a theme pack, which can also be
-   dropped on it, what it's doing, and Add and Cancel, side by side. */
+   Microsoft Store, what it's doing, and Add and Cancel, side by side. */
 dialog.custom-dialog {
     width: min(548px, calc(100vw - 32px));
     max-width: none;
     max-height: calc(100dvh - 32px);
-}
-
-dialog.custom-dialog.dropping {
-    outline: 2px dashed var(--accent);
-    outline-offset: -8px;
 }
 
 .custom-body {
@@ -2655,18 +2649,6 @@ dialog.custom-dialog.dropping {
     color: var(--text-2);
     font-size: 12px;
     line-height: 16px;
-}
-
-.pack-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-}
-
-.pack-row .field-help {
-    flex: 1 1 200px;
-    margin: 0;
 }
 
 .custom-status:not(:empty) {

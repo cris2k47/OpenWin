@@ -442,7 +442,7 @@
                 </button>
                 <div class="settings-card share" id="share-box" hidden>
                     <svg class="icon" aria-hidden="true"><use href="#i-c-link"/></svg>
-                    <span class="card-text"><span>Link to your choices</span><small>It opens OpenWin with them, to share them or keep them.<span id="share-packs" hidden> It has the themes you added from the Microsoft Store, but not from a theme pack, which only this browser has.</span></small></span>
+                    <span class="card-text"><span>Link to your choices</span><small>It opens OpenWin with them, to share them or keep them.</small></span>
                     <div class="share-row">
                         <input class="textbox" type="text" id="share-link" readonly aria-label="Link to your choices">
                         <button class="button" type="button" id="share-copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
@@ -518,22 +518,15 @@
         </div>
     </dialog>
 
-    <!-- Use custom theme: a theme from the Microsoft Store, by a link to it,
-         or a theme pack from your PC, which you can also drop on it. -->
+    <!-- Use custom theme: a theme from the Microsoft Store, by a link to it. -->
     <dialog class="dialog custom-dialog" id="custom-dialog" aria-labelledby="custom-title" aria-describedby="custom-intro">
         <form class="custom-form" id="custom-form" novalidate>
             <div class="custom-body">
                 <h2 id="custom-title">Use custom theme</h2>
-                <p id="custom-intro">Add a theme from the Microsoft Store, or a theme pack. Your download puts every theme you add in Windows with Windows' own, for everyone, and starts them with the one you choose.</p>
+                <p id="custom-intro">Add a theme from the Microsoft Store. Your download puts every theme you add in Windows with Windows' own, for everyone, and starts them with the one you choose.</p>
                 <label class="field-label" for="store-link">Link to a theme in the Microsoft Store</label>
                 <input class="textbox" type="url" id="store-link" placeholder="https://apps.microsoft.com/detail/…" autocomplete="off" spellcheck="false" aria-describedby="store-link-help">
                 <p class="field-help" id="store-link-help">Find one with Browse themes, then copy its link: from the address bar, or in the Store app, with Share, then Copy link.</p>
-                <span class="field-label" id="pack-label">Or a theme pack from your PC</span>
-                <div class="pack-row">
-                    <button class="button" type="button" id="choose-pack" aria-describedby="pack-label pack-help">Choose a file</button>
-                    <input type="file" id="pack-file" accept=".themepack,.deskthemepack,.appx,.msix,.appxbundle,.msixbundle" hidden>
-                    <span class="field-help" id="pack-help">A .themepack or .deskthemepack file, which you can also drop here</span>
-                </div>
                 <div class="custom-status" id="custom-status" role="status" aria-live="polite"></div>
                 <div class="custom-progress" id="custom-progress" hidden><div></div></div>
             </div>
