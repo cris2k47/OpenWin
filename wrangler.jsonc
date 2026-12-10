@@ -29,8 +29,8 @@
   // one of the smallest kind, which runs only while themes are being added.
   // Cloudflare's containers are part of its Workers Paid plan: a copy of the
   // website on the Free plan leaves out this, the Durable Object below and
-  // the previews' container and Durable Object, and adds themes from theme
-  // packs only.
+  // the previews' container and Durable Object, and has only Windows' own
+  // themes.
   // Wrangler warns that this way of scheduling containers is deprecated, for
   // the one where the Durable Object chooses the image, but previews can't
   // have containers scheduled that way yet, and this way they have the same
