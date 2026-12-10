@@ -133,7 +133,7 @@
                         <fieldset class="theme-tiles" id="home-themes">
                             <legend class="sr-only">Theme</legend>
                         </fieldset>
-                        <a class="home-card-link" href="#personalization"><span>Themes and taskbar</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                        <a class="home-card-link" href="#personalization"><span>Themes, Start and taskbar</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
                     </section>
                 </div>
 
@@ -186,7 +186,7 @@
 
         <!-- Personalization, as Settings has it: the desktop with the theme
              you chose, the themes to choose from beside it, and its pages,
-             Themes and Taskbar. -->
+             Themes, Start and Taskbar. -->
         <section class="page" id="personalization" data-page="personalization" aria-labelledby="personalization-title" hidden>
             <header class="page-header"><h1 id="personalization-title">Personalization</h1></header>
             <div class="personalize">
@@ -200,6 +200,11 @@
                 <a class="settings-card" href="#theme">
                     <svg class="icon" aria-hidden="true"><use href="#i-l-theme"/></svg>
                     <span class="card-text"><span>Themes</span><small>Choose one, or add one from the Microsoft Store</small></span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </a>
+                <a class="settings-card" href="#start">
+                    <svg class="icon" aria-hidden="true"><use href="#i-l-start"/></svg>
+                    <span class="card-text"><span>Start</span><small>Pinned apps</small></span>
                     <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
                 </a>
                 <a class="settings-card" href="#taskbar">
@@ -286,69 +291,86 @@
             </details>
         </section>
 
-        <!-- The taskbar, as Settings' Taskbar page has it, under your
-             desktop with the taskbar and Start as you choose them: the
-             buttons on it, then where it is, how its icons line up and how
-             big it is. app.js puts each setting's options in it, from
-             setup.js, by its ID (data-setting). -->
+        <!-- Start, as Settings' Start page is: the Start menu as you choose
+             it, which app.js draws, at its own size, as on a 1080p screen
+             at 150%, with the apps pinned to it, which you pin, unpin and
+             move on it, and all the apps, as you would in Windows. Its title
+             goes back to Personalization, as Settings' does. -->
+        <section class="page" id="start" data-page="start" data-nav="personalization" aria-labelledby="start-title" hidden>
+            <header class="page-header">
+                <h1 class="breadcrumb" id="start-title"><a class="crumb" href="#personalization">Personalization</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Start</span></h1>
+            </header>
+            <div class="start-page">
+                <div class="start-preview" id="start-preview" tabindex="-1"></div>
+                <p class="preview-help" id="start-help">Everyone starts with these apps pinned to Start. Select an app to pin it to Start or the taskbar, or to unpin it, and drag it to move it, or to pin one from All. With the keyboard, Alt and the arrow keys move it.</p>
+                <p class="sr-only" id="start-status" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- The taskbar, as Settings' Taskbar page has it: the buttons on it,
+             then where it is, how its icons line up and how big it is.
+             app.js puts each setting's options in it, from setup.js, by its
+             ID (data-setting). -->
         <section class="page" id="taskbar" data-page="taskbar" data-nav="personalization" aria-labelledby="taskbar-title" hidden>
             <header class="page-header">
                 <h1 class="breadcrumb" id="taskbar-title"><a class="crumb" href="#personalization">Personalization</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Taskbar</span></h1>
             </header>
-            <!-- Your desktop, which app.js draws: the theme's background,
-                 the taskbar, and the Start menu open over it, with the apps
-                 pinned to each, which you pin, unpin and move on them, as
-                 you would in Windows. -->
-            <div class="desk" id="desk">
-                <div class="desk-view" id="desk-view">
-                    <div class="desk-screen" id="desk-screen"></div>
+            <!-- The taskbar as you choose it, which app.js draws, with the
+                 apps pinned to it, which you unpin and move on it, as you
+                 would in Windows: along the top of the settings for a
+                 taskbar at the bottom or top, staying under the title as the
+                 page scrolls, and down their left or right side for one on
+                 the left or right, staying beside them. -->
+            <div class="taskbar-layout" id="taskbar-layout" data-edge="bottom">
+                <div class="taskbar-holder" id="taskbar-holder">
+                    <div class="taskbar-preview" id="taskbar-preview" data-edge="bottom" data-size="default" tabindex="-1"></div>
                 </div>
-                <p class="desk-help" id="desk-help">Everyone starts with these apps pinned to the taskbar and Start. Select an app to pin or unpin it, and drag it to move it, or to pin one from All. With the keyboard, Alt and the arrow keys move it.</p>
-                <p class="sr-only" id="desk-status" role="status" aria-live="polite"></p>
-            </div>
-            <div class="taskbar-settings">
-                <div class="card-group">
-                    <details class="expander taskbar-expander" open>
-                        <summary>
-                            <span class="card-text"><span>Taskbar items</span><small>Show or hide buttons that appear on the taskbar</small></span>
-                            <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                        </summary>
-                        <div class="expander-row taskbar-setting">
-                            <svg class="icon" aria-hidden="true"><use href="#i-l-search"/></svg>
-                            <span class="card-text" id="search-label">Search</span>
-                            <div class="combo" data-setting="Search" aria-labelledby="search-label"></div>
-                        </div>
-                        <label class="expander-row taskbar-setting taskbar-toggle">
-                            <svg class="icon" aria-hidden="true"><use href="#i-c-taskview"/></svg>
-                            <span class="card-text">Task view</span>
-                            <span class="toggle-state" aria-hidden="true"></span>
-                            <input class="toggle" type="checkbox" role="switch" data-setting="TaskView">
-                        </label>
-                    </details>
-                </div>
-                <div class="card-group">
-                    <details class="expander taskbar-expander" open>
-                        <summary>
-                            <span class="card-text"><span>Taskbar behaviors</span><small>Taskbar position, icon alignment and size</small></span>
-                            <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                        </summary>
-                        <div class="expander-content taskbar-setting taskbar-position">
-                            <span class="card-text"><span id="position-label">Taskbar position</span><small id="position-help">Choose where the taskbar is positioned on your screen</small></span>
-                            <fieldset class="position-tiles" data-setting="Position" aria-labelledby="position-label" aria-describedby="position-help position-note"></fieldset>
-                            <p class="inline-note" id="position-note">
-                                <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-                                <span>Windows is turning on positions other than the bottom for a few PCs at a time: until a PC has them, its taskbar stays at the bottom.</span>
-                            </p>
-                        </div>
-                        <div class="expander-row taskbar-setting">
-                            <span class="card-text"><span id="alignment-label">Taskbar icon alignment</span><small>Choose how your icons are positioned on the taskbar</small></span>
-                            <div class="combo" data-setting="Alignment" aria-labelledby="alignment-label"></div>
-                        </div>
-                        <div class="expander-row taskbar-setting">
-                            <span class="card-text" id="size-label">Taskbar size</span>
-                            <div class="combo" data-setting="Size" aria-labelledby="size-label"></div>
-                        </div>
-                    </details>
+                <div class="taskbar-settings">
+                    <p class="preview-help" id="taskbar-help">Everyone starts with these apps pinned to the taskbar. Select an app to unpin it or pin it to Start, and drag it to move it. With the keyboard, Alt and the arrow keys move it. To pin another, select it in All, in <a href="#start">Start</a>.</p>
+                    <p class="sr-only" id="taskbar-status" role="status" aria-live="polite"></p>
+                    <div class="card-group">
+                        <details class="expander taskbar-expander" open>
+                            <summary>
+                                <span class="card-text"><span>Taskbar items</span><small>Show or hide buttons that appear on the taskbar</small></span>
+                                <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                            </summary>
+                            <div class="expander-row taskbar-setting">
+                                <svg class="icon" aria-hidden="true"><use href="#i-l-search"/></svg>
+                                <span class="card-text" id="search-label">Search</span>
+                                <div class="combo" data-setting="Search" aria-labelledby="search-label"></div>
+                            </div>
+                            <label class="expander-row taskbar-setting taskbar-toggle">
+                                <svg class="icon" aria-hidden="true"><use href="#i-c-taskview"/></svg>
+                                <span class="card-text">Task view</span>
+                                <span class="toggle-state" aria-hidden="true"></span>
+                                <input class="toggle" type="checkbox" role="switch" data-setting="TaskView">
+                            </label>
+                        </details>
+                    </div>
+                    <div class="card-group">
+                        <details class="expander taskbar-expander" open>
+                            <summary>
+                                <span class="card-text"><span>Taskbar behaviors</span><small>Taskbar position, icon alignment and size</small></span>
+                                <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                            </summary>
+                            <div class="expander-content taskbar-setting taskbar-position">
+                                <span class="card-text"><span id="position-label">Taskbar position</span><small id="position-help">Choose where the taskbar is positioned on your screen</small></span>
+                                <fieldset class="position-tiles" data-setting="Position" aria-labelledby="position-label" aria-describedby="position-help position-note"></fieldset>
+                                <p class="inline-note" id="position-note">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                                    <span>Windows is turning on positions other than the bottom for a few PCs at a time: until a PC has them, its taskbar stays at the bottom.</span>
+                                </p>
+                            </div>
+                            <div class="expander-row taskbar-setting">
+                                <span class="card-text"><span id="alignment-label">Taskbar icon alignment</span><small>Choose how your icons are positioned on the taskbar</small></span>
+                                <div class="combo" data-setting="Alignment" aria-labelledby="alignment-label"></div>
+                            </div>
+                            <div class="expander-row taskbar-setting">
+                                <span class="card-text" id="size-label">Taskbar size</span>
+                                <div class="combo" data-setting="Size" aria-labelledby="size-label"></div>
+                            </div>
+                        </details>
+                    </div>
                 </div>
             </div>
         </section>
@@ -559,8 +581,8 @@
     <div class="menu" id="theme-menu" role="menu" aria-label="Theme" hidden>
         <button class="menu-item" type="button" role="menuitem" id="theme-delete">Delete</button>
     </div>
-    <!-- An app's menu, on the desktop's taskbar or in its Start menu, as
-         Windows has, which app.js fills. -->
+    <!-- An app's menu, on the taskbar or in the Start menu, on their pages,
+         as Windows has, which app.js fills. -->
     <div class="menu" id="app-menu" role="menu" hidden></div>
     <!-- A ComboBox's options, as WinUI opens them over it, with the one
          chosen where the box is. -->
@@ -579,7 +601,6 @@
         <symbol id="i-next" viewBox="0 0 16 16"><path d="M2.5 7.5a.5.5 0 1 0 0 1h9.7l-4.03 3.63a.5.5 0 1 0 .66.74l5-4.5a.5.5 0 0 0 0-.74l-5-4.5a.5.5 0 0 0-.66.74L12.2 7.5z"/></symbol>
         <symbol id="i-search" viewBox="0 0 16 16"><path d="M11.02 11.73a5.5 5.5 0 1 1 .7-.7l3.13 3.12a.5.5 0 0 1-.7.7zM12 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0"/></symbol>
         <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M5.65 3.15a.5.5 0 0 0 0 .7L9.79 8l-4.14 4.15a.5.5 0 0 0 .7.7l4.5-4.5a.5.5 0 0 0 0-.7l-4.5-4.5a.5.5 0 0 0-.7 0"/></symbol>
-        <symbol id="i-l-pin" viewBox="0 0 20 20"><path d="M10.12 3.14a2 2 0 0 1 3.2-.52l4.06 4.05a2 2 0 0 1-.52 3.2l-3.46 1.74a1.5 1.5 0 0 0-.72.78L11.25 16a1 1 0 0 1-1.64.33L7 13.7 3.7 17H3v-.7L6.3 13l-2.62-2.61a1 1 0 0 1 .34-1.64L7.6 7.32q.52-.23.78-.72zm2.5.18a1 1 0 0 0-1.6.26L9.29 7.04a2.5 2.5 0 0 1-1.31 1.2L4.39 9.69l5.93 5.93 1.43-3.59a2.5 2.5 0 0 1 1.2-1.3l3.47-1.74a1 1 0 0 0 .25-1.6z"/></symbol>
         <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M3.15 5.65c.2-.2.5-.2.7 0L8 9.79l4.15-4.14a.5.5 0 0 1 .7.7l-4.5 4.5a.5.5 0 0 1-.7 0l-4.5-4.5a.5.5 0 0 1 0-.7"/></symbol>
         <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5 6H3.5C2.67 6 2 6.67 2 7.5v5c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5V12h1v.5A2.5 2.5 0 0 1 7.5 15h-4A2.5 2.5 0 0 1 1 12.5v-5A2.5 2.5 0 0 1 3.5 5H5zm7.5-5A2.5 2.5 0 0 1 15 3.5v5a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 6 8.5v-5A2.5 2.5 0 0 1 8.5 1zm-4 1C7.67 2 7 2.67 7 3.5v5c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5v-5c0-.83-.67-1.5-1.5-1.5z"/></symbol>
         <symbol id="i-document" viewBox="0 0 16 16"><path d="M5 1a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h6a2 2 0 0 0 2-2V5.41c0-.4-.16-.78-.44-1.06L9.65 1.44A1.5 1.5 0 0 0 8.59 1zM4 3a1 1 0 0 1 1-1h3v2.5C8 5.33 8.67 6 9.5 6H12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm7.8 2H9.5a.5.5 0 0 1-.5-.5V2.2z"/></symbol>
@@ -610,6 +631,7 @@
         <symbol id="i-l-dismiss-circle" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14M7.8 7.11l.08.06L10 9.3l2.12-2.12a.5.5 0 0 1 .64-.06l.07.06c.17.18.2.44.06.64l-.06.07L10.7 10l2.12 2.12c.17.17.2.44.06.64l-.06.07a.5.5 0 0 1-.64.06l-.07-.06L10 10.7l-2.12 2.12a.5.5 0 0 1-.64.06l-.07-.06a.5.5 0 0 1-.06-.64l.06-.07L9.3 10 7.17 7.88a.5.5 0 0 1-.06-.64l.06-.07a.5.5 0 0 1 .64-.06"/></symbol>
         <symbol id="i-l-check-circle" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14m3.36 4.65c.17.17.2.44.06.63l-.06.07-4 4a.5.5 0 0 1-.64.07l-.07-.06-2-2a.5.5 0 0 1 .63-.77l.07.06L9 11.3l3.65-3.65c.2-.2.51-.2.7 0"/></symbol>
         <symbol id="i-l-theme" viewBox="0 0 20 20"><path d="M5.5 2a.5.5 0 0 0-.5.5V11c0 1.1.9 2 2 2h1v3a2 2 0 1 0 4 0v-3h1a2 2 0 0 0 2-2V2.5a.5.5 0 0 0-.5-.5zm.5 8h8v1a1 1 0 0 1-1 1h-1.5a.5.5 0 0 0-.5.5V16a1 1 0 1 1-2 0v-3.5a.5.5 0 0 0-.5-.5H7a1 1 0 0 1-1-1zm8-1H6V3h4v1.5a.5.5 0 0 0 1 0V3h1v2.5a.5.5 0 0 0 1 0V3h1z"/></symbol>
+        <symbol id="i-l-start" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm0 1a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm1.5 2h7A1.5 1.5 0 0 1 15 7.5V15H5V7.5A1.5 1.5 0 0 1 6.5 6zm0 1a.5.5 0 0 0-.5.5V15h8V7.5a.5.5 0 0 0-.5-.5zm2 1.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zm3 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zm-3 3a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zm3 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5z"/></symbol>
         <symbol id="i-l-taskbar" viewBox="0 0 20 20"><path d="M5 3a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3zM3 6c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v5H3zm0 6h14v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
         <symbol id="i-l-search" viewBox="0 0 20 20"><path d="M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.63.77l-.07-.06zm-.71-.71A5.5 5.5 0 0 0 15 9.5a5.5 5.5 0 1 0-1.98 4.23"/></symbol>
         <symbol id="i-m-image" viewBox="0 0 24 24"><path d="M17.75 3C19.55 3 21 4.46 21 6.25v11.5c0 1.8-1.46 3.25-3.25 3.25H6.25A3.25 3.25 0 0 1 3 17.75V6.25C3 4.45 4.46 3 6.25 3zm.58 16.4-5.8-5.69a.75.75 0 0 0-.97-.07l-.08.07-5.81 5.7q.28.09.58.09h11.5q.3 0 .58-.1l-5.8-5.69zm-.58-14.9H6.25c-.97 0-1.75.78-1.75 1.75v11.5q0 .3.1.6l5.83-5.7a2.25 2.25 0 0 1 3.02-.12l.12.11 5.83 5.7q.1-.27.1-.59V6.25c0-.97-.78-1.75-1.75-1.75m-2.5 2a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5m0 1.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5"/></symbol>

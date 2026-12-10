@@ -17,7 +17,8 @@
        it, or none on a narrower window, where it opens over them. */
     --pane-width: 320px;
     --pane-space: var(--pane-width);
-    /* A page's title, which stays at the top, and how wide its cards get. */
+    /* A page's title, which stays at the top, on one line, or as tall as
+       app.js finds it, and how wide its cards get. */
     --header: 63px;
     --content: 1000px;
 
@@ -164,6 +165,13 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
+/* And below the taskbar's preview, where it stays under the title, as tall
+   as app.js finds it (--taskbar-top), which is nothing when it's beside the
+   settings. */
+html:has(#taskbar:not([hidden])) {
+    scroll-padding-top: calc(var(--titlebar) + var(--header) + var(--taskbar-top, 0px));
+}
+
 /* No scrolling the page behind the files. */
 html:has(dialog[open]) {
     overflow: hidden;
@@ -178,14 +186,16 @@ body {
 }
 
 /* Mica, behind the pages and on what covers them as they scroll: the title
-   bar, the navigation and a page's title, each with the part of the window
-   it's on. As Windows makes it, the picture takes the window color's
-   lightness, keeping its hue, then the window color takes most of its
-   saturation. Only with a mouse, as phones scroll a fixed background. */
+   bar, the navigation, a page's title and the taskbar's preview, each with
+   the part of the window it's on. As Windows makes it, the picture takes
+   the window color's lightness, keeping its hue, then the window color
+   takes most of its saturation. Only with a mouse, as phones scroll a fixed
+   background. */
 body,
 .titlebar,
 .pane,
-.page-header {
+.page-header,
+.taskbar-holder {
     background: var(--mica);
 }
 
@@ -193,7 +203,8 @@ body,
     body,
     .titlebar,
     .pane,
-    .page-header {
+    .page-header,
+    .taskbar-holder {
         background:
             linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
             linear-gradient(var(--mica), var(--mica)) fixed,
@@ -2213,78 +2224,143 @@ button.settings-card {
     color: var(--accent-icon);
 }
 
-/* The desktop's preview: your desktop as Windows draws it, at its own size,
-   for a screen of 1280 by 720, which app.js makes as small as the page
-   needs (--scale), and on a narrow page, the part of it around Start
-   (--offset). The taskbar and Start are in the theme's mode, and the focus's
-   ring on what's in them is as thick as on the rest of the page. */
-.desk {
-    container-type: inline-size;
-    margin-bottom: 24px;
+/* Its settings, beside or under the taskbar: what you do with its apps,
+   then each group, 4 apart, as Settings stacks them. */
+.taskbar-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
-/* As tall as the screen at app.js's scale, from how wide the page is, as
-   app.js has it: as wide as the page, but on a narrow one no smaller than
-   shows Start across it (642, and 12 each side), or 0.6. Here, as it doesn't
-   change as app.js fits the screen in it. */
-.desk-view {
+.taskbar-settings > .preview-help {
+    margin: 0 0 20px;
+}
+
+/* The taskbar's preview: the taskbar as Windows draws it, at its own size,
+   for a screen of 1280 by 720, which app.js makes as small as the page needs
+   (--scale), and on a narrow page, where that would be too small, the part
+   of it with its apps (--offset), in the theme's mode. At the bottom or
+   top, it's along the top of the settings, and stays under the page's title
+   as the page scrolls under it, as the title does, and on the left or
+   right, it's down that side of them, and stays beside them, to show what
+   each setting does. */
+.taskbar-holder {
+    position: sticky;
+    top: calc(var(--titlebar) + var(--header));
+    z-index: 4;
+    margin: 0 calc(-1 * var(--end)) 0 calc(-1 * var(--start));
+    padding: 0 var(--end) 24px var(--start);
+}
+
+.taskbar-layout:is([data-edge="left"], [data-edge="right"]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 16px;
+}
+
+.taskbar-layout[data-edge="right"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.taskbar-layout:is([data-edge="left"], [data-edge="right"]) > .taskbar-holder {
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+.taskbar-layout[data-edge="right"] > .taskbar-holder {
+    order: 1;
+}
+
+/* As long as the screen is wide, but no wider than the page, or down the
+   side, as long as it's tall, and as thick as the taskbar at its size. */
+.taskbar-preview {
     --scale: 0.5;
     --offset: 0px;
+    --thickness: 48px;
     position: relative;
-    height: max(100cqi * 720 / 1280, min(100cqi * 720 / 666, 720px * 0.6));
+    width: min(100%, calc(1280px * var(--scale)));
+    height: calc(var(--thickness) * var(--scale));
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: 4px;
     box-shadow: 0 0 0 1px var(--card-stroke), 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+.taskbar-preview[data-size="small"] {
+    --thickness: 32px;
+}
+
+.taskbar-preview:is([data-edge="left"], [data-edge="right"]) {
+    width: calc(var(--thickness) * var(--scale));
+    height: calc(720px * var(--scale));
+}
+
+/* Start's preview: the Start menu as Windows draws it, at its own size, but
+   on a narrow page, as small as it needs to be across it (--scale), as
+   app.js has it, in the theme's mode. Here, as tall as it is at that size,
+   as that doesn't change as app.js fits it. */
+.start-page {
+    container-type: inline-size;
+}
+
+.start-preview {
+    --scale: 1;
+    position: relative;
+    width: min(100%, 642px);
+    height: min(612px, 100cqi * 612 / 642);
+}
+
+/* Both, with the focus's ring on what's in them as thick as on the rest of
+   the page, and nothing in them to select or call up as text is. */
+.taskbar-preview,
+.start-preview {
+    --ring: rgb(0 0 0 / 89.56%);
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
 }
 
-.desk-view.dragging,
-.desk-view.dragging * {
-    cursor: grabbing;
-}
-
-.desk-screen {
-    --ring: rgb(0 0 0 / 89.56%);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1280px;
-    height: 720px;
-    background: center / cover no-repeat;
-    font: 400 12px/16px var(--font);
-    transform: scale(var(--scale)) translateX(var(--offset));
-    transform-origin: 0 0;
-}
-
-.desk-screen[data-mode="dark"] {
+.taskbar-preview[data-mode="dark"],
+.start-preview[data-mode="dark"] {
     --ring: #fff;
 }
 
-.desk-screen :focus-visible {
+.taskbar-preview:focus,
+.start-preview:focus {
+    outline: none;
+}
+
+:is(.taskbar-preview, .start-preview) :focus-visible {
     outline: calc(2px / var(--scale)) solid var(--ring);
     outline-offset: calc(-2px / var(--scale));
 }
 
-.desk-screen .found {
+:is(.taskbar-preview, .start-preview) .found {
     outline: calc(2px / var(--scale)) solid var(--accent);
     outline-offset: calc(-2px / var(--scale));
 }
 
-.desk-help {
+.preview-help {
     margin-top: 12px;
     color: var(--text-2);
     font-size: 12px;
     line-height: 16px;
 }
 
-/* What's dragged, under the pointer, over everything. */
-.desk-ghost {
-    position: absolute;
+/* While an app is dragged, the pointer is a closed hand everywhere. */
+html.dragging-app,
+html.dragging-app * {
+    cursor: grabbing !important;
+}
+
+/* What's dragged, under the pointer, over everything, as big as in its
+   preview (--scale). */
+.drag-ghost {
+    position: fixed;
     top: 0;
     left: 0;
-    z-index: 1;
+    z-index: 70;
     display: grid;
     place-items: center;
     width: 48px;
@@ -2294,12 +2370,12 @@ button.settings-card {
     filter: drop-shadow(0 4px 8px rgb(0 0 0 / 28%));
 }
 
-.desk-ghost img {
+.drag-ghost img {
     width: 32px;
     height: 32px;
 }
 
-.desk-ghost.taskbar img {
+.drag-ghost.taskbar img {
     width: 24px;
     height: 24px;
 }
@@ -2307,7 +2383,7 @@ button.settings-card {
 /* An app's button, as the taskbar and Start have them, lighter where the
    one you drag would go, and bigger once a finger has held it long enough
    to drag it. */
-.desk-screen .app {
+:is(.taskbar-preview, .start-preview) .app {
     padding: 0;
     border: 0;
     background: none;
@@ -2316,11 +2392,11 @@ button.settings-card {
     transition: transform 0.15s;
 }
 
-.desk-screen .app.lifted {
+:is(.taskbar-preview, .start-preview) .app.lifted {
     opacity: 0.4;
 }
 
-.desk-screen .app.held {
+:is(.taskbar-preview, .start-preview) .app.held {
     transform: scale(1.1);
 }
 
@@ -2337,11 +2413,13 @@ button.settings-card {
     --hover: rgb(255 255 255 / 70%);
     --pressed: rgb(255 255 255 / 50%);
     position: absolute;
-    background: rgb(238 238 238 / 85%);
-    -webkit-backdrop-filter: blur(30px) saturate(125%);
-    backdrop-filter: blur(30px) saturate(125%);
+    top: 0;
+    left: 0;
+    background: rgb(238 238 238);
     color: var(--text);
     font: 400 12px/16px var(--font);
+    transform: scale(var(--scale)) translateX(var(--offset));
+    transform-origin: 0 0;
 }
 
 .tb-bar.dark {
@@ -2350,7 +2428,7 @@ button.settings-card {
     --line: rgb(255 255 255 / 15%);
     --hover: rgb(255 255 255 / 5.88%);
     --pressed: rgb(255 255 255 / 3.92%);
-    background: rgb(28 28 28 / 85%);
+    background: rgb(28 28 28);
 }
 
 .tb-bar[data-size="small"] {
@@ -2376,26 +2454,18 @@ button.settings-card {
 }
 
 .tb-bar[data-edge="bottom"] {
-    bottom: 0;
-    left: 0;
     border-top: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="top"] {
-    top: 0;
-    left: 0;
     border-bottom: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="left"] {
-    top: 0;
-    left: 0;
     border-right: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="right"] {
-    top: 0;
-    right: 0;
     border-left: 1px solid var(--line);
 }
 
@@ -2452,7 +2522,7 @@ button.settings-card {
     display: flex;
 }
 
-/* Start, the apps and the overflow button light up 2 inside their edges. */
+/* The apps and the overflow button light up 2 inside their edges. */
 .tb-bar button {
     padding: 2px;
     border: 0;
@@ -2462,7 +2532,7 @@ button.settings-card {
 }
 
 .tb-bar button:hover,
-.tb-bar button[aria-expanded="true"]:not(.tb-start) {
+.tb-bar button[aria-expanded="true"] {
     background-color: var(--hover);
 }
 
@@ -2661,10 +2731,11 @@ button.settings-card {
     height: 36px;
 }
 
-/* The Start menu, as Windows draws it: of acrylic, with the background
-   through it, its search box along the top, your account and the power
-   button along the bottom, and between them, on a lighter layer, the apps
-   pinned to it and all the apps, which scroll. */
+/* The Start menu, as Windows draws it without the background behind it:
+   its search box along the top, your account and the power button along
+   the bottom, and between them, on a lighter layer, the apps pinned to it
+   and all the apps, which scroll. As tall as on a 1080p screen at 150%,
+   with the taskbar at the bottom. */
 .sm {
     --text: rgb(0 0 0 / 89.56%);
     --text-2: rgb(0 0 0 / 61.96%);
@@ -2677,17 +2748,21 @@ button.settings-card {
     --control-stroke-2: rgb(0 0 0 / 16.08%);
     --avatar: rgb(0 0 0 / 8%);
     position: absolute;
+    top: 0;
+    left: 0;
     display: grid;
     grid-template-rows: 64px minmax(0, 1fr) 64px;
     width: 642px;
+    height: 612px;
     overflow: hidden;
     border: 1px solid rgb(117 117 117 / 40%);
     border-radius: 8px;
-    background: rgb(243 243 243 / 85%);
-    -webkit-backdrop-filter: blur(30px) saturate(125%);
-    backdrop-filter: blur(30px) saturate(125%);
-    box-shadow: 0 32px 64px rgb(0 0 0 / 18.76%), 0 2px 21px rgb(0 0 0 / 14.74%);
+    background: rgb(243 243 243);
+    box-shadow: 0 8px 16px rgb(0 0 0 / 14%);
     color: var(--text);
+    font: 400 12px/16px var(--font);
+    transform: scale(var(--scale));
+    transform-origin: 0 0;
 }
 
 .sm.dark {
@@ -2701,8 +2776,8 @@ button.settings-card {
     --control-stroke: rgb(255 255 255 / 9.41%);
     --control-stroke-2: rgb(255 255 255 / 7.06%);
     --avatar: rgb(255 255 255 / 12%);
-    background: rgb(32 32 32 / 86%);
-    box-shadow: 0 32px 64px rgb(0 0 0 / 37%), 0 2px 21px rgb(0 0 0 / 37%);
+    background: rgb(32 32 32);
+    box-shadow: 0 8px 16px rgb(0 0 0 / 26%);
 }
 
 .sm .tb-glyph {
