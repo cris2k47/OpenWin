@@ -31,12 +31,15 @@ Settings:
   browser keeps them until you delete them, with a right-click. The website
   takes the theme's mode and accent colors, as Settings does, and its
   background tints the website as Mica tints Settings.
-- **Your taskbar**, on a page like Settings' *Taskbar*: Search as a box, an
-  icon with or without its label, or not at all, whether it has Task view, and
-  its position, the alignment of its icons and its size. Everyone who signs in
-  starts with them. Windows is turning on positions other than the bottom for
-  a few PCs at a time, and until a PC has them, its taskbar stays at the
-  bottom.
+- **Your taskbar**, on a page like Settings' *Taskbar*, over a preview of it
+  on your theme's background that changes with each choice: Search as a box,
+  an icon with or without its label, or not at all, whether it has Task view,
+  the apps pinned to it, and its position, the alignment of its icons and its
+  size. *Pin apps* adds apps to it, from the ones that come with Windows,
+  except the ones you remove, and you put them in order by dragging them or
+  from each one's menu, which unpins it too. Everyone who signs in starts with
+  them. Windows is turning on positions other than the bottom for a few PCs
+  at a time, and until a PC has them, its taskbar stays at the bottom.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with. The ones OpenWin
   recommends removing are already checked.
@@ -121,7 +124,8 @@ from the Store, saying how far along it is, and the download waits for them.
   and Windows Update then doesn't install the Malicious Software Removal Tool.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
   Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
-  pins only File Explorer and your browser.
+  pins only File Explorer and your browser, unless you pin others or unpin
+  them.
 
 **Settings you choose, which start like this**
 - File Explorer shows file name extensions and hidden files, and opens to
@@ -202,9 +206,9 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
 - [`site/setup.js`](site/setup.js) lists what you can choose and writes the
   files your choices need: `autounattend.xml`, the scripts that remove the
   apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
-  `OpenWin.reg`, with a comment on each setting saying what it does, and the
-  default apps and the Start menu's and taskbar's pins, which name your
-  browser.
+  `OpenWin.reg`, with a comment on each setting saying what it does, the
+  default apps and the Start menu's pins, which name your browser, and the
+  taskbar's, the apps you pin, in your order.
 - The rest comes from the installers and from this repository's `$OEM$` folder,
   which the site's build bundles: the files in it that your choices need, such
   as `RemoveEdge.cmd` and your browser's settings. [`worker.js`](worker.js)
@@ -350,7 +354,7 @@ it installs, keep their own licenses, as do the themes you add.
 - [Brave](https://brave.com/) by Brave Software, under the Mozilla Public License 2.0.
 - [Google Chrome](https://www.google.com/chrome/) by Google, under the [Google Chrome Terms of Service](https://www.google.com/chrome/terms/).
 - [7-Zip](https://www.7-zip.org/) by Igor Pavlov, under the GNU LGPL with the unRAR restriction.
-- The website's icons are [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft, under the MIT License.
+- The website's icons, and the apps' on its taskbar, some in colors of their own, are [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft, under the MIT License.
 
 Windows is a trademark of Microsoft, and the pictures of its themes on the
 website are Microsoft's. OpenWin isn't affiliated with Microsoft, Brave

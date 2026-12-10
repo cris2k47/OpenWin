@@ -164,6 +164,14 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
+/* And below the taskbar's preview, where it stays under the title, as tall
+   as app.js finds it (--taskbar-top). */
+@media (min-height: 860px) {
+    html:has(#taskbar:not([hidden])) {
+        scroll-padding-top: calc(var(--titlebar) + var(--header) + var(--taskbar-top, 0px));
+    }
+}
+
 /* No scrolling the page behind the files. */
 html:has(dialog[open]) {
     overflow: hidden;
@@ -178,14 +186,15 @@ body {
 }
 
 /* Mica, behind the pages and on what covers them as they scroll: the title
-   bar, the navigation and a page's title, each with the part of the window
-   it's on. As Windows makes it, the picture takes the window color's
+   bar, the navigation, a page's title and the taskbar's preview, each with
+   the part of the window it's on. As Windows makes it, the picture takes the window color's
    lightness, keeping its hue, then the window color takes most of its
    saturation. Only with a mouse, as phones scroll a fixed background. */
 body,
 .titlebar,
 .pane,
-.page-header {
+.page-header,
+.taskbar-top {
     background: var(--mica);
 }
 
@@ -193,7 +202,8 @@ body,
     body,
     .titlebar,
     .pane,
-    .page-header {
+    .page-header,
+    .taskbar-top {
         background:
             linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
             linear-gradient(var(--mica), var(--mica)) fixed,
@@ -2211,6 +2221,524 @@ button.settings-card {
     height: 12px;
     margin-top: 2px;
     color: var(--accent-icon);
+}
+
+/* The taskbar's preview: a screen of 1280 by 720, with your theme's
+   background, which app.js makes as small as the page needs (--scale), and
+   the taskbar on it, as Windows draws it, at its own size: on a light
+   theme, light, and on a dark one, dark, of acrylic, which blurs what's
+   under it. Where the window is tall enough, it stays under the page's
+   title as the page scrolls under it, as the title does, to show what each
+   setting does. */
+.taskbar-top {
+    margin: 0 calc(-1 * var(--end)) 0 calc(-1 * var(--start));
+    padding: 0 var(--end) 24px var(--start);
+}
+
+@media (min-height: 860px) {
+    .taskbar-top {
+        position: sticky;
+        top: calc(var(--titlebar) + var(--header));
+        z-index: 4;
+    }
+}
+
+.taskbar-preview {
+    --scale: 0.5;
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--card-stroke), 0 2px 8px rgb(0 0 0 / 12%);
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.tb-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 720px;
+    background: center / cover no-repeat;
+    transform: scale(var(--scale));
+    transform-origin: 0 0;
+}
+
+.tb-bar {
+    --thickness: 48px;
+    --button: 44px;
+    --icon: 24px;
+    --glyph: 16px;
+    --tray: 208px;
+    --tray-down: 176px;
+    --text: rgb(0 0 0 / 89.56%);
+    --text-2: rgb(0 0 0 / 60.63%);
+    --line: rgb(0 0 0 / 8%);
+    position: absolute;
+    background: rgb(238 238 238 / 85%);
+    color: var(--text);
+    font: 400 12px/16px var(--font);
+    -webkit-backdrop-filter: blur(30px) saturate(125%);
+    backdrop-filter: blur(30px) saturate(125%);
+}
+
+.tb-bar.dark {
+    --text: #fff;
+    --text-2: rgb(255 255 255 / 78.6%);
+    --line: rgb(255 255 255 / 15%);
+    background: rgb(28 28 28 / 85%);
+}
+
+.tb-bar[data-size="small"] {
+    --thickness: 32px;
+    --button: 32px;
+    --icon: 16px;
+    --glyph: 14px;
+    --tray: 172px;
+    --tray-down: 136px;
+    font-size: 11px;
+    line-height: 14px;
+}
+
+/* Where it is: along the bottom or top, or down the left or right, with a
+   line between it and the screen. */
+.tb-bar:is([data-edge="bottom"], [data-edge="top"]) {
+    right: 0;
+    left: 0;
+    height: var(--thickness);
+}
+
+.tb-bar:is([data-edge="left"], [data-edge="right"]) {
+    top: 0;
+    bottom: 0;
+    width: var(--thickness);
+}
+
+.tb-bar[data-edge="bottom"] {
+    bottom: 0;
+    border-top: 1px solid var(--line);
+}
+
+.tb-bar[data-edge="top"] {
+    top: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.tb-bar[data-edge="left"] {
+    left: 0;
+    border-right: 1px solid var(--line);
+}
+
+.tb-bar[data-edge="right"] {
+    right: 0;
+    border-left: 1px solid var(--line);
+}
+
+/* Start, Search, Task view and the apps, from where app.js puts them
+   (--start), along it or down it. */
+.tb-apps {
+    position: absolute;
+    display: flex;
+    align-items: center;
+}
+
+.tb-bar:is([data-edge="bottom"], [data-edge="top"]) .tb-apps {
+    top: 0;
+    bottom: 0;
+    left: var(--start);
+}
+
+.tb-bar:is([data-edge="left"], [data-edge="right"]) .tb-apps {
+    top: var(--start);
+    right: 0;
+    left: 0;
+    flex-direction: column;
+}
+
+.tb-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--button);
+    height: var(--button);
+}
+
+.tb-button img,
+.tb-button .tb-glyph {
+    width: var(--icon);
+    height: var(--icon);
+}
+
+.tb-glyph {
+    fill: currentColor;
+}
+
+.tb-search-icon .tb-glyph {
+    width: calc(var(--icon) - 4px);
+    height: calc(var(--icon) - 4px);
+}
+
+.tb-overflow .tb-glyph {
+    width: calc(var(--icon) - 4px);
+}
+
+/* The search box, as a pill with Search in it, and Search with its label. */
+.tb-search {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    width: 220px;
+    height: 32px;
+    margin: 0 2px;
+    padding: 0 14px;
+    border: 1px solid rgb(0 0 0 / 6%);
+    border-bottom-color: rgb(0 0 0 / 12%);
+    border-radius: 16px;
+    background: rgb(255 255 255 / 80%);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.tb-bar.dark .tb-search {
+    border-color: rgb(255 255 255 / 10%) rgb(255 255 255 / 4%) rgb(255 255 255 / 4%);
+    background: rgb(255 255 255 / 13%);
+}
+
+.tb-bar[data-size="small"] .tb-search {
+    gap: 8px;
+    width: 164px;
+    height: 24px;
+    padding: 0 10px;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.tb-search .tb-glyph,
+.tb-search-label .tb-glyph {
+    width: var(--glyph);
+    height: var(--glyph);
+    color: var(--text);
+}
+
+.tb-search-label {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 96px;
+    font-size: 14px;
+}
+
+.tb-bar[data-size="small"] .tb-search-label {
+    width: 80px;
+    font-size: 12px;
+}
+
+/* The system tray: Show hidden icons, the network and volume, the time and
+   date, and notifications, at the end. */
+.tb-tray {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.tb-bar:is([data-edge="bottom"], [data-edge="top"]) .tb-tray {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--tray);
+    padding-right: 8px;
+}
+
+.tb-bar:is([data-edge="left"], [data-edge="right"]) .tb-tray {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    flex-direction: column;
+    height: var(--tray-down);
+    padding-bottom: 8px;
+}
+
+.tb-tray-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.tb-tray .tb-glyph {
+    width: var(--glyph);
+    height: var(--glyph);
+}
+
+.tb-chevron {
+    width: 28px;
+}
+
+.tb-quick {
+    width: 56px;
+}
+
+.tb-bell {
+    width: 32px;
+}
+
+.tb-clock {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    width: 80px;
+    padding-right: 4px;
+    white-space: nowrap;
+}
+
+.tb-bar[data-size="small"] .tb-chevron {
+    width: 24px;
+}
+
+.tb-bar[data-size="small"] .tb-quick {
+    width: 44px;
+}
+
+.tb-bar[data-size="small"] .tb-bell {
+    width: 24px;
+}
+
+.tb-bar[data-size="small"] .tb-clock {
+    width: 72px;
+}
+
+/* Down the left or right: each under the one before, and the time with AM
+   or PM under it. */
+.tb-bar:is([data-edge="left"], [data-edge="right"]) .tb-tray-button {
+    width: 100%;
+    height: 28px;
+}
+
+.tb-bar:is([data-edge="left"], [data-edge="right"]) .tb-quick {
+    flex-direction: column;
+    height: 56px;
+}
+
+.tb-bar:is([data-edge="left"], [data-edge="right"]) .tb-bell {
+    height: 32px;
+}
+
+.tb-bar:is([data-edge="left"], [data-edge="right"]) .tb-clock {
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    padding: 0;
+}
+
+.tb-bar[data-size="small"]:is([data-edge="left"], [data-edge="right"]) .tb-tray-button {
+    height: 24px;
+}
+
+.tb-bar[data-size="small"]:is([data-edge="left"], [data-edge="right"]) .tb-quick {
+    height: 44px;
+}
+
+.tb-bar[data-size="small"]:is([data-edge="left"], [data-edge="right"]) .tb-clock {
+    height: 36px;
+}
+
+/* Pinned apps: Pin apps over them, and each a card, with its gripper,
+   which you drag it by, and its menu's button. While one is dragged, it's
+   over the others, which slide out of its way. */
+.pins {
+    margin: 24px 0;
+}
+
+.pins-head {
+    flex-wrap: wrap;
+}
+
+.pin-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pin {
+    position: relative;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 8px 8px 12px;
+    background: var(--card) padding-box;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.pin:hover {
+    background: var(--card-hover) padding-box;
+}
+
+.pin > .gripper {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--text-2);
+    cursor: grab;
+    touch-action: none;
+}
+
+.pin-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+}
+
+.pin-list.sorting .pin:not(.dragging) {
+    transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.pin.dragging {
+    z-index: 1;
+    border-color: var(--control-border);
+    background: var(--flyout) padding-box;
+    box-shadow: var(--shadow-flyout);
+    cursor: grabbing;
+}
+
+.pin.dragging > .gripper {
+    cursor: grabbing;
+}
+
+.pins-empty {
+    min-height: 56px;
+    color: var(--text-2);
+}
+
+/* A button with only an icon, as the "More options" one. */
+.icon-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 32px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-1);
+}
+
+.icon-button:hover,
+.icon-button[aria-expanded="true"] {
+    background: var(--subtle-2);
+}
+
+.icon-button:active {
+    background: var(--subtle-3);
+    color: var(--text-2);
+}
+
+.menu-separator {
+    height: 1px;
+    margin: 2px -4px;
+    border: 0;
+    background: var(--divider);
+}
+
+/* Pin apps, as a ContentDialog: a box to find one, the apps to check, and
+   Pin and Cancel, side by side. */
+dialog.pin-dialog {
+    width: min(500px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+}
+
+dialog.pin-dialog[open] {
+    display: flex;
+}
+
+.pin-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+}
+
+.pin-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 16px;
+}
+
+.search-box.pin-search {
+    flex: none;
+    max-width: none;
+    margin-bottom: 12px;
+}
+
+.pin-choices {
+    min-height: 0;
+    max-height: 360px;
+    margin: 0 -8px;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+}
+
+.pin-choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    margin: 2px 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.pin-choice:hover {
+    background: var(--subtle-2);
+}
+
+.pin-choice img {
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+
+.pin-choice:has(.checkbox:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+.pin-choice .checkbox:focus-visible {
+    outline: none;
+}
+
+.pin-dialog .empty {
+    padding: 16px 0;
+}
+
+.pin-dialog .field-help {
+    margin-top: 12px;
+}
+
+.pin-dialog .dialog-footer {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
 }
 
 /* Browser --------------------------------------------------------------------- */

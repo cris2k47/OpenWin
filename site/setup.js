@@ -489,6 +489,59 @@ export const TASKBAR = [
     },
 ];
 
+// The apps you can pin to the taskbar, by the names Windows shows for them,
+// as the Start menu does. OpenWin pins the ones you choose for every new
+// user, in place of Windows' own, in the order you choose, with File
+// Explorer and your browser to start with (DEFAULT_PINS). Each is one of
+// Windows' apps (app, its AppUserModelID), a desktop app Windows knows by
+// its ID (desktop), or a shortcut the Start menu has (link), as
+// LayoutModification.xml names them, with its picture in the website's
+// images/apps folder (icon); the browser is the one you choose, which has
+// its own.
+//
+// The ones that are apps on the Apps page have their IDs there (id): you
+// can't pin one you remove, as Windows doesn't pin an app it doesn't have.
+// Preset links refer to them by their place in this list, so new ones go at
+// its end.
+export const PINS = [
+    { id: 'Explorer', name: 'File Explorer', desktop: 'Microsoft.Windows.Explorer', icon: 'explorer' },
+    { id: 'Browser', browser: true },
+    { id: 'Settings', name: 'Settings', app: 'windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel', icon: 'settings' },
+    { id: 'Microsoft.WindowsStore', name: 'Microsoft Store', app: 'Microsoft.WindowsStore_8wekyb3d8bbwe!App', icon: 'store' },
+    { id: 'Microsoft.WindowsTerminal', name: 'Terminal', app: 'Microsoft.WindowsTerminal_8wekyb3d8bbwe!App', icon: 'terminal' },
+    { id: 'TaskManager', name: 'Task Manager', link: '%ALLUSERSPROFILE%\\Microsoft\\Windows\\Start Menu\\Programs\\System Tools\\Task Manager.lnk', icon: 'taskmanager' },
+    { id: 'ControlPanel', name: 'Control Panel', link: '%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\System Tools\\Control Panel.lnk', icon: 'controlpanel' },
+    { id: 'CommandPrompt', name: 'Command Prompt', link: '%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\System Tools\\Command Prompt.lnk', icon: 'commandprompt' },
+    { id: 'PowerShell', name: 'Windows PowerShell', link: '%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Windows PowerShell\\Windows PowerShell.lnk', icon: 'powershell' },
+    { id: 'Microsoft.WindowsNotepad', name: 'Notepad', app: 'Microsoft.WindowsNotepad_8wekyb3d8bbwe!App', icon: 'notepad' },
+    { id: 'Microsoft.Paint', name: 'Paint', app: 'Microsoft.Paint_8wekyb3d8bbwe!App', icon: 'paint' },
+    { id: 'Microsoft.ScreenSketch', name: 'Snipping Tool', app: 'Microsoft.ScreenSketch_8wekyb3d8bbwe!App', icon: 'snipping' },
+    { id: 'Microsoft.WindowsCalculator', name: 'Calculator', app: 'Microsoft.WindowsCalculator_8wekyb3d8bbwe!App', icon: 'calculator' },
+    { id: 'Microsoft.Windows.Photos', name: 'Photos', app: 'Microsoft.Windows.Photos_8wekyb3d8bbwe!App', icon: 'photos' },
+    { id: 'Microsoft.ZuneMusic', name: 'Media Player', app: 'Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic', icon: 'mediaplayer' },
+    { id: 'Microsoft.WindowsCamera', name: 'Camera', app: 'Microsoft.WindowsCamera_8wekyb3d8bbwe!App', icon: 'camera' },
+    { id: 'Microsoft.WindowsAlarms', name: 'Clock', app: 'Microsoft.WindowsAlarms_8wekyb3d8bbwe!App', icon: 'clock' },
+    { id: 'Microsoft.WindowsSoundRecorder', name: 'Sound Recorder', app: 'Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe!App', icon: 'soundrecorder' },
+    { id: 'Microsoft.MicrosoftStickyNotes', name: 'Sticky Notes', app: 'Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App', icon: 'stickynotes' },
+    { id: 'Microsoft.OutlookForWindows', name: 'Outlook', app: 'Microsoft.OutlookForWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows', icon: 'outlook' },
+    { id: 'MSTeams', name: 'Microsoft Teams', app: 'MSTeams_8wekyb3d8bbwe!MSTeams', icon: 'teams' },
+    { id: 'Microsoft.Todos', name: 'Microsoft To Do', app: 'Microsoft.Todos_8wekyb3d8bbwe!App', icon: 'todo' },
+    { id: 'Microsoft.GamingApp', name: 'Xbox', app: 'Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App', icon: 'xbox' },
+    { id: 'Clipchamp.Clipchamp', name: 'Microsoft Clipchamp', app: 'Clipchamp.Clipchamp_yxz26nhyzhsrt!App', icon: 'clipchamp' },
+    { id: 'Microsoft.YourPhone', name: 'Phone Link', app: 'Microsoft.YourPhone_8wekyb3d8bbwe!App', icon: 'phonelink' },
+    { id: 'Microsoft.BingWeather', name: 'Weather', app: 'Microsoft.BingWeather_8wekyb3d8bbwe!App', icon: 'weather' },
+    { id: 'Microsoft.BingNews', name: 'News', app: 'Microsoft.BingNews_8wekyb3d8bbwe!AppexNews', icon: 'news' },
+];
+export const DEFAULT_PINS = ['Explorer', 'Browser'];
+
+// The taskbar's pins for choices, by their IDs in PINS, in their order:
+// without ones it has twice, ones PINS doesn't have, and the apps it removes.
+export function pinned(choices) {
+    const removed = new Set(choices.apps);
+    const ids = choices.pins ?? DEFAULT_PINS;
+    return [...new Set(ids)].filter((id) => PINS.some((pin) => pin.id === id) && !removed.has(id));
+}
+
 // The archives and disk images 7-Zip opens, with the number of 7-Zip's icon
 // for each in 7z.dll.
 const SEVEN_ZIP_TYPES = [
@@ -510,21 +563,25 @@ export function defaultChoices() {
         preferences: Object.fromEntries(PREFERENCES.map((setting) => [setting.id, setting.on])),
         // The taskbar's settings, by the values Settings writes for them.
         taskbar: Object.fromEntries(TASKBAR.map((setting) => [setting.id, setting.windows])),
+        // The taskbar's pins, by their IDs in PINS, in their order.
+        pins: [...DEFAULT_PINS],
     };
 }
 
 // Preset links: a link to the website that opens it with choices already
 // made, to share them or keep them, such as https://openwin.dev/?p= and a
 // code of 15 letters and digits, however many choices differ from the ones
-// the website starts with, 4 more with the taskbar's, and 12 more for each
-// theme from the Microsoft Store.
+// the website starts with, 4 more with the taskbar's settings, 1 more with
+// its pins and about 1 more for each of them, and 12 more for each theme
+// from the Microsoft Store.
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // browser by their place in THEMES and BROWSERS, then each setting by its
 // place in PREFERENCES, each app by its place in APPS, leaving out Edge's own
 // app, which goes with the browser, each system package by its place in
-// SYSTEM_PACKAGES, and each of the taskbar's settings by its place in
-// TASKBAR, with its option's place in its options. It says how many
+// SYSTEM_PACKAGES, each of the taskbar's settings by its place in TASKBAR,
+// with its option's place in its options, and the apps pinned to the
+// taskbar, in their order, by their places in PINS. It says how many
 // settings, apps, system packages and taskbar settings it has, so that a link
 // made before the website added more gives those the website's own choices.
 // So that links keep meaning what they did, those lists only ever grow at
@@ -542,12 +599,14 @@ export function defaultChoices() {
 // the themes from the Microsoft Store, how many (4), each one's ID (6 for
 // each of its 12 letters and digits, 0 to 9 then A to Z) and, if any, which
 // of them everyone starts with (4: its place from 1, or 0 if none of them);
-// and in links of version 6, how many taskbar settings (4) and each one's
-// option (3), in bytes, written in base64url.
+// in links of version 6 and later, how many taskbar settings (4) and each
+// one's option (3); and in links of version 7, how many apps are pinned to
+// the taskbar (6) and each one's place in PINS (6), in bytes, written in
+// base64url.
 //
-// Links with the taskbar as Windows has it are of version 5, or without
-// themes from the Microsoft Store of version 4, as they were before links had
-// them.
+// Links with the taskbar's pins the website starts with are of version 6,
+// with its settings as Windows has them too of version 5, or without themes
+// from the Microsoft Store of version 4, as they were before links had them.
 // Links of version 3, from before Content Delivery Manager and Copilot were
 // taken out, have them among the system packages, the 2nd and 4th of them.
 // Links of version 2, from before Copilot was a system package, have it among
@@ -556,7 +615,7 @@ export function defaultChoices() {
 // apps too, the 17th of them. The website still reads all three, without the
 // choices it no longer has.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
-const VERSION = 6;
+const VERSION = 7;
 const ADDED_THEME = 15;
 const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
@@ -568,7 +627,7 @@ const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
 // 1 if web results are on.
 const FLIPPED = ['WebSearch'];
 if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63 ||
-    TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8)) {
+    TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8) || PINS.length > 63) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
 
@@ -582,12 +641,15 @@ export function presetQuery(choices, store = []) {
     // own for one it doesn't have.
     const option = (setting) => Math.max(0, setting.options.findIndex(([, value]) => value === (choices.taskbar?.[setting.id] ?? setting.windows)));
     const taskbar = TASKBAR.some((setting) => setting.options[option(setting)][1] !== setting.windows);
-    const same = !ids.length && !taskbar && choices.theme === start.theme && choices.browser === start.browser &&
+    const pins = pinned(choices);
+    const startPins = pinned(start);
+    const pinsDiffer = pins.length !== startPins.length || pins.some((id, i) => id !== startPins[i]);
+    const same = !ids.length && !taskbar && !pinsDiffer && choices.theme === start.theme && choices.browser === start.browser &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
         CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
         SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
     if (same) return '';
-    const version = taskbar ? 6 : ids.length ? 5 : 4;
+    const version = pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
     const bits = [];
     const put = (value, width) => {
         for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
@@ -609,6 +671,10 @@ export function presetQuery(choices, store = []) {
     if (version > 5) {
         put(TASKBAR.length, 4);
         for (const setting of TASKBAR) put(option(setting), 3);
+    }
+    if (version > 6) {
+        put(pins.length, 6);
+        for (const id of pins) put(PINS.findIndex((pin) => pin.id === id), 6);
     }
     const bytes = new Uint8Array(Math.ceil(bits.length / 8));
     bits.forEach((bit, i) => {
@@ -685,6 +751,16 @@ export function presetChoices(search) {
                 if (option) taskbar[TASKBAR[i].id] = option[1];
             }
         }
+        // The taskbar's pins, without ones the website doesn't have anymore.
+        let pins = choices.pins;
+        if (version > 6) {
+            const count = get(6);
+            pins = [];
+            for (let i = 0; i < count; i++) {
+                const pin = PINS[get(6)];
+                if (pin) pins.push(pin.id);
+            }
+        }
         if (theme) choices.theme = theme.file;
         else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM + (starting ? store[starting - 1] : '');
         if (browser) choices.browser = browser.name;
@@ -692,6 +768,7 @@ export function presetChoices(search) {
         choices.taskbar = taskbar;
         choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
         choices.packages = SYSTEM_PACKAGES.filter((item) => removed.has(item.id)).map((item) => item.id);
+        choices.pins = pinned({ apps: choices.apps, pins });
         return { choices, preset: true, store: [...new Set(store)] };
     } catch {
         return { choices: defaultChoices(), preset: false, store: [] };
@@ -735,7 +812,7 @@ export function createSetup(choices, oem, added = []) {
     const shell = '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Windows/Shell/';
     files.set('$OEM$/$$/System32/OEMDefaultAssociations.xml', defaultApps(browser));
     files.set(`${shell}LayoutModification.json`, startPins(browser));
-    files.set(`${shell}LayoutModification.xml`, taskbarPins(browser));
+    files.set(`${shell}LayoutModification.xml`, taskbarPins(browser, pinned(choices).map((id) => PINS.find((pin) => pin.id === id))));
     // The themes you added, for everyone: each one's .theme file in
     // C:\Windows\Resources\Themes, with Windows' own, which Settings lists
     // them from, and its pictures in a folder of its own in
@@ -999,8 +1076,14 @@ function startPins(browser) {
 }
 
 // The apps pinned to the taskbar for every new user, in place of Windows'
-// own: File Explorer and the browser.
-function taskbarPins(browser) {
+// own: the ones in pins, in their order, each with PinGeneration 1, so that
+// Windows pins it once, and a user who unpins it doesn't get it back. With
+// none, #leaveempty leaves the taskbar without any, as Windows has it for
+// that.
+function taskbarPins(browser, pins) {
+    const pin = (item) => item.app ? `<taskbar:UWA AppUserModelID="${item.app}" PinGeneration="1"/>` :
+        item.link ? `<taskbar:DesktopApp DesktopApplicationLinkPath="${item.link}" PinGeneration="1"/>` :
+        `<taskbar:DesktopApp DesktopApplicationID="${item.browser ? browser.app : item.desktop}" PinGeneration="1"/>`;
     return [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<LayoutModificationTemplate',
@@ -1012,8 +1095,7 @@ function taskbarPins(browser) {
         '  <CustomTaskbarLayoutCollection PinListPlacement="Replace">',
         '    <defaultlayout:TaskbarLayout>',
         '      <taskbar:TaskbarPinList>',
-        '        <taskbar:DesktopApp DesktopApplicationID="Microsoft.Windows.Explorer" PinGeneration="1"/>',
-        `        <taskbar:DesktopApp DesktopApplicationID="${browser.app}" PinGeneration="1"/>`,
+        ...(pins.length ? pins.map((item) => `        ${pin(item)}`) : ['        <taskbar:DesktopApp DesktopApplicationLinkPath="#leaveempty"/>']),
         '      </taskbar:TaskbarPinList>',
         '    </defaultlayout:TaskbarLayout>',
         '  </CustomTaskbarLayoutCollection>',
