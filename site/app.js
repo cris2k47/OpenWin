@@ -845,12 +845,12 @@ const and = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and
 // at the start, as you choose, with an overflow button for the ones that
 // don't fit, as Windows has, and the system tray at the end, with the time.
 // Its parts' lengths along it, by its size: a button's, the search box's
-// with its margins, Search with its label, and the system tray's, along it
-// and down it. style.css has the rest.
+// and Search with its label's, with their margins, and the system tray's,
+// along it and down it. style.css has the rest.
 const SCREEN = { width: 1280, height: 720 };
 const BAR = {
-    default: { button: 44, box: 224, label: 96, tray: 208, trayDown: 176 },
-    small: { button: 32, box: 168, label: 80, tray: 172, trayDown: 136 },
+    default: { button: 44, box: 224, label: 106, tray: 208, trayDown: 176 },
+    small: { button: 32, box: 168, label: 84, tray: 172, trayDown: 136 },
 };
 // The room it leaves before Start at the start, and before the system tray.
 const BAR_START = 4;

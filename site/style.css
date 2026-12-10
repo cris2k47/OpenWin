@@ -2395,7 +2395,9 @@ button.settings-card {
     width: calc(var(--icon) - 4px);
 }
 
-/* The search box, as a pill with Search in it, and Search with its label. */
+/* The search box, as a pill with Search in it, and Search with its label,
+   as a button like Windows' others, round, with the icon and label in its
+   middle, the same size as the time. */
 .tb-search {
     display: flex;
     flex: none;
@@ -2440,14 +2442,26 @@ button.settings-card {
     flex: none;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    width: 96px;
-    font-size: 14px;
+    gap: 4px;
+    width: 100px;
+    height: 32px;
+    margin: 0 3px;
+    border: 1px solid rgb(0 0 0 / 5.78%);
+    border-bottom-color: rgb(0 0 0 / 16.22%);
+    border-radius: 16px;
+    background: rgb(255 255 255 / 70%) padding-box;
+}
+
+.tb-bar.dark .tb-search-label {
+    border-color: rgb(255 255 255 / 9.3%) rgb(255 255 255 / 6.98%) rgb(255 255 255 / 6.98%);
+    background: rgb(255 255 255 / 6.05%) padding-box;
 }
 
 .tb-bar[data-size="small"] .tb-search-label {
     width: 80px;
-    font-size: 12px;
+    height: 24px;
+    margin: 0 2px;
+    border-radius: 12px;
 }
 
 /* The system tray: Show hidden icons, the network and volume, the time and
