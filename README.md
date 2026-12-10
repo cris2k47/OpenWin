@@ -36,9 +36,9 @@ as in Settings:
   except the ones you remove, and you put them in order by dragging them or
   from each one's menu, which unpins it too. Everyone who signs in starts
   with them, and can change theirs.
-- **Your taskbar**, on a page like Settings' *Taskbar*: Search as a box, an
-  icon with or without its label, or not at all, whether it has Task view,
-  the apps pinned to it, which you choose as you do Start's, and its
+- **Your taskbar**, on a page like Settings' *Taskbar*: the apps pinned to
+  it, which you choose as you do Start's, Search as a box, an icon with or
+  without its label, or not at all, whether it has Task view, and its
   position, the alignment of its icons and its size. Everyone who signs in
   starts with them, and can change theirs. Windows is turning on positions
   other than the bottom for a few PCs at a time, and until a PC has them, its

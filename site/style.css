@@ -2215,8 +2215,8 @@ button.settings-card {
     color: var(--accent-icon);
 }
 
-/* Its settings, then the apps pinned to it, then the rest, each group 4
-   apart, as Settings stacks them, with room around the apps. */
+/* The apps pinned to it, then its settings, each group 4 apart, as Settings
+   stacks them, with room under the apps. */
 .taskbar-settings {
     display: flex;
     flex-direction: column;
@@ -2224,7 +2224,7 @@ button.settings-card {
 }
 
 .taskbar-settings > .pins {
-    margin: 24px 0;
+    margin-bottom: 24px;
 }
 
 /* Pinned apps, on the Taskbar and Start pages: Pin apps over them, and each

@@ -313,15 +313,28 @@
             </div>
         </section>
 
-        <!-- The taskbar, as Settings' Taskbar page has it: the buttons on it,
-             the apps pinned to it, then where it is, how its icons line up
-             and how big it is. app.js puts each setting's options in it, from
-             setup.js, by its ID (data-setting). -->
+        <!-- The taskbar: the apps pinned to it first, then, as Settings'
+             Taskbar page has them, the buttons on it, where it is, how its
+             icons line up and how big it is. app.js puts each setting's
+             options in it, from setup.js, by its ID (data-setting). -->
         <section class="page" id="taskbar" data-page="taskbar" data-nav="personalization" aria-labelledby="taskbar-title" hidden>
             <header class="page-header">
                 <h1 class="breadcrumb" id="taskbar-title"><a class="crumb" href="#personalization">Personalization</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Taskbar</span></h1>
             </header>
             <div class="taskbar-settings">
+                <!-- The apps pinned to the taskbar, as Settings lists your
+                     preferred languages: each a card you drag to move, with a
+                     menu, and a button to add more, which app.js fills. -->
+                <div class="card-group pins">
+                    <div class="settings-card pins-head">
+                        <svg class="icon" aria-hidden="true"><use href="#i-l-pin"/></svg>
+                        <span class="card-text"><span id="taskbar-pins-title">Pinned apps</span><small id="taskbar-pins-help">Everyone starts with these on the taskbar, in this order. Drag one to move it.</small></span>
+                        <button class="button" type="button" id="taskbar-pin-add" aria-haspopup="dialog">Pin apps</button>
+                    </div>
+                    <ol class="pin-list" id="taskbar-pins" data-group="taskbar" aria-labelledby="taskbar-pins-title" aria-describedby="taskbar-pins-help"></ol>
+                    <p class="settings-card pins-empty" id="taskbar-pins-empty" hidden>No apps are pinned: the taskbar starts without any.</p>
+                    <p class="sr-only" id="taskbar-pins-status" role="status" aria-live="polite"></p>
+                </div>
                 <div class="card-group">
                     <details class="expander taskbar-expander" open>
                         <summary>
@@ -340,19 +353,6 @@
                             <input class="toggle" type="checkbox" role="switch" data-setting="TaskView">
                         </label>
                     </details>
-                </div>
-                <!-- The apps pinned to the taskbar, as Settings lists your
-                     preferred languages: each a card you drag to move, with a
-                     menu, and a button to add more, which app.js fills. -->
-                <div class="card-group pins">
-                    <div class="settings-card pins-head">
-                        <svg class="icon" aria-hidden="true"><use href="#i-l-pin"/></svg>
-                        <span class="card-text"><span id="taskbar-pins-title">Pinned apps</span><small id="taskbar-pins-help">Everyone starts with these on the taskbar, in this order. Drag one to move it.</small></span>
-                        <button class="button" type="button" id="taskbar-pin-add" aria-haspopup="dialog">Pin apps</button>
-                    </div>
-                    <ol class="pin-list" id="taskbar-pins" data-group="taskbar" aria-labelledby="taskbar-pins-title" aria-describedby="taskbar-pins-help"></ol>
-                    <p class="settings-card pins-empty" id="taskbar-pins-empty" hidden>No apps are pinned: the taskbar starts without any.</p>
-                    <p class="sr-only" id="taskbar-pins-status" role="status" aria-live="polite"></p>
                 </div>
                 <div class="card-group">
                     <details class="expander taskbar-expander" open>
