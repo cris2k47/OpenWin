@@ -2386,13 +2386,9 @@ button.settings-card {
     fill: currentColor;
 }
 
-.tb-search-icon .tb-glyph {
-    width: calc(var(--icon) - 4px);
-    height: calc(var(--icon) - 4px);
-}
-
 .tb-overflow .tb-glyph {
-    width: calc(var(--icon) - 4px);
+    width: var(--glyph);
+    height: var(--glyph);
 }
 
 /* The search box, as a pill with Search in it, and Search with its label,
@@ -2895,13 +2891,13 @@ dialog.pin-dialog[open] {
 }
 
 /* In light mode, an app's own icon for it, or a white one on a square of the
-   app's color, as Windows has them. */
+   app's color, as Windows has them, here and for the apps you pin. */
 :root[data-mode="light"] .app-icon {
     background: var(--plate, none);
 }
 
-:root[data-mode="light"] .app-icon[data-mode="dark"],
-:root:not([data-mode="light"]) .app-icon[data-mode="light"] {
+:root[data-mode="light"] img[data-mode="dark"],
+:root:not([data-mode="light"]) img[data-mode="light"] {
     display: none;
 }
 

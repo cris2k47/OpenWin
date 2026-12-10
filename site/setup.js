@@ -500,42 +500,42 @@ export const TASKBAR = [
 // Explorer and your browser to start with (DEFAULT_PINS). Each is one of
 // Windows' apps (app, its AppUserModelID), a desktop app Windows knows by
 // its ID (desktop), or a shortcut the Start menu has (link), as
-// LayoutModification.xml names them, with its picture in the website's
-// images/apps folder (icon); the browser is the one you choose, which has
-// its own.
+// LayoutModification.xml names them; the browser is the one you choose.
 //
-// The ones that are apps on the Apps page have their IDs there (id): you
-// can't pin one you remove, as Windows doesn't pin an app it doesn't have.
+// The ones that are apps on the Apps page have their IDs there (id), and
+// their pictures: you can't pin one you remove, as Windows doesn't pin an
+// app it doesn't have. The others have theirs in the website's
+// images/taskbar folder (icon), and the browser has its own.
 // Preset links refer to them by their place in this list, so new ones go at
 // its end.
 export const PINS = [
     { id: 'Explorer', name: 'File Explorer', desktop: 'Microsoft.Windows.Explorer', icon: 'explorer' },
     { id: 'Browser', browser: true },
     { id: 'Settings', name: 'Settings', app: 'windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel', icon: 'settings' },
-    { id: 'Microsoft.WindowsStore', name: 'Microsoft Store', app: 'Microsoft.WindowsStore_8wekyb3d8bbwe!App', icon: 'store' },
-    { id: 'Microsoft.WindowsTerminal', name: 'Terminal', app: 'Microsoft.WindowsTerminal_8wekyb3d8bbwe!App', icon: 'terminal' },
+    { id: 'Microsoft.WindowsStore', name: 'Microsoft Store', app: 'Microsoft.WindowsStore_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.WindowsTerminal', name: 'Terminal', app: 'Microsoft.WindowsTerminal_8wekyb3d8bbwe!App' },
     { id: 'TaskManager', name: 'Task Manager', link: '%ALLUSERSPROFILE%\\Microsoft\\Windows\\Start Menu\\Programs\\System Tools\\Task Manager.lnk', icon: 'taskmanager' },
     { id: 'ControlPanel', name: 'Control Panel', link: '%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\System Tools\\Control Panel.lnk', icon: 'controlpanel' },
     { id: 'CommandPrompt', name: 'Command Prompt', link: '%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\System Tools\\Command Prompt.lnk', icon: 'commandprompt' },
     { id: 'PowerShell', name: 'Windows PowerShell', link: '%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Windows PowerShell\\Windows PowerShell.lnk', icon: 'powershell' },
-    { id: 'Microsoft.WindowsNotepad', name: 'Notepad', app: 'Microsoft.WindowsNotepad_8wekyb3d8bbwe!App', icon: 'notepad' },
-    { id: 'Microsoft.Paint', name: 'Paint', app: 'Microsoft.Paint_8wekyb3d8bbwe!App', icon: 'paint' },
-    { id: 'Microsoft.ScreenSketch', name: 'Snipping Tool', app: 'Microsoft.ScreenSketch_8wekyb3d8bbwe!App', icon: 'snipping' },
-    { id: 'Microsoft.WindowsCalculator', name: 'Calculator', app: 'Microsoft.WindowsCalculator_8wekyb3d8bbwe!App', icon: 'calculator' },
-    { id: 'Microsoft.Windows.Photos', name: 'Photos', app: 'Microsoft.Windows.Photos_8wekyb3d8bbwe!App', icon: 'photos' },
-    { id: 'Microsoft.ZuneMusic', name: 'Media Player', app: 'Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic', icon: 'mediaplayer' },
-    { id: 'Microsoft.WindowsCamera', name: 'Camera', app: 'Microsoft.WindowsCamera_8wekyb3d8bbwe!App', icon: 'camera' },
-    { id: 'Microsoft.WindowsAlarms', name: 'Clock', app: 'Microsoft.WindowsAlarms_8wekyb3d8bbwe!App', icon: 'clock' },
-    { id: 'Microsoft.WindowsSoundRecorder', name: 'Sound Recorder', app: 'Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe!App', icon: 'soundrecorder' },
-    { id: 'Microsoft.MicrosoftStickyNotes', name: 'Sticky Notes', app: 'Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App', icon: 'stickynotes' },
-    { id: 'Microsoft.OutlookForWindows', name: 'Outlook', app: 'Microsoft.OutlookForWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows', icon: 'outlook' },
-    { id: 'MSTeams', name: 'Microsoft Teams', app: 'MSTeams_8wekyb3d8bbwe!MSTeams', icon: 'teams' },
-    { id: 'Microsoft.Todos', name: 'Microsoft To Do', app: 'Microsoft.Todos_8wekyb3d8bbwe!App', icon: 'todo' },
-    { id: 'Microsoft.GamingApp', name: 'Xbox', app: 'Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App', icon: 'xbox' },
-    { id: 'Clipchamp.Clipchamp', name: 'Microsoft Clipchamp', app: 'Clipchamp.Clipchamp_yxz26nhyzhsrt!App', icon: 'clipchamp' },
-    { id: 'Microsoft.YourPhone', name: 'Phone Link', app: 'Microsoft.YourPhone_8wekyb3d8bbwe!App', icon: 'phonelink' },
-    { id: 'Microsoft.BingWeather', name: 'Weather', app: 'Microsoft.BingWeather_8wekyb3d8bbwe!App', icon: 'weather' },
-    { id: 'Microsoft.BingNews', name: 'News', app: 'Microsoft.BingNews_8wekyb3d8bbwe!AppexNews', icon: 'news' },
+    { id: 'Microsoft.WindowsNotepad', name: 'Notepad', app: 'Microsoft.WindowsNotepad_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.Paint', name: 'Paint', app: 'Microsoft.Paint_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.ScreenSketch', name: 'Snipping Tool', app: 'Microsoft.ScreenSketch_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.WindowsCalculator', name: 'Calculator', app: 'Microsoft.WindowsCalculator_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.Windows.Photos', name: 'Photos', app: 'Microsoft.Windows.Photos_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.ZuneMusic', name: 'Media Player', app: 'Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic' },
+    { id: 'Microsoft.WindowsCamera', name: 'Camera', app: 'Microsoft.WindowsCamera_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.WindowsAlarms', name: 'Clock', app: 'Microsoft.WindowsAlarms_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.WindowsSoundRecorder', name: 'Sound Recorder', app: 'Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.MicrosoftStickyNotes', name: 'Sticky Notes', app: 'Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.OutlookForWindows', name: 'Outlook', app: 'Microsoft.OutlookForWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows' },
+    { id: 'MSTeams', name: 'Microsoft Teams', app: 'MSTeams_8wekyb3d8bbwe!MSTeams' },
+    { id: 'Microsoft.Todos', name: 'Microsoft To Do', app: 'Microsoft.Todos_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.GamingApp', name: 'Xbox', app: 'Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App' },
+    { id: 'Clipchamp.Clipchamp', name: 'Microsoft Clipchamp', app: 'Clipchamp.Clipchamp_yxz26nhyzhsrt!App' },
+    { id: 'Microsoft.YourPhone', name: 'Phone Link', app: 'Microsoft.YourPhone_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.BingWeather', name: 'Weather', app: 'Microsoft.BingWeather_8wekyb3d8bbwe!App' },
+    { id: 'Microsoft.BingNews', name: 'News', app: 'Microsoft.BingNews_8wekyb3d8bbwe!AppexNews' },
 ];
 export const DEFAULT_PINS = ['Explorer', 'Browser'];
 

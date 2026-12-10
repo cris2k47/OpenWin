@@ -5,11 +5,11 @@ for dark mode, and for the apps with icons of their own for light mode, those
 too (.light). In light mode, the website puts the white ones on a square of
 the app's color, as Windows does.
 
-They're from the apps in the install.wim of Windows 11 26H2 (build 26300),
-except:
-- Microsoft Edge's, from msedge.exe in that same image.
-- Microsoft 365 Copilot's and Microsoft Family's, from their packages in the
-  Microsoft Store (2026.1122.1454.0 and 0.2.40.0), as that image, of Windows
-  11 Enterprise, doesn't have them.
+They're from the apps in the install.wim of Windows 11 26H2 (build 26300):
+of its Enterprise edition, except Microsoft 365 Copilot's, from Pro, and
+Microsoft Family's, from Home, as Enterprise doesn't have them. Microsoft
+Edge's is from msedge.exe.
+
+The Taskbar page's taskbar shows them too, for the apps you pin to it.
 
 The icons are Microsoft's.

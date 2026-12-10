@@ -870,12 +870,30 @@ const BAR_START = 4;
 const BAR_END = 8;
 const glyph = (name) => `<svg class="tb-glyph" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-// A pinned app's name and picture: for the browser, the one you chose.
+// A pinned app's name and picture, as the taskbar shows it: an app's own,
+// as on the Apps page, with its own for light mode if it has one, Windows'
+// for the others, each with one twice the size for screens with more
+// pixels, and for the browser, the one you chose.
 function pinInfo(id) {
     const pin = PINS.find((item) => item.id === id);
-    if (!pin.browser) return { name: pin.name, src: `images/apps/${pin.icon}.svg` };
-    const browser = BROWSERS.find((item) => item.name === choices.browser);
-    return { name: browser.title, src: `images/${browser.name.toLowerCase()}.png` };
+    if (pin.browser) {
+        const browser = BROWSERS.find((item) => item.name === choices.browser);
+        return browser.name === 'Edge'
+            ? { name: browser.title, dark: 'images/app-icons/Microsoft.MicrosoftEdge.Stable' }
+            : { name: browser.title, dark: `images/${browser.name.toLowerCase()}`, single: true };
+    }
+    if (pin.icon) return { name: pin.name, dark: `images/taskbar/${pin.icon}` };
+    const app = APPS.find((item) => item.id === id);
+    return { name: pin.name, dark: `images/app-icons/${id}`, light: app?.light ? `images/app-icons/${id}.light` : null };
+}
+
+// That picture, for the mode given (dark or light), or for both, each shown
+// only in its own.
+function pinImage(info, mode, more = '') {
+    const image = (name, extra = '') => `<img src="${name}.png"${info.single ? '' : ` srcset="${name}@2x.png 2x"`} width="24" height="24" alt=""${more}${extra}>`;
+    if (!info.light || mode === 'dark') return image(info.dark);
+    if (mode === 'light') return image(info.light);
+    return image(info.dark, ' data-mode="dark"') + image(info.light, ' data-mode="light"');
 }
 
 function renderTaskbarPreview() {
@@ -902,28 +920,35 @@ function renderTaskbarPreview() {
     const middle = Alignment === 1 ? (length - group) / 2 : BAR_START;
     const start = Math.max(BAR_START, Math.min(middle, length - tray - BAR_END - group));
     const button = (inside, name = '') => `<span class="tb-button${name}">${inside}</span>`;
+    // Windows' own icons, in the taskbar's mode: Start's, Search's and Task
+    // view's as they rest between their animations, the search box's glyph,
+    // and the apps'.
+    const mode = theme.dark ? 'dark' : 'light';
+    const picture = (name) => `<img src="images/taskbar/${name}-${mode}.svg" width="24" height="24" alt="">`;
     const searchBox = {
-        box: `<span class="tb-search">${glyph('search')}<span>Search</span></span>`,
-        label: `<span class="tb-search-label">${glyph('search')}<span>Search</span></span>`,
-        icon: button(glyph('search'), ' tb-search-icon'),
+        box: `<span class="tb-search">${glyph('tb-search')}<span>Search</span></span>`,
+        label: `<span class="tb-search-label">${glyph('tb-search')}<span>Search</span></span>`,
+        icon: button(picture('search'), ' tb-search-icon'),
     }[search] ?? '';
     const apps = [
-        button(glyph('t-start'), ' tb-start'),
+        button(picture('start'), ' tb-start'),
         searchBox,
-        TaskView === 1 ? button(glyph('c-taskview')) : '',
-        ...shown.map((id) => button(`<img src="${pinInfo(id).src}" alt="">`)),
-        overflow ? button(glyph('more'), ' tb-overflow') : '',
+        TaskView === 1 ? button(picture('taskview')) : '',
+        ...shown.map((id) => button(pinImage(pinInfo(id), mode))),
+        overflow ? button(glyph('tb-more'), ' tb-overflow') : '',
     ].join('');
+    // Show hidden icons' arrow points where they open, away from the edge.
+    const chevron = { bottom: 'up', top: 'down', left: 'right', right: 'left' }[side];
     const preview = $('taskbar-preview');
     $('taskbar-layout').dataset.edge = preview.dataset.edge = side;
     preview.dataset.size = sized;
     preview.innerHTML = `<div class="tb-bar${theme.dark ? ' dark' : ''}" data-edge="${side}" data-size="${sized}">
         <span class="tb-apps" style="--start:${start}px">${apps}</span>
         <span class="tb-tray">
-            <span class="tb-tray-button tb-chevron">${glyph('chevron-up')}</span>
-            <span class="tb-tray-button tb-quick">${glyph('t-wifi')}${glyph('t-speaker')}</span>
+            <span class="tb-tray-button tb-chevron">${glyph(`tb-chevron-${chevron}`)}</span>
+            <span class="tb-tray-button tb-quick">${glyph('tb-wifi')}${glyph('tb-volume')}</span>
             <span class="tb-clock"><span class="tb-time"></span><span class="tb-date"></span></span>
-            <span class="tb-tray-button tb-bell">${glyph('t-bell')}</span>
+            <span class="tb-tray-button tb-bell">${glyph('tb-bell')}</span>
         </span>
     </div>`;
     showTime();
@@ -981,12 +1006,12 @@ const pinnable = () => PINS.filter((pin) => !choices.pins.includes(pin.id) && !c
 
 function renderPins() {
     $('pin-list').innerHTML = choices.pins.map((id) => {
-        const { name, src } = pinInfo(id);
+        const info = pinInfo(id);
         return `<li class="settings-card pin" data-id="${html(id)}">
             <svg class="icon gripper" aria-hidden="true"><use href="#i-gripper"/></svg>
-            <img class="pin-icon" src="${src}" width="24" height="24" alt="">
-            <span class="card-text"><span>${html(name)}</span></span>
-            <button class="icon-button pin-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pin-menu" aria-label="${html(`More options for ${name}`)}">${icon('more')}</button>
+            ${pinImage(info, null, ' class="pin-icon"')}
+            <span class="card-text"><span>${html(info.name)}</span></span>
+            <button class="icon-button pin-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pin-menu" aria-label="${html(`More options for ${info.name}`)}">${icon('more')}</button>
         </li>`;
     }).join('');
     $('pins-empty').hidden = choices.pins.length > 0;
@@ -1218,7 +1243,7 @@ $('pin-add').addEventListener('click', () => {
     const items = pinnable().map((id) => ({ id, ...pinInfo(id) })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
     $('pin-choices').innerHTML = items.map((item) => `<li data-name="${html(item.name.toLowerCase())}"><label class="pin-choice">
         <input class="checkbox" type="checkbox" value="${html(item.id)}">
-        <img src="${item.src}" width="24" height="24" alt="">
+        ${pinImage(item, null)}
         <span>${html(item.name)}</span>
     </label></li>`).join('');
     $('pin-none').hidden = true;
