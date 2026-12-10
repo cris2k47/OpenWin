@@ -625,6 +625,16 @@ button.settings-card {
     background: var(--card-pressed) padding-box;
 }
 
+/* One you can't click, all dimmed, as WinUI's. */
+button.settings-card:disabled {
+    background: var(--card) padding-box;
+    color: var(--text-disabled);
+}
+
+button.settings-card:disabled :is(.icon, small) {
+    color: var(--text-disabled);
+}
+
 .card-text {
     display: flex;
     flex: 1;
@@ -2227,13 +2237,10 @@ button.settings-card {
     margin-bottom: 24px;
 }
 
-/* Pinned apps, on the Taskbar and Start pages: Pin apps over them, and each
-   a card, with its gripper, which you drag it by, and its menu's button.
-   While one is dragged, it's over the others, which slide out of its way. */
-.pins-head {
-    flex-wrap: wrap;
-}
-
+/* Pinned apps, on the Taskbar and Start pages: each a card, with its
+   gripper, which you drag it by, and its menu's button, and Pin apps under
+   them. While one is dragged, it's over the others, which slide out of its
+   way. */
 .pin-list {
     position: relative;
     display: flex;

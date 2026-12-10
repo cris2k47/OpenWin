@@ -32,10 +32,10 @@ as in Settings:
   takes the theme's mode and accent colors, as Settings does, and its
   background tints the website as Mica tints Settings.
 - **Your Start menu**, on a page like Settings' *Start*, with the apps pinned
-  to it. *Pin apps* adds apps to it, from the ones that come with Windows,
-  except the ones you remove, and you put them in order by dragging them or
-  from each one's menu, which unpins it too. Everyone who signs in starts
-  with them, and can change theirs.
+  to it. *Pin apps*, under them, adds apps to it, from the ones that come
+  with Windows, except the ones you remove, and you put them in order by
+  dragging them or from each one's menu, which unpins it too. Everyone who
+  signs in starts with them, and can change theirs.
 - **Your taskbar**, on a page like Settings' *Taskbar*: the apps pinned to
   it, which you choose as you do Start's, Search as a box, an icon with or
   without its label, or not at all, whether it has Task view, and its
