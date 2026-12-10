@@ -165,11 +165,10 @@ html {
 }
 
 /* And below the taskbar's preview, where it stays under the title, as tall
-   as app.js finds it (--taskbar-top). */
-@media (min-height: 860px) {
-    html:has(#taskbar:not([hidden])) {
-        scroll-padding-top: calc(var(--titlebar) + var(--header) + var(--taskbar-top, 0px));
-    }
+   as app.js finds it (--taskbar-top), which is nothing when it's beside the
+   settings. */
+html:has(#taskbar:not([hidden])) {
+    scroll-padding-top: calc(var(--titlebar) + var(--header) + var(--taskbar-top, 0px));
 }
 
 /* No scrolling the page behind the files. */
@@ -194,7 +193,7 @@ body,
 .titlebar,
 .pane,
 .page-header,
-.taskbar-top {
+.taskbar-holder {
     background: var(--mica);
 }
 
@@ -203,7 +202,7 @@ body,
     .titlebar,
     .pane,
     .page-header,
-    .taskbar-top {
+    .taskbar-holder {
         background:
             linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
             linear-gradient(var(--mica), var(--mica)) fixed,
@@ -2223,48 +2222,64 @@ button.settings-card {
     color: var(--accent-icon);
 }
 
-/* The taskbar's preview: a screen of 1280 by 720, with your theme's
-   background, which app.js makes as small as the page needs (--scale), and
-   the taskbar on it, as Windows draws it, at its own size: on a light
-   theme, light, and on a dark one, dark, of acrylic, which blurs what's
-   under it. Where the window is tall enough, it stays under the page's
-   title as the page scrolls under it, as the title does, to show what each
-   setting does. */
-.taskbar-top {
+/* The taskbar's preview: the taskbar as Windows draws it, at its own size,
+   for a screen of 1280 by 720, which app.js makes as small as the page needs
+   (--scale): on a light theme, light, and on a dark one, dark. At the
+   bottom or top, it's along the top of the settings, and stays under the
+   page's title as the page scrolls under it, as the title does, and on the
+   left or right, it's down that side of them, and stays beside them, to
+   show what each setting does. */
+.taskbar-holder {
+    position: sticky;
+    top: calc(var(--titlebar) + var(--header));
+    z-index: 4;
     margin: 0 calc(-1 * var(--end)) 0 calc(-1 * var(--start));
     padding: 0 var(--end) 24px var(--start);
 }
 
-@media (min-height: 860px) {
-    .taskbar-top {
-        position: sticky;
-        top: calc(var(--titlebar) + var(--header));
-        z-index: 4;
-    }
+.taskbar-layout:is([data-edge="left"], [data-edge="right"]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 16px;
 }
 
+.taskbar-layout[data-edge="right"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.taskbar-layout:is([data-edge="left"], [data-edge="right"]) > .taskbar-holder {
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+.taskbar-layout[data-edge="right"] > .taskbar-holder {
+    order: 1;
+}
+
+/* As long as the screen is wide, or down the side, as long as it's tall,
+   and as thick as the taskbar at its size. */
 .taskbar-preview {
     --scale: 0.5;
+    --thickness: 48px;
     position: relative;
-    width: 100%;
-    max-width: 720px;
-    aspect-ratio: 16 / 9;
+    width: calc(1280px * var(--scale));
+    height: calc(var(--thickness) * var(--scale));
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: 4px;
     box-shadow: 0 0 0 1px var(--card-stroke), 0 2px 8px rgb(0 0 0 / 12%);
     -webkit-user-select: none;
     user-select: none;
 }
 
-.tb-screen {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1280px;
-    height: 720px;
-    background: center / cover no-repeat;
-    transform: scale(var(--scale));
-    transform-origin: 0 0;
+.taskbar-preview[data-size="small"] {
+    --thickness: 32px;
+}
+
+.taskbar-preview:is([data-edge="left"], [data-edge="right"]) {
+    width: calc(var(--thickness) * var(--scale));
+    height: calc(720px * var(--scale));
 }
 
 .tb-bar {
@@ -2278,18 +2293,20 @@ button.settings-card {
     --text-2: rgb(0 0 0 / 60.63%);
     --line: rgb(0 0 0 / 8%);
     position: absolute;
-    background: rgb(238 238 238 / 85%);
+    top: 0;
+    left: 0;
+    background: rgb(238 238 238);
     color: var(--text);
     font: 400 12px/16px var(--font);
-    -webkit-backdrop-filter: blur(30px) saturate(125%);
-    backdrop-filter: blur(30px) saturate(125%);
+    transform: scale(var(--scale));
+    transform-origin: 0 0;
 }
 
 .tb-bar.dark {
     --text: #fff;
     --text-2: rgb(255 255 255 / 78.6%);
     --line: rgb(255 255 255 / 15%);
-    background: rgb(28 28 28 / 85%);
+    background: rgb(28 28 28);
 }
 
 .tb-bar[data-size="small"] {
@@ -2303,37 +2320,30 @@ button.settings-card {
     line-height: 14px;
 }
 
-/* Where it is: along the bottom or top, or down the left or right, with a
-   line between it and the screen. */
+/* Along the screen or down it, with a line on the side the screen is on. */
 .tb-bar:is([data-edge="bottom"], [data-edge="top"]) {
-    right: 0;
-    left: 0;
+    width: 1280px;
     height: var(--thickness);
 }
 
 .tb-bar:is([data-edge="left"], [data-edge="right"]) {
-    top: 0;
-    bottom: 0;
     width: var(--thickness);
+    height: 720px;
 }
 
 .tb-bar[data-edge="bottom"] {
-    bottom: 0;
     border-top: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="top"] {
-    top: 0;
     border-bottom: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="left"] {
-    left: 0;
     border-right: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="right"] {
-    right: 0;
     border-left: 1px solid var(--line);
 }
 

@@ -839,14 +839,14 @@ const and = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and
 
 // The taskbar's preview ---------------------------------------------------------
 
-// The taskbar as you choose it, as Windows draws it, at its own size, on a
-// screen of 1280 by 720, as a 1080p screen is at 150%, with your theme's
-// background, made smaller to fit the page: Start, Search, Task view and
-// your pinned apps in the middle or at the start, as you choose, with an
-// overflow button for the ones that don't fit, as Windows has, and the system
-// tray at the end, with the time. Its parts' lengths along it, by its size:
-// a button's, the search box's with its margins, Search with its label, and
-// the system tray's, along it and down it. style.css has the rest.
+// The taskbar as you choose it, as Windows draws it, at its own size, for a
+// screen of 1280 by 720, as a 1080p screen is at 150%, made smaller to fit
+// the page: Start, Search, Task view and your pinned apps in the middle or
+// at the start, as you choose, with an overflow button for the ones that
+// don't fit, as Windows has, and the system tray at the end, with the time.
+// Its parts' lengths along it, by its size: a button's, the search box's
+// with its margins, Search with its label, and the system tray's, along it
+// and down it. style.css has the rest.
 const SCREEN = { width: 1280, height: 720 };
 const BAR = {
     default: { button: 44, box: 224, label: 96, tray: 208, trayDown: 176 },
@@ -870,7 +870,8 @@ function renderTaskbarPreview() {
     const { Search, TaskView, Position, Alignment, Size } = choices.taskbar;
     const side = edge(Position);
     const down = side === 'left' || side === 'right';
-    const size = BAR[Size === 1 ? 'small' : 'default'];
+    const sized = Size === 1 ? 'small' : 'default';
+    const size = BAR[sized];
     const length = down ? SCREEN.height : SCREEN.width;
     const tray = down ? size.trayDown : size.tray;
     // Search as you chose it, but only its icon on the left or right, where
@@ -900,19 +901,20 @@ function renderTaskbarPreview() {
         ...shown.map((id) => button(`<img src="${pinInfo(id).src}" alt="">`)),
         overflow ? button(glyph('more'), ' tb-overflow') : '',
     ].join('');
-    const picture = background(theme);
-    $('taskbar-preview').innerHTML = `<div class="tb-screen" style="background-image:${picture};${picture === 'none' ? `background-color:${theme.fill}` : ''}">
-        <div class="tb-bar${theme.dark ? ' dark' : ''}" data-edge="${side}" data-size="${Size === 1 ? 'small' : 'default'}">
-            <span class="tb-apps" style="--start:${start}px">${apps}</span>
-            <span class="tb-tray">
-                <span class="tb-tray-button tb-chevron">${glyph('chevron-up')}</span>
-                <span class="tb-tray-button tb-quick">${glyph('t-wifi')}${glyph('t-speaker')}</span>
-                <span class="tb-clock"><span class="tb-time"></span><span class="tb-date"></span></span>
-                <span class="tb-tray-button tb-bell">${glyph('t-bell')}</span>
-            </span>
-        </div>
+    const preview = $('taskbar-preview');
+    $('taskbar-layout').dataset.edge = preview.dataset.edge = side;
+    preview.dataset.size = sized;
+    preview.innerHTML = `<div class="tb-bar${theme.dark ? ' dark' : ''}" data-edge="${side}" data-size="${sized}">
+        <span class="tb-apps" style="--start:${start}px">${apps}</span>
+        <span class="tb-tray">
+            <span class="tb-tray-button tb-chevron">${glyph('chevron-up')}</span>
+            <span class="tb-tray-button tb-quick">${glyph('t-wifi')}${glyph('t-speaker')}</span>
+            <span class="tb-clock"><span class="tb-time"></span><span class="tb-date"></span></span>
+            <span class="tb-tray-button tb-bell">${glyph('t-bell')}</span>
+        </span>
     </div>`;
     showTime();
+    fitPreview();
 }
 
 // The time and date, as Windows shows them in your language: down the left
@@ -935,15 +937,25 @@ function showTime() {
     showTime();
     setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
 })();
-// The screen, made as small as the page needs, and how much room it takes
-// under the page's title, where it stays, as the window changes and as its
-// page shows, before it scrolls to what it goes to, which it shows below it.
+// The taskbar, made as small as the page needs: as long as the settings are
+// wide, and down their side, no longer than the window has room for below
+// the page's title. And the room it takes under the title along the top,
+// where it stays, as the window changes and as its page shows, before it
+// scrolls to what it goes to, which it shows below it.
 function fitPreview() {
-    const preview = $('taskbar-preview');
-    preview.style.setProperty('--scale', String(preview.clientWidth / SCREEN.width));
-    document.documentElement.style.setProperty('--taskbar-top', `${$('taskbar-top').offsetHeight}px`);
+    const layout = $('taskbar-layout');
+    const holder = $('taskbar-holder');
+    const down = layout.dataset.edge === 'left' || layout.dataset.edge === 'right';
+    const room = innerHeight - parseFloat(getComputedStyle(holder).top) - 24;
+    const scale = Math.min(layout.clientWidth / SCREEN.width, down ? room / SCREEN.height : Infinity);
+    $('taskbar-preview').style.setProperty('--scale', String(Math.max(0, scale)));
+    document.documentElement.style.setProperty('--taskbar-top', `${down ? 0 : holder.getBoundingClientRect().height}px`);
 }
-new ResizeObserver(fitPreview).observe($('taskbar-preview'));
+// Again as the window changes, and as the page's width changes without it,
+// when a scroll bar comes or goes, which its title shows: fitting the
+// taskbar changes the settings' size, but not the title's.
+addEventListener('resize', fitPreview);
+new ResizeObserver(fitPreview).observe(document.querySelector('#taskbar .page-header'));
 
 // Pinned apps --------------------------------------------------------------------
 

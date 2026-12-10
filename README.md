@@ -31,15 +31,17 @@ Settings:
   browser keeps them until you delete them, with a right-click. The website
   takes the theme's mode and accent colors, as Settings does, and its
   background tints the website as Mica tints Settings.
-- **Your taskbar**, on a page like Settings' *Taskbar*, over a preview of it
-  on your theme's background that changes with each choice: Search as a box,
-  an icon with or without its label, or not at all, whether it has Task view,
-  the apps pinned to it, and its position, the alignment of its icons and its
-  size. *Pin apps* adds apps to it, from the ones that come with Windows,
-  except the ones you remove, and you put them in order by dragging them or
-  from each one's menu, which unpins it too. Everyone who signs in starts with
-  them. Windows is turning on positions other than the bottom for a few PCs
-  at a time, and until a PC has them, its taskbar stays at the bottom.
+- **Your taskbar**, on a page like Settings' *Taskbar*, with a preview of just
+  the taskbar, light or dark as your theme is, along the top of the page, or
+  down its side for a taskbar on the left or right, that changes with each
+  choice: Search as a box, an icon with or without its label, or not at all,
+  whether it has Task view, the apps pinned to it, and its position, the
+  alignment of its icons and its size. *Pin apps* adds apps to it, from the
+  ones that come with Windows, except the ones you remove, and you put them in
+  order by dragging them or from each one's menu, which unpins it too.
+  Everyone who signs in starts with them. Windows is turning on positions
+  other than the bottom for a few PCs at a time, and until a PC has them, its
+  taskbar stays at the bottom.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with. The ones OpenWin
   recommends removing are already checked.

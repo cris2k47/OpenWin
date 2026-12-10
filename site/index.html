@@ -294,67 +294,73 @@
             <header class="page-header">
                 <h1 class="breadcrumb" id="taskbar-title"><a class="crumb" href="#personalization">Personalization</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Taskbar</span></h1>
             </header>
-            <!-- The taskbar as you choose it, on a screen with your theme's
-                 background, which app.js draws, and which stays under the
-                 title as the page scrolls, where there's room for it. -->
-            <div class="taskbar-top" id="taskbar-top">
-                <div class="taskbar-preview" id="taskbar-preview" aria-hidden="true"></div>
-            </div>
-            <div class="card-group">
-                <details class="expander taskbar-expander" open>
-                    <summary>
-                        <span class="card-text"><span>Taskbar items</span><small>Show or hide buttons that appear on the taskbar</small></span>
-                        <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                    </summary>
-                    <div class="expander-row taskbar-setting">
-                        <svg class="icon" aria-hidden="true"><use href="#i-l-search"/></svg>
-                        <span class="card-text" id="search-label">Search</span>
-                        <div class="combo" data-setting="Search" aria-labelledby="search-label"></div>
-                    </div>
-                    <label class="expander-row taskbar-setting taskbar-toggle">
-                        <svg class="icon" aria-hidden="true"><use href="#i-c-taskview"/></svg>
-                        <span class="card-text">Task view</span>
-                        <span class="toggle-state" aria-hidden="true"></span>
-                        <input class="toggle" type="checkbox" role="switch" data-setting="TaskView">
-                    </label>
-                </details>
-            </div>
-            <!-- The apps pinned to the taskbar, as Settings lists your
-                 preferred languages: each a card you drag to move, with a
-                 menu, and a button to add more. -->
-            <div class="card-group pins">
-                <div class="settings-card pins-head" id="pins-head">
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-pin"/></svg>
-                    <span class="card-text"><span id="pins-title">Pinned apps</span><small id="pins-help">Everyone starts with these on the taskbar, in this order. Drag one to move it.</small></span>
-                    <button class="button" type="button" id="pin-add" aria-haspopup="dialog">Pin apps</button>
+            <!-- The taskbar as you choose it, which app.js draws: along the
+                 top of the settings for a taskbar at the bottom or top,
+                 staying under the title as the page scrolls, and down their
+                 left or right side for one on the left or right, staying
+                 beside them. -->
+            <div class="taskbar-layout" id="taskbar-layout" data-edge="bottom">
+                <div class="taskbar-holder" id="taskbar-holder">
+                    <div class="taskbar-preview" id="taskbar-preview" data-edge="bottom" data-size="default" aria-hidden="true"></div>
                 </div>
-                <ol class="pin-list" id="pin-list" aria-labelledby="pins-title" aria-describedby="pins-help"></ol>
-                <p class="settings-card pins-empty" id="pins-empty" hidden>No apps are pinned: the taskbar starts without any.</p>
-                <p class="sr-only" id="pin-status" role="status" aria-live="polite"></p>
-            </div>
-            <div class="card-group">
-                <details class="expander taskbar-expander" open>
-                    <summary>
-                        <span class="card-text"><span>Taskbar behaviors</span><small>Taskbar position, icon alignment and size</small></span>
-                        <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                    </summary>
-                    <div class="expander-content taskbar-setting taskbar-position">
-                        <span class="card-text"><span id="position-label">Taskbar position</span><small id="position-help">Choose where the taskbar is positioned on your screen</small></span>
-                        <fieldset class="position-tiles" data-setting="Position" aria-labelledby="position-label" aria-describedby="position-help position-note"></fieldset>
-                        <p class="inline-note" id="position-note">
-                            <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-                            <span>Windows is turning on positions other than the bottom for a few PCs at a time: until a PC has them, its taskbar stays at the bottom.</span>
-                        </p>
+                <div class="taskbar-settings">
+                    <div class="card-group">
+                        <details class="expander taskbar-expander" open>
+                            <summary>
+                                <span class="card-text"><span>Taskbar items</span><small>Show or hide buttons that appear on the taskbar</small></span>
+                                <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                            </summary>
+                            <div class="expander-row taskbar-setting">
+                                <svg class="icon" aria-hidden="true"><use href="#i-l-search"/></svg>
+                                <span class="card-text" id="search-label">Search</span>
+                                <div class="combo" data-setting="Search" aria-labelledby="search-label"></div>
+                            </div>
+                            <label class="expander-row taskbar-setting taskbar-toggle">
+                                <svg class="icon" aria-hidden="true"><use href="#i-c-taskview"/></svg>
+                                <span class="card-text">Task view</span>
+                                <span class="toggle-state" aria-hidden="true"></span>
+                                <input class="toggle" type="checkbox" role="switch" data-setting="TaskView">
+                            </label>
+                        </details>
                     </div>
-                    <div class="expander-row taskbar-setting">
-                        <span class="card-text"><span id="alignment-label">Taskbar icon alignment</span><small>Choose how your icons are positioned on the taskbar</small></span>
-                        <div class="combo" data-setting="Alignment" aria-labelledby="alignment-label"></div>
+                    <!-- The apps pinned to the taskbar, as Settings lists your
+                         preferred languages: each a card you drag to move, with a
+                         menu, and a button to add more. -->
+                    <div class="card-group pins">
+                        <div class="settings-card pins-head" id="pins-head">
+                            <svg class="icon" aria-hidden="true"><use href="#i-l-pin"/></svg>
+                            <span class="card-text"><span id="pins-title">Pinned apps</span><small id="pins-help">Everyone starts with these on the taskbar, in this order. Drag one to move it.</small></span>
+                            <button class="button" type="button" id="pin-add" aria-haspopup="dialog">Pin apps</button>
+                        </div>
+                        <ol class="pin-list" id="pin-list" aria-labelledby="pins-title" aria-describedby="pins-help"></ol>
+                        <p class="settings-card pins-empty" id="pins-empty" hidden>No apps are pinned: the taskbar starts without any.</p>
+                        <p class="sr-only" id="pin-status" role="status" aria-live="polite"></p>
                     </div>
-                    <div class="expander-row taskbar-setting">
-                        <span class="card-text" id="size-label">Taskbar size</span>
-                        <div class="combo" data-setting="Size" aria-labelledby="size-label"></div>
+                    <div class="card-group">
+                        <details class="expander taskbar-expander" open>
+                            <summary>
+                                <span class="card-text"><span>Taskbar behaviors</span><small>Taskbar position, icon alignment and size</small></span>
+                                <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                            </summary>
+                            <div class="expander-content taskbar-setting taskbar-position">
+                                <span class="card-text"><span id="position-label">Taskbar position</span><small id="position-help">Choose where the taskbar is positioned on your screen</small></span>
+                                <fieldset class="position-tiles" data-setting="Position" aria-labelledby="position-label" aria-describedby="position-help position-note"></fieldset>
+                                <p class="inline-note" id="position-note">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                                    <span>Windows is turning on positions other than the bottom for a few PCs at a time: until a PC has them, its taskbar stays at the bottom.</span>
+                                </p>
+                            </div>
+                            <div class="expander-row taskbar-setting">
+                                <span class="card-text"><span id="alignment-label">Taskbar icon alignment</span><small>Choose how your icons are positioned on the taskbar</small></span>
+                                <div class="combo" data-setting="Alignment" aria-labelledby="alignment-label"></div>
+                            </div>
+                            <div class="expander-row taskbar-setting">
+                                <span class="card-text" id="size-label">Taskbar size</span>
+                                <div class="combo" data-setting="Size" aria-labelledby="size-label"></div>
+                            </div>
+                        </details>
                     </div>
-                </details>
+                </div>
             </div>
         </section>
 
