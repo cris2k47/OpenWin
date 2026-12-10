@@ -31,23 +31,18 @@ as in Settings:
   browser keeps them until you delete them, with a right-click. The website
   takes the theme's mode and accent colors, as Settings does, and its
   background tints the website as Mica tints Settings.
-- **Your Start menu**, on a page like Settings' *Start*, as Windows draws it,
-  at its own size, with Windows' own icons, light or dark as your theme is.
-  You change the apps pinned to it right on it, as in Windows, from the ones
-  that come with Windows, except the ones you remove: drag one to put it in
-  order, or from *All* into *Pinned* to pin it, and select one to unpin it,
-  move it to the front or pin it to the taskbar. Everyone who signs in
-  starts with them, and can change theirs.
-- **Your taskbar**, on a page like Settings' *Taskbar*, with a preview of it
-  as Windows draws it, with Windows' own icons, light or dark as your theme
-  is. It changes with each choice: Search as a box, an icon with or without
-  its label, or not at all, whether the taskbar has Task view, and its
-  position, the alignment of its icons and its size. You change the apps
-  pinned to it right on it, too: drag one to put it in order, and select one
-  to unpin it or pin it to Start, and pin others from Start's *All*. Everyone
-  who signs in starts with them, and can change theirs. Windows is turning on
-  positions other than the bottom for a few PCs at a time, and until a PC has
-  them, its taskbar stays at the bottom.
+- **Your Start menu**, on a page like Settings' *Start*, with the apps pinned
+  to it. *Pin apps* adds apps to it, from the ones that come with Windows,
+  except the ones you remove, and you put them in order by dragging them or
+  from each one's menu, which unpins it too. Everyone who signs in starts
+  with them, and can change theirs.
+- **Your taskbar**, on a page like Settings' *Taskbar*: Search as a box, an
+  icon with or without its label, or not at all, whether it has Task view,
+  the apps pinned to it, which you choose as you do Start's, and its
+  position, the alignment of its icons and its size. Everyone who signs in
+  starts with them, and can change theirs. Windows is turning on positions
+  other than the bottom for a few PCs at a time, and until a PC has them, its
+  taskbar stays at the bottom.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with, in a grid like
   the one of Settings' *Installed apps*, each with its own icon. The ones
@@ -365,6 +360,6 @@ it installs, keep their own licenses, as do the themes you add.
 - [7-Zip](https://www.7-zip.org/) by Igor Pavlov, under the GNU LGPL with the unRAR restriction.
 - The website's icons are [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft, under the MIT License.
 
-Windows is a trademark of Microsoft, and the pictures of its themes, and the
-apps' and the taskbar's icons on the website, are Microsoft's. OpenWin isn't
-affiliated with Microsoft, Brave Software, Google or 7-Zip.
+Windows is a trademark of Microsoft, and the pictures of its themes and the
+apps' icons on the website are Microsoft's. OpenWin isn't affiliated with
+Microsoft, Brave Software, Google or 7-Zip.

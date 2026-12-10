@@ -10,6 +10,6 @@ of its Enterprise edition, except Microsoft 365 Copilot's, from Pro, and
 Microsoft Family's, from Home, as Enterprise doesn't have them. Microsoft
 Edge's is from msedge.exe.
 
-The Taskbar page's taskbar shows them too, for the apps you pin to it.
+The Taskbar and Start pages show them too, for the apps you pin.
 
 The icons are Microsoft's.
