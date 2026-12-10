@@ -547,7 +547,7 @@ function updateBrowser() {
         const app = APPS.find((item) => item.id === input.value);
         const row = input.closest('.check');
         input.checked = app.browser !== choices.browser;
-        row.querySelector('.id').textContent = app.browser === choices.browser ? 'Kept with Microsoft Edge, your browser' : 'Removed with Microsoft Edge';
+        row.querySelector('.id').textContent = app.browser === choices.browser ? 'Kept with Edge' : 'Removed with Edge';
         row.querySelector('.browser-note').textContent = note(app);
     }
     updateAppCount();
@@ -644,15 +644,18 @@ function tooltips(lists) {
     window.addEventListener('hashchange', hide);
 }
 
+// The apps, as Settings' Installed apps shows them in its grid: each with its
+// icon, its name and its package's, and its checkbox where Settings has its
+// menu.
 function renderApps() {
     const list = $('app-list');
     const apps = [...APPS].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
     for (const app of apps) {
         const item = document.createElement('li');
         item.dataset.name = app.name.toLowerCase();
-        item.innerHTML = `<label class="check">
-            <input class="checkbox" type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}>
-            <span class="card-text"><span class="name">${html(app.name)}</span><small class="id">${html(app.id)}</small></span>${app.browser ? '<span class="sr-only browser-note"></span>' : ''}</label>`;
+        item.innerHTML = `<label class="check app-card">${appIcon(app)}
+            <span class="card-text"><span class="name">${html(app.name)}</span><small class="id">${html(app.id)}</small></span>${app.browser ? '<span class="sr-only browser-note"></span>' : ''}
+            <input class="checkbox" type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}></label>`;
         list.append(item);
     }
     list.addEventListener('change', () => {
@@ -670,6 +673,16 @@ function renderApps() {
     });
     $('recommended').addEventListener('click', () => setApps(APPS.filter((app) => app.recommended).map((app) => app.id)));
     $('clear').addEventListener('click', () => setApps([]));
+}
+
+// An app's icon, as Windows has it in dark mode, and in light mode, its own
+// for light mode or the same on a square of the app's color. Each comes at
+// twice the size too, for screens with more pixels, and only once the page
+// with it shows.
+function appIcon(app) {
+    const image = (name, more = '') => `<img class="app-icon" src="images/app-icons/${name}.png" srcset="images/app-icons/${name}@2x.png 2x" width="24" height="24" alt="" loading="lazy" decoding="async"${more}>`;
+    if (app.light) return image(app.id, ' data-mode="dark"') + image(`${app.id}.light`, ' data-mode="light"');
+    return image(app.id, app.plate ? ` style="--plate: ${app.plate}"` : '');
 }
 
 function setApps(ids) {

@@ -126,21 +126,26 @@ export const SEVEN_ZIP = {
 // Windows is set up, from an entry of their own (update), even after they're
 // removed, so OpenWin.reg deletes the entry of each one you remove.
 //
+// Each has its icon, as Settings shows it, in the website's images/app-icons
+// folder, by its package's name: the one for dark mode, and for light mode
+// one of its own (light), or for a white one, the same on a square of the
+// app's color (plate), as Windows has them.
+//
 // Preset links refer to the apps by their place in this list, so new ones go
 // at its end, and ones Windows no longer has stay, which RemoveApps.cmd skips.
 // One that moves to SYSTEM_PACKAGES, as OneDrive and Copilot did, takes a new
 // version of the links.
 export const APPS = [
-    { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension' },
-    { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension' },
+    { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension', plate: '#0078D7' },
+    { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension', plate: '#0078D7' },
     { id: 'MicrosoftWindows.CrossDevice', name: 'Cross Device Experience Host', recommended: true, update: 'CrossDeviceUpdate' },
     { id: 'Microsoft.Windows.DevHome', name: 'Dev Home', recommended: true, update: 'DevHomeUpdate' },
     { id: 'Microsoft.WindowsFeedbackHub', name: 'Feedback Hub', recommended: true },
     { id: 'Microsoft.XboxGamingOverlay', name: 'Game Bar' },
     { id: 'Microsoft.XboxSpeechToTextOverlay', name: 'Game Speech Window' },
     { id: 'Microsoft.GetHelp', name: 'Get Help', recommended: true },
-    { id: 'Microsoft.HEIFImageExtension', name: 'HEIF Image Extensions' },
-    { id: 'Microsoft.HEVCVideoExtension', name: 'HEVC Video Extensions from Device Manufacturer' },
+    { id: 'Microsoft.HEIFImageExtension', name: 'HEIF Image Extensions', plate: '#0078D7' },
+    { id: 'Microsoft.HEVCVideoExtension', name: 'HEVC Video Extensions from Device Manufacturer', plate: '#0078D7' },
     { id: 'Microsoft.MicrosoftOfficeHub', name: 'Microsoft 365 Copilot', recommended: true },
     { id: 'Microsoft.BingSearch', name: 'Microsoft Bing Search', recommended: true },
     { id: 'Clipchamp.Clipchamp', name: 'Microsoft Clipchamp', recommended: true },
@@ -148,24 +153,24 @@ export const APPS = [
     { id: 'MicrosoftCorporationII.MicrosoftFamily', name: 'Microsoft Family', recommended: true },
     { id: 'Microsoft.BingNews', name: 'Microsoft News', recommended: true },
     { id: 'Microsoft.Windows.Photos', name: 'Microsoft Photos' },
-    { id: 'Microsoft.MicrosoftStickyNotes', name: 'Microsoft Sticky Notes', recommended: true },
-    { id: 'Microsoft.WindowsStore', name: 'Microsoft Store' },
+    { id: 'Microsoft.MicrosoftStickyNotes', name: 'Microsoft Sticky Notes', recommended: true, light: true },
+    { id: 'Microsoft.WindowsStore', name: 'Microsoft Store', light: true },
     { id: 'MSTeams', name: 'Microsoft Teams', recommended: true },
     { id: 'Microsoft.Todos', name: 'Microsoft To Do', recommended: true },
-    { id: 'Microsoft.MPEG2VideoExtension', name: 'MPEG-2 Video Extension' },
+    { id: 'Microsoft.MPEG2VideoExtension', name: 'MPEG-2 Video Extension', plate: '#0078D7' },
     { id: 'Microsoft.BingWeather', name: 'MSN Weather', recommended: true },
     { id: 'Microsoft.OutlookForWindows', name: 'Outlook for Windows', recommended: true },
     { id: 'Microsoft.Paint', name: 'Paint' },
     { id: 'Microsoft.YourPhone', name: 'Phone Link', recommended: true },
     { id: 'Microsoft.PowerAutomateDesktop', name: 'Power Automate', recommended: true },
     { id: 'MicrosoftCorporationII.QuickAssist', name: 'Quick Assist', recommended: true },
-    { id: 'Microsoft.RawImageExtension', name: 'Raw Image Extension' },
+    { id: 'Microsoft.RawImageExtension', name: 'Raw Image Extension', plate: '#0078D7' },
     { id: 'Microsoft.ScreenSketch', name: 'Snipping Tool' },
     { id: 'Microsoft.MicrosoftSolitaireCollection', name: 'Solitaire & Casual Games', recommended: true },
-    { id: 'Microsoft.StorePurchaseApp', name: 'Store Experience Host' },
-    { id: 'Microsoft.VP9VideoExtensions', name: 'VP9 Video Extensions' },
-    { id: 'Microsoft.WebMediaExtensions', name: 'Web Media Extensions' },
-    { id: 'Microsoft.WebpImageExtension', name: 'Webp Image Extensions' },
+    { id: 'Microsoft.StorePurchaseApp', name: 'Store Experience Host', light: true },
+    { id: 'Microsoft.VP9VideoExtensions', name: 'VP9 Video Extensions', plate: '#0078D7' },
+    { id: 'Microsoft.WebMediaExtensions', name: 'Web Media Extensions', plate: '#0078D7' },
+    { id: 'Microsoft.WebpImageExtension', name: 'Webp Image Extensions', plate: '#0078D7' },
     { id: 'Microsoft.ApplicationCompatibilityEnhancements', name: 'Windows Application Compatibility Enhancements' },
     { id: 'Microsoft.WindowsCalculator', name: 'Windows Calculator' },
     { id: 'Microsoft.WindowsCamera', name: 'Windows Camera', recommended: true },
@@ -177,7 +182,7 @@ export const APPS = [
     { id: 'MicrosoftWindows.Client.WebExperience', name: 'Windows Web Experience Pack', recommended: true },
     { id: 'Microsoft.GamingApp', name: 'Xbox' },
     { id: 'Microsoft.XboxIdentityProvider', name: 'Xbox Identity Provider' },
-    { id: 'Microsoft.Xbox.TCUI', name: 'Xbox TCUI' },
+    { id: 'Microsoft.Xbox.TCUI', name: 'Xbox TCUI', plate: '#464646' },
 ];
 
 // The parts of Windows that come with its own system packages rather than as

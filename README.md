@@ -43,8 +43,9 @@ Settings:
   other than the bottom for a few PCs at a time, and until a PC has them, its
   taskbar stays at the bottom.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
-- **The apps to remove**, from the ones Windows comes with. The ones OpenWin
-  recommends removing are already checked.
+- **The apps to remove**, from the ones Windows comes with, in a grid like
+  the one of Settings' *Installed apps*, each with its own icon. The ones
+  OpenWin recommends removing are already checked.
 - **The system packages to remove**, which come with Windows itself rather
   than as apps, such as OneDrive. Here too, the recommended ones are checked.
 - **Your settings**, which everyone who signs in starts with.
@@ -358,6 +359,6 @@ it installs, keep their own licenses, as do the themes you add.
 - [7-Zip](https://www.7-zip.org/) by Igor Pavlov, under the GNU LGPL with the unRAR restriction.
 - The website's icons, and the apps' on its taskbar, some in colors of their own, are [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft, under the MIT License.
 
-Windows is a trademark of Microsoft, and the pictures of its themes on the
-website are Microsoft's. OpenWin isn't affiliated with Microsoft, Brave
-Software, Google or 7-Zip.
+Windows is a trademark of Microsoft, and the pictures of its themes and the
+apps' icons on the website are Microsoft's. OpenWin isn't affiliated with
+Microsoft, Brave Software, Google or 7-Zip.

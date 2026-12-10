@@ -2863,6 +2863,48 @@ dialog.pin-dialog[open] {
     font-size: 12px;
 }
 
+/* The apps, as Settings' Installed apps shows them in its grid, four to a
+   row at its widest, with the checkbox where Settings has an app's menu. */
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-grid > li {
+    min-width: 0;
+}
+
+.check.app-card {
+    min-height: 69px;
+    padding-right: 12px;
+}
+
+.app-card .id {
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.app-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+
+/* In light mode, an app's own icon for it, or a white one on a square of the
+   app's color, as Windows has them. */
+:root[data-mode="light"] .app-icon {
+    background: var(--plate, none);
+}
+
+:root[data-mode="light"] .app-icon[data-mode="dark"],
+:root:not([data-mode="light"]) .app-icon[data-mode="light"] {
+    display: none;
+}
+
 .empty {
     padding: 24px 0;
     color: var(--text-2);
