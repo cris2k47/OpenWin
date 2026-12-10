@@ -936,12 +936,14 @@ function showTime() {
     setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
 })();
 // The screen, made as small as the page needs, and how much room it takes
-// under the page's title, where it stays.
-new ResizeObserver(() => {
+// under the page's title, where it stays, as the window changes and as its
+// page shows, before it scrolls to what it goes to, which it shows below it.
+function fitPreview() {
     const preview = $('taskbar-preview');
     preview.style.setProperty('--scale', String(preview.clientWidth / SCREEN.width));
     document.documentElement.style.setProperty('--taskbar-top', `${$('taskbar-top').offsetHeight}px`);
-}).observe($('taskbar-preview'));
+}
+new ResizeObserver(fitPreview).observe($('taskbar-preview'));
 
 // Pinned apps --------------------------------------------------------------------
 
@@ -2349,6 +2351,7 @@ function route(event) {
     const first = page === null;
     page = next;
     for (const element of document.querySelectorAll('[data-page]')) element.hidden = element.dataset.page !== page;
+    if (page === 'taskbar') fitPreview();
     $('skip').href = `#${page}`;
     // A page under another, as Themes and Taskbar are under
     // Personalization, has the one it's under lit in the navigation.
