@@ -204,7 +204,7 @@
                 </a>
                 <a class="settings-card" href="#taskbar">
                     <svg class="icon" aria-hidden="true"><use href="#i-l-taskbar"/></svg>
-                    <span class="card-text"><span>Taskbar</span><small>Taskbar items, position, alignment and size</small></span>
+                    <span class="card-text"><span>Taskbar</span><small>Pinned apps, taskbar items, position, alignment and size</small></span>
                     <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
                 </a>
             </div>
@@ -286,87 +286,76 @@
             </details>
         </section>
 
-        <!-- The taskbar, as Settings' Taskbar page has it: the buttons on it,
-             then where it is, how its icons line up and how big it is.
-             app.js puts each setting's options in it, from setup.js, by its
-             ID (data-setting). -->
+        <!-- The taskbar, as Settings' Taskbar page has it, under your
+             desktop with the taskbar and Start as you choose them: the
+             buttons on it, then where it is, how its icons line up and how
+             big it is. app.js puts each setting's options in it, from
+             setup.js, by its ID (data-setting). -->
         <section class="page" id="taskbar" data-page="taskbar" data-nav="personalization" aria-labelledby="taskbar-title" hidden>
             <header class="page-header">
                 <h1 class="breadcrumb" id="taskbar-title"><a class="crumb" href="#personalization">Personalization</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Taskbar</span></h1>
             </header>
-            <!-- The taskbar as you choose it, which app.js draws: along the
-                 top of the settings for a taskbar at the bottom or top,
-                 staying under the title as the page scrolls, and down their
-                 left or right side for one on the left or right, staying
-                 beside them. -->
-            <div class="taskbar-layout" id="taskbar-layout" data-edge="bottom">
-                <div class="taskbar-holder" id="taskbar-holder">
-                    <div class="taskbar-preview" id="taskbar-preview" data-edge="bottom" data-size="default" aria-hidden="true"></div>
+            <!-- Your desktop, which app.js draws: the theme's background,
+                 the taskbar, and the Start menu open over it, with the apps
+                 pinned to each, which you pin, unpin and move on them, as
+                 you would in Windows. -->
+            <div class="desk" id="desk">
+                <div class="desk-view" id="desk-view">
+                    <div class="desk-screen" id="desk-screen"></div>
                 </div>
-                <div class="taskbar-settings">
-                    <div class="card-group">
-                        <details class="expander taskbar-expander" open>
-                            <summary>
-                                <span class="card-text"><span>Taskbar items</span><small>Show or hide buttons that appear on the taskbar</small></span>
-                                <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                            </summary>
-                            <div class="expander-row taskbar-setting">
-                                <svg class="icon" aria-hidden="true"><use href="#i-l-search"/></svg>
-                                <span class="card-text" id="search-label">Search</span>
-                                <div class="combo" data-setting="Search" aria-labelledby="search-label"></div>
-                            </div>
-                            <label class="expander-row taskbar-setting taskbar-toggle">
-                                <svg class="icon" aria-hidden="true"><use href="#i-c-taskview"/></svg>
-                                <span class="card-text">Task view</span>
-                                <span class="toggle-state" aria-hidden="true"></span>
-                                <input class="toggle" type="checkbox" role="switch" data-setting="TaskView">
-                            </label>
-                        </details>
-                    </div>
-                    <!-- The apps pinned to the taskbar, as Settings lists your
-                         preferred languages: each a card you drag to move, with a
-                         menu, and a button to add more. -->
-                    <div class="card-group pins">
-                        <div class="settings-card pins-head" id="pins-head">
-                            <svg class="icon" aria-hidden="true"><use href="#i-l-pin"/></svg>
-                            <span class="card-text"><span id="pins-title">Pinned apps</span><small id="pins-help">Everyone starts with these on the taskbar, in this order. Drag one to move it.</small></span>
-                            <button class="button" type="button" id="pin-add" aria-haspopup="dialog">Pin apps</button>
+                <p class="desk-help" id="desk-help">Everyone starts with these apps pinned to the taskbar and Start. Select an app to pin or unpin it, and drag it to move it, or to pin one from All. With the keyboard, Alt and the arrow keys move it.</p>
+                <p class="sr-only" id="desk-status" role="status" aria-live="polite"></p>
+            </div>
+            <div class="taskbar-settings">
+                <div class="card-group">
+                    <details class="expander taskbar-expander" open>
+                        <summary>
+                            <span class="card-text"><span>Taskbar items</span><small>Show or hide buttons that appear on the taskbar</small></span>
+                            <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                        </summary>
+                        <div class="expander-row taskbar-setting">
+                            <svg class="icon" aria-hidden="true"><use href="#i-l-search"/></svg>
+                            <span class="card-text" id="search-label">Search</span>
+                            <div class="combo" data-setting="Search" aria-labelledby="search-label"></div>
                         </div>
-                        <ol class="pin-list" id="pin-list" aria-labelledby="pins-title" aria-describedby="pins-help"></ol>
-                        <p class="settings-card pins-empty" id="pins-empty" hidden>No apps are pinned: the taskbar starts without any.</p>
-                        <p class="sr-only" id="pin-status" role="status" aria-live="polite"></p>
-                    </div>
-                    <div class="card-group">
-                        <details class="expander taskbar-expander" open>
-                            <summary>
-                                <span class="card-text"><span>Taskbar behaviors</span><small>Taskbar position, icon alignment and size</small></span>
-                                <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                            </summary>
-                            <div class="expander-content taskbar-setting taskbar-position">
-                                <span class="card-text"><span id="position-label">Taskbar position</span><small id="position-help">Choose where the taskbar is positioned on your screen</small></span>
-                                <fieldset class="position-tiles" data-setting="Position" aria-labelledby="position-label" aria-describedby="position-help position-note"></fieldset>
-                                <p class="inline-note" id="position-note">
-                                    <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-                                    <span>Windows is turning on positions other than the bottom for a few PCs at a time: until a PC has them, its taskbar stays at the bottom.</span>
-                                </p>
-                            </div>
-                            <div class="expander-row taskbar-setting">
-                                <span class="card-text"><span id="alignment-label">Taskbar icon alignment</span><small>Choose how your icons are positioned on the taskbar</small></span>
-                                <div class="combo" data-setting="Alignment" aria-labelledby="alignment-label"></div>
-                            </div>
-                            <div class="expander-row taskbar-setting">
-                                <span class="card-text" id="size-label">Taskbar size</span>
-                                <div class="combo" data-setting="Size" aria-labelledby="size-label"></div>
-                            </div>
-                        </details>
-                    </div>
+                        <label class="expander-row taskbar-setting taskbar-toggle">
+                            <svg class="icon" aria-hidden="true"><use href="#i-c-taskview"/></svg>
+                            <span class="card-text">Task view</span>
+                            <span class="toggle-state" aria-hidden="true"></span>
+                            <input class="toggle" type="checkbox" role="switch" data-setting="TaskView">
+                        </label>
+                    </details>
+                </div>
+                <div class="card-group">
+                    <details class="expander taskbar-expander" open>
+                        <summary>
+                            <span class="card-text"><span>Taskbar behaviors</span><small>Taskbar position, icon alignment and size</small></span>
+                            <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                        </summary>
+                        <div class="expander-content taskbar-setting taskbar-position">
+                            <span class="card-text"><span id="position-label">Taskbar position</span><small id="position-help">Choose where the taskbar is positioned on your screen</small></span>
+                            <fieldset class="position-tiles" data-setting="Position" aria-labelledby="position-label" aria-describedby="position-help position-note"></fieldset>
+                            <p class="inline-note" id="position-note">
+                                <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                                <span>Windows is turning on positions other than the bottom for a few PCs at a time: until a PC has them, its taskbar stays at the bottom.</span>
+                            </p>
+                        </div>
+                        <div class="expander-row taskbar-setting">
+                            <span class="card-text"><span id="alignment-label">Taskbar icon alignment</span><small>Choose how your icons are positioned on the taskbar</small></span>
+                            <div class="combo" data-setting="Alignment" aria-labelledby="alignment-label"></div>
+                        </div>
+                        <div class="expander-row taskbar-setting">
+                            <span class="card-text" id="size-label">Taskbar size</span>
+                            <div class="combo" data-setting="Size" aria-labelledby="size-label"></div>
+                        </div>
+                    </details>
                 </div>
             </div>
         </section>
 
         <section class="page" id="browser" data-page="browser" aria-labelledby="browser-title" hidden>
             <header class="page-header"><h1 id="browser-title">Browser</h1></header>
-            <p class="page-intro">It becomes your default browser and PDF viewer, pinned to Start and, unless you unpin it, the taskbar. Microsoft Edge is uninstalled unless you choose it.</p>
+            <p class="page-intro">It becomes your default browser and PDF viewer, pinned to Start and the taskbar unless you unpin it. Microsoft Edge is uninstalled unless you choose it.</p>
             <fieldset class="card-group choices" id="browsers">
                 <legend class="sr-only">Browser</legend>
             </fieldset>
@@ -564,42 +553,15 @@
         </form>
     </dialog>
 
-    <!-- Pin apps: the apps you can pin, which you check to pin them, with a
-         box to find one. -->
-    <dialog class="dialog pin-dialog" id="pin-dialog" aria-labelledby="pin-dialog-title">
-        <form class="pin-form" id="pin-form" novalidate>
-            <div class="custom-body pin-body">
-                <h2 id="pin-dialog-title">Pin apps to the taskbar</h2>
-                <label class="search-box pin-search">
-                    <span class="sr-only">Search apps</span>
-                    <input class="textbox" type="search" id="pin-search" placeholder="Search apps" autocomplete="off">
-                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-                </label>
-                <ul class="pin-choices" id="pin-choices" aria-label="Apps"></ul>
-                <p class="empty" id="pin-none" hidden>No apps match your search.</p>
-                <p class="field-help" id="pin-removed" hidden></p>
-            </div>
-            <div class="dialog-footer">
-                <button class="button accent" type="submit" id="pin-confirm" disabled>Pin</button>
-                <button class="button" type="button" id="pin-cancel">Cancel</button>
-            </div>
-        </form>
-    </dialog>
-
     <!-- A theme's menu, as Settings has when you right-click one, over the
          rest of the page, which a click on closes it. -->
     <div class="menu-backdrop" id="menu-backdrop" hidden></div>
     <div class="menu" id="theme-menu" role="menu" aria-label="Theme" hidden>
         <button class="menu-item" type="button" role="menuitem" id="theme-delete">Delete</button>
     </div>
-    <!-- A pinned app's menu, under its button, as Settings has for a
-         language. -->
-    <div class="menu" id="pin-menu" role="menu" aria-label="Pinned app" hidden>
-        <button class="menu-item" type="button" role="menuitem" data-action="up" tabindex="-1">Move up</button>
-        <button class="menu-item" type="button" role="menuitem" data-action="down" tabindex="-1">Move down</button>
-        <hr class="menu-separator">
-        <button class="menu-item" type="button" role="menuitem" data-action="unpin" tabindex="-1">Unpin from taskbar</button>
-    </div>
+    <!-- An app's menu, on the desktop's taskbar or in its Start menu, as
+         Windows has, which app.js fills. -->
+    <div class="menu" id="app-menu" role="menu" hidden></div>
     <!-- A ComboBox's options, as WinUI opens them over it, with the one
          chosen where the box is. -->
     <div class="menu combo-list" id="combo-list" role="listbox" hidden></div>
@@ -610,15 +572,13 @@
          The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
          THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          But for GitHub's mark, Windows spotlight's badge and Task view's icon, as Settings has it, and at the end, the taskbar's
-         glyphs, which are Windows' own, from Segoe Fluent Icons (SegoeIcons.ttf): the ones Taskbar.View.dll and SystemTray.dll show. -->
+         glyphs, which are Windows' own, from Segoe Fluent Icons (SegoeIcons.ttf): the ones Taskbar.View.dll, SystemTray.dll and the Start menu show. -->
     <svg class="sprite" aria-hidden="true">
         <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 3.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0 4c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0 4c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5"/></symbol>
         <symbol id="i-back" viewBox="0 0 16 16"><path d="M13.5 8.5a.5.5 0 0 0 0-1H3.8l4.03-3.63a.5.5 0 1 0-.66-.74l-5 4.5a.5.5 0 0 0 0 .74l5 4.5a.5.5 0 1 0 .66-.74L3.8 8.5z"/></symbol>
         <symbol id="i-next" viewBox="0 0 16 16"><path d="M2.5 7.5a.5.5 0 1 0 0 1h9.7l-4.03 3.63a.5.5 0 1 0 .66.74l5-4.5a.5.5 0 0 0 0-.74l-5-4.5a.5.5 0 0 0-.66.74L12.2 7.5z"/></symbol>
         <symbol id="i-search" viewBox="0 0 16 16"><path d="M11.02 11.73a5.5 5.5 0 1 1 .7-.7l3.13 3.12a.5.5 0 0 1-.7.7zM12 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0"/></symbol>
         <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M5.65 3.15a.5.5 0 0 0 0 .7L9.79 8l-4.14 4.15a.5.5 0 0 0 .7.7l4.5-4.5a.5.5 0 0 0 0-.7l-4.5-4.5a.5.5 0 0 0-.7 0"/></symbol>
-        <symbol id="i-more" viewBox="0 0 20 20"><path d="M6.25 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0m5 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0M15 11.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"/></symbol>
-        <symbol id="i-gripper" viewBox="0 0 20 20"><path d="M7 5a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0m5-11a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-1 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></symbol>
         <symbol id="i-l-pin" viewBox="0 0 20 20"><path d="M10.12 3.14a2 2 0 0 1 3.2-.52l4.06 4.05a2 2 0 0 1-.52 3.2l-3.46 1.74a1.5 1.5 0 0 0-.72.78L11.25 16a1 1 0 0 1-1.64.33L7 13.7 3.7 17H3v-.7L6.3 13l-2.62-2.61a1 1 0 0 1 .34-1.64L7.6 7.32q.52-.23.78-.72zm2.5.18a1 1 0 0 0-1.6.26L9.29 7.04a2.5 2.5 0 0 1-1.31 1.2L4.39 9.69l5.93 5.93 1.43-3.59a2.5 2.5 0 0 1 1.2-1.3l3.47-1.74a1 1 0 0 0 .25-1.6z"/></symbol>
         <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M3.15 5.65c.2-.2.5-.2.7 0L8 9.79l4.15-4.14a.5.5 0 0 1 .7.7l-4.5 4.5a.5.5 0 0 1-.7 0l-4.5-4.5a.5.5 0 0 1 0-.7"/></symbol>
         <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5 6H3.5C2.67 6 2 6.67 2 7.5v5c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5V12h1v.5A2.5 2.5 0 0 1 7.5 15h-4A2.5 2.5 0 0 1 1 12.5v-5A2.5 2.5 0 0 1 3.5 5H5zm7.5-5A2.5 2.5 0 0 1 15 3.5v5a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 6 8.5v-5A2.5 2.5 0 0 1 8.5 1zm-4 1C7.67 2 7 2.67 7 3.5v5c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5v-5c0-.83-.67-1.5-1.5-1.5z"/></symbol>
@@ -684,6 +644,8 @@
         <symbol id="i-tb-volume" viewBox="0 0 16 16"><path d="M12 14.242Q12 14.109 12.051 14.027Q12.102 13.945 12.188 13.852Q12.297 13.742 12.422 13.645Q12.547 13.547 12.664 13.438Q13.227 12.922 13.664 12.293Q14.102 11.664 14.398 10.961Q14.695 10.258 14.848 9.508Q15 8.758 15 8Q15 7.25 14.848 6.496Q14.695 5.742 14.395 5.035Q14.094 4.328 13.66 3.695Q13.227 3.062 12.664 2.555Q12.547 2.445 12.422 2.348Q12.297 2.25 12.188 2.141Q12.094 2.047 12.047 1.969Q12 1.891 12 1.75Q12 1.539 12.145 1.398Q12.289 1.258 12.5 1.258Q12.594 1.258 12.664 1.285Q12.734 1.312 12.812 1.367Q13.164 1.594 13.508 1.945Q13.852 2.297 14.16 2.699Q14.469 3.102 14.727 3.523Q14.984 3.945 15.164 4.32Q15.578 5.188 15.789 6.113Q16 7.039 16 8Q16 8.953 15.789 9.887Q15.578 10.82 15.164 11.68Q14.984 12.047 14.727 12.473Q14.469 12.898 14.156 13.301Q13.844 13.703 13.5 14.055Q13.156 14.406 12.812 14.633Q12.727 14.688 12.66 14.715Q12.594 14.742 12.5 14.742Q12.297 14.742 12.148 14.594Q12 14.445 12 14.242ZM3.297 11H1.5Q1.195 11 0.922 10.883Q0.648 10.766 0.441 10.559Q0.234 10.352 0.117 10.078Q0 9.805 0 9.5V6.5Q0 6.195 0.117 5.922Q0.234 5.648 0.441 5.441Q0.648 5.234 0.922 5.117Q1.195 5 1.5 5H3.297L5.719 2.57Q5.828 2.461 5.965 2.41Q6.102 2.359 6.25 2.359Q6.57 2.359 6.785 2.57Q7 2.781 7 3.102V12.898Q7 13.055 6.941 13.188Q6.883 13.32 6.777 13.426Q6.672 13.531 6.535 13.59Q6.398 13.648 6.25 13.648Q5.938 13.648 5.719 13.43ZM10.031 12.445Q10.031 12.312 10.074 12.242Q10.117 12.172 10.203 12.07Q10.633 11.586 10.969 11.141Q11.305 10.695 11.531 10.223Q11.758 9.75 11.879 9.211Q12 8.672 12 8Q12 7.328 11.879 6.789Q11.758 6.25 11.531 5.777Q11.305 5.305 10.969 4.859Q10.633 4.414 10.203 3.93Q10.117 3.828 10.074 3.758Q10.031 3.688 10.031 3.555Q10.031 3.352 10.184 3.207Q10.336 3.062 10.539 3.062Q10.656 3.062 10.719 3.09Q10.781 3.117 10.875 3.188Q11.109 3.367 11.34 3.629Q11.57 3.891 11.777 4.188Q11.984 4.484 12.156 4.793Q12.328 5.102 12.445 5.375Q13 6.625 13 8Q13 9.375 12.445 10.625Q12.336 10.875 12.16 11.191Q11.984 11.508 11.773 11.816Q11.562 12.125 11.332 12.391Q11.102 12.656 10.875 12.812Q10.789 12.867 10.715 12.902Q10.641 12.938 10.539 12.938Q10.336 12.938 10.184 12.793Q10.031 12.648 10.031 12.445ZM6 12.289V3.703L3.852 5.852Q3.703 6 3.5 6H1.5Q1.297 6 1.148 6.148Q1 6.297 1 6.5V9.5Q1 9.703 1.148 9.852Q1.297 10 1.5 10H3.5Q3.703 10 3.852 10.148ZM8.094 10.539Q8.094 10.43 8.121 10.367Q8.148 10.305 8.211 10.219Q8.391 9.945 8.539 9.691Q8.688 9.438 8.789 9.176Q8.891 8.914 8.945 8.629Q9 8.344 9 8Q9 7.664 8.945 7.375Q8.891 7.086 8.789 6.824Q8.688 6.562 8.539 6.309Q8.391 6.055 8.211 5.781Q8.148 5.695 8.121 5.633Q8.094 5.57 8.094 5.461Q8.094 5.258 8.242 5.109Q8.391 4.961 8.594 4.961Q8.727 4.961 8.812 5.008Q8.898 5.055 8.984 5.148Q9.234 5.422 9.422 5.762Q9.609 6.102 9.738 6.48Q9.867 6.859 9.934 7.25Q10 7.641 10 8Q10 8.344 9.934 8.738Q9.867 9.133 9.738 9.52Q9.609 9.906 9.418 10.254Q9.227 10.602 8.984 10.852Q8.82 11.031 8.594 11.031Q8.391 11.031 8.242 10.887Q8.094 10.742 8.094 10.539Z"/></symbol>
         <symbol id="i-tb-bell" viewBox="0 0 16 16"><path d="M8 1Q8.688 1 9.328 1.18Q9.969 1.359 10.523 1.684Q11.078 2.008 11.535 2.465Q11.992 2.922 12.316 3.477Q12.641 4.031 12.82 4.672Q13 5.312 13 6V9.68L14.297 11.398Q14.391 11.531 14.445 11.684Q14.5 11.836 14.5 11.992Q14.5 12.203 14.422 12.387Q14.344 12.57 14.207 12.707Q14.07 12.844 13.887 12.922Q13.703 13 13.492 13H10.453Q10.359 13.438 10.133 13.805Q9.906 14.172 9.582 14.438Q9.258 14.703 8.852 14.852Q8.445 15 8 15Q7.555 15 7.148 14.852Q6.742 14.703 6.418 14.438Q6.094 14.172 5.867 13.805Q5.641 13.438 5.547 13H2.508Q2.297 13 2.113 12.922Q1.93 12.844 1.793 12.707Q1.656 12.57 1.578 12.387Q1.5 12.203 1.5 11.992Q1.5 11.836 1.555 11.684Q1.609 11.531 1.703 11.398L3 9.68V6Q3 5.312 3.18 4.672Q3.359 4.031 3.684 3.477Q4.008 2.922 4.465 2.465Q4.922 2.008 5.477 1.684Q6.031 1.359 6.672 1.18Q7.312 1 8 1ZM8 2Q7.172 2 6.441 2.312Q5.711 2.625 5.168 3.168Q4.625 3.711 4.312 4.441Q4 5.172 4 6V9.766Q4 9.883 3.961 10.004Q3.922 10.125 3.852 10.219L2.508 12H13.492L12.148 10.219Q12.078 10.125 12.039 10.004Q12 9.883 12 9.766V6Q12 5.172 11.688 4.441Q11.375 3.711 10.832 3.168Q10.289 2.625 9.559 2.312Q8.828 2 8 2ZM6.586 13Q6.664 13.227 6.805 13.41Q6.945 13.594 7.133 13.727Q7.32 13.859 7.543 13.93Q7.766 14 8 14Q8.234 14 8.457 13.93Q8.68 13.859 8.867 13.727Q9.055 13.594 9.195 13.41Q9.336 13.227 9.414 13Z"/></symbol>
         <symbol id="i-tb-more" viewBox="0 0 16 16"><path d="M1.75 8Q1.75 7.742 1.852 7.516Q1.953 7.289 2.121 7.121Q2.289 6.953 2.516 6.852Q2.742 6.75 3 6.75Q3.258 6.75 3.484 6.852Q3.711 6.953 3.879 7.121Q4.047 7.289 4.148 7.516Q4.25 7.742 4.25 8Q4.25 8.258 4.148 8.484Q4.047 8.711 3.879 8.879Q3.711 9.047 3.484 9.148Q3.258 9.25 3 9.25Q2.742 9.25 2.516 9.148Q2.289 9.047 2.121 8.879Q1.953 8.711 1.852 8.484Q1.75 8.258 1.75 8ZM6.75 8Q6.75 7.742 6.852 7.516Q6.953 7.289 7.121 7.121Q7.289 6.953 7.516 6.852Q7.742 6.75 8 6.75Q8.258 6.75 8.484 6.852Q8.711 6.953 8.879 7.121Q9.047 7.289 9.148 7.516Q9.25 7.742 9.25 8Q9.25 8.258 9.148 8.484Q9.047 8.711 8.879 8.879Q8.711 9.047 8.484 9.148Q8.258 9.25 8 9.25Q7.742 9.25 7.516 9.148Q7.289 9.047 7.121 8.879Q6.953 8.711 6.852 8.484Q6.75 8.258 6.75 8ZM11.75 8Q11.75 7.742 11.852 7.516Q11.953 7.289 12.121 7.121Q12.289 6.953 12.516 6.852Q12.742 6.75 13 6.75Q13.258 6.75 13.484 6.852Q13.711 6.953 13.879 7.121Q14.047 7.289 14.148 7.516Q14.25 7.742 14.25 8Q14.25 8.258 14.148 8.484Q14.047 8.711 13.879 8.879Q13.711 9.047 13.484 9.148Q13.258 9.25 13 9.25Q12.742 9.25 12.516 9.148Q12.289 9.047 12.121 8.879Q11.953 8.711 11.852 8.484Q11.75 8.258 11.75 8Z"/></symbol>
+        <symbol id="i-sm-power" viewBox="0 0 16 16"><path d="M7.5 6.5V0.5Q7.5 0.297 7.648 0.148Q7.797 0 8 0Q8.203 0 8.352 0.148Q8.5 0.297 8.5 0.5V6.5Q8.5 6.703 8.352 6.852Q8.203 7 8 7Q7.797 7 7.648 6.852Q7.5 6.703 7.5 6.5ZM0.5 8.5Q0.5 7.523 0.758 6.574Q1.016 5.625 1.496 4.777Q1.977 3.93 2.66 3.223Q3.344 2.516 4.195 2.031Q4.312 1.961 4.453 1.961Q4.656 1.961 4.805 2.109Q4.953 2.258 4.953 2.461Q4.953 2.617 4.887 2.711Q4.82 2.805 4.703 2.891Q4.43 3.078 4.168 3.254Q3.906 3.43 3.656 3.656Q3.156 4.109 2.758 4.664Q2.359 5.219 2.078 5.836Q1.797 6.453 1.648 7.117Q1.5 7.781 1.5 8.461Q1.5 9.367 1.73 10.199Q1.961 11.031 2.379 11.758Q2.797 12.484 3.391 13.082Q3.984 13.68 4.707 14.105Q5.43 14.531 6.262 14.766Q7.094 15 8 15Q8.906 15 9.738 14.766Q10.57 14.531 11.293 14.105Q12.016 13.68 12.609 13.082Q13.203 12.484 13.621 11.758Q14.039 11.031 14.27 10.195Q14.5 9.359 14.5 8.461Q14.5 7.781 14.352 7.117Q14.203 6.453 13.922 5.836Q13.641 5.219 13.242 4.664Q12.844 4.109 12.344 3.656Q12.094 3.43 11.832 3.254Q11.57 3.078 11.297 2.891Q11.18 2.805 11.113 2.711Q11.047 2.617 11.047 2.461Q11.047 2.258 11.195 2.109Q11.344 1.961 11.547 1.961Q11.688 1.961 11.805 2.031Q12.656 2.516 13.34 3.223Q14.023 3.93 14.504 4.777Q14.984 5.625 15.242 6.574Q15.5 7.523 15.5 8.5Q15.5 9.531 15.23 10.488Q14.961 11.445 14.473 12.281Q13.984 13.117 13.301 13.801Q12.617 14.484 11.781 14.973Q10.945 15.461 9.988 15.73Q9.031 16 8 16Q6.961 16 6.004 15.73Q5.047 15.461 4.215 14.973Q3.383 14.484 2.699 13.801Q2.016 13.117 1.527 12.285Q1.039 11.453 0.77 10.492Q0.5 9.531 0.5 8.5Z"/></symbol>
+        <symbol id="i-sm-person" viewBox="0 0 16 16"><path d="M4 3.922Q4 3.109 4.324 2.395Q4.648 1.68 5.199 1.148Q5.75 0.617 6.473 0.309Q7.195 0 8 0Q8.828 0 9.559 0.312Q10.289 0.625 10.832 1.168Q11.375 1.711 11.688 2.441Q12 3.172 12 4Q12 4.828 11.688 5.559Q11.375 6.289 10.832 6.832Q10.289 7.375 9.559 7.688Q8.828 8 8 8Q7.148 8 6.418 7.68Q5.688 7.359 5.148 6.805Q4.609 6.25 4.305 5.508Q4 4.766 4 3.922ZM11 3.938Q11 3.328 10.758 2.793Q10.516 2.258 10.105 1.859Q9.695 1.461 9.148 1.23Q8.602 1 8 1Q7.375 1 6.828 1.234Q6.281 1.469 5.875 1.875Q5.469 2.281 5.234 2.828Q5 3.375 5 4Q5 4.625 5.234 5.172Q5.469 5.719 5.875 6.125Q6.281 6.531 6.828 6.766Q7.375 7 8 7Q8.641 7 9.191 6.762Q9.742 6.523 10.145 6.105Q10.547 5.688 10.773 5.129Q11 4.57 11 3.938ZM1 11Q1 10.602 1.156 10.238Q1.312 9.875 1.578 9.602Q1.844 9.328 2.199 9.164Q2.555 9 2.961 9H13Q13.398 9 13.762 9.156Q14.125 9.312 14.398 9.578Q14.672 9.844 14.836 10.199Q15 10.555 15 10.961Q15 11.922 14.703 12.672Q14.406 13.422 13.898 13.98Q13.391 14.539 12.707 14.926Q12.023 15.312 11.246 15.551Q10.469 15.789 9.637 15.895Q8.805 16 8 16Q7.227 16 6.461 15.918Q5.695 15.836 4.953 15.625Q4.109 15.383 3.387 14.977Q2.664 14.57 2.133 13.996Q1.602 13.422 1.301 12.676Q1 11.93 1 11ZM14 11Q14 10.797 13.922 10.613Q13.844 10.43 13.707 10.293Q13.57 10.156 13.387 10.078Q13.203 10 13 10H3Q2.789 10 2.609 10.078Q2.43 10.156 2.293 10.293Q2.156 10.43 2.078 10.609Q2 10.789 2 11Q2 11.805 2.266 12.41Q2.531 13.016 2.984 13.461Q3.438 13.906 4.035 14.203Q4.633 14.5 5.301 14.676Q5.969 14.852 6.664 14.926Q7.359 15 8 15Q8.641 15 9.336 14.926Q10.031 14.852 10.699 14.676Q11.367 14.5 11.965 14.203Q12.562 13.906 13.016 13.461Q13.469 13.016 13.734 12.406Q14 11.797 14 11Z"/></symbol>
     </svg>
 </body>
 </html>

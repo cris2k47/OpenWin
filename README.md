@@ -31,17 +31,19 @@ Settings:
   browser keeps them until you delete them, with a right-click. The website
   takes the theme's mode and accent colors, as Settings does, and its
   background tints the website as Mica tints Settings.
-- **Your taskbar**, on a page like Settings' *Taskbar*, with a preview of just
-  the taskbar, with Windows' own icons, light or dark as your theme is, along
-  the top of the page, or down its side for a taskbar on the left or right,
-  that changes with each choice: Search as a box, an icon with or without its
-  label, or not at all, whether it has Task view, the apps pinned to it, and
-  its position, the alignment of its icons and its size. *Pin apps* adds apps
-  to it, from the ones that come with Windows, except the ones you remove, and
-  you put them in order by dragging them or from each one's menu, which unpins
-  it too. Everyone who signs in starts with them. Windows is turning on
-  positions other than the bottom for a few PCs at a time, and until a PC has
-  them, its taskbar stays at the bottom.
+- **Your taskbar and Start menu**, on a page like Settings' *Taskbar*, with a
+  preview of your desktop as Windows draws it: your theme's background, with
+  the taskbar and the Start menu open over it, with Windows' own icons, light
+  or dark as your theme is. It changes with each choice: Search as a box, an
+  icon with or without its label, or not at all, whether the taskbar has Task
+  view, and its position, the alignment of its icons and its size. You change
+  the apps pinned to the taskbar and to Start right on them, as in Windows,
+  from the ones that come with Windows, except the ones you remove: drag one
+  to put it in order, or from Start's *All* onto either to pin it, and select
+  one to unpin it, pin it to the other or move it to the front of Start.
+  Everyone who signs in starts with them, and can change theirs. Windows is
+  turning on positions other than the bottom for a few PCs at a time, and
+  until a PC has them, its taskbar stays at the bottom.
 - **Your browser**: Brave, Google Chrome or Microsoft Edge.
 - **The apps to remove**, from the ones Windows comes with, in a grid like
   the one of Settings' *Installed apps*, each with its own icon. The ones
@@ -127,8 +129,8 @@ from the Store, saying how far along it is, and the download waits for them.
   and Windows Update then doesn't install the Malicious Software Removal Tool.
 - The Start menu pins only your browser, Microsoft Store, Settings, Photos,
   Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
-  pins only File Explorer and your browser, unless you pin others or unpin
-  them.
+  pins only File Explorer and your browser, unless you pin others, unpin them
+  or put them in another order.
 
 **Settings you choose, which start like this**
 - File Explorer shows file name extensions and hidden files, and opens to
@@ -210,8 +212,8 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   files your choices need: `autounattend.xml`, the scripts that remove the
   apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
   `OpenWin.reg`, with a comment on each setting saying what it does, the
-  default apps and the Start menu's pins, which name your browser, and the
-  taskbar's, the apps you pin, in your order.
+  default apps, which name your browser, and the Start menu's and the
+  taskbar's pins, the apps you pin, in your order.
 - The rest comes from the installers and from this repository's `$OEM$` folder,
   which the site's build bundles: the files in it that your choices need, such
   as `RemoveEdge.cmd` and your browser's settings. [`worker.js`](worker.js)

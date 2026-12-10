@@ -4,7 +4,7 @@
 // your browser from oem.json, which build/build.mjs makes, the installers and
 // the files setup.js writes, with every file in it and what's in it, and how
 // to install it.
-import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PINS, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, createSetup, pinned, presetChoices, presetQuery, themeLook } from './setup.js';
+import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PINS, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, createSetup, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -129,11 +129,12 @@ function desktop(theme) {
     </div>`;
 }
 
-// The desktops: on Home and Personalization, and the taskbar's preview.
+// The desktops: on Home and Personalization, and the Taskbar page's, with
+// the taskbar and Start as you choose them.
 function desktops(theme) {
     $('home-preview').innerHTML = desktop(theme);
     $('personalization-preview').innerHTML = desktop(theme);
-    renderTaskbarPreview();
+    renderDesk();
 }
 
 // The theme on a screen, as Settings' Themes page shows it: its background,
@@ -491,22 +492,22 @@ $('menu-backdrop').addEventListener('pointerdown', (event) => {
     event.preventDefault();
     closeMenu(true);
     closeCombo(true);
-    closePinMenu(true);
+    closeAppMenu(true);
 });
 addEventListener('scroll', (event) => {
     closeMenu(false);
-    closePinMenu(false);
+    closeAppMenu(false);
     if (!$('combo-list').contains(event.target)) closeCombo(false);
 }, true);
 addEventListener('resize', () => {
     closeMenu(false);
     closeCombo(false);
-    closePinMenu(false);
+    closeAppMenu(false);
 });
 addEventListener('blur', () => {
     closeMenu(false);
     closeCombo(false);
-    closePinMenu(false);
+    closeAppMenu(false);
 });
 
 // Deletes a theme you added, from the page and your browser. If it was the
@@ -847,27 +848,51 @@ function taskbarSummary() {
     return `${where}, ${icons}${choices.taskbar.Size === 1 ? ', small' : ''}, ${count === 0 ? 'no apps' : count === 1 ? '1 app' : `${count} apps`} pinned`;
 }
 
+// And of Start: how many apps are pinned to it.
+function startSummary() {
+    const count = choices.start.length;
+    return `${count === 0 ? 'No apps' : count === 1 ? '1 app' : `${count} apps`} pinned`;
+}
+
 // Names, as a sentence has them: A, B and C.
 const and = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0] ?? '');
 
-// The taskbar's preview ---------------------------------------------------------
+// The desktop's preview -------------------------------------------------------------
 
-// The taskbar as you choose it, as Windows draws it, at its own size, for a
+// Your desktop as you choose it, as Windows draws it, at its own size, for a
 // screen of 1280 by 720, as a 1080p screen is at 150%, made smaller to fit
-// the page: Start, Search, Task view and your pinned apps in the middle or
-// at the start, as you choose, with an overflow button for the ones that
-// don't fit, as Windows has, and the system tray at the end, with the time.
-// Its parts' lengths along it, by its size: a button's, the search box's
-// and Search with its label's, with their margins, and the system tray's,
-// along it and down it. style.css has the rest.
+// the page: the theme's background, the taskbar, and the Start menu open
+// over it, both in the theme's mode, with the apps pinned to each, which you
+// pin, unpin and move on them, as you would in Windows. style.css has the
+// rest.
 const SCREEN = { width: 1280, height: 720 };
+
+// The taskbar: Start, Search, Task view and your pinned apps in the middle
+// or at the start, as you choose, with an overflow button for the ones that
+// don't fit, as Windows has, and the system tray at the end, with the time.
+// How thick it is, by its size, and its parts' lengths along it: a
+// button's, the search box's and Search with its label's, with their
+// margins, and the system tray's, along it and down it.
 const BAR = {
-    default: { button: 44, box: 224, label: 106, tray: 208, trayDown: 176 },
-    small: { button: 32, box: 168, label: 84, tray: 172, trayDown: 136 },
+    default: { thickness: 48, button: 44, box: 224, label: 106, tray: 208, trayDown: 176 },
+    small: { thickness: 32, button: 32, box: 168, label: 84, tray: 172, trayDown: 136 },
 };
 // The room it leaves before Start at the start, and before the system tray.
 const BAR_START = 4;
 const BAR_END = 8;
+
+// The Start menu, as Windows lays it out on a screen narrower than 1600:
+// 642 wide, and as tall as the screen has room for, up to 726, with 36 to
+// spare at the far end and 12 around it, in the middle or at the start, as
+// the taskbar's icons are. The apps pinned to it are 6 to a row, each 96 by
+// 84, from 32 in, two rows of them until you show all.
+const START = { width: 642, height: 726, far: 36, gap: 12, columns: 6, rows: 2, tile: { width: 96, height: 84 }, grid: 32 };
+const FOLDED = START.columns * START.rows;
+
+// What the preview shows that isn't a choice: whether Start is open, and
+// shows all its pinned apps, and how small the screen is.
+const desk = { open: true, all: false, scale: 0.5 };
+
 const glyph = (name) => `<svg class="tb-glyph" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
 // A pinned app's name and picture, as the taskbar shows it: an app's own,
@@ -887,22 +912,73 @@ function pinInfo(id) {
     return { name: pin.name, dark: `images/app-icons/${id}`, light: app?.light ? `images/app-icons/${id}.light` : null };
 }
 
-// That picture, for the mode given (dark or light), or for both, each shown
-// only in its own.
-function pinImage(info, mode, more = '') {
-    const image = (name, extra = '') => `<img src="${name}.png"${info.single ? '' : ` srcset="${name}@2x.png 2x"`} width="24" height="24" alt=""${more}${extra}>`;
-    if (!info.light || mode === 'dark') return image(info.dark);
-    if (mode === 'light') return image(info.light);
-    return image(info.dark, ' data-mode="dark"') + image(info.light, ' data-mode="light"');
+// That picture, for the mode given, dark or light.
+function pinImage(info, mode) {
+    const name = mode === 'light' && info.light ? info.light : info.dark;
+    return `<img src="${name}.png"${info.single ? '' : ` srcset="${name}@2x.png 2x"`} width="24" height="24" alt="" draggable="false">`;
 }
 
-function renderTaskbarPreview() {
-    const theme = currentTheme();
-    const { Search, TaskView, Position, Alignment, Size } = choices.taskbar;
+// The apps you can pin, as the Start menu's All lists them, by name: not
+// the ones you remove, which Windows wouldn't have.
+const allApps = () => PINS.filter((pin) => !choices.apps.includes(pin.id))
+    .map((pin) => ({ id: pin.id, name: pinInfo(pin.id).name }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+
+// Where the taskbar is, and the Start menu, in the part of the screen the
+// taskbar leaves.
+function deskLayout() {
+    const { Position, Alignment, Size } = choices.taskbar;
     const side = edge(Position);
     const down = side === 'left' || side === 'right';
     const sized = Size === 1 ? 'small' : 'default';
     const size = BAR[sized];
+    const centered = Alignment === 1;
+    const work = {
+        left: side === 'left' ? size.thickness : 0,
+        top: side === 'top' ? size.thickness : 0,
+        width: SCREEN.width - (down ? size.thickness : 0),
+        height: SCREEN.height - (down ? 0 : size.thickness),
+    };
+    const height = Math.min(START.height, work.height - START.far - 2 * START.gap);
+    const start = { width: START.width, height };
+    if (down) {
+        start.left = side === 'left' ? work.left + START.gap : work.left + work.width - START.gap - START.width;
+        start.top = centered ? work.top + (work.height - height) / 2 : work.top + START.gap;
+    } else {
+        start.left = centered ? work.left + (work.width - START.width) / 2 : work.left + START.gap;
+        start.top = side === 'bottom' ? work.top + work.height - START.gap - height : work.top + START.gap;
+    }
+    return { side, down, sized, size, centered, start };
+}
+
+// The apps on the taskbar or in Start as they show: as pinned, or while you
+// drag one there, with it where it would go.
+function pinsShown(group) {
+    const list = group === 'taskbar' ? choices.pins : choices.start;
+    if (!drag?.moved || drag.target?.where !== group) return list;
+    return list.filter((id) => id !== drag.id).toSpliced(drag.target.index, 0, drag.id);
+}
+
+// An app's button, in its group: the taskbar, Start's Pinned or its All.
+// The one you drag is lighter where it would go, or until it's over where
+// it can go, where it was.
+function appButton(group, id, inner, label) {
+    const lifted = drag?.moved && drag.id === id && (drag.target ? drag.target.where === group : drag.from === group);
+    return `<button class="app${lifted ? ' lifted' : ''}" type="button" data-group="${group}" data-id="${html(id)}" tabindex="-1" aria-haspopup="menu"${label ? ` aria-label="${html(label)}"` : ''}>${inner}</button>`;
+}
+
+// Where the taskbar's pinned apps start along it, how far apart they are,
+// and how many show, for dropping one there.
+const barSlots = { at: 0, button: 44, shown: 0 };
+
+// The taskbar, with Windows' own icons, in the theme's mode: Start's,
+// Search's and Task view's as they rest between their animations, the
+// search box's glyph, and the apps'.
+let overflowed = [];
+function taskbar(theme, layout) {
+    const mode = theme.dark ? 'dark' : 'light';
+    const { Search, TaskView } = choices.taskbar;
+    const { side, down, size, sized } = layout;
     const length = down ? SCREEN.height : SCREEN.width;
     const tray = down ? size.trayDown : size.tray;
     // Search as you chose it, but only its icon on the left or right, where
@@ -911,48 +987,160 @@ function renderTaskbarPreview() {
     const fixed = size.button + ({ icon: size.button, label: size.label, box: size.box }[search] ?? 0) + (TaskView === 1 ? size.button : 0);
     // The apps that fit before the system tray, and the overflow button for
     // the rest.
-    const pins = choices.pins;
+    const pins = pinsShown('taskbar');
     const room = Math.max(0, Math.floor((length - BAR_START - tray - BAR_END - fixed) / size.button));
     const overflow = pins.length > room;
-    const shown = overflow ? pins.slice(0, Math.max(0, room - 1)) : pins;
-    const group = fixed + (shown.length + (overflow ? 1 : 0)) * size.button;
+    const visible = overflow ? pins.slice(0, Math.max(0, room - 1)) : pins;
+    overflowed = pins.slice(visible.length);
+    const group = fixed + (visible.length + (overflow ? 1 : 0)) * size.button;
     // In the middle, unless that would take it into the system tray.
-    const middle = Alignment === 1 ? (length - group) / 2 : BAR_START;
+    const middle = layout.centered ? (length - group) / 2 : BAR_START;
     const start = Math.max(BAR_START, Math.min(middle, length - tray - BAR_END - group));
-    const button = (inside, name = '') => `<span class="tb-button${name}">${inside}</span>`;
-    // Windows' own icons, in the taskbar's mode: Start's, Search's and Task
-    // view's as they rest between their animations, the search box's glyph,
-    // and the apps'.
-    const mode = theme.dark ? 'dark' : 'light';
-    const picture = (name) => `<img src="images/taskbar/${name}-${mode}.svg" width="24" height="24" alt="">`;
+    Object.assign(barSlots, { at: start + fixed, button: size.button, shown: visible.length });
+    const picture = (name) => `<img src="images/taskbar/${name}-${mode}.svg" width="24" height="24" alt="" draggable="false">`;
     const searchBox = {
         box: `<span class="tb-search">${glyph('tb-search')}<span>Search</span></span>`,
         label: `<span class="tb-search-label">${glyph('tb-search')}<span>Search</span></span>`,
-        icon: button(picture('search'), ' tb-search-icon'),
+        icon: `<span class="tb-button">${picture('search')}</span>`,
     }[search] ?? '';
-    const apps = [
-        button(picture('start'), ' tb-start'),
-        searchBox,
-        TaskView === 1 ? button(picture('taskview')) : '',
-        ...shown.map((id) => button(pinImage(pinInfo(id), mode))),
-        overflow ? button(glyph('tb-more'), ' tb-overflow') : '',
-    ].join('');
+    const apps = visible.map((id) => {
+        const info = pinInfo(id);
+        return `<li>${appButton('taskbar', id, pinImage(info, mode), info.name)}</li>`;
+    }).join('');
+    const more = overflowed.length === 1 ? '1 more app' : `${overflowed.length} more apps`;
     // Show hidden icons' arrow points where they open, away from the edge.
     const chevron = { bottom: 'up', top: 'down', left: 'right', right: 'left' }[side];
-    const preview = $('taskbar-preview');
-    $('taskbar-layout').dataset.edge = preview.dataset.edge = side;
-    preview.dataset.size = sized;
-    preview.innerHTML = `<div class="tb-bar${theme.dark ? ' dark' : ''}" data-edge="${side}" data-size="${sized}">
-        <span class="tb-apps" style="--start:${start}px">${apps}</span>
-        <span class="tb-tray">
+    return `<div class="tb-bar${theme.dark ? ' dark' : ''}" data-edge="${side}" data-size="${sized}" role="group" aria-label="Taskbar">
+        <div class="tb-apps" style="--start:${start}px">
+            <button class="tb-button tb-start" type="button" aria-label="Start" aria-expanded="${desk.open}">${picture('start')}</button>
+            ${searchBox}
+            ${TaskView === 1 ? `<span class="tb-button">${picture('taskview')}</span>` : ''}
+            <ul class="tb-pins" aria-label="Pinned to the taskbar" aria-describedby="desk-help">${apps}</ul>
+            ${overflow ? `<button class="tb-button tb-overflow" type="button" aria-label="${more}" aria-haspopup="menu">${glyph('tb-more')}</button>` : ''}
+        </div>
+        <span class="tb-tray" aria-hidden="true">
             <span class="tb-tray-button tb-chevron">${glyph(`tb-chevron-${chevron}`)}</span>
             <span class="tb-tray-button tb-quick">${glyph('tb-wifi')}${glyph('tb-volume')}</span>
             <span class="tb-clock"><span class="tb-time"></span><span class="tb-date"></span></span>
             <span class="tb-tray-button tb-bell">${glyph('tb-bell')}</span>
         </span>
     </div>`;
+}
+
+// The Start menu, in the theme's mode: its search box, the apps pinned to
+// it, with Show all over them once there are more than two rows of them,
+// and all the apps, under their first letters, then your account and the
+// power button.
+function startMenu(theme, layout) {
+    const mode = theme.dark ? 'dark' : 'light';
+    const { left, top, height } = layout.start;
+    const pins = pinsShown('start');
+    const many = pins.length > FOLDED;
+    const tiles = (many && !desk.all ? pins.slice(0, FOLDED) : pins).map((id) => {
+        const info = pinInfo(id);
+        return `<li>${appButton('start', id, `${pinImage(info, mode)}<span>${html(info.name)}</span>`)}</li>`;
+    }).join('');
+    let letter = '';
+    const apps = allApps().map(({ id, name }) => {
+        const first = /^[a-z]/i.test(name) ? name[0].toUpperCase() : '#';
+        const heading = first === letter ? '' : `<li class="sm-letter" aria-hidden="true">${(letter = first)}</li>`;
+        return `${heading}<li>${appButton('all', id, `${pinImage(pinInfo(id), mode)}<span>${html(name)}</span>`)}</li>`;
+    }).join('');
+    const more = many
+        ? `<button class="sm-more" type="button" aria-expanded="${desk.all}" aria-controls="sm-pinned">${desk.all ? 'Show less' : 'Show all'}${glyph(desk.all ? 'tb-chevron-up' : 'tb-chevron-down')}</button>`
+        : '';
+    return `<div class="sm${theme.dark ? ' dark' : ''}" id="start-menu" role="group" aria-label="Start" style="left:${left}px;top:${top}px;height:${height}px">
+        <div class="sm-search" aria-hidden="true">${glyph('tb-search')}<span>Search for apps, settings, and documents</span></div>
+        <div class="sm-body">
+            <div class="sm-head"><span class="sm-title" id="sm-pinned-title">Pinned</span>${more}</div>
+            <ul class="sm-grid" id="sm-pinned" aria-labelledby="sm-pinned-title" aria-describedby="desk-help">${tiles}</ul>
+            <div class="sm-head"><span class="sm-title" id="sm-all-title">All</span><span class="sm-view" aria-hidden="true">List${glyph('tb-chevron-down')}</span></div>
+            <ul class="sm-list" id="sm-all" aria-labelledby="sm-all-title" aria-describedby="desk-help">${apps}</ul>
+        </div>
+        <div class="sm-foot" aria-hidden="true">
+            <span class="sm-user"><span class="sm-avatar">${glyph('sm-person')}</span><span>User</span></span>
+            <span class="sm-power">${glyph('sm-power')}</span>
+        </div>
+    </div>`;
+}
+
+// The app in each group that Tab goes to: the last one you were on.
+const current = { taskbar: null, start: null, all: null };
+
+// Draws the desktop, keeping what you were on: the Start menu's scrolling,
+// and what has the focus, and the apps that move slide to where they go.
+function renderDesk() {
+    const theme = currentTheme();
+    const layout = deskLayout();
+    const screen = $('desk-screen');
+    const scrolled = screen.querySelector('.sm-body')?.scrollTop ?? 0;
+    const active = screen.contains(document.activeElement) ? document.activeElement : null;
+    const before = places(screen);
+    const picture = background(theme);
+    screen.style.backgroundImage = picture;
+    screen.style.backgroundColor = picture === 'none' ? theme.fill : '';
+    screen.dataset.mode = theme.dark ? 'dark' : 'light';
+    screen.innerHTML = taskbar(theme, layout) + (desk.open ? startMenu(theme, layout) : '');
+    // What you drag follows the pointer over it, and the app you began
+    // dragging stays, out of sight, for the events of the finger on it.
+    if (drag?.moved) {
+        drag.button.removeAttribute('data-group');
+        drag.keep.append(drag.button);
+        screen.append(drag.ghost, drag.keep);
+    }
+    const body = screen.querySelector('.sm-body');
+    if (body) body.scrollTop = scrolled;
+    for (const group of Object.keys(current)) rove(group);
+    if (active) {
+        const again = active.dataset.group
+            ? appAt(active.dataset.group, active.dataset.id)
+            : screen.querySelector(['.sm-more', '.tb-overflow'].find((selector) => active.matches(selector)) ?? '.tb-start');
+        (again ?? screen.querySelector('.tb-start')).focus({ preventScroll: true });
+    }
+    slide(screen, before);
     showTime();
-    fitPreview();
+    fitDesk();
+}
+
+// An app's button in a group, if it shows.
+const appAt = (group, id) => $('desk-screen').querySelector(`.app[data-group="${group}"][data-id="${CSS.escape(String(id))}"]`);
+
+// Only one app in a group is in the page's Tab order: the one you were on,
+// or the first.
+function rove(group) {
+    const buttons = [...$('desk-screen').querySelectorAll(`.app[data-group="${group}"]`)];
+    const chosen = buttons.find((button) => button.dataset.id === current[group]) ?? buttons[0];
+    for (const button of buttons) button.tabIndex = button === chosen ? 0 : -1;
+}
+
+// Scrolls Start, if it has to, to show an app in it.
+function showApp(button) {
+    const body = button.closest('.sm-body');
+    if (!body) return;
+    const top = button.offsetTop;
+    const bottom = top + button.offsetHeight;
+    if (top < body.scrollTop) body.scrollTop = top - 8;
+    else if (bottom > body.scrollTop + body.clientHeight) body.scrollTop = bottom - body.clientHeight + 8;
+}
+
+// Where the apps on the taskbar and in Start's Pinned are, and each one that
+// moved sliding from where it was, as Windows' do.
+function places(screen) {
+    return new Map([...screen.querySelectorAll('.app[data-group="taskbar"], .app[data-group="start"]')]
+        .map((button) => [`${button.dataset.group} ${button.dataset.id}`, button.getBoundingClientRect()]));
+}
+
+function slide(screen, before) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const button of screen.querySelectorAll('.app[data-group="taskbar"], .app[data-group="start"]')) {
+        const was = before.get(`${button.dataset.group} ${button.dataset.id}`);
+        if (!was) continue;
+        const now = button.getBoundingClientRect();
+        const x = (was.left - now.left) / desk.scale;
+        const y = (was.top - now.top) / desk.scale;
+        if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5) continue;
+        button.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(0.1, 0.9, 0.2, 1)' });
+    }
 }
 
 // The time and date, as Windows shows them in your language: down the left
@@ -960,7 +1148,7 @@ function renderTaskbarPreview() {
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const dateFormat = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'numeric', day: 'numeric' });
 function showTime() {
-    const bar = $('taskbar-preview').querySelector('.tb-bar');
+    const bar = $('desk-screen').querySelector('.tb-bar');
     if (!bar) return;
     const now = new Date();
     const down = bar.dataset.edge === 'left' || bar.dataset.edge === 'right';
@@ -975,54 +1163,39 @@ function showTime() {
     showTime();
     setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
 })();
-// The taskbar, made as small as the page needs: as long as the settings are
-// wide, and down their side, no longer than the window has room for below
-// the page's title. And the room it takes under the title along the top,
-// where it stays, as the window changes and as its page shows, before it
-// scrolls to what it goes to, which it shows below it.
-function fitPreview() {
-    const layout = $('taskbar-layout');
-    const holder = $('taskbar-holder');
-    const down = layout.dataset.edge === 'left' || layout.dataset.edge === 'right';
-    const room = innerHeight - parseFloat(getComputedStyle(holder).top) - 24;
-    const scale = Math.min(layout.clientWidth / SCREEN.width, down ? room / SCREEN.height : Infinity);
-    $('taskbar-preview').style.setProperty('--scale', String(Math.max(0, scale)));
-    document.documentElement.style.setProperty('--taskbar-top', `${down ? 0 : holder.getBoundingClientRect().height}px`);
+
+// The screen, as wide as the page, but on a narrow one no smaller than
+// shows Start across it, or 0.6, with the part of the screen around Start,
+// or with Start closed, the taskbar's apps.
+function fitDesk() {
+    const view = $('desk-view');
+    const width = view.clientWidth;
+    if (!width) return;
+    const layout = deskLayout();
+    const scale = Math.max(width / SCREEN.width, Math.min(width / (START.width + 2 * START.gap), 0.6));
+    const seen = width / scale;
+    const middle = desk.open ? layout.start.left + START.width / 2
+        : layout.side === 'right' ? SCREEN.width : layout.side === 'left' || !layout.centered ? 0 : SCREEN.width / 2;
+    const offset = Math.max(0, Math.min(middle - seen / 2, SCREEN.width - seen));
+    desk.scale = scale;
+    view.style.setProperty('--scale', String(scale));
+    view.style.setProperty('--offset', `${-offset}px`);
 }
-// Again as the window changes, and as the page's width changes without it,
-// when a scroll bar comes or goes, which its title shows: fitting the
-// taskbar changes the settings' size, but not the title's.
-addEventListener('resize', fitPreview);
-new ResizeObserver(fitPreview).observe(document.querySelector('#taskbar .page-header'));
+addEventListener('resize', fitDesk);
+new ResizeObserver(fitDesk).observe($('desk-view'));
 
 // Pinned apps --------------------------------------------------------------------
-
-// The apps pinned to the taskbar, in their order, as Settings lists your
-// preferred languages: each a card with its gripper, which you drag it by,
-// its picture and name, and a button for its menu, with Move up, Move down
-// and Unpin from taskbar. Pin apps adds more, of the ones you can pin: not
-// the ones you remove, which Windows wouldn't have.
-const pinnable = () => PINS.filter((pin) => !choices.pins.includes(pin.id) && !choices.apps.includes(pin.id)).map((pin) => pin.id);
-
-function renderPins() {
-    $('pin-list').innerHTML = choices.pins.map((id) => {
-        const info = pinInfo(id);
-        return `<li class="settings-card pin" data-id="${html(id)}">
-            <svg class="icon gripper" aria-hidden="true"><use href="#i-gripper"/></svg>
-            ${pinImage(info, null, ' class="pin-icon"')}
-            <span class="card-text"><span>${html(info.name)}</span></span>
-            <button class="icon-button pin-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pin-menu" aria-label="${html(`More options for ${info.name}`)}">${icon('more')}</button>
-        </li>`;
-    }).join('');
-    $('pins-empty').hidden = choices.pins.length > 0;
-    $('pin-add').disabled = !pinnable().length;
-}
 
 // The pins as you change them, and what shows them.
 function setPins(ids) {
     choices.pins = pinned({ ...choices, pins: ids });
-    renderPins();
-    renderTaskbarPreview();
+    renderDesk();
+    updateLink();
+}
+
+function setStart(ids) {
+    choices.start = startPinned({ ...choices, start: ids });
+    renderDesk();
     updateLink();
 }
 
@@ -1030,253 +1203,444 @@ function setPins(ids) {
 // you remove.
 function updatePins() {
     choices.pins = pinned(choices);
-    renderPins();
-    renderTaskbarPreview();
+    choices.start = startPinned(choices);
+    renderDesk();
 }
 
-function pinStatus(text) {
-    $('pin-status').textContent = text;
+function deskStatus(text) {
+    $('desk-status').textContent = text;
 }
 
-// Moves a pin by step, and keeps the focus on its menu's button.
-function movePin(id, step) {
-    const ids = [...choices.pins];
-    const from = ids.indexOf(id);
-    const to = from + step;
-    if (from < 0 || to < 0 || to >= ids.length) return;
-    ids.splice(to, 0, ...ids.splice(from, 1));
-    setPins(ids);
-    pinButton(id)?.focus();
-    pinStatus(`${pinInfo(id).name}, ${to + 1} of ${ids.length}`);
+// Puts the focus on an app in its group, or if it doesn't show there, on
+// what's nearest: the overflow button for one on the taskbar, All for one
+// in Start, or Start's button.
+function focusApp(group, id) {
+    const screen = $('desk-screen');
+    current[group] = id;
+    rove(group);
+    const button = appAt(group, id)
+        ?? (group === 'taskbar' ? screen.querySelector('.tb-overflow') : null)
+        ?? (group === 'start' ? screen.querySelector('.app[data-group="all"][tabindex="0"]') : null)
+        ?? screen.querySelector('.tb-start');
+    button.focus({ preventScroll: true });
+    showApp(button);
 }
 
-const pinButton = (id) => $('pin-list').querySelector(`.pin[data-id="${CSS.escape(id)}"] .pin-more`);
-
-function unpin(id) {
-    const index = choices.pins.indexOf(id);
-    setPins(choices.pins.filter((each) => each !== id));
-    // The focus goes to the next one, or the one before, or Pin apps.
-    const next = choices.pins[Math.min(index, choices.pins.length - 1)];
-    (next ? pinButton(next) : $('pin-add')).focus();
-    pinStatus(`${pinInfo(id).name} unpinned`);
+// What an app's menu does: pins or unpins it, or moves it to the front of
+// Start.
+function act(action, group, id) {
+    const name = pinInfo(id).name;
+    const taskbar = action.endsWith('taskbar');
+    const list = taskbar ? choices.pins : choices.start;
+    const others = list.filter((each) => each !== id);
+    if (action.startsWith('unpin')) {
+        const index = list.indexOf(id);
+        (taskbar ? setPins : setStart)(others);
+        deskStatus(`${name} unpinned from ${taskbar ? 'the taskbar' : 'Start'}`);
+        // In the group it was unpinned from, the focus goes to the next one,
+        // or the one before.
+        const from = taskbar ? 'taskbar' : 'start';
+        const left = taskbar ? choices.pins : choices.start;
+        focusApp(group, group === from ? left[Math.min(index, left.length - 1)] : id);
+    } else if (action.startsWith('pin')) {
+        // At the end of Start, which shows all of them for it to show.
+        if (!taskbar && others.length >= FOLDED) desk.all = true;
+        (taskbar ? setPins : setStart)([...others, id]);
+        deskStatus(`${name} pinned to ${taskbar ? 'the taskbar' : 'Start'}`);
+        focusApp(group, id);
+    } else if (action === 'front') {
+        setStart([id, ...others]);
+        deskStatus(`${name} moved to the front`);
+        focusApp(group, id);
+    }
 }
 
-// A pin's menu, under its button, at its right, or over it if there's no
-// room under it, as Settings puts it. Move up and Move down are grayed out
-// where it can't go. The arrow keys, Home and End go through what isn't, and
-// Escape or Tab closes it.
-let menuPin = null;
-function openPinMenu(button) {
-    const menu = $('pin-menu');
-    const id = button.closest('.pin').dataset.id;
-    const index = choices.pins.indexOf(id);
-    menu.querySelector('[data-action="up"]').setAttribute('aria-disabled', String(index === 0));
-    menu.querySelector('[data-action="down"]').setAttribute('aria-disabled', String(index === choices.pins.length - 1));
-    menuPin = id;
-    button.setAttribute('aria-expanded', 'true');
+// Moves an app on the taskbar or in Start by step: one along, or in Start, a
+// row up or down.
+function moveApp(group, id, step) {
+    const taskbar = group === 'taskbar';
+    const list = [...(taskbar ? choices.pins : choices.start)];
+    const from = list.indexOf(id);
+    const to = Math.max(0, Math.min(list.length - 1, from + step));
+    if (from < 0 || to === from) return;
+    list.splice(to, 0, ...list.splice(from, 1));
+    if (!taskbar && to >= FOLDED) desk.all = true;
+    (taskbar ? setPins : setStart)(list);
+    focusApp(group, id);
+    deskStatus(`${pinInfo(id).name}, ${to + 1} of ${list.length}`);
+}
+
+// Start opens and closes as its button does in Windows.
+function toggleStart(open = !desk.open) {
+    if (open === desk.open) return;
+    desk.open = open;
+    renderDesk();
+}
+
+// The app in a group that Tab goes to, for the search box to show, with
+// Start open for one in Start.
+function deskTarget(group) {
+    if (group === 'start') toggleStart(true);
+    const screen = $('desk-screen');
+    return screen.querySelector(`.app[data-group="${group}"][tabindex="0"]`)
+        ?? screen.querySelector(group === 'taskbar' ? '.tb-start' : '.app[data-group="all"][tabindex="0"]');
+}
+
+// An app's menu, where you click it, or with the keyboard, beside it, with
+// what you can do with it where it is, as Windows has: on the taskbar,
+// unpin it, or pin it to Start; in Start's Pinned, unpin it, move it to the
+// front, or pin it to the taskbar; and in its All, pin it to either, or
+// unpin it. The overflow button's menu has the apps that don't fit on the
+// taskbar, each of which opens its own.
+let menuFor = null;
+function openAppMenu(group, id, anchor, point) {
+    const onBar = choices.pins.includes(id);
+    const onStart = choices.start.includes(id);
+    const bar = [onBar ? 'unpin-taskbar' : 'pin-taskbar', onBar ? 'Unpin from taskbar' : 'Pin to taskbar'];
+    const start = [onStart ? 'unpin-start' : 'pin-start', onStart ? 'Unpin from Start' : 'Pin to Start'];
+    const items = group === 'taskbar' ? [bar, start]
+        : group === 'start' ? [start, ['front', 'Move to front', choices.start[0] === id], bar]
+        : [start, bar];
+    showMenu(items.map(([action, text, disabled]) => `<button class="menu-item" type="button" role="menuitem" tabindex="-1" data-action="${action}"${disabled ? ' aria-disabled="true"' : ''}>${text}</button>`).join(''),
+        pinInfo(id).name, anchor, point);
+    menuFor = { group, id, anchor };
+}
+
+function openOverflow(anchor) {
+    const mode = currentTheme().dark ? 'dark' : 'light';
+    showMenu(overflowed.map((id) => {
+        const info = pinInfo(id);
+        return `<button class="menu-item menu-app" type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" data-app="${html(id)}">${pinImage(info, mode)}<span>${html(info.name)}</span></button>`;
+    }).join(''), 'More apps', anchor, null);
+    menuFor = { group: 'taskbar', id: null, anchor };
+}
+
+// At the point given, or for the keyboard, beside what it's for: away from
+// the taskbar, as Windows opens its menus there, or under it, or over it if
+// there's no room under it.
+function showMenu(items, label, anchor, point) {
+    const menu = $('app-menu');
+    closeAppMenu(false);
+    menu.innerHTML = items;
+    menu.setAttribute('aria-label', label);
     $('menu-backdrop').hidden = false;
     menu.hidden = false;
-    const box = button.getBoundingClientRect();
-    const below = box.bottom + 4;
-    menu.style.left = `${Math.max(8, Math.min(box.right - menu.offsetWidth, innerWidth - menu.offsetWidth - 8))}px`;
-    menu.style.top = `${below + menu.offsetHeight <= innerHeight - 8 ? below : Math.max(8, box.top - 4 - menu.offsetHeight)}px`;
-    pinMenuItems()[0]?.focus();
+    anchor.setAttribute('aria-expanded', 'true');
+    const { offsetWidth: width, offsetHeight: height } = menu;
+    let left;
+    let top;
+    if (point) {
+        left = point.x;
+        top = point.y + height <= innerHeight - 8 ? point.y : point.y - height;
+    } else {
+        const box = anchor.getBoundingClientRect();
+        const side = anchor.closest('.tb-bar')?.dataset.edge;
+        if (side === 'left' || side === 'right') {
+            left = side === 'left' ? box.right + 4 : box.left - 4 - width;
+            top = box.top;
+        } else {
+            const below = box.bottom + 4;
+            const above = box.top - 4 - height;
+            left = box.left;
+            top = side === 'bottom' ? (above >= 8 ? above : below) : below + height <= innerHeight - 8 ? below : above;
+        }
+    }
+    menu.style.left = `${Math.max(8, Math.min(left, innerWidth - width - 8))}px`;
+    menu.style.top = `${Math.max(8, Math.min(top, innerHeight - height - 8))}px`;
+    menuItems()[0]?.focus();
 }
 
-const pinMenuItems = () => [...$('pin-menu').querySelectorAll('.menu-item:not([aria-disabled="true"])')];
+const menuItems = () => [...$('app-menu').querySelectorAll('.menu-item:not([aria-disabled="true"])')];
 
-function closePinMenu(focus) {
-    if ($('pin-menu').hidden) return;
-    $('pin-menu').hidden = true;
+function closeAppMenu(focus) {
+    if ($('app-menu').hidden) return;
+    $('app-menu').hidden = true;
     $('menu-backdrop').hidden = true;
-    const button = menuPin && pinButton(menuPin);
-    button?.setAttribute('aria-expanded', 'false');
-    if (focus) button?.focus();
-    menuPin = null;
+    const { group, id, anchor } = menuFor ?? {};
+    menuFor = null;
+    if (anchor?.isConnected) {
+        anchor.setAttribute('aria-expanded', 'false');
+        if (focus) anchor.focus({ preventScroll: true });
+    } else if (focus && id) {
+        focusApp(group, id);
+    }
 }
 
-$('pin-list').addEventListener('click', (event) => {
-    const button = event.target.closest('.pin-more');
-    if (button) openPinMenu(button);
-});
-// Alt and the up and down arrows move one, as its menu does.
-$('pin-list').addEventListener('keydown', (event) => {
-    const button = event.target.closest('.pin-more');
-    if (!button || !event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-    event.preventDefault();
-    movePin(button.closest('.pin').dataset.id, event.key === 'ArrowUp' ? -1 : 1);
-});
-$('pin-menu').addEventListener('click', (event) => {
+$('app-menu').addEventListener('click', (event) => {
     const item = event.target.closest('.menu-item');
     if (!item || item.getAttribute('aria-disabled') === 'true') return;
-    const id = menuPin;
-    closePinMenu(false);
-    if (item.dataset.action === 'unpin') unpin(id);
-    else movePin(id, item.dataset.action === 'up' ? -1 : 1);
+    const { group, id, anchor } = menuFor;
+    closeAppMenu(false);
+    if (item.dataset.app) openAppMenu('taskbar', item.dataset.app, anchor, null);
+    else act(item.dataset.action, group, id);
 });
-$('pin-menu').addEventListener('keydown', (event) => {
-    const items = pinMenuItems();
+$('app-menu').addEventListener('contextmenu', (event) => event.preventDefault());
+// The arrow keys, Home and End go through what isn't grayed out, the right
+// arrow opens an app's own menu, and Escape or Tab closes it.
+$('app-menu').addEventListener('keydown', (event) => {
+    const items = menuItems();
     const at = items.indexOf(document.activeElement);
     if (event.key === 'Escape' || event.key === 'Tab') {
         event.preventDefault();
-        closePinMenu(true);
+        closeAppMenu(true);
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-        items[(at + step + items.length) % items.length]?.focus();
+        items[(at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
     } else if (event.key === 'Home' || event.key === 'End') {
         event.preventDefault();
         (event.key === 'Home' ? items[0] : items.at(-1))?.focus();
+    } else if (event.key === 'ArrowRight' && document.activeElement?.dataset.app) {
+        event.preventDefault();
+        document.activeElement.click();
     }
 });
 
-// Dragging one moves it: it follows the pointer, the others make room for
-// it, and the preview shows it where it is. On a touch screen, only by its
-// gripper, so that the page still scrolls. Near the top or the bottom of the
-// window, the page scrolls, as a list in Windows does, so it can go anywhere
-// in a long list. The pointer stays with it wherever it goes, even out of
-// the list, where it can be dropped too.
-let drag = null;
-$('pin-list').addEventListener('pointerdown', (event) => {
-    const row = event.target.closest('.pin');
-    if (!row || event.button !== 0 || event.target.closest('.pin-more')) return;
-    if (event.pointerType === 'touch' && !event.target.closest('.gripper')) return;
+// A click on an app opens its menu, as a right-click does, there being
+// nothing to open in a picture of Windows. Start opens and closes, Show all
+// shows them all, and a click on the desktop closes Start, as in Windows.
+// Not the click that ends a drag, though.
+let ignoreClick = 0;
+$('desk-screen').addEventListener('click', (event) => {
+    if (event.detail && performance.now() < ignoreClick) return;
+    const button = event.target.closest('.app[data-group], .tb-start, .sm-more, .tb-overflow');
+    if (!button) {
+        if (!event.target.closest('#start-menu, .tb-bar')) toggleStart(false);
+    } else if (button.classList.contains('tb-start')) {
+        toggleStart();
+    } else if (button.classList.contains('sm-more')) {
+        desk.all = !desk.all;
+        renderDesk();
+    } else if (button.classList.contains('tb-overflow')) {
+        openOverflow(button);
+    } else {
+        openAppMenu(button.dataset.group, button.dataset.id, button, event.detail ? { x: event.clientX, y: event.clientY } : null);
+    }
+});
+$('desk-screen').addEventListener('contextmenu', (event) => {
     event.preventDefault();
-    drag = { row, pointer: event.pointerId, y: event.clientY, at: event.clientY, grab: event.clientY - row.getBoundingClientRect().top, moved: false, frame: 0 };
-    row.setPointerCapture(event.pointerId);
+    const button = event.target.closest('.app[data-group]');
+    if (!button || drag) return;
+    openAppMenu(button.dataset.group, button.dataset.id, button, event.clientX || event.clientY ? { x: event.clientX, y: event.clientY } : null);
+});
+$('desk-screen').addEventListener('focusin', (event) => {
+    const button = event.target.closest('.app[data-group]');
+    if (!button) return;
+    current[button.dataset.group] = button.dataset.id;
+    rove(button.dataset.group);
+});
+
+// With the keyboard, as in Windows' lists: the arrow keys go through a
+// group, Home and End to its first and last, Shift+F10 or the menu key
+// opens an app's menu, Delete unpins it, and Alt and the arrow keys move
+// it, as dragging does. Escape closes Start.
+$('desk-screen').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && desk.open && !drag?.moved && event.target.closest('#start-menu')) {
+        event.preventDefault();
+        toggleStart(false);
+        return;
+    }
+    const button = event.target.closest('.app[data-group]');
+    if (!button) return;
+    const { group, id } = button.dataset;
+    if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') {
+        event.preventDefault();
+        openAppMenu(group, id, button, null);
+        return;
+    }
+    if (event.key === 'Delete' && group !== 'all') {
+        event.preventDefault();
+        act(group === 'taskbar' ? 'unpin-taskbar' : 'unpin-start', group, id);
+        return;
+    }
+    const steps = group === 'start' ? { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -START.columns, ArrowDown: START.columns }
+        : group === 'all' || deskLayout().down ? { ArrowUp: -1, ArrowDown: 1 }
+        : { ArrowLeft: -1, ArrowRight: 1 };
+    const step = steps[event.key];
+    const buttons = [...$('desk-screen').querySelectorAll(`.app[data-group="${group}"]`)];
+    const index = buttons.indexOf(button);
+    let next = null;
+    if (step && event.altKey) {
+        event.preventDefault();
+        if (group !== 'all') moveApp(group, id, step);
+    } else if (step) {
+        event.preventDefault();
+        next = buttons[index + step];
+    } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        next = event.key === 'Home' ? buttons[0] : buttons.at(-1);
+    }
+    if (next) {
+        next.focus({ preventScroll: true });
+        showApp(next);
+    }
+});
+
+// Dragging an app moves it, as in Windows: along the taskbar, or in Start's
+// Pinned, the others making room for it, and from Start onto the taskbar,
+// or from its All onto either, pins it there. Let go anywhere else, or with
+// Escape, it goes back. With a mouse, it drags once it moves; on a touch
+// screen, once it's held a moment, so that the page still scrolls, and held
+// and let go, it opens its menu. Start scrolls near its top and bottom, so
+// that an app goes anywhere in it.
+let drag = null;
+$('desk-screen').addEventListener('pointerdown', (event) => {
+    ignoreClick = 0;
+    const button = event.target.closest('.app[data-group]');
+    if (!button || event.button !== 0 || drag) return;
+    drag = { button, id: button.dataset.id, from: button.dataset.group, pointer: event.pointerId, x: event.clientX, y: event.clientY, at: null, touch: event.pointerType === 'touch', held: false, moved: false, target: null, frame: 0 };
+    if (drag.touch) {
+        drag.timer = setTimeout(() => {
+            if (!drag || drag.moved) return;
+            drag.held = true;
+            button.classList.add('held');
+        }, 400);
+    }
 });
 document.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.pointer) return;
     // A mouse let go of where the page didn't see it.
     if (event.pointerType === 'mouse' && !(event.buttons & 1)) {
-        endDrag(event);
+        endDrag(false);
         return;
     }
-    drag.at = event.clientY;
+    drag.at = { x: event.clientX, y: event.clientY };
     if (!drag.moved) {
-        if (Math.abs(event.clientY - drag.y) < 4) return;
-        drag.moved = true;
-        drag.row.classList.add('dragging');
-        $('pin-list').classList.add('sorting');
-        drag.scrolled = scrollY;
-        drag.frame = requestAnimationFrame(dragScroll);
+        const far = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
+        // A finger that moves before it's held scrolls the page.
+        if (drag.touch && !drag.held) {
+            if (far > 8) endDrag(false);
+            return;
+        }
+        if (far < 4) return;
+        startDrag();
     }
-    dragTo(drag.at);
+    moveDrag();
+});
+// What a finger that's held does is the drag's, not the page's.
+addEventListener('touchmove', (event) => {
+    if (drag?.held || drag?.moved) event.preventDefault();
+}, { passive: false });
+document.addEventListener('pointerup', (event) => {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    const { button, moved, held } = drag;
+    if (moved || held) ignoreClick = performance.now() + 500;
+    endDrag(moved);
+    if (held && !moved && button.isConnected) openAppMenu(button.dataset.group, button.dataset.id, button, null);
+});
+document.addEventListener('pointercancel', (event) => {
+    if (drag && event.pointerId === drag.pointer) endDrag(false);
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && drag?.moved) {
+        event.preventDefault();
+        endDrag(false);
+    }
 });
 
-// Each frame, the page scrolls as fast as the pointer is near the window's
-// top, under what stays there, or its bottom, and what's dragged goes with
-// the page, however it scrolls.
+// The screen's point under the pointer.
+function screenPoint({ x, y }) {
+    const box = $('desk-screen').getBoundingClientRect();
+    return { x: (x - box.left) / desk.scale, y: (y - box.top) / desk.scale };
+}
+
+function startDrag() {
+    clearTimeout(drag.timer);
+    closeAppMenu(false);
+    drag.moved = true;
+    drag.button.classList.remove('held');
+    drag.ghost = document.createElement('div');
+    drag.ghost.className = `desk-ghost ${drag.from}`;
+    drag.ghost.innerHTML = pinImage(pinInfo(drag.id), currentTheme().dark ? 'dark' : 'light');
+    drag.keep = document.createElement('div');
+    drag.keep.hidden = true;
+    $('desk-view').classList.add('dragging');
+    drag.target = dropTarget(screenPoint(drag.at));
+    renderDesk();
+    drag.frame = requestAnimationFrame(dragScroll);
+}
+
+// Where what you drag would go: on the taskbar, in the place along it that
+// it's over, and from Start or its All, in Start's Pinned, in the row and
+// column it's over, from Pinned's title to just under its apps.
+function dropTarget(point) {
+    const layout = deskLayout();
+    const others = (list) => list.filter((id) => id !== drag.id).length;
+    const reach = layout.size.thickness + 8;
+    const onBar = { bottom: point.y >= SCREEN.height - reach, top: point.y <= reach, left: point.x <= reach, right: point.x >= SCREEN.width - reach }[layout.side];
+    if (onBar) {
+        const along = layout.down ? point.y : point.x;
+        const index = Math.floor((along - barSlots.at) / barSlots.button);
+        return { where: 'taskbar', index: Math.max(0, Math.min(index, others(choices.pins), barSlots.shown)) };
+    }
+    if (drag.from === 'taskbar' || !desk.open) return null;
+    const screen = $('desk-screen');
+    const corner = (box) => screenPoint({ x: box.left, y: box.top });
+    const far = (box) => screenPoint({ x: box.right, y: box.bottom });
+    const body = screen.querySelector('.sm-body').getBoundingClientRect();
+    const grid = $('sm-pinned').getBoundingClientRect();
+    const title = corner(screen.querySelector('.sm-head').getBoundingClientRect());
+    const [top, bottom, origin, end] = [corner(body), far(body), corner(grid), far(grid)];
+    if (point.x < top.x || point.x > bottom.x || point.y < Math.max(top.y, title.y) || point.y > Math.min(bottom.y, end.y + 24)) return null;
+    const column = Math.max(0, Math.min(START.columns - 1, Math.floor((point.x - origin.x - START.grid) / START.tile.width)));
+    const row = Math.max(0, Math.min(desk.all ? Infinity : START.rows - 1, Math.floor((point.y - origin.y) / START.tile.height)));
+    return { where: 'start', index: Math.min(row * START.columns + column, others(choices.start)) };
+}
+
+function moveDrag() {
+    const point = screenPoint(drag.at);
+    drag.ghost.style.transform = `translate(${point.x}px, ${point.y}px)`;
+    const target = dropTarget(point);
+    if (target?.where !== drag.target?.where || target?.index !== drag.target?.index) {
+        drag.target = target;
+        renderDesk();
+    }
+}
+
+// Each frame, Start scrolls as fast as the pointer is near its top or
+// bottom, and what you drag goes where it's then over.
 function dragScroll() {
     if (!drag?.moved) return;
-    const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const near = 48;
-    const by = drag.at < top + near ? drag.at - top - near : drag.at > innerHeight - near ? drag.at - innerHeight + near : 0;
-    if (by) scrollBy(0, Math.max(-near, Math.min(near, by)) / 3);
-    if (scrollY !== drag.scrolled) {
-        drag.scrolled = scrollY;
-        dragTo(drag.at);
+    const body = $('desk-screen').querySelector('.sm-body');
+    if (body && drag.at) {
+        const box = body.getBoundingClientRect();
+        const near = 40 * desk.scale;
+        const { x, y } = drag.at;
+        const by = y < box.top + near && y > box.top - near ? y - box.top - near
+            : y > box.bottom - near && y < box.bottom + near ? y - box.bottom + near : 0;
+        if (by && x >= box.left && x <= box.right) {
+            const was = body.scrollTop;
+            body.scrollTop += Math.max(-near, Math.min(near, by)) / 2 / desk.scale;
+            if (body.scrollTop !== was) moveDrag();
+        }
     }
     drag.frame = requestAnimationFrame(dragScroll);
 }
 
-// What's dragged, where the pointer is, at y, in the list, which it can't
-// leave.
-function dragTo(y) {
-    const list = $('pin-list');
-    const { row } = drag;
-    const top = Math.max(0, Math.min(y - list.getBoundingClientRect().top - drag.grab, list.offsetHeight - row.offsetHeight));
-    // It goes past each one whose middle it passes: past the ones after it
-    // once it reaches theirs, as it does the last one's at the end.
-    const middle = top + row.offsetHeight / 2;
-    const index = [...list.children].indexOf(row);
-    const others = [...list.children].filter((each) => each !== row);
-    const place = others.filter((each, at) => {
-        const center = each.offsetTop + each.offsetHeight / 2;
-        return at < index ? center < middle : center <= middle;
-    }).length;
-    if (place !== index) {
-        // The others slide to where they go.
-        const before = new Map(others.map((each) => [each, each.offsetTop]));
-        list.insertBefore(row, others[place] ?? null);
-        // Moving it lets the pointer go, so it takes it again.
-        if (!row.hasPointerCapture(drag.pointer)) row.setPointerCapture(drag.pointer);
-        for (const each of others) {
-            const shift = before.get(each) - each.offsetTop;
-            if (!shift) continue;
-            each.style.transition = 'none';
-            each.style.transform = `translateY(${shift}px)`;
-            each.getBoundingClientRect();
-            each.style.transition = '';
-            each.style.transform = '';
-        }
-        choices.pins = [...list.children].map((each) => each.dataset.id);
-        renderTaskbarPreview();
-    }
-    row.style.transform = `translateY(${top - row.offsetTop}px)`;
-}
-
-function endDrag(event) {
-    if (!drag || event.pointerId !== drag.pointer) return;
-    const { row, moved, frame } = drag;
+// Lets go of what's dragged: where it would go, or back where it was.
+function endDrag(drop) {
+    const ended = drag;
     drag = null;
-    cancelAnimationFrame(frame);
-    if (!moved) return;
-    row.classList.remove('dragging');
-    row.style.transform = '';
-    $('pin-list').classList.remove('sorting');
-    setPins([...$('pin-list').children].map((each) => each.dataset.id));
-    const id = row.dataset.id;
-    pinButton(id)?.focus({ preventScroll: true });
-    pinStatus(`${pinInfo(id).name}, ${choices.pins.indexOf(id) + 1} of ${choices.pins.length}`);
-}
-document.addEventListener('pointerup', endDrag);
-document.addEventListener('pointercancel', endDrag);
-
-// Pin apps: the apps you can pin, by name, which you check to pin them, at
-// the end, in the order you check them, with a box to find one, and the ones
-// you remove, which you can't pin, under them.
-let checkedPins = [];
-$('pin-add').addEventListener('click', () => {
-    checkedPins = [];
-    $('pin-search').value = '';
-    const items = pinnable().map((id) => ({ id, ...pinInfo(id) })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-    $('pin-choices').innerHTML = items.map((item) => `<li data-name="${html(item.name.toLowerCase())}"><label class="pin-choice">
-        <input class="checkbox" type="checkbox" value="${html(item.id)}">
-        ${pinImage(item, null)}
-        <span>${html(item.name)}</span>
-    </label></li>`).join('');
-    $('pin-none').hidden = true;
-    const removed = PINS.filter((pin) => choices.apps.includes(pin.id)).map((pin) => pin.name).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
-    $('pin-removed').hidden = !removed.length;
-    $('pin-removed').textContent = removed.length ? `You remove ${removed.length === 1 ? 'this app' : 'these apps'} on the Apps page, so ${removed.length === 1 ? 'it can\'t' : 'they can\'t'} be pinned: ${and(removed)}.` : '';
-    $('pin-confirm').disabled = true;
-    $('pin-dialog').showModal();
-});
-$('pin-choices').addEventListener('change', (event) => {
-    const { value, checked } = event.target;
-    checkedPins = checkedPins.filter((id) => id !== value);
-    if (checked) checkedPins.push(value);
-    $('pin-confirm').disabled = !checkedPins.length;
-});
-$('pin-search').addEventListener('input', () => {
-    const query = $('pin-search').value.trim().toLowerCase();
-    let shown = 0;
-    for (const item of $('pin-choices').children) {
-        item.hidden = !item.dataset.name.includes(query);
-        if (!item.hidden) shown++;
+    clearTimeout(ended.timer);
+    cancelAnimationFrame(ended.frame);
+    ended.button.classList.remove('held');
+    if (!ended.moved) return;
+    ended.ghost.remove();
+    ended.keep.remove();
+    $('desk-view').classList.remove('dragging');
+    const { id, target } = ended;
+    if (!drop || !target) {
+        renderDesk();
+        return;
     }
-    $('pin-none').hidden = shown > 0;
-});
-$('pin-form').addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!checkedPins.length) return;
-    const names = checkedPins.map((id) => pinInfo(id).name);
-    setPins([...choices.pins, ...checkedPins]);
-    $('pin-dialog').close();
-    pinStatus(`${and(names)} pinned`);
-});
-$('pin-cancel').addEventListener('click', () => $('pin-dialog').close());
+    const taskbar = target.where === 'taskbar';
+    const list = taskbar ? choices.pins : choices.start;
+    const was = list.includes(id);
+    const after = list.filter((each) => each !== id).toSpliced(target.index, 0, id);
+    if (!taskbar && target.index >= FOLDED) desk.all = true;
+    (taskbar ? setPins : setStart)(after);
+    deskStatus(was ? `${pinInfo(id).name}, ${after.indexOf(id) + 1} of ${after.length}` : `${pinInfo(id).name} pinned to ${taskbar ? 'the taskbar' : 'Start'}`);
+    focusApp(target.where, id);
+}
 
 // ComboBox: the option chosen, which opens the options over it, as WinUI's
 // does, with the one chosen where it is. With the keyboard, the arrow keys,
@@ -1424,6 +1788,7 @@ function renderSummary() {
     const rows = [
         ['Theme', `<i class="dot" style="background:${theme.accent}"></i>${html(theme.name)}`, 'theme'],
         ['Taskbar', taskbarSummary(), 'taskbar'],
+        ['Start', startSummary(), 'taskbar', 'l-pin'],
         ['Browser', html(browser.installer ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`), 'browser'],
         ['Apps', `${count} to remove`, 'apps'],
         ['System packages', `${packages} to remove`, 'packages'],
@@ -1436,7 +1801,7 @@ function renderSummary() {
         ? `<a class="settings-card summary-row" href="#${page}">${inside(name, value, page, symbol)}${chevron}</a>`
         : `<div class="settings-card summary-row">${inside(name, value, page, symbol)}</div>`)).join('');
     $('home-summary').innerHTML = rows.filter(([, , page]) => page)
-        .map(([name, value, page]) => `<a class="home-row" href="#${page}">${inside(name, value, page)}${chevron}</a>`).join('');
+        .map(([name, value, page, symbol]) => `<a class="home-row" href="#${page}">${inside(name, value, page, symbol)}${chevron}</a>`).join('');
 }
 
 // The address always has the link to your choices, a preset link: reloading
@@ -2010,7 +2375,9 @@ function fileAbout(file) {
                 ? `The default apps every new user starts with, which Windows reads from here: ${browser.title} for web pages and PDFs, and 7-Zip for archives and disk images.`
                 : 'The default apps every new user starts with, which Windows reads from here: 7-Zip for archives and disk images. Web pages and PDFs open in Microsoft Edge, as Windows has it.';
         case 'LayoutModification.json':
-            return `The apps pinned to the Start menu for every new user, in place of Windows' own: ${browser.title}, Microsoft Store, Settings, Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer. OpenWin.reg's policy ConfigureStartPinsJSON points to it.`;
+            return choices.start.length
+                ? `The apps pinned to the Start menu for every new user, in place of Windows' own, in this order: ${and(choices.start.map((id) => pinInfo(id).name))}. OpenWin.reg's policy ConfigureStartPinsJSON points to it, and Windows pins them once, so that each user can change them.`
+                : 'Leaves the Start menu without pinned apps for every new user, in place of Windows\' own. OpenWin.reg\'s policy ConfigureStartPinsJSON points to it, and Windows applies it once, so that each user can pin apps.';
         case 'LayoutModification.xml':
             return choices.pins.length
                 ? `The apps pinned to the taskbar for every new user, in place of Windows' own, in this order: ${and(choices.pins.map((id) => pinInfo(id).name))}.`
@@ -2226,7 +2593,9 @@ function findables() {
         ...under,
         ...on('theme', 'themes', [...added, ...SHOWN_THEMES].map((theme) => [theme.name, theme.file])),
         ...TASKBAR.map((setting) => ({ name: setting.title, page: 'taskbar', where: where('taskbar'), element: document.querySelector(`[data-setting="${setting.id}"]`) })),
-        { name: 'Pinned apps', page: 'taskbar', where: where('taskbar'), element: $('pin-add') },
+        // The apps pinned to each, as they are when you choose one.
+        { name: 'Pinned apps on the taskbar', page: 'taskbar', where: where('taskbar'), get element() { return deskTarget('taskbar'); } },
+        { name: 'Pinned apps in Start', page: 'taskbar', where: where('taskbar'), get element() { return deskTarget('start'); } },
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
@@ -2401,7 +2770,7 @@ function route(event) {
     const first = page === null;
     page = next;
     for (const element of document.querySelectorAll('[data-page]')) element.hidden = element.dataset.page !== page;
-    if (page === 'taskbar') fitPreview();
+    if (page === 'taskbar') fitDesk();
     $('skip').href = `#${page}`;
     // A page under another, as Themes and Taskbar are under
     // Personalization, has the one it's under lit in the navigation.

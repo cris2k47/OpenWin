@@ -164,13 +164,6 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
-/* And below the taskbar's preview, where it stays under the title, as tall
-   as app.js finds it (--taskbar-top), which is nothing when it's beside the
-   settings. */
-html:has(#taskbar:not([hidden])) {
-    scroll-padding-top: calc(var(--titlebar) + var(--header) + var(--taskbar-top, 0px));
-}
-
 /* No scrolling the page behind the files. */
 html:has(dialog[open]) {
     overflow: hidden;
@@ -185,15 +178,14 @@ body {
 }
 
 /* Mica, behind the pages and on what covers them as they scroll: the title
-   bar, the navigation, a page's title and the taskbar's preview, each with
-   the part of the window it's on. As Windows makes it, the picture takes the window color's
+   bar, the navigation and a page's title, each with the part of the window
+   it's on. As Windows makes it, the picture takes the window color's
    lightness, keeping its hue, then the window color takes most of its
    saturation. Only with a mouse, as phones scroll a fixed background. */
 body,
 .titlebar,
 .pane,
-.page-header,
-.taskbar-holder {
+.page-header {
     background: var(--mica);
 }
 
@@ -201,8 +193,7 @@ body,
     body,
     .titlebar,
     .pane,
-    .page-header,
-    .taskbar-holder {
+    .page-header {
         background:
             linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
             linear-gradient(var(--mica), var(--mica)) fixed,
@@ -2222,64 +2213,115 @@ button.settings-card {
     color: var(--accent-icon);
 }
 
-/* The taskbar's preview: the taskbar as Windows draws it, at its own size,
-   for a screen of 1280 by 720, which app.js makes as small as the page needs
-   (--scale): on a light theme, light, and on a dark one, dark. At the
-   bottom or top, it's along the top of the settings, and stays under the
-   page's title as the page scrolls under it, as the title does, and on the
-   left or right, it's down that side of them, and stays beside them, to
-   show what each setting does. */
-.taskbar-holder {
-    position: sticky;
-    top: calc(var(--titlebar) + var(--header));
-    z-index: 4;
-    margin: 0 calc(-1 * var(--end)) 0 calc(-1 * var(--start));
-    padding: 0 var(--end) 24px var(--start);
+/* The desktop's preview: your desktop as Windows draws it, at its own size,
+   for a screen of 1280 by 720, which app.js makes as small as the page
+   needs (--scale), and on a narrow page, the part of it around Start
+   (--offset). The taskbar and Start are in the theme's mode, and the focus's
+   ring on what's in them is as thick as on the rest of the page. */
+.desk {
+    container-type: inline-size;
+    margin-bottom: 24px;
 }
 
-.taskbar-layout:is([data-edge="left"], [data-edge="right"]) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    column-gap: 16px;
-}
-
-.taskbar-layout[data-edge="right"] {
-    grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.taskbar-layout:is([data-edge="left"], [data-edge="right"]) > .taskbar-holder {
-    margin: 0;
-    padding: 0;
-    background: none;
-}
-
-.taskbar-layout[data-edge="right"] > .taskbar-holder {
-    order: 1;
-}
-
-/* As long as the screen is wide, or down the side, as long as it's tall,
-   and as thick as the taskbar at its size. */
-.taskbar-preview {
+/* As tall as the screen at app.js's scale, from how wide the page is, as
+   app.js has it: as wide as the page, but on a narrow one no smaller than
+   shows Start across it (642, and 12 each side), or 0.6. Here, as it doesn't
+   change as app.js fits the screen in it. */
+.desk-view {
     --scale: 0.5;
-    --thickness: 48px;
+    --offset: 0px;
     position: relative;
-    width: calc(1280px * var(--scale));
-    height: calc(var(--thickness) * var(--scale));
+    height: max(100cqi * 720 / 1280, min(100cqi * 720 / 666, 720px * 0.6));
     overflow: hidden;
-    border-radius: 4px;
+    border-radius: 8px;
     box-shadow: 0 0 0 1px var(--card-stroke), 0 2px 8px rgb(0 0 0 / 12%);
     -webkit-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none;
 }
 
-.taskbar-preview[data-size="small"] {
-    --thickness: 32px;
+.desk-view.dragging,
+.desk-view.dragging * {
+    cursor: grabbing;
 }
 
-.taskbar-preview:is([data-edge="left"], [data-edge="right"]) {
-    width: calc(var(--thickness) * var(--scale));
-    height: calc(720px * var(--scale));
+.desk-screen {
+    --ring: rgb(0 0 0 / 89.56%);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 720px;
+    background: center / cover no-repeat;
+    font: 400 12px/16px var(--font);
+    transform: scale(var(--scale)) translateX(var(--offset));
+    transform-origin: 0 0;
+}
+
+.desk-screen[data-mode="dark"] {
+    --ring: #fff;
+}
+
+.desk-screen :focus-visible {
+    outline: calc(2px / var(--scale)) solid var(--ring);
+    outline-offset: calc(-2px / var(--scale));
+}
+
+.desk-screen .found {
+    outline: calc(2px / var(--scale)) solid var(--accent);
+    outline-offset: calc(-2px / var(--scale));
+}
+
+.desk-help {
+    margin-top: 12px;
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+/* What's dragged, under the pointer, over everything. */
+.desk-ghost {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 28%));
+}
+
+.desk-ghost img {
+    width: 32px;
+    height: 32px;
+}
+
+.desk-ghost.taskbar img {
+    width: 24px;
+    height: 24px;
+}
+
+/* An app's button, as the taskbar and Start have them, lighter where the
+   one you drag would go, and bigger once a finger has held it long enough
+   to drag it. */
+.desk-screen .app {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    transition: transform 0.15s;
+}
+
+.desk-screen .app.lifted {
+    opacity: 0.4;
+}
+
+.desk-screen .app.held {
+    transform: scale(1.1);
 }
 
 .tb-bar {
@@ -2292,21 +2334,23 @@ button.settings-card {
     --text: rgb(0 0 0 / 89.56%);
     --text-2: rgb(0 0 0 / 60.63%);
     --line: rgb(0 0 0 / 8%);
+    --hover: rgb(255 255 255 / 70%);
+    --pressed: rgb(255 255 255 / 50%);
     position: absolute;
-    top: 0;
-    left: 0;
-    background: rgb(238 238 238);
+    background: rgb(238 238 238 / 85%);
+    -webkit-backdrop-filter: blur(30px) saturate(125%);
+    backdrop-filter: blur(30px) saturate(125%);
     color: var(--text);
     font: 400 12px/16px var(--font);
-    transform: scale(var(--scale));
-    transform-origin: 0 0;
 }
 
 .tb-bar.dark {
     --text: #fff;
     --text-2: rgb(255 255 255 / 78.6%);
     --line: rgb(255 255 255 / 15%);
-    background: rgb(28 28 28);
+    --hover: rgb(255 255 255 / 5.88%);
+    --pressed: rgb(255 255 255 / 3.92%);
+    background: rgb(28 28 28 / 85%);
 }
 
 .tb-bar[data-size="small"] {
@@ -2332,18 +2376,26 @@ button.settings-card {
 }
 
 .tb-bar[data-edge="bottom"] {
+    bottom: 0;
+    left: 0;
     border-top: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="top"] {
+    top: 0;
+    left: 0;
     border-bottom: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="left"] {
+    top: 0;
+    left: 0;
     border-right: 1px solid var(--line);
 }
 
 .tb-bar[data-edge="right"] {
+    top: 0;
+    right: 0;
     border-left: 1px solid var(--line);
 }
 
@@ -2368,7 +2420,8 @@ button.settings-card {
     flex-direction: column;
 }
 
-.tb-button {
+.tb-button,
+.tb-bar .app {
     display: grid;
     flex: none;
     place-items: center;
@@ -2377,9 +2430,44 @@ button.settings-card {
 }
 
 .tb-button img,
-.tb-button .tb-glyph {
+.tb-button .tb-glyph,
+.tb-bar .app img {
     width: var(--icon);
     height: var(--icon);
+}
+
+/* The apps pinned to it, along it or down it. */
+.tb-pins {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tb-bar:is([data-edge="left"], [data-edge="right"]) .tb-pins {
+    flex-direction: column;
+}
+
+.tb-pins > li {
+    display: flex;
+}
+
+/* Start, the apps and the overflow button light up 2 inside their edges. */
+.tb-bar button {
+    padding: 2px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    background-clip: content-box;
+}
+
+.tb-bar button:hover,
+.tb-bar button[aria-expanded="true"]:not(.tb-start) {
+    background-color: var(--hover);
+}
+
+.tb-bar button:active {
+    background-color: var(--pressed);
 }
 
 .tb-glyph {
@@ -2573,192 +2661,256 @@ button.settings-card {
     height: 36px;
 }
 
-/* Pinned apps: Pin apps over them, and each a card, with its gripper,
-   which you drag it by, and its menu's button. While one is dragged, it's
-   over the others, which slide out of its way. */
-.pins {
-    margin: 24px 0;
+/* The Start menu, as Windows draws it: of acrylic, with the background
+   through it, its search box along the top, your account and the power
+   button along the bottom, and between them, on a lighter layer, the apps
+   pinned to it and all the apps, which scroll. */
+.sm {
+    --text: rgb(0 0 0 / 89.56%);
+    --text-2: rgb(0 0 0 / 61.96%);
+    --hover: rgb(255 255 255 / 70%);
+    --pressed: rgb(255 255 255 / 50%);
+    --layer: rgb(255 255 255 / 25%);
+    --stroke: rgb(0 0 0 / 5.88%);
+    --control: rgb(255 255 255 / 70%);
+    --control-stroke: rgb(0 0 0 / 5.88%);
+    --control-stroke-2: rgb(0 0 0 / 16.08%);
+    --avatar: rgb(0 0 0 / 8%);
+    position: absolute;
+    display: grid;
+    grid-template-rows: 64px minmax(0, 1fr) 64px;
+    width: 642px;
+    overflow: hidden;
+    border: 1px solid rgb(117 117 117 / 40%);
+    border-radius: 8px;
+    background: rgb(243 243 243 / 85%);
+    -webkit-backdrop-filter: blur(30px) saturate(125%);
+    backdrop-filter: blur(30px) saturate(125%);
+    box-shadow: 0 32px 64px rgb(0 0 0 / 18.76%), 0 2px 21px rgb(0 0 0 / 14.74%);
+    color: var(--text);
 }
 
-.pins-head {
-    flex-wrap: wrap;
+.sm.dark {
+    --text: #fff;
+    --text-2: rgb(255 255 255 / 77.25%);
+    --hover: rgb(255 255 255 / 5.88%);
+    --pressed: rgb(255 255 255 / 3.92%);
+    --layer: rgb(255 255 255 / 3.53%);
+    --stroke: rgb(0 0 0 / 9.8%);
+    --control: rgb(255 255 255 / 5.88%);
+    --control-stroke: rgb(255 255 255 / 9.41%);
+    --control-stroke-2: rgb(255 255 255 / 7.06%);
+    --avatar: rgb(255 255 255 / 12%);
+    background: rgb(32 32 32 / 86%);
+    box-shadow: 0 32px 64px rgb(0 0 0 / 37%), 0 2px 21px rgb(0 0 0 / 37%);
 }
 
-.pin-list {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.pin {
-    position: relative;
-    gap: 12px;
-    min-height: 56px;
-    padding: 8px 8px 8px 12px;
-    background: var(--card) padding-box;
-    touch-action: pan-y;
-    -webkit-user-select: none;
-    user-select: none;
-}
-
-.pin:hover {
-    background: var(--card-hover) padding-box;
-}
-
-.pin > .gripper {
+.sm .tb-glyph {
     flex: none;
     width: 16px;
     height: 16px;
-    color: var(--text-2);
-    cursor: grab;
-    touch-action: none;
 }
 
-.pin-icon {
-    flex: none;
-    width: 24px;
-    height: 24px;
-    margin-right: 4px;
-}
-
-.pin-list.sorting .pin:not(.dragging) {
-    transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
-}
-
-.pin.dragging {
-    z-index: 1;
-    border-color: var(--control-border);
-    background: var(--flyout) padding-box;
-    box-shadow: var(--shadow-flyout);
-    cursor: grabbing;
-}
-
-.pin.dragging > .gripper {
-    cursor: grabbing;
-}
-
-.pins-empty {
-    min-height: 56px;
-    color: var(--text-2);
-}
-
-/* A button with only an icon, as the "More options" one. */
-.icon-button {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 36px;
-    height: 32px;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--text-1);
-}
-
-.icon-button:hover,
-.icon-button[aria-expanded="true"] {
-    background: var(--subtle-2);
-}
-
-.icon-button:active {
-    background: var(--subtle-3);
-    color: var(--text-2);
-}
-
-.menu-separator {
-    height: 1px;
-    margin: 2px -4px;
-    border: 0;
-    background: var(--divider);
-}
-
-/* Pin apps, as a ContentDialog: a box to find one, the apps to check, and
-   Pin and Cancel, side by side. */
-dialog.pin-dialog {
-    width: min(500px, calc(100vw - 32px));
-    max-width: none;
-    max-height: calc(100dvh - 32px);
-}
-
-dialog.pin-dialog[open] {
-    display: flex;
-}
-
-.pin-form {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-height: 0;
-}
-
-.pin-body {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding-bottom: 16px;
-}
-
-.search-box.pin-search {
-    flex: none;
-    max-width: none;
-    margin-bottom: 12px;
-}
-
-.pin-choices {
-    min-height: 0;
-    max-height: 360px;
-    margin: 0 -8px;
-    padding: 0;
-    overflow-y: auto;
-    list-style: none;
-    scrollbar-width: thin;
-}
-
-.pin-choice {
+/* The search box: a pill, with its glyph and what it searches. */
+.sm-search {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 40px;
-    margin: 2px 4px;
-    padding: 4px 8px;
+    height: 32px;
+    margin: 16px 32px 16px 36px;
+    padding: 0 16px;
+    border: 1px solid var(--control-stroke);
+    border-bottom-color: var(--control-stroke-2);
+    border-radius: 16px;
+    background: var(--control);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 20px;
+    white-space: nowrap;
+}
+
+.sm.dark .sm-search {
+    border-color: var(--control-stroke) var(--control-stroke-2) var(--control-stroke-2);
+}
+
+.sm-search .tb-glyph {
+    color: var(--text);
+}
+
+.sm-body {
+    position: relative;
+    margin: -1px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-block: 1px solid var(--stroke);
+    background: var(--layer);
+    scrollbar-width: thin;
+}
+
+/* Pinned and All, each with its button at the end. */
+.sm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 33px;
+    margin-top: 23px;
+    padding: 0 52px 0 63px;
+}
+
+.sm-title {
+    padding: 6px 0 7px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.sm-more,
+.sm-view {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 9px 6px 11px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.sm .sm-more .tb-glyph,
+.sm .sm-view .tb-glyph {
+    width: 10px;
+    height: 10px;
+}
+
+/* The apps pinned to it, 6 to a row, each its picture over its name. */
+.sm-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 96px);
+    grid-auto-rows: 84px;
+    margin: 9px 0 8px;
+    padding: 0 0 0 32px;
+    list-style: none;
+}
+
+.sm-grid:empty::before {
+    content: "Pin apps from All, or drag them here";
+    grid-column: 1 / -1;
+    align-self: center;
+    color: var(--text-2);
+    text-align: center;
+}
+
+.sm-grid .app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 96px;
+    height: 84px;
+    padding: 12px 2px 0;
     border-radius: 4px;
 }
 
-.pin-choice:hover {
-    background: var(--subtle-2);
+.sm-grid .app img {
+    width: 32px;
+    height: 32px;
 }
 
-.pin-choice img {
+.sm-grid .app span {
+    display: -webkit-box;
+    max-width: 100%;
+    margin-top: 4px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* All the apps, each its picture and name, under their first letters. */
+.sm-list {
+    margin: 9px 52px 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.sm-letter {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 11px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.sm-list .app {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 40px;
+    border-radius: 4px;
+    text-align: left;
+}
+
+.sm-list .app img {
     flex: none;
     width: 24px;
     height: 24px;
+    margin: 0 12px;
 }
 
-.pin-choice:has(.checkbox:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
+.sm-list .app span {
+    min-width: 0;
+    margin: 0 12px 0 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.pin-choice .checkbox:focus-visible {
-    outline: none;
+.sm :is(.app, .sm-more):hover {
+    background: var(--hover);
 }
 
-.pin-dialog .empty {
-    padding: 16px 0;
+.sm :is(.app, .sm-more):active {
+    background: var(--pressed);
 }
 
-.pin-dialog .field-help {
-    margin-top: 12px;
+/* Your account, with Windows' picture for one without its own, and the
+   power button. */
+.sm-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    margin: 12px 52px;
 }
 
-.pin-dialog .dialog-footer {
+.sm-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    padding: 0 12px;
+}
+
+.sm-avatar {
     display: grid;
-    flex: none;
-    grid-template-columns: 1fr 1fr;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--avatar);
+    color: var(--text-2);
+}
+
+.sm-power {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
 }
 
 /* Browser --------------------------------------------------------------------- */
@@ -3354,6 +3506,18 @@ dialog.custom-dialog {
 .menu-item[aria-disabled="true"] {
     background: none;
     color: var(--text-disabled);
+}
+
+.menu-item.menu-app {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.menu-app img {
+    flex: none;
+    width: 16px;
+    height: 16px;
 }
 
 .tree,

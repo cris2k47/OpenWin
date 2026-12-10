@@ -494,13 +494,15 @@ export const TASKBAR = [
     },
 ];
 
-// The apps you can pin to the taskbar, by the names Windows shows for them,
-// as the Start menu does. OpenWin pins the ones you choose for every new
-// user, in place of Windows' own, in the order you choose, with File
-// Explorer and your browser to start with (DEFAULT_PINS). Each is one of
-// Windows' apps (app, its AppUserModelID), a desktop app Windows knows by
-// its ID (desktop), or a shortcut the Start menu has (link), as
-// LayoutModification.xml names them; the browser is the one you choose.
+// The apps you can pin to the taskbar and the Start menu, by the names
+// Windows shows for them, as the Start menu does. OpenWin pins the ones you
+// choose to each for every new user, in place of Windows' own, in the order
+// you choose, with File Explorer and your browser on the taskbar to start
+// with (DEFAULT_PINS), and on the Start menu, the ones in DEFAULT_START. Each
+// is one of Windows' apps (app, its AppUserModelID), a desktop app Windows
+// knows by its ID (desktop), or a shortcut the Start menu has (link), as
+// LayoutModification.xml and LayoutModification.json name them; the browser
+// is the one you choose.
 //
 // The ones that are apps on the Apps page have their IDs there (id), and
 // their pictures: you can't pin one you remove, as Windows doesn't pin an
@@ -538,14 +540,19 @@ export const PINS = [
     { id: 'Microsoft.BingNews', name: 'News', app: 'Microsoft.BingNews_8wekyb3d8bbwe!AppexNews' },
 ];
 export const DEFAULT_PINS = ['Explorer', 'Browser'];
+export const DEFAULT_START = [
+    'Browser', 'Microsoft.WindowsStore', 'Settings', 'Microsoft.Windows.Photos', 'Microsoft.Paint',
+    'Microsoft.WindowsCalculator', 'Microsoft.WindowsNotepad', 'Microsoft.ScreenSketch', 'Explorer',
+];
 
 // The taskbar's pins for choices, by their IDs in PINS, in their order:
 // without ones it has twice, ones PINS doesn't have, and the apps it removes.
-export function pinned(choices) {
+// And the Start menu's, the same way.
+export function pinned(choices, ids = choices.pins ?? DEFAULT_PINS) {
     const removed = new Set(choices.apps);
-    const ids = choices.pins ?? DEFAULT_PINS;
     return [...new Set(ids)].filter((id) => PINS.some((pin) => pin.id === id) && !removed.has(id));
 }
+export const startPinned = (choices) => pinned(choices, choices.start ?? DEFAULT_START);
 
 // The archives and disk images 7-Zip opens, with the number of 7-Zip's icon
 // for each in 7z.dll.
@@ -568,8 +575,10 @@ export function defaultChoices() {
         preferences: Object.fromEntries(PREFERENCES.map((setting) => [setting.id, setting.on])),
         // The taskbar's settings, by the values Settings writes for them.
         taskbar: Object.fromEntries(TASKBAR.map((setting) => [setting.id, setting.windows])),
-        // The taskbar's pins, by their IDs in PINS, in their order.
+        // The taskbar's pins, by their IDs in PINS, in their order, and the
+        // Start menu's.
         pins: [...DEFAULT_PINS],
+        start: [...DEFAULT_START],
     };
 }
 
@@ -577,8 +586,8 @@ export function defaultChoices() {
 // made, to share them or keep them, such as https://openwin.dev/?p= and a
 // code of 15 letters and digits, however many choices differ from the ones
 // the website starts with, 4 more with the taskbar's settings, 1 more with
-// its pins and about 1 more for each of them, and 12 more for each theme
-// from the Microsoft Store.
+// its pins and about 1 more for each of them, the same for the Start menu's,
+// and 12 more for each theme from the Microsoft Store.
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // browser by their place in THEMES and BROWSERS, then each setting by its
@@ -586,11 +595,11 @@ export function defaultChoices() {
 // app, which goes with the browser, each system package by its place in
 // SYSTEM_PACKAGES, each of the taskbar's settings by its place in TASKBAR,
 // with its option's place in its options, and the apps pinned to the
-// taskbar, in their order, by their places in PINS. It says how many
-// settings, apps, system packages and taskbar settings it has, so that a link
-// made before the website added more gives those the website's own choices.
-// So that links keep meaning what they did, those lists only ever grow at
-// their end.
+// taskbar and to the Start menu, in their order, by their places in PINS. It
+// says how many settings, apps, system packages and taskbar settings it has,
+// so that a link made before the website added more gives those the
+// website's own choices. So that links keep meaning what they did, those
+// lists only ever grow at their end.
 //
 // A theme you added isn't in THEMES: links give it as ADDED_THEME. Links
 // have the ones from the Microsoft Store by their ID in the Store, for the
@@ -605,13 +614,15 @@ export function defaultChoices() {
 // each of its 12 letters and digits, 0 to 9 then A to Z) and, if any, which
 // of them everyone starts with (4: its place from 1, or 0 if none of them);
 // in links of version 6 and later, how many taskbar settings (4) and each
-// one's option (3); and in links of version 7, how many apps are pinned to
-// the taskbar (6) and each one's place in PINS (6), in bytes, written in
-// base64url.
+// one's option (3); in links of version 7 and later, how many apps are
+// pinned to the taskbar (6) and each one's place in PINS (6); and in links
+// of version 8, how many are pinned to the Start menu (6) and each one's
+// place in PINS (6), in bytes, written in base64url.
 //
-// Links with the taskbar's pins the website starts with are of version 6,
-// with its settings as Windows has them too of version 5, or without themes
-// from the Microsoft Store of version 4, as they were before links had them.
+// Links with the Start menu's pins the website starts with, but for the apps
+// they remove, are of version 7, with the taskbar's too of version 6, with
+// its settings as Windows has them too of version 5, or without themes from
+// the Microsoft Store of version 4, as they were before links had them.
 // Links of version 3, from before Content Delivery Manager and Copilot were
 // taken out, have them among the system packages, the 2nd and 4th of them.
 // Links of version 2, from before Copilot was a system package, have it among
@@ -620,7 +631,7 @@ export function defaultChoices() {
 // apps too, the 17th of them. The website still reads all three, without the
 // choices it no longer has.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
-const VERSION = 7;
+const VERSION = 8;
 const ADDED_THEME = 15;
 const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
@@ -646,15 +657,19 @@ export function presetQuery(choices, store = []) {
     // own for one it doesn't have.
     const option = (setting) => Math.max(0, setting.options.findIndex(([, value]) => value === (choices.taskbar?.[setting.id] ?? setting.windows)));
     const taskbar = TASKBAR.some((setting) => setting.options[option(setting)][1] !== setting.windows);
+    // The pins, if they aren't the website's own without the apps removed,
+    // which a link without them has.
+    const differ = (a, b) => a.length !== b.length || a.some((id, i) => id !== b[i]);
     const pins = pinned(choices);
-    const startPins = pinned(start);
-    const pinsDiffer = pins.length !== startPins.length || pins.some((id, i) => id !== startPins[i]);
-    const same = !ids.length && !taskbar && !pinsDiffer && choices.theme === start.theme && choices.browser === start.browser &&
+    const pinsDiffer = differ(pins, pinned(choices, DEFAULT_PINS));
+    const starts = startPinned(choices);
+    const startDiffers = differ(starts, pinned(choices, DEFAULT_START));
+    const same = !ids.length && !taskbar && !pinsDiffer && !startDiffers && choices.theme === start.theme && choices.browser === start.browser &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
         CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
         SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
     if (same) return '';
-    const version = pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
+    const version = startDiffers ? 8 : pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
     const bits = [];
     const put = (value, width) => {
         for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
@@ -677,9 +692,10 @@ export function presetQuery(choices, store = []) {
         put(TASKBAR.length, 4);
         for (const setting of TASKBAR) put(option(setting), 3);
     }
-    if (version > 6) {
-        put(pins.length, 6);
-        for (const id of pins) put(PINS.findIndex((pin) => pin.id === id), 6);
+    for (const [list, from] of [[pins, 7], [starts, 8]]) {
+        if (version < from) continue;
+        put(list.length, 6);
+        for (const id of list) put(PINS.findIndex((pin) => pin.id === id), 6);
     }
     const bytes = new Uint8Array(Math.ceil(bits.length / 8));
     bits.forEach((bit, i) => {
@@ -756,16 +772,19 @@ export function presetChoices(search) {
                 if (option) taskbar[TASKBAR[i].id] = option[1];
             }
         }
-        // The taskbar's pins, without ones the website doesn't have anymore.
-        let pins = choices.pins;
-        if (version > 6) {
+        // The taskbar's pins and the Start menu's, without ones the website
+        // doesn't have anymore.
+        const readPins = () => {
             const count = get(6);
-            pins = [];
+            const list = [];
             for (let i = 0; i < count; i++) {
                 const pin = PINS[get(6)];
-                if (pin) pins.push(pin.id);
+                if (pin) list.push(pin.id);
             }
-        }
+            return list;
+        };
+        const pins = version > 6 ? readPins() : choices.pins;
+        const start = version > 7 ? readPins() : choices.start;
         if (theme) choices.theme = theme.file;
         else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM + (starting ? store[starting - 1] : '');
         if (browser) choices.browser = browser.name;
@@ -774,6 +793,7 @@ export function presetChoices(search) {
         choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
         choices.packages = SYSTEM_PACKAGES.filter((item) => removed.has(item.id)).map((item) => item.id);
         choices.pins = pinned({ apps: choices.apps, pins });
+        choices.start = startPinned({ apps: choices.apps, start });
         return { choices, preset: true, store: [...new Set(store)] };
     } catch {
         return { choices: defaultChoices(), preset: false, store: [] };
@@ -816,8 +836,9 @@ export function createSetup(choices, oem, added = []) {
     // the browser.
     const shell = '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Windows/Shell/';
     files.set('$OEM$/$$/System32/OEMDefaultAssociations.xml', defaultApps(browser));
-    files.set(`${shell}LayoutModification.json`, startPins(browser));
-    files.set(`${shell}LayoutModification.xml`, taskbarPins(browser, pinned(choices).map((id) => PINS.find((pin) => pin.id === id))));
+    const pinList = (ids) => ids.map((id) => PINS.find((pin) => pin.id === id));
+    files.set(`${shell}LayoutModification.json`, startPins(browser, pinList(startPinned(choices))));
+    files.set(`${shell}LayoutModification.xml`, taskbarPins(browser, pinList(pinned(choices))));
     // The themes you added, for everyone: each one's .theme file in
     // C:\Windows\Resources\Themes, with Windows' own, which Settings lists
     // them from, and its pictures in a folder of its own in
@@ -1057,24 +1078,20 @@ function defaultApps(browser) {
 }
 
 // The apps pinned to the Start menu for every new user, in place of Windows'
-// own, which OpenWin.reg's policy ConfigureStartPinsJSON points to: the
-// browser, Microsoft Store, Settings, Photos, Paint, Calculator, Notepad,
-// Snipping Tool and File Explorer.
-function startPins(browser) {
+// own, in the order you choose, which OpenWin.reg's policy
+// ConfigureStartPinsJSON points to: each one of Windows' apps by its
+// AppUserModelID (packagedAppId), a shortcut by its path (desktopAppLink),
+// or a desktop app by its ID (desktopAppId), as the browser is.
+function startPins(browser, pins) {
+    const pin = (item) => item.app ? ['packagedAppId', item.app] : item.link ? ['desktopAppLink', item.link] : ['desktopAppId', item.browser ? browser.app : item.desktop];
+    const lines = pins.map((item, index) => {
+        const [key, value] = pin(item);
+        return `    { "${key}": ${JSON.stringify(value)} }${index < pins.length - 1 ? ',' : ''}`;
+    });
     return [
         '{',
         '  "applyOnce": true,',
-        '  "pinnedList": [',
-        `    { "desktopAppId": "${browser.app}" },`,
-        '    { "packagedAppId": "Microsoft.WindowsStore_8wekyb3d8bbwe!App" },',
-        '    { "packagedAppId": "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel" },',
-        '    { "packagedAppId": "Microsoft.Windows.Photos_8wekyb3d8bbwe!App" },',
-        '    { "packagedAppId": "Microsoft.Paint_8wekyb3d8bbwe!App" },',
-        '    { "packagedAppId": "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App" },',
-        '    { "packagedAppId": "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App" },',
-        '    { "packagedAppId": "Microsoft.ScreenSketch_8wekyb3d8bbwe!App" },',
-        '    { "desktopAppId": "Microsoft.Windows.Explorer" }',
-        '  ]',
+        ...(lines.length ? ['  "pinnedList": [', ...lines, '  ]'] : ['  "pinnedList": []']),
         '}',
         '',
     ].join('\n');
@@ -1191,11 +1208,11 @@ function registry(theme, apps, systemPackages, preferences, taskbar) {
             return comment(`${setting.title}, as Settings has it under Personalization, Taskbar: everyone starts with ${option[0]} (${setting.name} ${option[1]}), where Windows has ${windows[0]} (${windows[1]}), and can change theirs in Settings.${setting.about ? ` ${setting.about}` : ''}${also}`) + '\n' +
                 keys({ [`HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\${setting.key}`]: { [setting.name]: option[1] } });
         }),
-        comment('ConfigureStartPins and ConfigureStartPinsJSON: every new user\'s Start menu pins the apps in LayoutModification.json, which $OEM$ puts in the default user\'s profile for the browser chosen.') + '\n' +
+        comment('The policy Configure Start Pins: every new user\'s Start menu pins the apps in LayoutModification.json, the ones chosen, once, so that each user can change theirs. $OEM$ puts it in the default user\'s profile, and ConfigureStartPinsJSON is its path, C:\\Users\\Default\\AppData\\Local\\Microsoft\\Windows\\Shell\\LayoutModification.json, as an expandable string (REG_EXPAND_SZ), as Group Policy writes it, which .reg files have as hex(2), its UTF-16 bytes.') + '\n' +
             keys({
                 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': {
                     ConfigureStartPins: 1,
-                    ConfigureStartPinsJSON: 'C:\\Users\\Default\\AppData\\Local\\Microsoft\\Windows\\Shell\\LayoutModification.json',
+                    ConfigureStartPinsJSON: { expand: 'C:\\Users\\Default\\AppData\\Local\\Microsoft\\Windows\\Shell\\LayoutModification.json' },
                 },
             }),
         comment('Lets OOBE, the screens Windows asks its own questions on after Setup, go on without an internet connection.') + '\n' +
@@ -1214,17 +1231,41 @@ function registry(theme, apps, systemPackages, preferences, taskbar) {
     return 'Windows Registry Editor Version 5.00\n\n' + sections.join('\n\n') + '\n';
 }
 
-// Keys and their values, as .reg files have them.
+// Keys and their values, as .reg files have them: a number as a DWORD, text
+// as a string, and { expand } as a string that Windows expands.
 function keys(values) {
     return Object.entries(values).map(([key, entries]) => [
         `[${key}]`,
         ...Object.entries(entries).map(([name, value]) => {
-            const data = typeof value === 'number'
-                ? `dword:${value.toString(16).padStart(8, '0')}`
-                : `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
-            return `${name ? `"${name}"` : '@'}=${data}`;
+            const start = `${name ? `"${name}"` : '@'}=`;
+            if (typeof value === 'number') return `${start}dword:${value.toString(16).padStart(8, '0')}`;
+            if (typeof value === 'string') return `${start}"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
+            return expandable(start, value.expand);
         }),
     ].join('\n')).join('\n\n');
+}
+
+// A string that Windows expands, as .reg files have it: hex(2), then its
+// UTF-16 code units, little-endian, and the one that ends it, wrapped as
+// regedit wraps them.
+function expandable(start, text) {
+    const bytes = [];
+    for (let index = 0; index <= text.length; index++) {
+        const unit = index < text.length ? text.charCodeAt(index) : 0;
+        bytes.push(unit & 0xff, unit >> 8);
+    }
+    const lines = [];
+    let line = `${start}hex(2):`;
+    bytes.forEach((byte, index) => {
+        line += byte.toString(16).padStart(2, '0');
+        if (index === bytes.length - 1) return;
+        line += ',';
+        if (line.length >= 77) {
+            lines.push(`${line}\\`);
+            line = '  ';
+        }
+    });
+    return [...lines, line].join('\n');
 }
 
 // A comment wrapped at 78 columns, as the repository's files have them.
