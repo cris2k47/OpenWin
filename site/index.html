@@ -49,7 +49,9 @@
     </header>
 
     <!-- The navigation, as Settings': OpenWin where Settings has your account,
-         and a page for each step, with its icon in color. -->
+         and a page for each step, with its icon in color, and Personalization
+         and Remove as menus, each a button that opens its pages under it, as
+         WinUI's NavigationView has pages under others. -->
     <nav class="pane" id="pane" aria-label="OpenWin">
         <a class="account" href="#home">
             <span class="avatar"><img src="images/icon.svg" width="36" height="36" alt=""></span>
@@ -57,9 +59,22 @@
         </a>
         <ul class="nav-list">
             <li><a class="nav-item" href="#home"><svg class="icon" aria-hidden="true"><use href="#i-c-home"/></svg><span>Home</span></a></li>
-            <li><a class="nav-item" href="#personalization"><svg class="icon" aria-hidden="true"><use href="#i-c-theme"/></svg><span>Personalization</span></a></li>
+            <li class="nav-group">
+                <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="nav-personalization"><svg class="icon" aria-hidden="true"><use href="#i-c-theme"/></svg><span>Personalization</span><svg class="icon nav-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                <ul class="nav-list nav-children" id="nav-personalization" hidden>
+                    <li><a class="nav-item" href="#theme"><span>Themes</span></a></li>
+                    <li><a class="nav-item" href="#start"><span>Start</span></a></li>
+                    <li><a class="nav-item" href="#taskbar"><span>Taskbar</span></a></li>
+                </ul>
+            </li>
             <li><a class="nav-item" href="#browser"><svg class="icon" aria-hidden="true"><use href="#i-c-browser"/></svg><span>Browser</span></a></li>
-            <li><a class="nav-item" href="#remove"><svg class="icon" aria-hidden="true"><use href="#i-c-apps"/></svg><span>Remove</span></a></li>
+            <li class="nav-group">
+                <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="nav-remove"><svg class="icon" aria-hidden="true"><use href="#i-c-apps"/></svg><span>Remove</span><svg class="icon nav-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                <ul class="nav-list nav-children" id="nav-remove" hidden>
+                    <li><a class="nav-item" href="#apps"><span>Apps</span></a></li>
+                    <li><a class="nav-item" href="#packages"><span>System packages</span></a></li>
+                </ul>
+            </li>
             <li><a class="nav-item" href="#settings"><svg class="icon" aria-hidden="true"><use href="#i-c-settings"/></svg><span>Settings</span></a></li>
             <li><a class="nav-item" href="#download"><svg class="icon" aria-hidden="true"><use href="#i-c-download"/></svg><span>Download</span></a></li>
             <li><a class="nav-item" href="#install"><svg class="icon" aria-hidden="true"><use href="#i-c-install"/></svg><span>Install</span></a></li>
@@ -88,7 +103,7 @@
                     </p>
                     <p>OpenWin installs Windows 11 the way an open-source operating system would ship: with the browser you choose, without the apps you don't, and with a local account. Make your choices, and your browser puts together what Windows Setup needs.</p>
                     <div class="button-row">
-                        <a class="button accent" href="#personalization">
+                        <a class="button accent" href="#theme">
                             Start building
                             <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
                         </a>
@@ -132,7 +147,7 @@
                         <fieldset class="theme-tiles" id="home-themes">
                             <legend class="sr-only">Theme</legend>
                         </fieldset>
-                        <a class="home-card-link" href="#personalization"><span>Themes, Start and taskbar</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+                        <a class="home-card-link" href="#theme"><span>More themes</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
                     </section>
                 </div>
 
@@ -183,36 +198,11 @@
             </div>
         </section>
 
-        <!-- Personalization, as Settings has it, with its pages: Themes,
-             where you choose the theme, Start and Taskbar. -->
-        <section class="page" id="personalization" data-page="personalization" aria-labelledby="personalization-title" hidden>
-            <header class="page-header"><h1 id="personalization-title">Personalization</h1></header>
-            <div class="card-group">
-                <a class="settings-card" href="#theme">
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-theme"/></svg>
-                    <span class="card-text"><span>Themes</span><small>Choose one, or add one from the Microsoft Store</small></span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-                </a>
-                <a class="settings-card" href="#start">
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-start"/></svg>
-                    <span class="card-text"><span>Start</span><small>Pinned apps</small></span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-                </a>
-                <a class="settings-card" href="#taskbar">
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-taskbar"/></svg>
-                    <span class="card-text"><span>Taskbar</span><small>Pinned apps, taskbar items, position, alignment and size</small></span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-                </a>
-            </div>
-        </section>
-
         <!-- The theme, as Settings' Themes page shows it: the desktop with
-             it, what it sets and the themes to choose from. Its title goes
-             back to Personalization, as Settings' does, and the navigation
-             shows it's there (data-nav). -->
-        <section class="page" id="theme" data-page="theme" data-nav="personalization" aria-labelledby="theme-title" hidden>
+             it, what it sets and the themes to choose from. -->
+        <section class="page" id="theme" data-page="theme" aria-labelledby="theme-title" hidden>
             <header class="page-header">
-                <h1 class="breadcrumb" id="theme-title"><a class="crumb" href="#personalization">Personalization</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Themes</span></h1>
+                <h1 id="theme-title">Themes</h1>
             </header>
             <!-- A preset link's themes from the Microsoft Store being added,
                  as on the download's page. -->
@@ -270,11 +260,10 @@
         </section>
 
         <!-- Start, as Settings' Start page is, with the apps pinned to it,
-             listed as the taskbar's are. Its title goes back to
-             Personalization, as Settings' does. -->
-        <section class="page" id="start" data-page="start" data-nav="personalization" aria-labelledby="start-title" hidden>
+             listed as the taskbar's are. -->
+        <section class="page" id="start" data-page="start" aria-labelledby="start-title" hidden>
             <header class="page-header">
-                <h1 class="breadcrumb" id="start-title"><a class="crumb" href="#personalization">Personalization</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Start</span></h1>
+                <h1 id="start-title">Start</h1>
             </header>
             <!-- The apps pinned to Start, as Settings lists your preferred
                  languages: each a card you drag to move, with a menu, which
@@ -299,9 +288,9 @@
              Taskbar page has them, the buttons on it, where it is, how its
              icons line up and how big it is. app.js puts each setting's
              options in it, from setup.js, by its ID (data-setting). -->
-        <section class="page" id="taskbar" data-page="taskbar" data-nav="personalization" aria-labelledby="taskbar-title" hidden>
+        <section class="page" id="taskbar" data-page="taskbar" aria-labelledby="taskbar-title" hidden>
             <header class="page-header">
-                <h1 class="breadcrumb" id="taskbar-title"><a class="crumb" href="#personalization">Personalization</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Taskbar</span></h1>
+                <h1 id="taskbar-title">Taskbar</h1>
             </header>
             <div class="taskbar-settings">
                 <!-- The apps pinned to the taskbar, as Settings lists your
@@ -384,30 +373,10 @@
             <fieldset class="card-group choices" id="browsers" aria-labelledby="browsers-title"></fieldset>
         </section>
 
-        <!-- What to remove, with its pages, as Personalization has its own:
-             Apps, the ones that come with Windows, and System packages, parts
-             of Windows itself. -->
-        <section class="page" id="remove" data-page="remove" aria-labelledby="remove-title" hidden>
-            <header class="page-header"><h1 id="remove-title">Remove</h1></header>
-            <div class="card-group">
-                <a class="settings-card" href="#apps">
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-apps"/></svg>
-                    <span class="card-text"><span>Apps</span><small>The ones that come with Windows</small></span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-                </a>
-                <a class="settings-card" href="#packages">
-                    <svg class="icon" aria-hidden="true"><use href="#i-l-packages"/></svg>
-                    <span class="card-text"><span>System packages</span><small>Parts of Windows itself, such as OneDrive</small></span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-                </a>
-            </div>
-        </section>
-
-        <!-- The apps, as Settings lists the installed ones. Its title goes
-             back to Remove, as Themes' goes back to Personalization. -->
-        <section class="page" id="apps" data-page="apps" data-nav="remove" aria-labelledby="apps-title" hidden>
+        <!-- The apps, as Settings lists the installed ones. -->
+        <section class="page" id="apps" data-page="apps" aria-labelledby="apps-title" hidden>
             <header class="page-header">
-                <h1 class="breadcrumb" id="apps-title"><a class="crumb" href="#remove">Remove</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Apps</span></h1>
+                <h1 id="apps-title">Apps</h1>
             </header>
             <p class="page-intro">These apps come with Windows. The checked ones are removed for everyone, and most can be reinstalled from Microsoft Store. Editions without some of them skip those.</p>
             <div class="command-bar">
@@ -426,9 +395,9 @@
             <p class="empty" id="no-apps" hidden>No apps match your search.</p>
         </section>
 
-        <section class="page" id="packages" data-page="packages" data-nav="remove" aria-labelledby="packages-title" hidden>
+        <section class="page" id="packages" data-page="packages" aria-labelledby="packages-title" hidden>
             <header class="page-header">
-                <h1 class="breadcrumb" id="packages-title"><a class="crumb" href="#remove">Remove</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>System packages</span></h1>
+                <h1 id="packages-title">System packages</h1>
             </header>
             <p class="page-intro">These come with Windows in its own system packages, not as apps. The checked ones have their parts replaced with empty ones for everyone, so they're gone and Windows Update keeps working.</p>
             <div class="command-bar">

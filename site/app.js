@@ -2235,14 +2235,13 @@ let revealing = null;
 
 function findables() {
     const input = (list, value) => $(list).querySelector(`input[value="${CSS.escape(value)}"]`);
-    const pages = [...document.querySelectorAll('.nav-list .nav-item[href^="#"]')].map((link) => ({ name: link.textContent.trim(), page: link.hash.slice(1), where: 'Page' }));
-    // The pages under Personalization and Remove, by their links to them.
-    const under = [...document.querySelectorAll('#personalization a.settings-card, #remove a.settings-card')].map((link) => ({ name: link.querySelector('.card-text > span').textContent, page: link.hash.slice(1), where: link.closest('[data-page]').querySelector('h1').textContent }));
-    const where = (page) => [...pages, ...under].find((each) => each.page === page).name;
+    // Each page, by its link in the navigation, and where it is: for one in
+    // a menu, as Themes is in Personalization, the menu.
+    const pages = [...document.querySelectorAll('.nav-list .nav-item[href^="#"]')].map((link) => ({ name: link.textContent.trim(), page: link.hash.slice(1), where: link.closest('.nav-group')?.querySelector('.nav-parent').textContent.trim() ?? 'Page' }));
+    const where = (page) => pages.find((each) => each.page === page).name;
     const on = (page, list, items) => items.map(([name, value]) => ({ name, page, where: where(page), element: input(list, value) }));
     return [
         ...pages,
-        ...under,
         ...on('theme', 'themes', [...added, ...SHOWN_THEMES].map((theme) => [theme.name, theme.file])),
         ...TASKBAR.map((setting) => ({ name: setting.title, page: 'taskbar', where: where('taskbar'), element: document.querySelector(`[data-setting="${setting.id}"]`) })),
         // The apps pinned to each, by its Pin apps.
@@ -2282,11 +2281,12 @@ function showFound() {
     $('find').removeAttribute('aria-activedescendant');
 }
 
-// A page's icon, as the navigation has it, or for a page under another, as
-// Personalization's, the one it's under's.
+// A page's icon, as the navigation has it, or for one in a menu, as Themes
+// is in Personalization, the menu's.
 function navIcon(page) {
-    const nav = document.querySelector(`[data-page="${page}"]`).dataset.nav ?? page;
-    return document.querySelector(`.nav-item[href="#${nav}"] use`).getAttribute('href').slice('#i-'.length);
+    const link = document.querySelector(`.nav-item[href="#${page}"]`);
+    const use = link.querySelector('use') ?? link.closest('.nav-group').querySelector('.nav-parent use');
+    return use.getAttribute('href').slice('#i-'.length);
 }
 
 function closeFound() {
@@ -2396,12 +2396,10 @@ $('find-results').addEventListener('click', (event) => {
 // install it. #files opens what's inside over the download.
 const TITLES = {
     home: 'OpenWin',
-    personalization: 'Personalization - OpenWin',
     theme: 'Themes - OpenWin',
     start: 'Start - OpenWin',
     taskbar: 'Taskbar - OpenWin',
     browser: 'Browser - OpenWin',
-    remove: 'Remove - OpenWin',
     apps: 'Apps - OpenWin',
     packages: 'System packages - OpenWin',
     settings: 'Settings - OpenWin',
@@ -2437,14 +2435,15 @@ function route(event) {
     page = next;
     for (const element of document.querySelectorAll('[data-page]')) element.hidden = element.dataset.page !== page;
     $('skip').href = `#${page}`;
-    // A page under another, as Themes, Start and Taskbar are under
-    // Personalization, and Apps and System packages under Remove, has the
-    // one it's under lit in the navigation.
-    const nav = document.querySelector(`[data-page="${page}"]`).dataset.nav ?? page;
+    // The page's link is lit in the navigation, and a menu it's in, as
+    // Themes is in Personalization, opens to show it, once for each time
+    // it's gone to, so that you can close it again.
     for (const link of document.querySelectorAll('.nav-item[href^="#"]')) {
-        if (link.hash === `#${nav}`) link.setAttribute('aria-current', 'page');
+        if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
+    const group = document.querySelector(`.nav-item[href="#${page}"]`)?.closest('.nav-group');
+    if (group && changed) openGroup(group, true);
     document.title = TITLES[page];
     if (id === 'files') openFiles(false);
     else if ($('files').open) $('files').close();
@@ -2483,11 +2482,26 @@ function openPane(open) {
 }
 
 $('pane-toggle').addEventListener('click', () => openPane(!document.body.classList.contains('pane-open')));
+
 $('pane-backdrop').addEventListener('click', () => openPane(false));
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.body.classList.contains('pane-open')) openPane(false);
 });
 wide.addEventListener('change', () => openPane(false));
+
+// Personalization and Remove, menus in the navigation, as WinUI's
+// NavigationView has pages under others: each one's button opens and closes
+// its pages under it, and while it's closed, it's lit for one of them that's
+// open, as NavigationView's are.
+function openGroup(group, open) {
+    const button = group.querySelector('.nav-parent');
+    button.setAttribute('aria-expanded', String(open));
+    $(button.getAttribute('aria-controls')).hidden = !open;
+}
+
+for (const button of document.querySelectorAll('.nav-parent')) {
+    button.addEventListener('click', () => openGroup(button.closest('.nav-group'), button.getAttribute('aria-expanded') !== 'true'));
+}
 
 // A link, or going back or forward to an address that's only another page,
 // fires popstate and then hashchange, once the browser has gone to the page,

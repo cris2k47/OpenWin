@@ -945,16 +945,22 @@ button.settings-card {
     color: var(--text-2);
 }
 
-.nav-item[aria-current="page"] {
+/* The page you're on, or a closed menu it's in, as NavigationView lights
+   the item whose page is open, and the one it's under while that's
+   closed. */
+.nav-item[aria-current="page"],
+.nav-group:has(.nav-item[aria-current="page"]) > .nav-parent[aria-expanded="false"] {
     background: var(--subtle-2);
 }
 
-.nav-item[aria-current="page"]:hover {
+.nav-item[aria-current="page"]:hover,
+.nav-group:has(.nav-item[aria-current="page"]) > .nav-parent[aria-expanded="false"]:hover {
     background: var(--subtle-3);
 }
 
 /* The selected page's pill. */
-.nav-item[aria-current="page"]::before {
+.nav-item[aria-current="page"]::before,
+.nav-group:has(.nav-item[aria-current="page"]) > .nav-parent[aria-expanded="false"]::before {
     content: "";
     position: absolute;
     top: 50%;
@@ -967,7 +973,8 @@ button.settings-card {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .nav-item[aria-current="page"]::before {
+    .nav-item[aria-current="page"]::before,
+    .nav-group:has(.nav-item[aria-current="page"]) > .nav-parent[aria-expanded="false"]::before {
         animation: pill 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
     }
 }
@@ -1007,6 +1014,41 @@ button.settings-card {
     width: 12px;
     height: 12px;
     color: var(--text-3);
+}
+
+/* A menu: a button, with a chevron at its end that turns up while its pages
+   show under it, as NavigationView's items with others under them have. */
+.nav-parent {
+    border: 0;
+    background: none;
+    text-align: left;
+}
+
+.nav-chevron {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+}
+
+.nav-parent[aria-expanded="true"] .nav-chevron {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .nav-chevron {
+        transition: transform 0.1s linear;
+    }
+}
+
+/* Its pages, without icons, their names where the menu's is and their pill
+   as far in, as NavigationView indents the items under another. */
+.nav-children .nav-item {
+    padding-left: 44px;
+}
+
+.nav-children .nav-item[aria-current="page"]::before {
+    left: 31px;
 }
 
 .pane-backdrop {
@@ -1100,40 +1142,6 @@ button.settings-card {
 
 .page-header h1 {
     font: 600 28px/36px var(--font-display);
-}
-
-/* A page's place, as Settings shows a page under another: the one it's
-   under, then it. */
-.breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 12px;
-}
-
-.breadcrumb .crumb,
-.breadcrumb .icon {
-    color: var(--text-2);
-}
-
-.breadcrumb .icon {
-    width: 20px;
-    height: 20px;
-}
-
-/* The page it's under goes back to it, and lights up when pointed at, as
-   Settings' does. */
-.breadcrumb a.crumb {
-    border-radius: 4px;
-    text-decoration: none;
-}
-
-.breadcrumb a.crumb:hover {
-    color: var(--text-1);
-}
-
-.breadcrumb a.crumb:active {
-    color: var(--text-3);
 }
 
 .page-intro {
