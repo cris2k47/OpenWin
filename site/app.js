@@ -1,10 +1,10 @@
-// OpenWin's pages: the theme and taskbar, under Personalization, the browser,
-// apps, system packages and settings, each on a page of its own, then your
-// download, which this puts together in
+// OpenWin's pages: the theme and taskbar, under Personalization, the
+// browsers, apps, system packages and settings, each on a page of its own,
+// then your download, which this puts together in
 // your browser from oem.json, which build/build.mjs makes, the installers and
 // the files setup.js writes, with every file in it and what's in it, and how
 // to install it.
-import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PINS, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, createSetup, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
+import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PINS, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, chosenBrowsers, createSetup, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -517,8 +517,10 @@ function removeTheme(id, list) {
     deleteTheme(theme);
 }
 
-// Each browser in a card: its logo, its name and what it is, and its radio
-// button on the right, where the apps have their checkboxes.
+// Each browser in a card: its logo, its name and what it is, and its
+// checkbox on the right, as the apps have theirs. You choose one or more, so
+// the only one chosen can't be unchecked, and one of them is your default
+// browser, in the ComboBox above them.
 function renderBrowsers() {
     const list = $('browsers');
     for (const browser of BROWSERS) {
@@ -527,37 +529,59 @@ function renderBrowsers() {
         label.innerHTML = `
             <img src="images/${browser.name.toLowerCase()}.png" width="32" height="32" alt="">
             <span class="card-text"><span>${html(browser.title)}</span><small>${html(browser.description)}</small></span>
-            <input class="radio" type="radio" name="browser" value="${browser.name}">`;
+            <input class="checkbox" type="checkbox" name="browser" value="${browser.name}">`;
         list.append(label);
     }
-    list.addEventListener('change', (event) => {
-        choices.browser = event.target.value;
-        updateBrowser();
-    });
+    list.addEventListener('change', () => setBrowsers([...list.querySelectorAll('input:checked')].map((input) => input.value)));
+}
+
+// The browsers as you choose them: without the default one, the first one
+// still chosen is the default.
+function setBrowsers(names) {
+    choices.browsers = BROWSERS.filter((browser) => names.includes(browser.name)).map((browser) => browser.name);
+    if (choices.browsers.includes(choices.browser)) updateBrowser();
+    else setDefaultBrowser(choices.browsers[0]);
+}
+
+// Makes another of the browsers the default one. Browser, in the pins, is
+// the default browser, so its pins go with it, but where the new default one
+// was pinned on its own too, the two swap places, and both stay pinned.
+function setDefaultBrowser(name) {
+    const old = choices.browser;
+    for (const key of ['pins', 'start']) {
+        const swap = choices[key].includes(name);
+        choices[key] = choices[key].map((id) => (id === name ? 'Browser' : swap && id === 'Browser' ? old : id));
+    }
+    choices.browser = name;
+    updateBrowser();
 }
 
 function updateBrowser() {
-    for (const input of $('browsers').querySelectorAll('input')) input.checked = input.value === choices.browser;
-    // Edge's own app goes with Edge: removed by its uninstaller with another
-    // browser, and kept with Edge.
+    for (const input of $('browsers').querySelectorAll('input')) {
+        input.checked = choices.browsers.includes(input.value);
+        input.disabled = input.checked && choices.browsers.length === 1;
+    }
+    showCombos();
+    // Edge's own app goes with Edge: kept with it, and removed by its
+    // uninstaller without it.
     for (const input of $('app-list').querySelectorAll('input:disabled')) {
         const app = APPS.find((item) => item.id === input.value);
+        const kept = choices.browsers.includes(app.browser);
         const row = input.closest('.check');
-        input.checked = app.browser !== choices.browser;
-        row.querySelector('.id').textContent = app.browser === choices.browser ? 'Kept with Edge' : 'Removed with Edge';
+        input.checked = !kept;
+        row.querySelector('.id').textContent = kept ? 'Kept with Edge' : 'Removed with Edge';
         row.querySelector('.browser-note').textContent = note(app);
     }
     updateAppCount();
 }
 
 // What to know about an app that isn't like the others: Edge's own app, which
-// goes with the browser chosen.
+// goes with Edge.
 function note(app) {
     if (app.browser) {
-        const chosen = BROWSERS.find((browser) => browser.name === choices.browser);
-        return 'Edge\'s own app: it opens Edge from its notifications and runs the web apps installed from Edge. ' + (app.browser === choices.browser
-            ? 'It stays with Edge, your browser.'
-            : `It's removed with Edge, which is uninstalled because you chose ${chosen.title}. Choose Microsoft Edge as your browser to keep it.`);
+        return 'Edge\'s own app: it opens Edge from its notifications and runs the web apps installed from Edge. ' + (choices.browsers.includes(app.browser)
+            ? 'It stays with Edge, one of your browsers.'
+            : 'It\'s removed with Edge, which is uninstalled as you didn\'t choose it. Choose Microsoft Edge as one of your browsers to keep it.');
     }
     return '';
 }
@@ -689,13 +713,13 @@ function setApps(ids) {
 }
 
 function appCount() {
-    return choices.apps.length + (choices.browser === 'Edge' ? 0 : 1);
+    return choices.apps.length + (choices.browsers.includes('Edge') ? 0 : 1);
 }
 
 function updateAppCount() {
     const count = appCount();
     $('app-count').textContent = count === 1 ? '1 app to remove' : `${count} apps to remove`;
-    // The apps you remove can't be pinned, and the browser's pin is yours.
+    // The apps you remove can't be pinned, nor the browsers you don't choose.
     updatePins();
     updateLink();
 }
@@ -813,7 +837,6 @@ function renderTaskbar() {
     tiles.addEventListener('change', (event) => setTaskbar('Position', Number(event.target.value)));
     const toggle = document.querySelector('.toggle[data-setting="TaskView"]');
     toggle.addEventListener('change', () => setTaskbar('TaskView', toggle.checked ? 1 : 0));
-    for (const combo of document.querySelectorAll('.combo')) makeCombo(combo);
 }
 
 function setTaskbar(id, value) {
@@ -823,10 +846,7 @@ function setTaskbar(id, value) {
 
 // The taskbar as chosen, on its page and the desktops.
 function updateTaskbar() {
-    for (const combo of document.querySelectorAll('.combo')) {
-        const setting = taskbarSetting(combo.dataset.setting);
-        combo.querySelector('.combo-value').textContent = optionName(setting, optionIndex(setting));
-    }
+    showCombos();
     const toggle = document.querySelector('.toggle[data-setting="TaskView"]');
     toggle.checked = choices.taskbar.TaskView === 1;
     toggle.closest('label').querySelector('.toggle-state').textContent = toggle.checked ? 'On' : 'Off';
@@ -858,12 +878,12 @@ const and = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and
 
 // A pinned app's name and picture: an app's own, as on the Apps page, with
 // its own for light mode if it has one, Windows' for the others, each with
-// one twice the size for screens with more pixels, and for the browser, the
-// one you chose.
+// one twice the size for screens with more pixels, and for a browser, its
+// logo, or Edge's own app's icon: Browser's is your default browser's.
 function pinInfo(id) {
     const pin = PINS.find((item) => item.id === id);
     if (pin.browser) {
-        const browser = BROWSERS.find((item) => item.name === choices.browser);
+        const browser = pinBrowser(pin, choices);
         return browser.name === 'Edge'
             ? { name: browser.title, dark: 'images/app-icons/Microsoft.MicrosoftEdge.Stable' }
             : { name: browser.title, dark: `images/${browser.name.toLowerCase()}`, single: true };
@@ -884,16 +904,17 @@ function pinImage(info, more = '') {
 // order, as Settings lists your preferred languages: each a card with its
 // gripper, which you drag it by, its picture and name, and a button for its
 // menu, with Move up, Move down and Unpin. Pin apps adds more, of the ones
-// you can pin: not the ones you remove, which Windows wouldn't have. Each
-// list (data-group) has its choice (key), what keeps that to the apps it
-// can have, from setup.js, and where its apps are pinned, as its menu and
-// Pin apps say.
+// you can pin: not the ones you remove, which Windows wouldn't have, nor the
+// browsers you don't choose, with your default browser as Browser. Each list
+// (data-group) has its choice (key), what keeps that to the apps it can
+// have, from setup.js, and where its apps are pinned, as its menu and Pin
+// apps say.
 const PIN_GROUPS = {
     taskbar: { key: 'pins', keep: (ids) => pinned({ ...choices, pins: ids }), where: 'the taskbar' },
     start: { key: 'start', keep: (ids) => startPinned({ ...choices, start: ids }), where: 'Start' },
 };
 const pinsOf = (group) => choices[PIN_GROUPS[group].key];
-const pinnable = (group) => PINS.filter((pin) => !pinsOf(group).includes(pin.id) && !choices.apps.includes(pin.id)).map((pin) => pin.id);
+const pinnable = (group) => PINS.filter((pin) => !pinsOf(group).includes(pin.id) && pinned(choices, [pin.id])[0] === pin.id).map((pin) => pin.id);
 
 function renderPins(group) {
     const ids = pinsOf(group);
@@ -917,8 +938,9 @@ function setPins(group, ids) {
     updateLink();
 }
 
-// The pins once you remove apps or choose another browser: without the apps
-// you remove.
+// The pins once you remove apps or choose other browsers: without the apps
+// you remove and the browsers you don't choose, and the default browser's
+// as Browser.
 function updatePins() {
     choices.pins = pinned(choices);
     choices.start = startPinned(choices);
@@ -1222,7 +1244,8 @@ $('pin-flyout').addEventListener('keydown', (event) => {
 // they were. Typing an option's first letters goes to it, either way. The
 // options are in one list for every ComboBox (combo-list), which the
 // ComboBox keeps the focus while it's open, and the backdrop behind it closes
-// it, as the theme's menu's does.
+// it, as the theme's menu's does. Each ComboBox chooses one of the taskbar's
+// settings, or the default browser (data-setting).
 const comboList = $('combo-list');
 let openCombo = null;
 let comboActive = -1;
@@ -1244,17 +1267,43 @@ function makeCombo(combo) {
     });
 }
 
-function chooseOption(combo, index) {
+// A ComboBox's options, by their names, the one chosen, and what choosing
+// another does: the default browser's are the browsers chosen.
+function comboOptions(combo) {
+    if (combo.dataset.setting === 'DefaultBrowser') {
+        const browsers = chosenBrowsers(choices);
+        return {
+            names: browsers.map((browser) => browser.title),
+            chosen: browsers.findIndex((browser) => browser.name === choices.browser),
+            choose: (index) => setDefaultBrowser(browsers[index].name),
+        };
+    }
     const setting = taskbarSetting(combo.dataset.setting);
-    if (setting.options[index]) setTaskbar(setting.id, setting.options[index][1]);
+    return {
+        names: setting.options.map((option, index) => optionName(setting, index)),
+        chosen: optionIndex(setting),
+        choose: (index) => setTaskbar(setting.id, setting.options[index][1]),
+    };
+}
+
+// Each ComboBox's option chosen.
+function showCombos() {
+    for (const combo of document.querySelectorAll('.combo')) {
+        const { names, chosen } = comboOptions(combo);
+        combo.querySelector('.combo-value').textContent = names[chosen] ?? '';
+    }
+}
+
+function chooseOption(combo, index) {
+    const options = comboOptions(combo);
+    if (index >= 0 && index < options.names.length) options.choose(index);
 }
 
 function openComboList(combo, keyboard) {
     closeMenu(false);
-    const setting = taskbarSetting(combo.dataset.setting);
-    const chosen = optionIndex(setting);
+    const { names, chosen } = comboOptions(combo);
     openCombo = combo;
-    comboList.innerHTML = setting.options.map((option, index) => `<div class="combo-option" role="option" id="combo-option-${index}" aria-selected="${index === chosen}">${html(optionName(setting, index))}</div>`).join('');
+    comboList.innerHTML = names.map((name, index) => `<div class="combo-option" role="option" id="combo-option-${index}" aria-selected="${index === chosen}">${html(name)}</div>`).join('');
     comboList.setAttribute('aria-labelledby', combo.getAttribute('aria-labelledby'));
     comboList.classList.toggle('keyboard', keyboard);
     comboList.hidden = false;
@@ -1292,10 +1341,10 @@ function closeCombo(focus) {
 }
 
 function comboKey(combo, event) {
-    const setting = taskbarSetting(combo.dataset.setting);
-    const count = setting.options.length;
+    const { names, chosen } = comboOptions(combo);
+    const count = names.length;
     const open = openCombo === combo;
-    const at = open ? comboActive : optionIndex(setting);
+    const at = open ? comboActive : chosen;
     const go = (index) => {
         const next = Math.max(0, Math.min(count - 1, index));
         if (open) {
@@ -1333,7 +1382,7 @@ function comboKey(combo, event) {
         clearTimeout(typedTimer);
         typed += event.key.toLowerCase();
         typedTimer = setTimeout(() => (typed = ''), 700);
-        const index = setting.options.findIndex((option, each) => optionName(setting, each).toLowerCase().startsWith(typed));
+        const index = names.findIndex((name) => name.toLowerCase().startsWith(typed));
         if (index >= 0) go(index);
     } else {
         return;
@@ -1353,7 +1402,12 @@ comboList.addEventListener('click', (event) => {
 // Your choices, on Home and with the download, each going to its page.
 function renderSummary() {
     const theme = currentTheme();
-    const browser = BROWSERS.find((item) => item.name === choices.browser);
+    // The browsers, the default one first, or the one, and how it comes.
+    const browsers = chosenBrowsers(choices);
+    const browser = browsers.find((item) => item.name === choices.browser);
+    const browserSummary = browsers.length > 1
+        ? and([`${browser.title} (default)`, ...browsers.filter((item) => item !== browser).map((item) => item.title)])
+        : browser.installer ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`;
     const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
     const count = appCount();
     const packages = choices.packages.length;
@@ -1361,7 +1415,7 @@ function renderSummary() {
         ['Theme', `<i class="dot" style="background:${theme.accent}"></i>${html(theme.name)}`, 'theme'],
         ['Taskbar', taskbarSummary(), 'taskbar'],
         ['Start', startSummary(), 'start'],
-        ['Browser', html(browser.installer ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`), 'browser'],
+        ['Browser', html(browserSummary), 'browser'],
         ['Apps', `${count} to remove`, 'apps'],
         ['System packages', `${packages} to remove`, 'packages'],
         ['Settings', `${on} of ${PREFERENCES.length} preferences on`, 'settings'],
@@ -1593,9 +1647,9 @@ async function download() {
         save(blob, name);
         progress(null);
         status(`${megabytes(blob.size)}, downloaded with your choices.`, 'done');
-        // For the website to count downloads, by file and browser, and
-        // nothing else (see worker.js): this browser's first. Home shows the
-        // total.
+        // For the website to count downloads, by file and default browser,
+        // and nothing else (see worker.js): this browser's first. Home shows
+        // the total.
         if (firstDownload()) {
             try {
                 navigator.sendBeacon(`count?${new URLSearchParams({ file: name, browser: choices.browser })}`);
@@ -1922,12 +1976,14 @@ function fileAbout(file) {
     const browser = BROWSERS.find((item) => item.name === choices.browser);
     const item = file.download;
     const name = nameOf(file.path);
+    // A browser's file in the default user's profile.
+    const profile = BROWSERS.find((each) => each.settings && file.path.startsWith(each.settings));
     if (item?.link) return INSTALLERS[item.name] ?? `${item.name}'s installer.`;
     if (item) {
         const owner = SYSTEM_PACKAGES.find((each) => each.packages.includes(item.name));
         return `OpenWin's package that removes ${owner.name}, which RemovePkgs.cmd installs. It has an empty version of each of the components below, the parts Windows' packages are made of, higher than any Windows ships, so Windows removes the files and registry values of its own and keeps its packages as they are, which keeps Windows Update working. It leaves each language's components, which hold only the text in that language. This website builds it and signs it with a certificate made for each build.`;
     }
-    if (PROFILES[browser.name]?.[name] && file.path.includes('/User Data/')) return PROFILES[browser.name][name];
+    if (profile && PROFILES[profile.name]?.[name] && file.path.includes('/User Data/')) return PROFILES[profile.name][name];
     if (file.theme) return themeAbout(file);
     switch (name) {
         case 'autounattend.xml':
@@ -1935,7 +1991,7 @@ function fileAbout(file) {
         case 'RemoveApps.cmd':
             return `Removes the ${choices.apps.length === 1 ? 'app' : `${choices.apps.length} apps`} you chose for everyone, with DISM. For each, it finds the full name of the app's package in the registry, which has its version, such as Microsoft.BingNews_4.11.6001.0_neutral_~_8wekyb3d8bbwe. Editions without some of them skip those.`;
         case 'RemoveEdge.cmd':
-            return `Uninstalls Microsoft Edge, as you chose ${browser.title}, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards.`;
+            return `Uninstalls Microsoft Edge, as you didn't choose it, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards.`;
         case 'RemoveSecHealthUI.cmd':
             return 'Removes Windows Security\'s app for every user, as you chose to remove Microsoft Defender, without which it has nothing to show. Windows marks the app as one that can\'t be removed, so DISM can\'t remove it, and the script uses PowerShell\'s Remove-AppxPackage instead, which also keeps Windows from installing it for new users. It reports an error even so, as Windows keeps the app\'s files for its own account.';
         case 'RemovePkgs.cmd':
@@ -1943,8 +1999,8 @@ function fileAbout(file) {
         case 'OpenWin.reg':
             return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment on each says what it does, such as setting your theme and settings, the Start menu\'s pins and 7-Zip\'s file types.';
         case 'OEMDefaultAssociations.xml':
-            return browser.command
-                ? `The default apps every new user starts with, which Windows reads from here: ${browser.title} for web pages and PDFs, and 7-Zip for archives and disk images.`
+            return browser.html
+                ? `The default apps every new user starts with, which Windows reads from here: ${browser.title}, your default browser, for web pages and PDFs, and 7-Zip for archives and disk images.`
                 : 'The default apps every new user starts with, which Windows reads from here: 7-Zip for archives and disk images. Web pages and PDFs open in Microsoft Edge, as Windows has it.';
         case 'LayoutModification.json':
             return choices.start.length
@@ -2051,6 +2107,7 @@ async function copyFile(button) {
 
 // Starting up --------------------------------------------------------------
 
+for (const combo of document.querySelectorAll('.combo')) makeCombo(combo);
 renderThemes();
 renderBrowsers();
 renderApps();
@@ -2168,6 +2225,7 @@ function findables() {
         // The apps pinned to each, by its Pin apps.
         { name: 'Pinned apps on the taskbar', page: 'taskbar', where: where('taskbar'), element: $('taskbar-pin-add') },
         { name: 'Pinned apps in Start', page: 'start', where: where('start'), element: $('start-pin-add') },
+        { name: 'Default browser', page: 'browser', where: where('browser'), element: $('combo-DefaultBrowser') },
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),

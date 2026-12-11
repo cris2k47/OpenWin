@@ -368,12 +368,20 @@
             </div>
         </section>
 
+        <!-- The browsers: your default one, of the ones you choose, then
+             each browser with its checkbox, as the apps have theirs. -->
         <section class="page" id="browser" data-page="browser" aria-labelledby="browser-title" hidden>
             <header class="page-header"><h1 id="browser-title">Browser</h1></header>
-            <p class="page-intro">It becomes your default browser and PDF viewer, pinned to Start and the taskbar unless you unpin it. Microsoft Edge is uninstalled unless you choose it.</p>
-            <fieldset class="card-group choices" id="browsers">
-                <legend class="sr-only">Browser</legend>
-            </fieldset>
+            <p class="page-intro">Choose one or more browsers, which are installed for everyone. Microsoft Edge comes with Windows, and is uninstalled unless you choose it. Your default browser opens web pages and PDFs, and is pinned to Start and the taskbar unless you unpin it.</p>
+            <div class="card-group">
+                <div class="settings-card">
+                    <svg class="icon" aria-hidden="true"><use href="#i-l-browser"/></svg>
+                    <span class="card-text"><span id="default-browser-label">Default browser</span><small id="default-browser-help">Opens web pages and PDFs</small></span>
+                    <div class="combo" data-setting="DefaultBrowser" aria-labelledby="default-browser-label" aria-describedby="default-browser-help"></div>
+                </div>
+            </div>
+            <h2 class="group-title" id="browsers-title">Browsers to install</h2>
+            <fieldset class="card-group choices" id="browsers" aria-labelledby="browsers-title"></fieldset>
         </section>
 
         <!-- What to remove, with its pages, as Personalization has its own:

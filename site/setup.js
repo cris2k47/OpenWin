@@ -56,14 +56,16 @@ export function themeLook(theme) {
 export const CUSTOM = 'custom:';
 export const STORE_ID = /^9[0-9A-Z]{11}$/;
 
-// The browsers, the first being the default. Brave's and Chrome's installers
-// come from the links their makers keep for the latest version (installer),
-// which worker.js streams them from, and RemoveEdge.cmd uninstalls Edge when
-// you choose one of them. Each one's app is pinned to the Start menu and the
-// taskbar (app), and Brave's and Chrome's file types for web pages and PDFs
-// become the default apps for them (html and pdf), as Windows already opens
-// them in Edge. Brave's and Edge's settings for every new user are in $OEM$,
-// in the default user's profile (settings).
+// The browsers, of which you choose one or more, with one of them as your
+// default browser: to start with, the first, alone. Brave's and Chrome's
+// installers come from the links their makers keep for the latest version
+// (installer), which worker.js streams them from, and RemoveEdge.cmd
+// uninstalls Edge unless you choose it. The default browser's app is pinned
+// to the Start menu and the taskbar (app), as are the others you pin, and if
+// it's Brave or Chrome, its file types for web pages and PDFs become the
+// default apps for them (html and pdf), as Windows already opens them in
+// Edge. Brave's and Edge's settings for every new user are in $OEM$, in the
+// default user's profile (settings).
 export const BROWSERS = [
     {
         name: 'Brave',
@@ -93,7 +95,7 @@ export const BROWSERS = [
     {
         name: 'Edge',
         title: 'Microsoft Edge',
-        description: 'Comes with Windows and stays installed, without its welcome screens or Copilot button.',
+        description: 'Comes with Windows, and stays installed if you choose it, without its welcome screens or Copilot button.',
         app: 'MSEdge',
         settings: '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Edge/',
     },
@@ -118,9 +120,10 @@ export const SEVEN_ZIP = {
 // aren't here, though Windows Security goes with Microsoft Defender, in
 // SYSTEM_PACKAGES, as it has nothing to show without it.
 //
-// One isn't removed like the others: Microsoft Edge, which goes with the
-// browser you choose, as RemoveEdge.cmd uninstalls it. OneDrive isn't an app
-// of this kind, but comes with Windows' own packages, in SYSTEM_PACKAGES.
+// One isn't removed like the others: Microsoft Edge, which stays if you
+// choose Edge as one of your browsers, and otherwise goes with it, as
+// RemoveEdge.cmd uninstalls it. OneDrive isn't an app of this kind, but comes
+// with Windows' own packages, in SYSTEM_PACKAGES.
 //
 // Windows Update reinstalls Dev Home and Cross Device Experience Host once
 // Windows is set up, from an entry of their own (update), even after they're
@@ -502,13 +505,15 @@ export const TASKBAR = [
 // with (DEFAULT_PINS), and on the Start menu, the ones in DEFAULT_START. Each
 // is one of Windows' apps (app, its AppUserModelID), a desktop app Windows
 // knows by its ID (desktop), or a shortcut the Start menu has (link), as
-// LayoutModification.xml and LayoutModification.json name them; the browser
-// is the one you choose.
+// LayoutModification.xml and LayoutModification.json name them; or a browser
+// (browser): Browser is your default browser, whichever it is, and each of
+// the others you choose has a pin of its own.
 //
 // The ones that are apps on the Apps page have their IDs there (id), and
 // their pictures: you can't pin one you remove, as Windows doesn't pin an
-// app it doesn't have. The others have theirs in the website's
-// images/taskbar folder (icon), and the browser has its own.
+// app it doesn't have, nor a browser you don't choose. The others have
+// theirs in the website's images/taskbar folder (icon), and the browsers have
+// their own.
 // Preset links refer to them by their place in this list, so new ones go at
 // its end.
 export const PINS = [
@@ -539,6 +544,9 @@ export const PINS = [
     { id: 'Microsoft.YourPhone', name: 'Phone Link', app: 'Microsoft.YourPhone_8wekyb3d8bbwe!App' },
     { id: 'Microsoft.BingWeather', name: 'Weather', app: 'Microsoft.BingWeather_8wekyb3d8bbwe!App' },
     { id: 'Microsoft.BingNews', name: 'News', app: 'Microsoft.BingNews_8wekyb3d8bbwe!AppexNews' },
+    { id: 'Brave', browser: 'Brave' },
+    { id: 'Chrome', browser: 'Chrome' },
+    { id: 'Edge', browser: 'Edge' },
 ];
 export const DEFAULT_PINS = ['Explorer', 'Browser'];
 export const DEFAULT_START = [
@@ -547,13 +555,28 @@ export const DEFAULT_START = [
 ];
 
 // The taskbar's pins for choices, by their IDs in PINS, in their order:
-// without ones it has twice, ones PINS doesn't have, and the apps it removes.
-// And the Start menu's, the same way.
+// without ones PINS doesn't have, the apps it removes, the browsers it
+// doesn't install, and ones it has twice, with the default browser's own pin
+// as Browser. And the Start menu's, the same way.
 export function pinned(choices, ids = choices.pins ?? DEFAULT_PINS) {
     const removed = new Set(choices.apps);
-    return [...new Set(ids)].filter((id) => PINS.some((pin) => pin.id === id) && !removed.has(id));
+    const browsers = chosenBrowsers(choices).map((browser) => browser.name);
+    return [...new Set(ids.map((id) => PINS.find((pin) => pin.id === id))
+        .filter((pin) => pin && !removed.has(pin.id) && (typeof pin.browser !== 'string' || browsers.includes(pin.browser)))
+        .map((pin) => (pin.browser === choices.browser ? 'Browser' : pin.id)))];
 }
 export const startPinned = (choices) => pinned(choices, choices.start ?? DEFAULT_START);
+
+// The browsers chosen, in their order in BROWSERS: the default one, and the
+// others in choices.browsers.
+export function chosenBrowsers(choices) {
+    return BROWSERS.filter((browser) => browser.name === choices.browser || choices.browsers?.includes(browser.name));
+}
+
+// The browser a pin is: Browser's is the default one.
+export function pinBrowser(pin, choices) {
+    return BROWSERS.find((browser) => browser.name === (pin.browser === true ? choices.browser : pin.browser));
+}
 
 // The archives and disk images 7-Zip opens, with the number of 7-Zip's icon
 // for each in 7z.dll.
@@ -570,7 +593,10 @@ const SEVEN_ZIP_TYPES = [
 export function defaultChoices() {
     return {
         theme: DEFAULT_THEME,
+        // The default browser, and every browser chosen, in their order in
+        // BROWSERS, with the default one.
         browser: BROWSERS[0].name,
+        browsers: [BROWSERS[0].name],
         apps: APPS.filter((app) => app.recommended).map((app) => app.id),
         packages: SYSTEM_PACKAGES.filter((item) => item.recommended).map((item) => item.id),
         preferences: Object.fromEntries(PREFERENCES.map((setting) => [setting.id, setting.on])),
@@ -588,42 +614,45 @@ export function defaultChoices() {
 // code of 15 letters and digits, however many choices differ from the ones
 // the website starts with, 4 more with the taskbar's settings, 1 more with
 // its pins and about 1 more for each of them, the same for the Start menu's,
-// and 12 more for each theme from the Microsoft Store.
+// 12 more for each theme from the Microsoft Store, and 1 more with more than
+// one browser, which a link has with all of those but the themes.
 //
 // The code has every choice, one bit for each that's on or off: the theme and
-// browser by their place in THEMES and BROWSERS, then each setting by its
-// place in PREFERENCES, each app by its place in APPS, leaving out Edge's own
-// app, which goes with the browser, each system package by its place in
+// default browser by their place in THEMES and BROWSERS, then each setting by
+// its place in PREFERENCES, each app by its place in APPS, leaving out Edge's
+// own app, which goes with Edge, each system package by its place in
 // SYSTEM_PACKAGES, each of the taskbar's settings by its place in TASKBAR,
-// with its option's place in its options, and the apps pinned to the
-// taskbar and to the Start menu, in their order, by their places in PINS. It
-// says how many settings, apps, system packages and taskbar settings it has,
-// so that a link made before the website added more gives those the
-// website's own choices. So that links keep meaning what they did, those
-// lists only ever grow at their end.
+// with its option's place in its options, the apps pinned to the taskbar and
+// to the Start menu, in their order, by their places in PINS, and each
+// browser by its place in BROWSERS. It says how many settings, apps, system
+// packages, taskbar settings and browsers it has, so that a link made before
+// the website added more gives those the website's own choices. So that
+// links keep meaning what they did, those lists only ever grow at their end.
 //
 // A theme you added isn't in THEMES: links give it as ADDED_THEME. Links
 // have the ones from the Microsoft Store by their ID in the Store, for the
 // page to add them from the Store where a link opens, and say which of them,
 // if any, everyone starts with.
 //
-// In bits: the format's version (4), the theme (4), the browser (3), how
-// many settings (6) and each setting (1 if on, or for one in FLIPPED, 1 if
-// off), how many apps (7) and each app (1 if removed), how many system
+// In bits: the format's version (4), the theme (4), the default browser (3),
+// how many settings (6) and each setting (1 if on, or for one in FLIPPED, 1
+// if off), how many apps (7) and each app (1 if removed), how many system
 // packages (6) and each one (1 if removed); in links of version 5 and later,
 // the themes from the Microsoft Store, how many (4), each one's ID (6 for
 // each of its 12 letters and digits, 0 to 9 then A to Z) and, if any, which
 // of them everyone starts with (4: its place from 1, or 0 if none of them);
 // in links of version 6 and later, how many taskbar settings (4) and each
-// one's option (3); in links of version 7 and later, how many apps are
-// pinned to the taskbar (6) and each one's place in PINS (6); and in links
-// of version 8, how many are pinned to the Start menu (6) and each one's
-// place in PINS (6), in bytes, written in base64url.
+// one's option (3); in links of version 7 and later, how many apps are pinned
+// to the taskbar (6) and each one's place in PINS (6); in links of version 8
+// and later, how many are pinned to the Start menu (6) and each one's place
+// in PINS (6); and in links of version 9, how many browsers (4) and each one
+// (1 if chosen), in bytes, written in base64url.
 //
-// Links with the Start menu's pins the website starts with, but for the apps
-// they remove, are of version 7, with the taskbar's too of version 6, with
-// its settings as Windows has them too of version 5, or without themes from
-// the Microsoft Store of version 4, as they were before links had them.
+// Links with only one browser, the default one, are of version 8, with the
+// Start menu's pins the website starts with too, but for the apps they
+// remove, of version 7, with the taskbar's too of version 6, with its
+// settings as Windows has them too of version 5, or without themes from the
+// Microsoft Store of version 4, as they were before links had them.
 // Links of version 3, from before Content Delivery Manager and Copilot were
 // taken out, have them among the system packages, the 2nd and 4th of them.
 // Links of version 2, from before Copilot was a system package, have it among
@@ -632,7 +661,7 @@ export function defaultChoices() {
 // apps too, the 17th of them. The website still reads all three, without the
 // choices it no longer has.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
-const VERSION = 8;
+const VERSION = 9;
 const ADDED_THEME = 15;
 const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
@@ -665,12 +694,15 @@ export function presetQuery(choices, store = []) {
     const pinsDiffer = differ(pins, pinned(choices, DEFAULT_PINS));
     const starts = startPinned(choices);
     const startDiffers = differ(starts, pinned(choices, DEFAULT_START));
-    const same = !ids.length && !taskbar && !pinsDiffer && !startDiffers && choices.theme === start.theme && choices.browser === start.browser &&
+    // The browsers, if there's more than the default one.
+    const browsers = chosenBrowsers(choices);
+    const several = browsers.length > 1;
+    const same = !ids.length && !taskbar && !pinsDiffer && !startDiffers && !several && choices.theme === start.theme && choices.browser === start.browser &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
         CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
         SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
     if (same) return '';
-    const version = startDiffers ? 8 : pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
+    const version = several ? 9 : startDiffers ? 8 : pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
     const bits = [];
     const put = (value, width) => {
         for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
@@ -697,6 +729,10 @@ export function presetQuery(choices, store = []) {
         if (version < from) continue;
         put(list.length, 6);
         for (const id of list) put(PINS.findIndex((pin) => pin.id === id), 6);
+    }
+    if (version > 8) {
+        put(BROWSERS.length, 4);
+        for (const browser of BROWSERS) put(browsers.includes(browser) ? 1 : 0, 1);
     }
     const bytes = new Uint8Array(Math.ceil(bits.length / 8));
     bits.forEach((bit, i) => {
@@ -786,15 +822,25 @@ export function presetChoices(search) {
         };
         const pins = version > 6 ? readPins() : choices.pins;
         const start = version > 7 ? readPins() : choices.start;
+        // The browsers chosen, without ones the website doesn't have
+        // anymore: before links had them, only the default one.
+        const browsers = [];
+        if (version > 8) {
+            const count = get(4);
+            for (let i = 0; i < count; i++) {
+                if (get(1) === 1 && BROWSERS[i]) browsers.push(BROWSERS[i].name);
+            }
+        }
         if (theme) choices.theme = theme.file;
         else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM + (starting ? store[starting - 1] : '');
         if (browser) choices.browser = browser.name;
+        choices.browsers = chosenBrowsers({ browser: choices.browser, browsers }).map((each) => each.name);
         choices.preferences = preferences;
         choices.taskbar = taskbar;
         choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
         choices.packages = SYSTEM_PACKAGES.filter((item) => removed.has(item.id)).map((item) => item.id);
-        choices.pins = pinned({ apps: choices.apps, pins });
-        choices.start = startPinned({ apps: choices.apps, start });
+        choices.pins = pinned({ ...choices, pins });
+        choices.start = startPinned({ ...choices, start });
         return { choices, preset: true, store: [...new Set(store)] };
     } catch {
         return { choices: defaultChoices(), preset: false, store: [] };
@@ -816,6 +862,7 @@ export function createSetup(choices, oem, added = []) {
         THEMES.find((item) => item.file === (choices.theme.startsWith(CUSTOM) ? DEFAULT_THEME : choices.theme));
     const browser = BROWSERS.find((item) => item.name === choices.browser);
     if (!theme || !browser) throw new Error('Unknown theme or browser.');
+    const browsers = chosenBrowsers(choices);
     const chosen = new Set(choices.apps);
     const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
     const systemPackages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id));
@@ -828,18 +875,20 @@ export function createSetup(choices, oem, added = []) {
         .filter(({ setting, option }) => option && option[1] !== setting.windows);
 
     const files = new Map();
-    // The repository's $OEM$ folder, without the other browsers' settings.
-    const others = BROWSERS.filter((item) => item !== browser && item.settings);
+    // The repository's $OEM$ folder, without the settings of the browsers
+    // not chosen.
+    const others = BROWSERS.filter((item) => !browsers.includes(item) && item.settings);
     for (const [path, data] of Object.entries(oem.files)) {
         if (!others.some((item) => path.startsWith(item.settings))) files.set(path, base64(data));
     }
-    // The default apps, and the Start menu's and taskbar's pins, which name
-    // the browser.
+    // The default apps, which name the default browser, and the Start menu's
+    // and taskbar's pins, which name the browsers pinned by their apps.
     const shell = '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Windows/Shell/';
     files.set('$OEM$/$$/System32/OEMDefaultAssociations.xml', defaultApps(browser));
-    const pinList = (ids) => ids.map((id) => PINS.find((pin) => pin.id === id));
-    files.set(`${shell}LayoutModification.json`, startPins(browser, pinList(startPinned(choices))));
-    files.set(`${shell}LayoutModification.xml`, taskbarPins(browser, pinList(pinned(choices))));
+    const pinList = (ids) => ids.map((id) => PINS.find((pin) => pin.id === id))
+        .map((pin) => (pin.browser ? { ...pin, desktop: pinBrowser(pin, choices).app } : pin));
+    files.set(`${shell}LayoutModification.json`, startPins(pinList(startPinned(choices))));
+    files.set(`${shell}LayoutModification.xml`, taskbarPins(pinList(pinned(choices))));
     // The themes you added, for everyone: each one's .theme file in
     // C:\Windows\Resources\Themes, with Windows' own, which Settings lists
     // them from, and its pictures in a folder of its own in
@@ -850,13 +899,13 @@ export function createSetup(choices, oem, added = []) {
     }
 
     // The files to download: the installers, in $OEM$\$$\Setup\Files, which
-    // worker.js streams from the official link each comes from (link); and
-    // the packages.
+    // worker.js streams from the official link each comes from (link): 7-Zip's
+    // and each browser's but Edge's; and the packages.
     const streamed = (name, file, link) => ({ name, path: `$OEM$/$$/Setup/Files/${file}`, file, url: `installer/${name.toLowerCase()}`, link });
     const sevenZip = streamed(SEVEN_ZIP.name, SEVEN_ZIP.file, SEVEN_ZIP.release);
-    const downloads = [sevenZip];
-    const installer = browser.installer && streamed(browser.name, browser.installer.slice(browser.installer.lastIndexOf('/') + 1), browser.installer);
-    if (installer) downloads.push(installer);
+    const installers = browsers.filter((item) => item.installer)
+        .map((item) => ({ browser: item, download: streamed(item.name, item.installer.slice(item.installer.lastIndexOf('/') + 1), item.installer) }));
+    const downloads = [sevenZip, ...installers.map(({ download }) => download)];
     for (const name of packages) {
         const built = oem.packages[name];
         downloads.push({ name, path: `$OEM$/$$/Setup/Packages/${name}.cab`, file: `${name}.cab`, url: built.file, size: built.size, sha256: built.sha256 });
@@ -868,8 +917,8 @@ export function createSetup(choices, oem, added = []) {
         files.set(`${scripts}RemoveApps.cmd`, removeApps(removals));
         commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemoveApps.cmd"');
     }
-    if (browser.command) commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemoveEdge.cmd"');
-    else files.delete(`${scripts}RemoveEdge.cmd`);
+    if (browsers.some((item) => item.name === 'Edge')) files.delete(`${scripts}RemoveEdge.cmd`);
+    else commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemoveEdge.cmd"');
     // The system packages' own scripts, which the download has only for the
     // ones chosen.
     for (const item of SYSTEM_PACKAGES.filter((item) => item.script)) {
@@ -881,7 +930,7 @@ export function createSetup(choices, oem, added = []) {
         commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemovePkgs.cmd"');
     }
     commands.push(`"%SYSTEMROOT%\\Setup\\Files\\${sevenZip.file}" /S`);
-    if (browser.command) commands.push(browser.command(installer.file));
+    for (const { browser: item, download } of installers) commands.push(item.command(download.file));
     // OpenWin.reg sets what every new user starts with in the default user's
     // registry, which reg.exe loads as HKEY_USERS\Default.
     // A theme you added by its folder's name, as OpenWin.reg keeps to the
@@ -1061,8 +1110,8 @@ function removePackages(names) {
 }
 
 // The default apps every new user starts with, which Windows reads from
-// System32: the browser for web pages and PDFs, unless it's Edge, which
-// Windows has for them already, and 7-Zip for archives and disk images.
+// System32: the default browser for web pages and PDFs, unless it's Edge,
+// which Windows has for them already, and 7-Zip for archives and disk images.
 function defaultApps(browser) {
     const association = (identifier, progId, name) => `  <Association Identifier="${identifier}" ProgId="${progId}" ApplicationName="${name}" />`;
     return [
@@ -1082,9 +1131,9 @@ function defaultApps(browser) {
 // own, in the order you choose, which OpenWin.reg's policy
 // ConfigureStartPinsJSON points to: each one of Windows' apps by its
 // AppUserModelID (packagedAppId), a shortcut by its path (desktopAppLink),
-// or a desktop app by its ID (desktopAppId), as the browser is.
-function startPins(browser, pins) {
-    const pin = (item) => item.app ? ['packagedAppId', item.app] : item.link ? ['desktopAppLink', item.link] : ['desktopAppId', item.browser ? browser.app : item.desktop];
+// or a desktop app by its ID (desktopAppId), as the browsers are.
+function startPins(pins) {
+    const pin = (item) => item.app ? ['packagedAppId', item.app] : item.link ? ['desktopAppLink', item.link] : ['desktopAppId', item.desktop];
     const lines = pins.map((item, index) => {
         const [key, value] = pin(item);
         return `    { "${key}": ${JSON.stringify(value)} }${index < pins.length - 1 ? ',' : ''}`;
@@ -1103,10 +1152,10 @@ function startPins(browser, pins) {
 // Windows pins it once, and a user who unpins it doesn't get it back. With
 // none, #leaveempty leaves the taskbar without any, as Windows has it for
 // that.
-function taskbarPins(browser, pins) {
+function taskbarPins(pins) {
     const pin = (item) => item.app ? `<taskbar:UWA AppUserModelID="${item.app}" PinGeneration="1"/>` :
         item.link ? `<taskbar:DesktopApp DesktopApplicationLinkPath="${item.link}" PinGeneration="1"/>` :
-        `<taskbar:DesktopApp DesktopApplicationID="${item.browser ? browser.app : item.desktop}" PinGeneration="1"/>`;
+        `<taskbar:DesktopApp DesktopApplicationID="${item.desktop}" PinGeneration="1"/>`;
     return [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<LayoutModificationTemplate',

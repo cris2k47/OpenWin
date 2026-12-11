@@ -11,8 +11,8 @@
 //   before you download.
 // - /count: the download count, in the D1 database wrangler.jsonc binds as
 //   DB. A POST, which the page sends once it has made a browser's first
-//   download, counts it: how many of each file with each browser, each day
-//   (UTC), and in all.
+//   download, counts it: how many of each file with each default browser,
+//   each day (UTC), and in all.
 //   Nothing about who downloaded is kept: the browser remembers that it was
 //   counted. A GET answers how many downloads there have been in all, which the
 //   website's Home page shows.
@@ -29,7 +29,8 @@ import { NotFound, findTheme } from './store.js';
 // The installers it streams, by the name in their address.
 const INSTALLERS = new Map([SEVEN_ZIP, ...BROWSERS.filter((browser) => browser.installer)].map((item) => [item.name.toLowerCase(), item]));
 
-// What the page counts: its two files, with each of its browsers.
+// What the page counts: its two files, with each of its browsers as the
+// default one.
 const FILES = ['OpenWin.zip', 'autounattend.iso'];
 const BROWSER_NAMES = BROWSERS.map((browser) => browser.name);
 
@@ -207,9 +208,9 @@ export class StoreProxy extends DurableObject {
     }
 }
 
-// Adds one to today's count for the file and browser in the address, and to
-// the total, for a POST from the website's own page, which other websites'
-// pages can't send.
+// Adds one to today's count for the file and default browser in the
+// address, and to the total, for a POST from the website's own page, which
+// other websites' pages can't send.
 function count(request, env, ctx, url) {
     const file = url.searchParams.get('file');
     const browser = url.searchParams.get('browser');

@@ -3,7 +3,7 @@ open-source apps out of the box, without most of the preinstalled apps, and with
 a local account instead of a Microsoft account.
 
 On **[openwin.dev](https://openwin.dev)**, OpenWin's website, you choose your
-theme, browser, apps and settings, and download what Windows Setup needs to
+theme, browsers, apps and settings, and download what Windows Setup needs to
 install Windows with them: an answer file for Windows Setup (`autounattend.xml`)
 and an `$OEM$` folder with everything it installs. You add them to the official
 Windows 11 installer from Microsoft, either on a USB drive or in a virtual
@@ -33,10 +33,10 @@ as in Settings, and the apps and system packages under *Remove*:
   background tints the website as Mica tints Settings.
 - **Your Start menu**, on a page like Settings' *Start*, with the apps pinned
   to it. *Pin apps*, under them, opens *Choose an app*, as Settings' *Add an
-  app* does, with the ones that come with Windows, except the ones you
-  remove, and you put them in order by dragging them or from each one's
-  menu, which unpins it too. Everyone who signs in starts with them, and can
-  change theirs.
+  app* does, with your browsers and the apps that come with Windows, except
+  the ones you remove, and you put them in order by dragging them or from
+  each one's menu, which unpins it too. Everyone who signs in starts with
+  them, and can change theirs.
 - **Your taskbar**, on a page like Settings' *Taskbar*: the apps pinned to
   it, which you choose as you do Start's, Search as a box, an icon with or
   without its label, or not at all, whether it has Task view, and its
@@ -44,7 +44,9 @@ as in Settings, and the apps and system packages under *Remove*:
   starts with them, and can change theirs. Windows is turning on positions
   other than the bottom for a few PCs at a time, and until a PC has them, its
   taskbar stays at the bottom.
-- **Your browser**: Brave, Google Chrome or Microsoft Edge.
+- **Your browsers**: one or more of Brave, Google Chrome and Microsoft Edge,
+  and which of them is your default browser, the one that opens web pages and
+  PDFs.
 - **The apps to remove**, from the ones Windows comes with, in a grid like
   the one of Settings' *Installed apps*, each with its own icon. The ones
   OpenWin recommends removing are already checked.
@@ -65,10 +67,10 @@ packages, where they come from, with the SHA-256 of each package and the files
 in it. Once you've saved it, the *Install* page has how to install it, as below.
 Your browser writes the files itself and asks the website only for the
 installers and packages. The website has no accounts and keeps nothing about
-you, only a count of the downloads each day, by file and browser. It counts only
-the first download from each web browser, which remembers that it was counted,
-so downloading again doesn't add to the count. *Home* shows how many there have
-been in all.
+you, only a count of the downloads each day, by file and default browser. It
+counts only the first download from each web browser, which remembers that it
+was counted, so downloading again doesn't add to the count. *Home* shows how
+many there have been in all.
 
 ### Presets
 
@@ -88,10 +90,11 @@ from the Store, saying how far along it is, and the download waits for them.
 ## What you get
 
 **Open-source apps by default**
-- **Brave**, unless you choose another browser, is the default browser and PDF
-  viewer, pinned to the Start menu and taskbar, and follows the Windows display
-  language. It skips its welcome page the first time it opens, and each user
-  starts with these settings, which they can change later in Brave's settings:
+- **Brave**, unless you make another browser your default, is the default
+  browser and PDF viewer, pinned to the Start menu and taskbar, and follows the
+  Windows display language. It skips its welcome page the first time it opens,
+  and each user starts with these settings, which they can change later in
+  Brave's settings:
   - No Brave VPN, Leo AI, Wallet or Rewards buttons, and no Leo AI, Brave Talk
     or Wallet in the sidebar.
   - No Leo suggestions in the address bar or Leo items in the right-click menu,
@@ -104,18 +107,23 @@ from the Store, saying how far along it is, and the download waits for them.
   iso, cab, wim, vhd(x), dmg and more.
 
 **With Google Chrome**
-- **Google Chrome** replaces Brave as the default browser and PDF viewer, in
-  the Start menu and on the taskbar. Chrome itself keeps all its default
-  settings.
+- **Google Chrome** is installed for everyone, instead of Brave or with it,
+  and as your default browser, it's the default PDF viewer too, pinned to the
+  Start menu and taskbar. Chrome itself keeps all its default settings.
 
 **With Microsoft Edge**
-- **Microsoft Edge** stays installed instead of Brave, as Windows ships it,
-  pinned to the Start menu and taskbar. It skips its welcome screens the first
-  time it opens and doesn't prompt you to use its recommended browser settings.
-  Each user starts with these settings, which they can change later in Edge's
-  settings:
+- **Microsoft Edge** stays installed, as Windows ships it, and as your default
+  browser, it's pinned to the Start menu and taskbar. It skips its welcome
+  screens the first time it opens and doesn't prompt you to use its
+  recommended browser settings. Each user starts with these settings, which
+  they can change later in Edge's settings:
   - No Copilot button on the toolbar.
   - The Downloads button is always shown.
+
+**With more than one browser**
+- Each browser you choose is installed, with its settings above, and your
+  default browser opens web pages and PDFs and is pinned to the Start menu and
+  taskbar. You can pin the others too, on the *Start* and *Taskbar* pages.
 
 **No bloat**
 - Microsoft Edge is uninstalled, unless you choose it.
@@ -129,10 +137,10 @@ from the Store, saying how far along it is, and the download waits for them.
   Microsoft Defender can go too, with SmartScreen, phishing protection and
   Windows Security, whose app and page in Settings would have nothing to show,
   and Windows Update then doesn't install the Malicious Software Removal Tool.
-- The Start menu pins only your browser, Microsoft Store, Settings, Photos,
-  Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the taskbar
-  pins only File Explorer and your browser, unless you pin others, unpin them
-  or put them in another order.
+- The Start menu pins only your default browser, Microsoft Store, Settings,
+  Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
+  taskbar pins only File Explorer and your default browser, unless you pin
+  others, unpin them or put them in another order.
 
 **Settings you choose, which start like this**
 - File Explorer shows file name extensions and hidden files, and opens to
@@ -214,15 +222,15 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   files your choices need: `autounattend.xml`, the scripts that remove the
   apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
   `OpenWin.reg`, with a comment on each setting saying what it does, the
-  default apps, which name your browser, and the Start menu's and the
+  default apps, which name your default browser, and the Start menu's and the
   taskbar's pins, the apps you pin, in your order.
 - The rest comes from the installers and from this repository's `$OEM$` folder,
   which the site's build bundles: the files in it that your choices need, such
-  as `RemoveEdge.cmd` and your browser's settings. [`worker.js`](worker.js)
+  as `RemoveEdge.cmd` and your browsers' settings. [`worker.js`](worker.js)
   streams the installers from their official links, which don't let other
   websites download from them: the latest 7-Zip from its latest release on
-  GitHub, and Brave or Chrome from the links Brave and Google keep for their
-  latest version.
+  GitHub, and Brave and Chrome, if you choose them, from the links Brave and
+  Google keep for their latest version.
 - The themes you add from the Microsoft Store, which your browser reads:
   each one's `.theme` file, which `setup.js` writes, goes in
   `C:\Windows\Resources\Themes` with Windows' own, and its pictures in a
@@ -241,8 +249,8 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   against. To show what's in a package, your browser downloads it, checks it
   the same way and lists the files in it.
 - Once its first download is ready, your browser tells [`worker.js`](worker.js)
-  which file it made and with which browser, and that day's count for them
-  goes up by one, as does the total that *Home* shows, in a
+  which file it made and with which default browser, and that day's count for
+  them goes up by one, as does the total that *Home* shows, in a
   [D1](https://developers.cloudflare.com/d1/) database. That's all the website
   keeps.
 
@@ -253,12 +261,12 @@ for privacy.
 
 ## Always up to date
 
-Your download always has the latest 7-Zip and Brave or Google Chrome, which your
-browser downloads as it makes it: Brave and Chrome from the links Brave and
-Google keep for their latest version, and 7-Zip from its latest release on
-GitHub, which `worker.js` looks up, as the installer's name has its version. The
-download names it `7z-x64.exe` for any version. Edge comes with Windows and
-updates itself.
+Your download always has the latest 7-Zip, and of Brave and Google Chrome, the
+ones you choose, which your browser downloads as it makes it: Brave and Chrome
+from the links Brave and Google keep for their latest version, and 7-Zip from
+its latest release on GitHub, which `worker.js` looks up, as the installer's
+name has its version. The download names it `7z-x64.exe` for any version. Edge
+comes with Windows and updates itself.
 
 The packages that remove system packages aren't in this repository either.
 The site's build makes one for each, such as `OpenWin-OneDrive`, with
@@ -308,8 +316,8 @@ preview of it, at `<branch>-openwin.<subdomain>.workers.dev`, which counts
 downloads in the same database. Its *Access* tab can keep previews to you.
 
 Cloudflare creates the D1 database for the download counts,
-`openwin-downloads`, on the first deploy. *Home* shows the total. To
-see the counts by day, file and browser, open the database in the dashboard
+`openwin-downloads`, on the first deploy. *Home* shows the total. To see the
+counts by day, file and default browser, open the database in the dashboard
 under *Storage & databases → D1 SQL database*, and run this in its *Console*:
 
 ```sql

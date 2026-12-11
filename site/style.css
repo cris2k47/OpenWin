@@ -670,8 +670,8 @@ button.settings-card {
     line-height: 20px;
 }
 
-/* A choice made with a card, by its radio button, on the right, where the
-   other cards have their controls. */
+/* A choice made with a card, by its radio button or checkbox, on the right,
+   where the other cards have their controls. */
 .choice-card {
     display: flex;
     align-items: center;
@@ -692,12 +692,12 @@ button.settings-card {
     height: 20px;
 }
 
-.choice-card:has(.radio:focus-visible) {
+.choice-card:has(:is(.radio, .checkbox):focus-visible) {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
 }
 
-.choice-card .radio:focus-visible {
+.choice-card :is(.radio, .checkbox):focus-visible {
     outline: none;
 }
 
