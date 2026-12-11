@@ -18,10 +18,10 @@ machine.
 The website looks and works like Windows 11's Settings app, with its pages in a
 navigation pane and a box in its title bar that finds any app or setting on
 them: *Home*, with what OpenWin is and your choices so far, then a page for
-each choice, with *Personalization* and *Remove* as menus, which open to show
-their pages under them, as in WinUI's navigation: *Themes*, *Start* and
-*Taskbar* under *Personalization*, and *Apps* and *System packages* under
-*Remove*:
+each choice, with *Personalization*, *Software* and *Remove* as menus, which
+open to show their pages under them, as in WinUI's navigation: *Themes*,
+*Start* and *Taskbar* under *Personalization*, *Browser* and *7-Zip* under
+*Software*, and *Apps* and *System packages* under *Remove*:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
   with Windows: Windows (light) or (dark), Windows spotlight, Glow, Captured
@@ -49,6 +49,9 @@ their pages under them, as in WinUI's navigation: *Themes*, *Start* and
 - **Your browsers**: any of Brave, Google Chrome and Microsoft Edge, or none,
   and which of them is your default browser, the one that opens web pages and
   PDFs.
+- **7-Zip**: whether to install it, and your default app for archives and
+  disk images, 7-Zip or Windows Explorer, which comes with Windows and opens
+  them already, so choosing it leaves them as Windows has them.
 - **The apps to remove**, from the ones Windows comes with, in a grid like
   the one of Settings' *Installed apps*, each with its own icon. The ones
   OpenWin recommends removing are already checked.
@@ -106,7 +109,8 @@ from the Store, saying how far along it is, and the download waits for them.
   - Downloads go straight to the Downloads folder without asking where.
   - Brave's anonymous usage statistics (P3A) are off.
 - **7-Zip** opens archives and disk images: zip, 7z, rar, tar, gz, xz, zst,
-  iso, cab, wim, vhd(x), dmg and more.
+  iso, cab, wim, vhd(x), dmg and more. You can have Windows Explorer open
+  them instead, as Windows has it, or not install 7-Zip at all.
 
 **With Google Chrome**
 - **Google Chrome** is installed for everyone, instead of Brave or with it,
@@ -229,15 +233,16 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   files your choices need: `autounattend.xml`, the scripts that remove the
   apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
   `OpenWin.reg`, with a comment on each setting saying what it does, the
-  default apps, which name your default browser, and the Start menu's and the
-  taskbar's pins, the apps you pin, in your order.
+  default apps, which name your default browser and 7-Zip, if you choose it
+  for archives, and the Start menu's and the taskbar's pins, the apps you pin,
+  in your order.
 - The rest comes from the installers and from this repository's `$OEM$` folder,
   which the site's build bundles: the files in it that your choices need, such
   as `RemoveEdge.cmd` and your browsers' settings. [`worker.js`](worker.js)
   streams the installers from their official links, which don't let other
   websites download from them: the latest 7-Zip from its latest release on
-  GitHub, and Brave and Chrome, if you choose them, from the links Brave and
-  Google keep for their latest version.
+  GitHub, and Brave and Chrome, from the links Brave and Google keep for their
+  latest version, each if you choose it.
 - The themes you add from the Microsoft Store, which your browser reads:
   each one's `.theme` file, which `setup.js` writes, goes in
   `C:\Windows\Resources\Themes` with Windows' own, and its pictures in a
@@ -268,11 +273,11 @@ for privacy.
 
 ## Always up to date
 
-Your download always has the latest 7-Zip, and of Brave and Google Chrome, the
-ones you choose, which your browser downloads as it makes it: Brave and Chrome
-from the links Brave and Google keep for their latest version, and 7-Zip from
-its latest release on GitHub, which `worker.js` looks up, as the installer's
-name has its version. The download names it `7z-x64.exe` for any version. Edge
+Your download always has the latest 7-Zip, Brave and Google Chrome, the ones
+you choose, which your browser downloads as it makes it: Brave and Chrome from
+the links Brave and Google keep for their latest version, and 7-Zip from its
+latest release on GitHub, which `worker.js` looks up, as the installer's name
+has its version. The download names it `7z-x64.exe` for any version. Edge
 comes with Windows and updates itself.
 
 The packages that remove system packages aren't in this repository either.

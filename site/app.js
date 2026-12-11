@@ -1,10 +1,10 @@
-// OpenWin's pages: the theme and taskbar, under Personalization, the
-// browsers, apps, system packages and settings, each on a page of its own,
-// then your download, which this puts together in
-// your browser from oem.json, which build/build.mjs makes, the installers and
-// the files setup.js writes, with every file in it and what's in it, and how
-// to install it.
-import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, chosenBrowsers, createSetup, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
+// OpenWin's pages: the theme, Start and taskbar, under Personalization, the
+// browsers and 7-Zip, under Software, the apps and system packages, under
+// Remove, and the settings, each on a page of its own, then your download,
+// which this puts together in your browser from oem.json, which
+// build/build.mjs makes, the installers and the files setup.js writes, with
+// every file in it and what's in it, and how to install it.
+import { APPS, ARCHIVE_APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SEVEN_ZIP, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenBrowsers, createSetup, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -585,6 +585,26 @@ function updateBrowser() {
         row.querySelector('.browser-note').textContent = note(app);
     }
     updateAppCount();
+}
+
+// 7-Zip: whether the download installs it, and the app that opens archives
+// and disk images, 7-Zip or Windows Explorer, which comes with Windows and
+// opens them already. Without 7-Zip, it's Windows Explorer, grayed out, and
+// 7-Zip again once you choose to install it, if you had it.
+$('seven-zip').addEventListener('change', (event) => {
+    choices.sevenZip = event.target.checked;
+    updateSevenZip();
+});
+
+function setArchives(name) {
+    choices.archives = name;
+    updateSevenZip();
+}
+
+function updateSevenZip() {
+    $('seven-zip').checked = choices.sevenZip;
+    showCombos();
+    updateLink();
 }
 
 // What to know about an app that isn't like the others: Edge's own app, which
@@ -1257,8 +1277,10 @@ $('pin-flyout').addEventListener('keydown', (event) => {
 // options are in one list for every ComboBox (combo-list), which the
 // ComboBox keeps the focus while it's open, and the backdrop behind it closes
 // it, as the theme's menu's does. Each ComboBox chooses one of the taskbar's
-// settings, or the default browser (data-setting), and one without any
-// options, as the default browser's is without a browser, is grayed out.
+// settings, the default browser or the app for archives (data-setting), and
+// one without any options, as the default browser's is without a browser, or
+// that can't be changed, as the app for archives without 7-Zip, is grayed
+// out.
 const comboList = $('combo-list');
 let openCombo = null;
 let comboActive = -1;
@@ -1284,8 +1306,10 @@ function makeCombo(combo) {
     });
 }
 
-// A ComboBox's options, by their names, the one chosen, and what choosing
-// another does: the default browser's are the browsers chosen.
+// A ComboBox's options, by their names, the one chosen, what choosing
+// another does, and whether it can't be changed (off): the default browser's
+// are the browsers chosen, and the app for archives is Windows Explorer
+// without 7-Zip.
 function comboOptions(combo) {
     if (combo.dataset.setting === 'DefaultBrowser') {
         const browsers = chosenBrowsers(choices);
@@ -1293,6 +1317,14 @@ function comboOptions(combo) {
             names: browsers.map((browser) => browser.title),
             chosen: browsers.findIndex((browser) => browser.name === choices.browser),
             choose: (index) => setDefaultBrowser(browsers[index].name),
+        };
+    }
+    if (combo.dataset.setting === 'DefaultArchives') {
+        return {
+            names: ARCHIVE_APPS.map((app) => app.title),
+            chosen: ARCHIVE_APPS.findIndex((app) => app.name === archiveApp(choices)),
+            choose: (index) => setArchives(ARCHIVE_APPS[index].name),
+            off: !choices.sevenZip,
         };
     }
     const setting = taskbarSetting(combo.dataset.setting);
@@ -1303,14 +1335,15 @@ function comboOptions(combo) {
     };
 }
 
-// Each ComboBox's option chosen, or None, grayed out, without any options,
-// as WinUI's ComboBox is when it can't be used, which the keyboard skips.
+// Each ComboBox's option chosen, or None, grayed out, without any options or
+// when it can't be changed, as WinUI's ComboBox is when it can't be used,
+// which the keyboard skips.
 function showCombos() {
     for (const combo of document.querySelectorAll('.combo')) {
-        const { names, chosen } = comboOptions(combo);
+        const { names, chosen, off = !names.length } = comboOptions(combo);
         combo.querySelector('.combo-value').textContent = names[chosen] ?? 'None';
-        combo.setAttribute('aria-disabled', String(!names.length));
-        combo.tabIndex = names.length ? 0 : -1;
+        combo.setAttribute('aria-disabled', String(off));
+        combo.tabIndex = off ? -1 : 0;
     }
 }
 const comboOff = (combo) => combo.getAttribute('aria-disabled') === 'true';
@@ -1430,6 +1463,9 @@ function renderSummary() {
     const browserSummary = !browser ? 'None'
         : browsers.length > 1 ? and([`${browser.title} (default)`, ...browsers.filter((item) => item !== browser).map((item) => item.title)])
         : browser.installer ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`;
+    // 7-Zip, and whether it opens archives.
+    const sevenZip = !choices.sevenZip ? 'Not installed'
+        : archiveApp(choices) === SEVEN_ZIP.name ? 'The latest version, which opens archives' : 'The latest version, with Windows Explorer opening archives';
     const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
     const count = appCount();
     const packages = choices.packages.length;
@@ -1438,10 +1474,10 @@ function renderSummary() {
         ['Taskbar', taskbarSummary(), 'taskbar'],
         ['Start', startSummary(), 'start'],
         ['Browser', html(browserSummary), 'browser'],
+        ['7-Zip', sevenZip, '7-zip', 'l-archive'],
         ['Apps', `${count} to remove`, 'apps'],
         ['System packages', `${packages} to remove`, 'packages'],
         ['Settings', `${on} of ${PREFERENCES.length} preferences on`, 'settings'],
-        ['Also installs', '7-Zip, the latest version', null, 'l-archive'],
     ];
     const chevron = '<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>';
     const inside = (name, value, page, symbol) => `${icon(symbol ?? `l-${page}`)}<span class="card-text"><span>${name}</span></span><span class="card-value value">${value}</span>`;
@@ -2019,12 +2055,22 @@ function fileAbout(file) {
         case 'RemovePkgs.cmd':
             return 'Installs OpenWin\'s packages, in Setup\\Packages, with DISM: each one removes something you chose by emptying its components. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
         case 'OpenWin.reg':
-            return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment on each says what it does, such as setting your theme and settings, the Start menu\'s pins and 7-Zip\'s file types.';
-        case 'OEMDefaultAssociations.xml':
-            if (!browser) return 'The default apps every new user starts with, which Windows reads from here: 7-Zip for archives and disk images. You chose no browser, so no app opens web pages and PDFs until you install one.';
-            return browser.html
-                ? `The default apps every new user starts with, which Windows reads from here: ${browser.title}, your default browser, for web pages and PDFs, and 7-Zip for archives and disk images.`
-                : 'The default apps every new user starts with, which Windows reads from here: 7-Zip for archives and disk images. Web pages and PDFs open in Microsoft Edge, as Windows has it.';
+            return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment on each says what it does, such as setting your theme and settings, ' +
+                (archiveApp(choices) === SEVEN_ZIP.name ? 'the Start menu\'s pins and 7-Zip\'s file types.' : 'and the Start menu\'s pins.');
+        case 'OEMDefaultAssociations.xml': {
+            // The download has it only with an app to name: your default
+            // browser, unless it's Edge, or 7-Zip.
+            const sevenZip = archiveApp(choices) === SEVEN_ZIP.name;
+            const apps = [
+                ...(browser?.html ? [`${browser.title}, your default browser, for web pages and PDFs`] : []),
+                ...(sevenZip ? ['7-Zip for archives and disk images'] : []),
+            ];
+            return [
+                `The default apps every new user starts with, which Windows reads from here: ${and(apps)}.`,
+                !browser ? 'You chose no browser, so no app opens web pages and PDFs until you install one.' : !browser.html ? 'Web pages and PDFs open in Microsoft Edge, as Windows has it.' : '',
+                sevenZip ? '' : 'Archives and disk images open in Windows Explorer, as Windows has it.',
+            ].filter(Boolean).join(' ');
+        }
         case 'LayoutModification.json':
             return choices.start.length
                 ? `The apps pinned to the Start menu for every new user, in place of Windows' own, in this order: ${and(choices.start.map((id) => pinInfo(id).name))}. OpenWin.reg's policy ConfigureStartPinsJSON points to it, and Windows pins them once, so that each user can change them.`
@@ -2141,6 +2187,7 @@ tooltips([[$('app-list'), APPS], [$('package-list'), SYSTEM_PACKAGES]]);
 setApps(choices.apps);
 setPackages(choices.packages);
 updateBrowser();
+updateSevenZip();
 updateTheme();
 updateTaskbar();
 
@@ -2249,6 +2296,8 @@ function findables() {
         { name: 'Pinned apps in Start', page: 'start', where: where('start'), element: $('start-pin-add') },
         { name: 'Default browser', page: 'browser', where: where('browser'), element: $('combo-DefaultBrowser') },
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
+        { name: 'Install 7-Zip', page: '7-zip', where: where('7-zip'), element: $('seven-zip') },
+        { name: 'Default app for archives', page: '7-zip', where: where('7-zip'), element: $('combo-DefaultArchives') },
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
         ...on('settings', 'preferences', PREFERENCES.map((setting) => [setting.title, setting.id])),
@@ -2400,6 +2449,7 @@ const TITLES = {
     start: 'Start - OpenWin',
     taskbar: 'Taskbar - OpenWin',
     browser: 'Browser - OpenWin',
+    '7-zip': '7-Zip - OpenWin',
     apps: 'Apps - OpenWin',
     packages: 'System packages - OpenWin',
     settings: 'Settings - OpenWin',
