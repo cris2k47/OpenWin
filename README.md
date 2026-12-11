@@ -44,7 +44,7 @@ as in Settings, and the apps and system packages under *Remove*:
   starts with them, and can change theirs. Windows is turning on positions
   other than the bottom for a few PCs at a time, and until a PC has them, its
   taskbar stays at the bottom.
-- **Your browsers**: one or more of Brave, Google Chrome and Microsoft Edge,
+- **Your browsers**: any of Brave, Google Chrome and Microsoft Edge, or none,
   and which of them is your default browser, the one that opens web pages and
   PDFs.
 - **The apps to remove**, from the ones Windows comes with, in a grid like
@@ -124,6 +124,11 @@ from the Store, saying how far along it is, and the download waits for them.
 - Each browser you choose is installed, with its settings above, and your
   default browser opens web pages and PDFs and is pinned to the Start menu and
   taskbar. You can pin the others too, on the *Start* and *Taskbar* pages.
+
+**Without any browser**
+- Windows has none, as Microsoft Edge is uninstalled too, and no app opens web
+  pages and PDFs until you install one, from the Microsoft Store, for
+  instance.
 
 **No bloat**
 - Microsoft Edge is uninstalled, unless you choose it.
@@ -249,8 +254,8 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   against. To show what's in a package, your browser downloads it, checks it
   the same way and lists the files in it.
 - Once its first download is ready, your browser tells [`worker.js`](worker.js)
-  which file it made and with which default browser, and that day's count for
-  them goes up by one, as does the total that *Home* shows, in a
+  which file it made and with which default browser, if any, and that day's
+  count for them goes up by one, as does the total that *Home* shows, in a
   [D1](https://developers.cloudflare.com/d1/) database. That's all the website
   keeps.
 
@@ -317,8 +322,9 @@ downloads in the same database. Its *Access* tab can keep previews to you.
 
 Cloudflare creates the D1 database for the download counts,
 `openwin-downloads`, on the first deploy. *Home* shows the total. To see the
-counts by day, file and default browser, open the database in the dashboard
-under *Storage & databases → D1 SQL database*, and run this in its *Console*:
+counts by day, file and default browser, `None` for downloads without one, open
+the database in the dashboard under *Storage & databases → D1 SQL database*,
+and run this in its *Console*:
 
 ```sql
 SELECT day, file, browser, count FROM downloads ORDER BY day DESC

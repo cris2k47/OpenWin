@@ -1988,6 +1988,19 @@ button.settings-card {
     color: var(--text-2);
 }
 
+/* Without any options, as the default browser's is without a browser: grayed
+   out, with its card, as a SettingsCard is when it can't be used. */
+.combo[aria-disabled="true"] {
+    border-color: var(--control-stroke);
+    background: var(--control-3);
+    color: var(--text-disabled);
+    pointer-events: none;
+}
+
+.settings-card:has(.combo[aria-disabled="true"]) :is(.card-text, .card-text small, .icon) {
+    color: var(--text-disabled);
+}
+
 .combo-value {
     flex: 1;
 }

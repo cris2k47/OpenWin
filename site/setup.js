@@ -56,16 +56,16 @@ export function themeLook(theme) {
 export const CUSTOM = 'custom:';
 export const STORE_ID = /^9[0-9A-Z]{11}$/;
 
-// The browsers, of which you choose one or more, with one of them as your
-// default browser: to start with, the first, alone. Brave's and Chrome's
-// installers come from the links their makers keep for the latest version
-// (installer), which worker.js streams them from, and RemoveEdge.cmd
-// uninstalls Edge unless you choose it. The default browser's app is pinned
-// to the Start menu and the taskbar (app), as are the others you pin, and if
-// it's Brave or Chrome, its file types for web pages and PDFs become the
-// default apps for them (html and pdf), as Windows already opens them in
-// Edge. Brave's and Edge's settings for every new user are in $OEM$, in the
-// default user's profile (settings).
+// The browsers, of which you choose the ones to install, if any, with one of
+// them as your default browser: to start with, the first, alone. Brave's and
+// Chrome's installers come from the links their makers keep for the latest
+// version (installer), which worker.js streams them from, and RemoveEdge.cmd
+// uninstalls Edge unless you choose it, so without any, Windows has none. The
+// default browser's app is pinned to the Start menu and the taskbar (app), as
+// are the others you pin, and if it's Brave or Chrome, its file types for web
+// pages and PDFs become the default apps for them (html and pdf), as Windows
+// already opens them in Edge. Brave's and Edge's settings for every new user
+// are in $OEM$, in the default user's profile (settings).
 export const BROWSERS = [
     {
         name: 'Brave',
@@ -506,8 +506,8 @@ export const TASKBAR = [
 // is one of Windows' apps (app, its AppUserModelID), a desktop app Windows
 // knows by its ID (desktop), or a shortcut the Start menu has (link), as
 // LayoutModification.xml and LayoutModification.json name them; or a browser
-// (browser): Browser is your default browser, whichever it is, and each of
-// the others you choose has a pin of its own.
+// (browser): Browser is your default browser, whichever it is, if you choose
+// any, and each of the others you choose has a pin of its own.
 //
 // The ones that are apps on the Apps page have their IDs there (id), and
 // their pictures: you can't pin one you remove, as Windows doesn't pin an
@@ -556,14 +556,14 @@ export const DEFAULT_START = [
 
 // The taskbar's pins for choices, by their IDs in PINS, in their order:
 // without ones PINS doesn't have, the apps it removes, the browsers it
-// doesn't install, and ones it has twice, with the default browser's own pin
-// as Browser. And the Start menu's, the same way.
+// doesn't install, Browser too without any, and ones it has twice, with the
+// default browser's own pin as Browser. And the Start menu's, the same way.
 export function pinned(choices, ids = choices.pins ?? DEFAULT_PINS) {
     const removed = new Set(choices.apps);
     const browsers = chosenBrowsers(choices).map((browser) => browser.name);
     return [...new Set(ids.map((id) => PINS.find((pin) => pin.id === id))
-        .filter((pin) => pin && !removed.has(pin.id) && (typeof pin.browser !== 'string' || browsers.includes(pin.browser)))
-        .map((pin) => (pin.browser === choices.browser ? 'Browser' : pin.id)))];
+        .filter((pin) => pin && !removed.has(pin.id) && (!pin.browser || browsers.includes(pin.browser === true ? choices.browser : pin.browser)))
+        .map((pin) => (pin.browser && pin.browser === choices.browser ? 'Browser' : pin.id)))];
 }
 export const startPinned = (choices) => pinned(choices, choices.start ?? DEFAULT_START);
 
@@ -593,8 +593,8 @@ const SEVEN_ZIP_TYPES = [
 export function defaultChoices() {
     return {
         theme: DEFAULT_THEME,
-        // The default browser, and every browser chosen, in their order in
-        // BROWSERS, with the default one.
+        // The default browser, or null without any, and every browser
+        // chosen, in their order in BROWSERS, with the default one.
         browser: BROWSERS[0].name,
         browsers: [BROWSERS[0].name],
         apps: APPS.filter((app) => app.recommended).map((app) => app.id),
@@ -615,7 +615,7 @@ export function defaultChoices() {
 // the website starts with, 4 more with the taskbar's settings, 1 more with
 // its pins and about 1 more for each of them, the same for the Start menu's,
 // 12 more for each theme from the Microsoft Store, and 1 more with more than
-// one browser, which a link has with all of those but the themes.
+// one browser or none, which a link has with all of those but the themes.
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // default browser by their place in THEMES and BROWSERS, then each setting by
@@ -634,19 +634,19 @@ export function defaultChoices() {
 // page to add them from the Store where a link opens, and say which of them,
 // if any, everyone starts with.
 //
-// In bits: the format's version (4), the theme (4), the default browser (3),
-// how many settings (6) and each setting (1 if on, or for one in FLIPPED, 1
-// if off), how many apps (7) and each app (1 if removed), how many system
-// packages (6) and each one (1 if removed); in links of version 5 and later,
-// the themes from the Microsoft Store, how many (4), each one's ID (6 for
-// each of its 12 letters and digits, 0 to 9 then A to Z) and, if any, which
-// of them everyone starts with (4: its place from 1, or 0 if none of them);
-// in links of version 6 and later, how many taskbar settings (4) and each
-// one's option (3); in links of version 7 and later, how many apps are pinned
-// to the taskbar (6) and each one's place in PINS (6); in links of version 8
-// and later, how many are pinned to the Start menu (6) and each one's place
-// in PINS (6); and in links of version 9, how many browsers (4) and each one
-// (1 if chosen), in bytes, written in base64url.
+// In bits: the format's version (4), the theme (4), the default browser (3,
+// or NO_BROWSER without any), how many settings (6) and each setting (1 if
+// on, or for one in FLIPPED, 1 if off), how many apps (7) and each app (1 if
+// removed), how many system packages (6) and each one (1 if removed); in
+// links of version 5 and later, the themes from the Microsoft Store, how many
+// (4), each one's ID (6 for each of its 12 letters and digits, 0 to 9 then A
+// to Z) and, if any, which of them everyone starts with (4: its place from 1,
+// or 0 if none of them); in links of version 6 and later, how many taskbar
+// settings (4) and each one's option (3); in links of version 7 and later,
+// how many apps are pinned to the taskbar (6) and each one's place in PINS
+// (6); in links of version 8 and later, how many are pinned to the Start menu
+// (6) and each one's place in PINS (6); and in links of version 9, how many
+// browsers (4) and each one (1 if chosen), in bytes, written in base64url.
 //
 // Links with only one browser, the default one, are of version 8, with the
 // Start menu's pins the website starts with too, but for the apps they
@@ -663,6 +663,7 @@ export function defaultChoices() {
 const CHOOSABLE = APPS.filter((app) => !app.browser);
 const VERSION = 9;
 const ADDED_THEME = 15;
+const NO_BROWSER = 7;
 const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
 const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
@@ -694,22 +695,22 @@ export function presetQuery(choices, store = []) {
     const pinsDiffer = differ(pins, pinned(choices, DEFAULT_PINS));
     const starts = startPinned(choices);
     const startDiffers = differ(starts, pinned(choices, DEFAULT_START));
-    // The browsers, if there's more than the default one.
+    // The browsers, unless there's only the default one.
     const browsers = chosenBrowsers(choices);
-    const several = browsers.length > 1;
-    const same = !ids.length && !taskbar && !pinsDiffer && !startDiffers && !several && choices.theme === start.theme && choices.browser === start.browser &&
+    const listed = browsers.length !== 1;
+    const same = !ids.length && !taskbar && !pinsDiffer && !startDiffers && !listed && choices.theme === start.theme && choices.browser === start.browser &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
         CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
         SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
     if (same) return '';
-    const version = several ? 9 : startDiffers ? 8 : pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
+    const version = listed ? 9 : startDiffers ? 8 : pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
     const bits = [];
     const put = (value, width) => {
         for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
     };
     put(version, 4);
     put(choices.theme.startsWith(CUSTOM) ? ADDED_THEME : THEMES.findIndex((theme) => theme.file === choices.theme), 4);
-    put(BROWSERS.findIndex((browser) => browser.name === choices.browser), 3);
+    put(choices.browser ? BROWSERS.findIndex((browser) => browser.name === choices.browser) : NO_BROWSER, 3);
     put(PREFERENCES.length, 6);
     for (const setting of PREFERENCES) put(choices.preferences[setting.id] !== FLIPPED.includes(setting.id) ? 1 : 0, 1);
     put(CHOOSABLE.length, 7);
@@ -822,10 +823,11 @@ export function presetChoices(search) {
         };
         const pins = version > 6 ? readPins() : choices.pins;
         const start = version > 7 ? readPins() : choices.start;
-        // The browsers chosen, without ones the website doesn't have
+        // The browsers chosen, if any, without ones the website doesn't have
         // anymore: before links had them, only the default one.
-        const browsers = [];
+        let browsers = null;
         if (version > 8) {
+            browsers = [];
             const count = get(4);
             for (let i = 0; i < count; i++) {
                 if (get(1) === 1 && BROWSERS[i]) browsers.push(BROWSERS[i].name);
@@ -833,8 +835,15 @@ export function presetChoices(search) {
         }
         if (theme) choices.theme = theme.file;
         else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM + (starting ? store[starting - 1] : '');
-        if (browser) choices.browser = browser.name;
-        choices.browsers = chosenBrowsers({ browser: choices.browser, browsers }).map((each) => each.name);
+        // The default browser: the link's, if it's one of its browsers, or
+        // the first of them, or none without any.
+        if (browsers) {
+            choices.browser = browsers.includes(browser?.name) ? browser.name : browsers[0] ?? null;
+            choices.browsers = browsers;
+        } else {
+            if (browser) choices.browser = browser.name;
+            choices.browsers = [choices.browser];
+        }
         choices.preferences = preferences;
         choices.taskbar = taskbar;
         choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
@@ -860,8 +869,9 @@ export function createSetup(choices, oem, added = []) {
     const placed = placeThemes(added);
     const theme = placed.find((item) => CUSTOM + item.id === choices.theme) ??
         THEMES.find((item) => item.file === (choices.theme.startsWith(CUSTOM) ? DEFAULT_THEME : choices.theme));
+    // The default browser, if you choose any.
     const browser = BROWSERS.find((item) => item.name === choices.browser);
-    if (!theme || !browser) throw new Error('Unknown theme or browser.');
+    if (!theme || (choices.browser && !browser)) throw new Error('Unknown theme or browser.');
     const browsers = chosenBrowsers(choices);
     const chosen = new Set(choices.apps);
     const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
@@ -1111,13 +1121,14 @@ function removePackages(names) {
 
 // The default apps every new user starts with, which Windows reads from
 // System32: the default browser for web pages and PDFs, unless it's Edge,
-// which Windows has for them already, and 7-Zip for archives and disk images.
+// which Windows has for them already, or there's none, and 7-Zip for
+// archives and disk images.
 function defaultApps(browser) {
     const association = (identifier, progId, name) => `  <Association Identifier="${identifier}" ProgId="${progId}" ApplicationName="${name}" />`;
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<DefaultAssociations>',
-        ...(browser.html ? [
+        ...(browser?.html ? [
             ...['.htm', '.html', 'http', 'https'].map((identifier) => association(identifier, browser.html, browser.title)),
             association('.pdf', browser.pdf, browser.title),
         ] : []),

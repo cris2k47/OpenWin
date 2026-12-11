@@ -4,7 +4,7 @@
 // your browser from oem.json, which build/build.mjs makes, the installers and
 // the files setup.js writes, with every file in it and what's in it, and how
 // to install it.
-import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_THEME, PINS, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, chosenBrowsers, createSetup, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
+import { APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, chosenBrowsers, createSetup, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -518,9 +518,9 @@ function removeTheme(id, list) {
 }
 
 // Each browser in a card: its logo, its name and what it is, and its
-// checkbox on the right, as the apps have theirs. You choose one or more, so
-// the only one chosen can't be unchecked, and one of them is your default
-// browser, in the ComboBox above them.
+// checkbox on the right, as the apps have theirs. You choose the ones to
+// install, if any, and one of them is your default browser, in the ComboBox
+// above them.
 function renderBrowsers() {
     const list = $('browsers');
     for (const browser of BROWSERS) {
@@ -536,31 +536,43 @@ function renderBrowsers() {
 }
 
 // The browsers as you choose them: without the default one, the first one
-// still chosen is the default.
+// still chosen is the default, and without any, there's no default browser.
 function setBrowsers(names) {
     choices.browsers = BROWSERS.filter((browser) => names.includes(browser.name)).map((browser) => browser.name);
     if (choices.browsers.includes(choices.browser)) updateBrowser();
-    else setDefaultBrowser(choices.browsers[0]);
+    else setDefaultBrowser(choices.browsers[0] ?? null);
 }
 
-// Makes another of the browsers the default one. Browser, in the pins, is
-// the default browser, so its pins go with it, but where the new default one
-// was pinned on its own too, the two swap places, and both stay pinned.
+// Where Browser goes in each list of pins once you choose a browser again,
+// after none: where it was, or where the website has it, for a link without
+// any.
+const browserPins = { pins: DEFAULT_PINS.indexOf('Browser'), start: DEFAULT_START.indexOf('Browser') };
+
+// Makes another of the browsers the default one, or none. Browser, in the
+// pins, is the default browser, so its pins go with it, but where the new
+// default one was pinned on its own too, the two swap places, and both stay
+// pinned. Without a default browser, Browser isn't pinned, until you choose
+// one again.
 function setDefaultBrowser(name) {
     const old = choices.browser;
     for (const key of ['pins', 'start']) {
-        const swap = choices[key].includes(name);
-        choices[key] = choices[key].map((id) => (id === name ? 'Browser' : swap && id === 'Browser' ? old : id));
+        const ids = choices[key];
+        if (!name) {
+            browserPins[key] = ids.indexOf('Browser');
+        } else if (!old) {
+            const at = Math.min(browserPins[key], ids.length);
+            if (at >= 0) choices[key] = [...ids.slice(0, at), 'Browser', ...ids.slice(at)];
+        } else {
+            const swap = ids.includes(name);
+            choices[key] = ids.map((id) => (id === name ? 'Browser' : swap && id === 'Browser' ? old : id));
+        }
     }
     choices.browser = name;
     updateBrowser();
 }
 
 function updateBrowser() {
-    for (const input of $('browsers').querySelectorAll('input')) {
-        input.checked = choices.browsers.includes(input.value);
-        input.disabled = input.checked && choices.browsers.length === 1;
-    }
+    for (const input of $('browsers').querySelectorAll('input')) input.checked = choices.browsers.includes(input.value);
     showCombos();
     // Edge's own app goes with Edge: kept with it, and removed by its
     // uninstaller without it.
@@ -1245,7 +1257,8 @@ $('pin-flyout').addEventListener('keydown', (event) => {
 // options are in one list for every ComboBox (combo-list), which the
 // ComboBox keeps the focus while it's open, and the backdrop behind it closes
 // it, as the theme's menu's does. Each ComboBox chooses one of the taskbar's
-// settings, or the default browser (data-setting).
+// settings, or the default browser (data-setting), and one without any
+// options, as the default browser's is without a browser, is grayed out.
 const comboList = $('combo-list');
 let openCombo = null;
 let comboActive = -1;
@@ -1260,8 +1273,12 @@ function makeCombo(combo) {
     combo.setAttribute('aria-expanded', 'false');
     combo.setAttribute('aria-controls', 'combo-list');
     combo.innerHTML = `<span class="combo-value"></span>${icon('chevron-down')}`;
-    combo.addEventListener('click', () => openComboList(combo, false));
-    combo.addEventListener('keydown', (event) => comboKey(combo, event));
+    combo.addEventListener('click', () => {
+        if (!comboOff(combo)) openComboList(combo, false);
+    });
+    combo.addEventListener('keydown', (event) => {
+        if (!comboOff(combo)) comboKey(combo, event);
+    });
     combo.addEventListener('blur', () => {
         if (openCombo === combo) closeCombo(false);
     });
@@ -1286,13 +1303,17 @@ function comboOptions(combo) {
     };
 }
 
-// Each ComboBox's option chosen.
+// Each ComboBox's option chosen, or None, grayed out, without any options,
+// as WinUI's ComboBox is when it can't be used, which the keyboard skips.
 function showCombos() {
     for (const combo of document.querySelectorAll('.combo')) {
         const { names, chosen } = comboOptions(combo);
-        combo.querySelector('.combo-value').textContent = names[chosen] ?? '';
+        combo.querySelector('.combo-value').textContent = names[chosen] ?? 'None';
+        combo.setAttribute('aria-disabled', String(!names.length));
+        combo.tabIndex = names.length ? 0 : -1;
     }
 }
+const comboOff = (combo) => combo.getAttribute('aria-disabled') === 'true';
 
 function chooseOption(combo, index) {
     const options = comboOptions(combo);
@@ -1402,11 +1423,12 @@ comboList.addEventListener('click', (event) => {
 // Your choices, on Home and with the download, each going to its page.
 function renderSummary() {
     const theme = currentTheme();
-    // The browsers, the default one first, or the one, and how it comes.
+    // The browsers, the default one first, or the one, and how it comes, or
+    // None.
     const browsers = chosenBrowsers(choices);
     const browser = browsers.find((item) => item.name === choices.browser);
-    const browserSummary = browsers.length > 1
-        ? and([`${browser.title} (default)`, ...browsers.filter((item) => item !== browser).map((item) => item.title)])
+    const browserSummary = !browser ? 'None'
+        : browsers.length > 1 ? and([`${browser.title} (default)`, ...browsers.filter((item) => item !== browser).map((item) => item.title)])
         : browser.installer ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`;
     const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
     const count = appCount();
@@ -1648,11 +1670,11 @@ async function download() {
         progress(null);
         status(`${megabytes(blob.size)}, downloaded with your choices.`, 'done');
         // For the website to count downloads, by file and default browser,
-        // and nothing else (see worker.js): this browser's first. Home shows
-        // the total.
+        // or None, and nothing else (see worker.js): this browser's first.
+        // Home shows the total.
         if (firstDownload()) {
             try {
-                navigator.sendBeacon(`count?${new URLSearchParams({ file: name, browser: choices.browser })}`);
+                navigator.sendBeacon(`count?${new URLSearchParams({ file: name, browser: choices.browser ?? 'None' })}`);
                 if (downloads !== null) showDownloads(downloads + 1);
             } catch {
                 // Not counted.
@@ -1999,6 +2021,7 @@ function fileAbout(file) {
         case 'OpenWin.reg':
             return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment on each says what it does, such as setting your theme and settings, the Start menu\'s pins and 7-Zip\'s file types.';
         case 'OEMDefaultAssociations.xml':
+            if (!browser) return 'The default apps every new user starts with, which Windows reads from here: 7-Zip for archives and disk images. You chose no browser, so no app opens web pages and PDFs until you install one.';
             return browser.html
                 ? `The default apps every new user starts with, which Windows reads from here: ${browser.title}, your default browser, for web pages and PDFs, and 7-Zip for archives and disk images.`
                 : 'The default apps every new user starts with, which Windows reads from here: 7-Zip for archives and disk images. Web pages and PDFs open in Microsoft Edge, as Windows has it.';
@@ -2318,10 +2341,11 @@ let lit = null;
 function show(element) {
     const card = element.closest('.check, .choice-card, .settings-card, .theme-tile, .taskbar-setting') ?? element;
     card.scrollIntoView({ block: 'center', behavior: 'instant' });
-    if (element.disabled) card.tabIndex = -1;
+    const off = element.disabled || element.getAttribute('aria-disabled') === 'true';
+    if (off) card.tabIndex = -1;
     // The taskbar's position, by the one chosen.
     const target = element.matches('fieldset') ? element.querySelector('input:checked') ?? element.querySelector('input') : element;
-    (element.disabled ? card : target).focus({ preventScroll: true });
+    (off ? card : target).focus({ preventScroll: true });
     lit?.classList.remove('found');
     clearTimeout(show.timer);
     lit = card;
