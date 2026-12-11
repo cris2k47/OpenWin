@@ -1213,6 +1213,7 @@ button.settings-card {
 
 .banner-text p {
     color: var(--text-2);
+    text-wrap: balance;
 }
 
 /* Start building, a hyperlink button, as Rename is. */
@@ -1289,6 +1290,14 @@ button.settings-card {
 
 .banner-files a:active small {
     color: var(--text-3);
+}
+
+/* Under it, on a narrow window, one goes under the other where there isn't
+   room for both side by side. */
+@container frame (max-width: 719px) {
+    .banner-files {
+        flex-shrink: 1;
+    }
 }
 
 @container frame (max-width: 599px) {
