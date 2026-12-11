@@ -2003,16 +2003,11 @@ button.settings-card {
     color: var(--accent-icon);
 }
 
-/* The apps pinned to it, then its settings, each group 4 apart, as Settings
-   stacks them, with room under the apps. */
+/* The apps pinned to it, then its settings, 4 apart, as the apps are. */
 .taskbar-settings {
     display: flex;
     flex-direction: column;
     gap: 4px;
-}
-
-.taskbar-settings > .pins {
-    margin-bottom: 24px;
 }
 
 /* Pinned apps, on the Taskbar and Start pages: each a card, with its
@@ -2027,6 +2022,12 @@ button.settings-card {
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* With no apps in it, it takes no room, so No apps are pinned is as far
+   under the title as the first app would be. */
+.pin-list:empty {
+    display: none;
 }
 
 .pin {
