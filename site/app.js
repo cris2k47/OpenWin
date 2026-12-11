@@ -160,7 +160,6 @@ function updateTheme() {
     $('theme-name').textContent = theme.name;
     $('theme-background').textContent = theme.background ?? (theme.spotlight ? 'Windows spotlight' : `Slideshow (${theme.pictures} images)`);
     $('theme-accent').textContent = theme.color;
-    $('theme-switch').textContent = `Switch to a ${theme.dark ? 'light' : 'dark'} theme now.`;
     const root = document.documentElement;
     const look = themeLook(theme);
     root.dataset.mode = look.mode;
@@ -225,13 +224,6 @@ function blur(data, width, height, radius) {
     }
     data.set(values);
 }
-
-// Help with themes: the same theme in the other mode, Windows' own, as
-// Settings has to switch to a dark one.
-$('theme-switch').addEventListener('click', () => {
-    const dark = !currentTheme().dark;
-    chooseTheme(THEMES.find((item) => item.dark === dark && item.accent === DEFAULT_ACCENT).file);
-});
 
 // Get more themes from the Microsoft Store: on Windows, in the Store app, at
 // its themes, as the Store's website opens them there, and elsewhere on the

@@ -1971,26 +1971,6 @@ button.settings-card:disabled :is(.icon, small) {
     padding-bottom: 24px;
 }
 
-/* Links to help, as Settings has them under Related support. */
-.help-list {
-    display: grid;
-    justify-items: start;
-    gap: 9px;
-    margin: 0;
-    padding-top: 18px;
-    padding-bottom: 16px;
-    list-style: none;
-}
-
-.help-list .link {
-    text-align: left;
-    text-decoration: none;
-}
-
-.help-list .link:hover {
-    text-decoration: underline;
-}
-
 /* Taskbar --------------------------------------------------------------------- */
 
 /* Its settings, each a row under its expander's header, as Settings has them:
