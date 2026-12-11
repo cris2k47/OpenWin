@@ -2306,11 +2306,14 @@ button.settings-card {
 }
 
 /* Choose an app, as Settings has it: a Flyout beside Pin apps, with its
-   title, and the apps under it, each a card with its picture and name, which
-   scroll with it. */
+   title, and the apps under it, each a card with its picture and name, in
+   the columns app.js gives it, so that they all show where there's room,
+   and which scroll with it where there isn't. Two columns fit in a Flyout's
+   width, and each one more widens it. */
 .pin-flyout {
-    width: min(454px, calc(100vw - 16px));
-    max-height: min(754px, calc(100dvh - 16px));
+    --columns: 1;
+    width: min(max(454px, calc(var(--columns) * 207.5px + 39px)), calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
     padding: 12px 20px 20px;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -2330,6 +2333,7 @@ button.settings-card {
 
 .pin-choices {
     display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     gap: 3px;
     margin: 0;
     padding: 0;

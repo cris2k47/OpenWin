@@ -1187,10 +1187,15 @@ document.addEventListener('pointercancel', endDrag);
 // the button's left, as Settings puts it, or under it or over it where
 // there's no room there, with the apps you can pin, by name, each a card
 // you choose to pin it at the end, and the ones you remove, which you can't
-// pin, under them. The arrow keys, Home and End go through the apps, Tab
+// pin, under them. The apps are in as many columns as it takes for them all
+// to show in a Flyout's height, or the window's if it's lower, as a GridView
+// has them, by rows. Where there isn't room for that many, the flyout is
+// as high as the window, and scrolls past that. The arrow keys go through
+// the apps as they're laid out, Home and End to the first and the last, Tab
 // stays in it, as a Flyout keeps it, and Escape or a click anywhere else
 // closes it.
 let pinGroup = null;
+let pinColumns = 1;
 function openPinFlyout(group) {
     closeMenu(false);
     closeCombo(false);
@@ -1208,6 +1213,11 @@ function openPinFlyout(group) {
     $('menu-backdrop').hidden = false;
     flyout.hidden = false;
     flyout.scrollTop = 0;
+    const high = Math.min(754, innerHeight - 16);
+    const most = Math.max(1, Math.floor((innerWidth - 55) / 207.5));
+    pinColumns = 1;
+    flyout.style.setProperty('--columns', pinColumns);
+    while (pinColumns < most && flyout.offsetHeight - flyout.clientHeight + flyout.scrollHeight > high) flyout.style.setProperty('--columns', ++pinColumns);
     const box = button.getBoundingClientRect();
     const width = flyout.offsetWidth;
     const height = flyout.offsetHeight;
@@ -1255,9 +1265,17 @@ $('pin-flyout').addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         event.preventDefault();
         closePinFlyout(true);
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    } else if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
         event.preventDefault();
-        go(at < 0 ? 0 : at + (event.key === 'ArrowDown' ? 1 : -1));
+        // Left and right in its row, and up and down to the one above or
+        // under it, or to the last if the last row ends before it.
+        const column = at % pinColumns;
+        const last = items.length - 1;
+        if (at < 0) go(0);
+        else if (event.key === 'ArrowLeft' && column > 0) go(at - 1);
+        else if (event.key === 'ArrowRight' && column < pinColumns - 1) go(Math.min(at + 1, last));
+        else if (event.key === 'ArrowUp') go(Math.max(at - pinColumns, column));
+        else if (event.key === 'ArrowDown' && Math.floor(at / pinColumns) < Math.floor(last / pinColumns)) go(at + pinColumns);
     } else if (event.key === 'Home' || event.key === 'End') {
         event.preventDefault();
         go(event.key === 'Home' ? 0 : items.length - 1);
