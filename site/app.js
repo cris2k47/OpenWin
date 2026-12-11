@@ -673,9 +673,9 @@ function renderApps() {
 // An app's icon, as Windows has it in dark mode, and in light mode, its own
 // for light mode or the same on a square of the app's color. Each comes at
 // twice the size too, for screens with more pixels, and only once the page
-// with it shows.
-function appIcon(app) {
-    const image = (name, more = '') => `<img class="app-icon" src="images/app-icons/${name}.png" srcset="images/app-icons/${name}@2x.png 2x" width="24" height="24" alt="" loading="lazy" decoding="async"${more}>`;
+// with it shows. A system package's is in a folder of its own.
+function appIcon(app, folder = 'app-icons') {
+    const image = (name, more = '') => `<img class="app-icon" src="images/${folder}/${name}.png" srcset="images/${folder}/${name}@2x.png 2x" width="24" height="24" alt="" loading="lazy" decoding="async"${more}>`;
     if (app.light) return image(app.id, ' data-mode="dark"') + image(`${app.id}.light`, ' data-mode="light"');
     return image(app.id, app.plate ? ` style="--plate: ${app.plate}"` : '');
 }
@@ -698,16 +698,17 @@ function updateAppCount() {
     updateLink();
 }
 
-// The system packages, on a page of their own, as they aren't apps: checked
-// like the apps, in the same kind of list.
+// The system packages, on a page of their own, as they aren't apps, but in
+// the same grid: each with its icon from Windows, its name and its package's,
+// and its checkbox on the right.
 function renderPackages() {
     const list = $('package-list');
     const items = [...SYSTEM_PACKAGES].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
     for (const item of items) {
         const row = document.createElement('li');
-        row.innerHTML = `<label class="check">
-            <input class="checkbox" type="checkbox" value="${item.id}">
-            <span class="card-text"><span class="name">${html(item.name)}</span><small class="id">${html(item.packages.join(', '))}</small></span></label>`;
+        row.innerHTML = `<label class="check app-card">${appIcon(item, 'package-icons')}
+            <span class="card-text"><span class="name">${html(item.name)}</span><small class="id">${html(item.packages.join(', '))}</small></span>
+            <input class="checkbox" type="checkbox" value="${item.id}"></label>`;
         list.append(row);
     }
     list.addEventListener('change', () => {

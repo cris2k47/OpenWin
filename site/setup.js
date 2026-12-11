@@ -193,7 +193,8 @@ export const APPS = [
 // Some also run a script of their own from the repository's $OEM$ folder
 // (script), for what their packages can't remove, and set registry values
 // (registry) in OpenWin.reg, with what they do (about), as the settings do.
-// The recommended ones start checked. Preset links refer to them by their
+// Each has its icon from Windows in the website's images/package-icons
+// folder, by its id. The recommended ones start checked. Preset links refer to them by their
 // place in this list, so new ones go at its end, and taking one out takes a
 // new version of the links.
 export const SYSTEM_PACKAGES = [

@@ -2390,14 +2390,6 @@ button.settings-card {
     color: var(--text-2);
 }
 
-.check-list {
-    display: grid;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
 .check {
     display: flex;
     align-items: center;
@@ -2446,7 +2438,8 @@ button.settings-card {
 }
 
 /* The apps, as Settings' Installed apps shows them in its grid, four to a
-   row at its widest, with the checkbox where Settings has an app's menu. */
+   row at its widest, with the checkbox where Settings has an app's menu, and
+   the system packages in the same grid. */
 .app-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
