@@ -607,6 +607,7 @@ code {
 /* An icon has more room after it than before, as WinUI's SettingsCard
    has. */
 .settings-card > .icon:first-child,
+.choice-card > .icon:first-child,
 .expander > summary > .icon:first-child {
     margin: 0 4px 0 2px;
 }
@@ -669,7 +670,8 @@ button.settings-card {
     line-height: 20px;
 }
 
-/* A choice made with a card, by its radio button. */
+/* A choice made with a card, by its radio button, on the right, where the
+   other cards have their controls. */
 .choice-card {
     display: flex;
     align-items: center;

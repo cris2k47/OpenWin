@@ -517,15 +517,17 @@ function removeTheme(id, list) {
     deleteTheme(theme);
 }
 
+// Each browser in a card: its logo, its name and what it is, and its radio
+// button on the right, where the apps have their checkboxes.
 function renderBrowsers() {
     const list = $('browsers');
     for (const browser of BROWSERS) {
         const label = document.createElement('label');
         label.className = 'choice-card browser';
         label.innerHTML = `
-            <input class="radio" type="radio" name="browser" value="${browser.name}">
             <img src="images/${browser.name.toLowerCase()}.png" width="32" height="32" alt="">
-            <span class="card-text"><span>${html(browser.title)}</span><small>${html(browser.description)}</small></span>`;
+            <span class="card-text"><span>${html(browser.title)}</span><small>${html(browser.description)}</small></span>
+            <input class="radio" type="radio" name="browser" value="${browser.name}">`;
         list.append(label);
     }
     list.addEventListener('change', (event) => {
