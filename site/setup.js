@@ -397,7 +397,7 @@ export const PREFERENCES = [
     },
     {
         id: 'ClassicMenu',
-        title: 'Full right-click menu',
+        title: 'Use the classic right-click menu',
         description: 'As in Windows 10, without Show more options.',
         on: true,
         windows: false,

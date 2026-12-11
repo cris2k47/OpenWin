@@ -157,7 +157,7 @@ from the Store, saying how far along it is, and the download waits for them.
 **Options you choose, which start like this**
 - File Explorer shows file name extensions and hidden files, and opens to
   This PC.
-- The full right-click menu, as in Windows 10.
+- The classic right-click menu, as in Windows 10.
 - Mouse acceleration is off.
 - No web results in Search.
 - Windows Update installs drivers, as usual. You can turn that off, except on
