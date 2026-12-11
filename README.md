@@ -13,7 +13,7 @@ machine.
 
 ## What you choose
 
-![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the options, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
+![OpenWin's website on Home: what Windows 11 Setup does differently with OpenWin, and your choices so far, each with a link to its page](docs/home.jpg)
 
 The website looks and works like Windows 11's Settings app, with its pages in a
 navigation pane and a box in its title bar that finds any app or setting on
@@ -33,12 +33,18 @@ open to show their pages under them, as in WinUI's navigation: *Themes*,
   browser keeps them until you delete them, with a right-click. The website
   takes the theme's mode and accent colors, as Settings does, and its
   background tints the website as Mica tints Settings.
+
+  ![The Themes page: the current theme's background, color, sounds and mouse cursor, and the themes that come with Windows to choose from](docs/themes.jpg)
+
 - **Your Start menu**, on a page like Settings' *Start*, with the apps pinned
   to it. *Pin apps*, under them, opens *Choose an app*, as Settings' *Add an
   app* does, with your browsers and the apps that come with Windows, except
   the ones you remove, and you put them in order by dragging them or from
   each one's menu, which unpins it too. Everyone who signs in starts with
   them, and can change theirs.
+
+  ![The Start page: the apps pinned to Start, in order, each with a handle to drag it and a menu, and Pin apps under them](docs/start.jpg)
+
 - **Your taskbar**, on a page like Settings' *Taskbar*: the apps pinned to
   it, which you choose as you do Start's, Search as a box, an icon with or
   without its label, or not at all, whether it has Task view, and its
@@ -46,32 +52,51 @@ open to show their pages under them, as in WinUI's navigation: *Themes*,
   starts with them, and can change theirs. Windows is turning on positions
   other than the bottom for a few PCs at a time, and until a PC has them, its
   taskbar stays at the bottom.
+
+  ![The Taskbar page: the apps pinned to the taskbar, Search as a box, Task view on, and the taskbar's position](docs/taskbar.jpg)
+
 - **Your browsers**: any of Brave, Google Chrome and Microsoft Edge, or none,
   and which of them is your default browser, the one that opens web pages and
   PDFs.
+
+  ![The Browser page: Brave as the default browser, and Brave, Google Chrome and Microsoft Edge to choose from, with Brave checked](docs/browser.jpg)
+
 - **7-Zip**: whether to install it, and your default app for archives and
   disk images, 7-Zip or Windows Explorer, which comes with Windows and opens
   them already, so choosing it leaves them as Windows has them.
+
 - **The apps to remove**, from the ones Windows comes with, in a grid like
   the one of Settings' *Installed apps*, each with its own icon. The ones
   OpenWin recommends removing are already checked.
+
+  ![The Apps page: the apps that come with Windows in a grid, each with its icon, name and a checkbox, the recommended ones checked](docs/apps.jpg)
+
 - **The system packages to remove**, which come with Windows itself rather
   than as apps, such as OneDrive, in the same kind of grid, each with its
   icon from Windows, Windows Security's for Defender. Here too, the
   recommended ones are checked.
+
 - **Your options**, on *Options*: File Explorer's, the mouse's and others,
   which everyone who signs in starts with.
 
+  ![The Options page: File Explorer's options, Disable mouse acceleration, Disable automatic driver installs and Disable web results in Search, each with a toggle](docs/options.jpg)
+
 Then the *Download* page, which shows it as Windows Update shows an update, has
 all your choices, each a link back to its page. There, your browser puts the
-download together, with the latest installers, and
-you save it as `OpenWin.zip` for a USB drive or as `autounattend.iso` for a
-virtual machine. Before you do, *See what's inside* lists every file in it, with
-what each one is for and exactly what's in it: the text of each file OpenWin
-writes or keeps in this repository, and for the installers and OpenWin's
-packages, where they come from, with the SHA-256 of each package and the files
-in it. Under *Where will you install it?*, *How to install it* has the steps for
-the one you choose, as below.
+download together, with the latest installers, and you save it as `OpenWin.zip`
+for a USB drive or as `autounattend.iso` for a virtual machine. Under *Where
+will you install it?*, *How to install it* has the steps for the one you
+choose, as below.
+
+![The Download page: Download OpenWin.zip, where you'll install it, on a PC from a USB drive or in a virtual machine, how to install it there, and See what's inside](docs/download.jpg)
+
+Before you save it, *See what's inside* lists every file in it, with what each
+one is for and exactly what's in it: the text of each file OpenWin writes or
+keeps in this repository, and for the installers and OpenWin's packages, where
+they come from, with the SHA-256 of each package and the files in it.
+
+![What's inside OpenWin.zip: its files in a tree, and autounattend.xml with what it's for, its size, where it goes on the PC and its text](docs/whats-inside.jpg)
+
 Your browser writes the files itself and asks the website only for the
 installers and packages. The website has no accounts and keeps nothing about
 you, only a count of the downloads each day, by file and default browser. It
