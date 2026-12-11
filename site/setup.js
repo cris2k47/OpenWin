@@ -141,9 +141,10 @@ export function archiveApp(choices) {
 // RemoveEdge.cmd uninstalls it. OneDrive isn't an app of this kind, but comes
 // with Windows' own packages, in SYSTEM_PACKAGES.
 //
-// Windows Update reinstalls Dev Home and Cross Device Experience Host once
-// Windows is set up, from an entry of their own (update), even after they're
-// removed, so OpenWin.reg deletes the entry of each one you remove.
+// Windows Update reinstalls Dev Home, Cross Device Experience Host and
+// Outlook for Windows once Windows is set up, from an entry of their own
+// (update), even after they're removed, so OpenWin.reg deletes the entry of
+// each one you remove.
 //
 // Each has its icon, as Settings shows it, in the website's images/app-icons
 // folder, by its package's name: the one for dark mode, and for light mode
@@ -178,7 +179,7 @@ export const APPS = [
     { id: 'Microsoft.Todos', name: 'Microsoft To Do', recommended: true },
     { id: 'Microsoft.MPEG2VideoExtension', name: 'MPEG-2 Video Extension', plate: '#0078D7' },
     { id: 'Microsoft.BingWeather', name: 'MSN Weather', recommended: true },
-    { id: 'Microsoft.OutlookForWindows', name: 'Outlook for Windows', recommended: true },
+    { id: 'Microsoft.OutlookForWindows', name: 'Outlook for Windows', recommended: true, update: 'OutlookUpdate' },
     { id: 'Microsoft.Paint', name: 'Paint' },
     { id: 'Microsoft.YourPhone', name: 'Phone Link', recommended: true },
     { id: 'Microsoft.PowerAutomateDesktop', name: 'Power Automate', recommended: true },
