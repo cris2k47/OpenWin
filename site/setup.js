@@ -211,7 +211,7 @@ export const APPS = [
 // components rather than remove them, so that Windows Update keeps working.
 // Some also run a script of their own from the repository's $OEM$ folder
 // (script), for what their packages can't remove, and set registry values
-// (registry) in OpenWin.reg, with what they do (about), as the settings do.
+// (registry) in OpenWin.reg, as the settings do.
 // Each has its icon from Windows in the website's images/package-icons
 // folder, by its id. The recommended ones start checked. Preset links refer to them by their
 // place in this list, so new ones go at its end, and taking one out takes a
@@ -233,14 +233,13 @@ export const SYSTEM_PACKAGES = [
         // user with PowerShell's Remove-AppxPackage, which also keeps Windows
         // from installing it for new users. It reports an error even so, as
         // Windows keeps the app's files for its own account, which it can't
-        // be removed for.
+        // be removed for. The policy Settings Page Visibility hides its page.
         //
         // The Malicious Software Removal Tool, MRT.exe, isn't part of Windows,
         // so no component of it can be emptied: Windows Update installs it, as
         // KB890830, and runs it once a month with each new version. Its
         // DontOfferThroughWUAU keeps Windows Update from offering it at all.
         script: 'RemoveSecHealthUI.cmd',
-        about: 'The policy Settings Page Visibility: Settings doesn\'t show its Windows Security page, in Privacy & security, which has nothing to show without Microsoft Defender and Windows Security\'s app. DontOfferThroughWUAU: Windows Update doesn\'t offer the Malicious Software Removal Tool, MRT.exe, so it doesn\'t install it and run it each month to look for malware.',
         registry: {
             'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer': { SettingsPageVisibility: 'hide:windowsdefender' },
             'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MRT': { DontOfferThroughWUAU: 1 },
@@ -366,8 +365,8 @@ export const PACKAGES = SYSTEM_PACKAGES.flatMap((item) => item.packages);
 // says which way its toggle starts (on), which way Windows has it (windows),
 // and the registry values that turn it the other way from Windows (registry),
 // by key: a number for a DWORD, text for a string, and an empty name for the
-// key's default value, with what they do (about). OpenWin.reg has the values
-// of the settings whose toggles end up the other way from Windows: those in
+// key's default value. OpenWin.reg has the values of the settings whose
+// toggles end up the other way from Windows, each under its title: those in
 // HKEY_LOCAL_MACHINE for the whole PC, and those in HKEY_USERS\Default, the
 // default user's registry, for every new user. Preset links refer to them by
 // their place in this list, so new ones go at its end.
@@ -378,7 +377,6 @@ export const PREFERENCES = [
         description: 'Such as .txt or .exe, in File Explorer.',
         on: true,
         windows: false,
-        about: 'File Explorer shows file name extensions (HideFileExt). Windows hides them.',
         registry: { 'HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced': { HideFileExt: 0 } },
     },
     {
@@ -387,7 +385,6 @@ export const PREFERENCES = [
         description: 'Hidden files and folders, in File Explorer.',
         on: true,
         windows: false,
-        about: 'File Explorer shows hidden files and folders (Hidden). Windows hides them.',
         registry: { 'HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced': { Hidden: 1 } },
     },
     {
@@ -396,7 +393,6 @@ export const PREFERENCES = [
         description: 'With your drives, instead of Home.',
         on: true,
         windows: false,
-        about: 'File Explorer opens to This PC, with the drives, instead of Home (LaunchTo).',
         registry: { 'HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced': { LaunchTo: 1 } },
     },
     {
@@ -405,7 +401,8 @@ export const PREFERENCES = [
         description: 'As in Windows 10, without Show more options.',
         on: true,
         windows: false,
-        about: 'The full right-click menu, as in Windows 10, for everyone, instead of Windows 11\'s shorter one with the rest under Show more options: an empty InprocServer32 for the shorter menu\'s CLSID has File Explorer show the full one.',
+        // For everyone: an empty InprocServer32 for the shorter menu's CLSID
+        // has File Explorer show the full one.
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32': { '': '' } },
     },
     {
@@ -414,7 +411,6 @@ export const PREFERENCES = [
         description: 'Enhance pointer precision off: the pointer goes as far as the mouse.',
         on: true,
         windows: false,
-        about: 'Enhance pointer precision off, so the pointer moves as far for a given move of the mouse however fast it goes. Windows has it on.',
         registry: { 'HKEY_USERS\\Default\\Control Panel\\Mouse': { MouseSpeed: '0', MouseThreshold1: '0', MouseThreshold2: '0' } },
     },
     {
@@ -423,7 +419,8 @@ export const PREFERENCES = [
         description: 'Search doesn\'t suggest results from the web.',
         on: true,
         windows: false,
-        about: 'No web suggestions in Windows Search. Its policy is named Turn off display of recent search entries in the File Explorer search box, which it also does.',
+        // The policy Turn off display of recent search entries in the File
+        // Explorer search box, which it also does.
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': { DisableSearchBoxSuggestions: 1 } },
     },
     {
@@ -432,7 +429,12 @@ export const PREFERENCES = [
         description: 'Windows Update installs no drivers for your devices, except on Home editions.',
         on: false,
         windows: false,
-        about: 'Windows doesn\'t download drivers for your devices, so you install the ones you want yourself, from their makers or Device Manager. The policy Do not include drivers with Windows Updates has Windows Update offer no drivers (ExcludeWUDriversInQualityUpdate), except on Home editions, which ignore it. Device installation settings set to No has Windows not look for drivers on Windows Update when you connect a device (SearchOrderConfig), nor download its maker\'s apps and icons (PreventDeviceMetadataFromNetwork).',
+        // The policy Do not include drivers with Windows Updates has Windows
+        // Update offer no drivers (ExcludeWUDriversInQualityUpdate), except on
+        // Home editions, which ignore it. Device installation settings set to
+        // No has Windows not look for drivers on Windows Update when you
+        // connect a device (SearchOrderConfig), nor download its maker's apps
+        // and icons (PreventDeviceMetadataFromNetwork).
         registry: {
             'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate': { ExcludeWUDriversInQualityUpdate: 1 },
             'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching': { SearchOrderConfig: 0 },
@@ -445,7 +447,7 @@ export const PREFERENCES = [
         description: 'Windows doesn\'t set Spotlight as your background or pin Outlook and the apps it promotes.',
         on: true,
         windows: false,
-        about: 'The policy Turn off cloud optimized content: Windows shows its own default content instead of what it gets from the cloud, such as the Windows Spotlight background in place of the theme\'s, an Outlook pin on the taskbar, and the apps it promotes in the Start menu.',
+        // The policy Turn off cloud optimized content.
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent': { DisableCloudOptimizedContent: 1 } },
     },
 ];
@@ -490,7 +492,6 @@ export const TASKBAR = [
         // turns on the feature for it, which it's turning on for a few PCs at
         // a time. Until then, the taskbar stays at the bottom, and the value
         // waits.
-        about: 'Windows is turning on taskbar positions other than the bottom for a few PCs at a time: until a PC has them, its taskbar stays at the bottom.',
     },
     {
         id: 'Alignment',
@@ -1291,45 +1292,52 @@ function answerFile(commands) {
     ].join('\n');
 }
 
-// OpenWin.reg: what isn't a choice, such as the Start menu's pins, then the
-// theme, taskbar and settings chosen, and 7-Zip's file types, if you choose
-// it to open archives and disk images.
+// OpenWin.reg, with a comment over each part that names it, as the website
+// does: what the apps and system packages removed leave behind, the theme
+// and the taskbar, the Start menu's pins, OOBE without an internet
+// connection, the options, and 7-Zip's file types, if you choose it to open
+// archives and disk images.
 function registry(theme, apps, systemPackages, preferences, taskbar, archives) {
     const vertical = taskbar.some(({ setting, option }) => setting.id === 'Position' && ['Left', 'Right'].includes(option[0]));
     const sections = [
-        comment('OpenWin\'s settings. autounattend.xml imports this file with reg.exe while Windows starts for the first time, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with.'),
-    ];
-    const updates = apps.filter((app) => app.update);
-    if (updates.length) {
-        sections.push(comment(`Windows Update installs ${list(updates.map((app) => app.name))} once Windows is set up, from these entries, even after they're removed. Deleting them keeps them removed.`) + '\n' +
-            updates.map((app) => `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`).join('\n'));
-    }
-    for (const item of [...apps, ...systemPackages].filter((item) => item.registry)) sections.push(comment(item.about) + '\n' + keys(item.registry));
-    sections.push(
-        comment(`The policy Load a specific theme: everyone starts with ${theme.name} at their first sign-in, with its background, accent color, and light or dark mode, and can change theirs in Settings.`) + '\n' +
+        ...apps.filter((app) => app.update).map((app) => comment(`Remove ${app.name}`) + '\n' +
+            `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`),
+        ...[...apps, ...systemPackages].filter((item) => item.registry).map((item) => comment(`Remove ${item.name}`) + '\n' + keys(item.registry)),
+        // The policy Load a specific theme: everyone starts with it at their
+        // first sign-in.
+        comment(`Theme: ${theme.name}`) + '\n' +
             keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization': { ThemeFile: `C:\\Windows\\Resources\\Themes\\${theme.file}` } }),
         ...taskbar.map(({ setting, option }) => {
-            const windows = setting.options.find(([, value]) => value === setting.windows);
             // With the taskbar on the left or right, Settings names some
             // options otherwise, as the website does.
             const name = vertical && setting.vertical ? setting.vertical[setting.options.indexOf(option)] : option[0];
-            const also = name === option[0] ? '' : ` With the taskbar on the left or right, Settings has ${name} in place of ${option[0]}.`;
-            return comment(`${setting.title}, as Settings has it under Personalization, Taskbar: everyone starts with ${option[0]} (${setting.name} ${option[1]}), where Windows has ${windows[0]} (${windows[1]}), and can change theirs in Settings.${setting.about ? ` ${setting.about}` : ''}${also}`) + '\n' +
+            return comment(`${setting.title}: ${name}`) + '\n' +
                 keys({ [`HKEY_USERS\\Default\\Software\\Microsoft\\Windows\\CurrentVersion\\${setting.key}`]: { [setting.name]: option[1] } });
         }),
-        comment('The policy Configure Start Pins: every new user\'s Start menu pins the apps in LayoutModification.json, the ones chosen, once, so that each user can change theirs. $OEM$ puts it in the default user\'s profile, and ConfigureStartPinsJSON is its path, C:\\Users\\Default\\AppData\\Local\\Microsoft\\Windows\\Shell\\LayoutModification.json, as an expandable string (REG_EXPAND_SZ), as Group Policy writes it, which .reg files have as hex(2), its UTF-16 bytes.') + '\n' +
+        // The policy Configure Start Pins: every new user's Start menu pins
+        // the apps in LayoutModification.json once, so that each user can
+        // change theirs. $OEM$ puts it in the default user's profile, and
+        // ConfigureStartPinsJSON is its path, as an expandable string, as
+        // Group Policy writes it.
+        comment('Pinned apps on Start') + '\n' +
             keys({
                 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': {
                     ConfigureStartPins: 1,
                     ConfigureStartPinsJSON: { expand: 'C:\\Users\\Default\\AppData\\Local\\Microsoft\\Windows\\Shell\\LayoutModification.json' },
                 },
             }),
-        comment('Lets OOBE, the screens Windows asks its own questions on after Setup, go on without an internet connection.') + '\n' +
+        // Lets OOBE, the screens Windows asks its own questions on after
+        // Setup, go on without an internet connection.
+        comment('No internet needed') + '\n' +
             keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE': { BypassNRO: 1 } }),
-        ...preferences.map((setting) => comment(setting.about) + '\n' + keys(setting.registry)),
-    );
+        ...preferences.map((setting) => comment(setting.title) + '\n' + keys(setting.registry)),
+    ];
+    // Each extension points to a file type of 7-Zip's, 7-Zip.<extension>,
+    // with its icon from 7z.dll, which opens it in 7-Zip File Manager: the
+    // file types 7-Zip's own Tools > Options > System sets, as its installer
+    // doesn't.
     if (archives) {
-        sections.push(comment('7-Zip opens these archives and disk images, for everyone, including .zip, .iso, .vhd and .vhdx, which Windows otherwise opens itself: each extension points to a file type of 7-Zip\'s, 7-Zip.<extension>, with 7-Zip\'s icon for it from 7z.dll, which opens it in 7-Zip File Manager. They\'re the file types 7-Zip\'s own Tools > Options > System sets, as its installer doesn\'t.') + '\n\n' +
+        sections.push(comment('Default app for archives: 7-Zip') + '\n' +
             SEVEN_ZIP_TYPES.map(([extension, icon]) => keys({
                 [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\.${extension}`]: { '': `7-Zip.${extension}` },
                 [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}`]: { '': `${extension} Archive` },
@@ -1392,10 +1400,6 @@ function comment(text) {
     }
     lines.push(line);
     return lines.join('\n');
-}
-
-function list(names) {
-    return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
 // Case-insensitive, as dir and Windows' lists sort.

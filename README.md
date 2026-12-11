@@ -233,7 +233,7 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
 - [`site/setup.js`](site/setup.js) lists what you can choose and writes the
   files your choices need: `autounattend.xml`, the scripts that remove the
   apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
-  `OpenWin.reg`, with a comment on each setting saying what it does, the
+  `OpenWin.reg`, with a comment naming each setting as the website does, the
   default apps, which name your default browser and 7-Zip, if you choose it
   for archives, and the Start menu's and the taskbar's pins, the apps you pin,
   in your order.
