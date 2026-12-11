@@ -67,8 +67,8 @@ function wallpaper(element, theme) {
 
 // The themes, as Settings shows them to choose from: each its background,
 // with its name when pointed at, Windows' own, then the ones you added. Home
-// and Personalization have them too, as Settings' have.
-const THEME_LISTS = [[$('themes'), 'theme'], [$('home-themes'), 'home-theme'], [$('personalization-themes'), 'personalization-theme']];
+// has them too, as Settings' has.
+const THEME_LISTS = [[$('themes'), 'theme'], [$('home-themes'), 'home-theme']];
 
 function renderThemes() {
     for (const [list, name] of THEME_LISTS) {
@@ -129,10 +129,9 @@ function desktop(theme) {
     </div>`;
 }
 
-// The desktops, on Home and Personalization, as you choose them.
-function desktops(theme) {
+// The desktop on Home, as you choose it.
+function showDesktop(theme) {
     $('home-preview').innerHTML = desktop(theme);
-    $('personalization-preview').innerHTML = desktop(theme);
 }
 
 // The theme on a screen, as Settings' Themes page shows it: its background,
@@ -144,15 +143,15 @@ function monitor(theme) {
     </div></div>`;
 }
 
-// The theme chosen, on Home, Personalization and the Themes page, with what
-// it sets, as Settings' Themes page has them, and on the taskbar's positions.
-// The website takes its mode and accent colors, as Settings does, and its
-// background, as Mica.
+// The theme chosen, on Home and the Themes page, with what it sets, as
+// Settings' Themes page has them, and on the taskbar's positions. The website
+// takes its mode and accent colors, as Settings does, and its background, as
+// Mica.
 function updateTheme() {
     const theme = currentTheme();
     for (const input of document.querySelectorAll('.theme-tiles input')) input.checked = input.value === theme.file;
     $('theme-preview').innerHTML = monitor(theme);
-    desktops(theme);
+    showDesktop(theme);
     for (const picture of document.querySelectorAll('.screen-picture')) {
         picture.style.backgroundImage = background(theme);
         picture.style.backgroundColor = pictureUrl(theme) ? '' : theme.fill;
@@ -824,7 +823,7 @@ function updateTaskbar() {
     toggle.checked = choices.taskbar.TaskView === 1;
     toggle.closest('label').querySelector('.toggle-state').textContent = toggle.checked ? 'On' : 'Off';
     for (const input of document.querySelectorAll('.position-tiles input')) input.checked = Number(input.value) === choices.taskbar.Position;
-    desktops(currentTheme());
+    showDesktop(currentTheme());
     updateLink();
 }
 

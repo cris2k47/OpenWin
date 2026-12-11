@@ -1429,32 +1429,6 @@ button.settings-card:disabled :is(.icon, small) {
     color: var(--text-2);
 }
 
-/* Personalization ------------------------------------------------------------- */
-
-/* The desktop with the theme chosen, and the themes to choose from beside
-   it, as Settings' Personalization page has them, over its pages. */
-.personalize {
-    display: grid;
-    gap: 20px 32px;
-    align-items: start;
-    margin-bottom: 28px;
-}
-
-@container frame (min-width: 720px) {
-    .personalize {
-        grid-template-columns: 300px minmax(0, 1fr);
-    }
-}
-
-.personalize-preview {
-    width: 300px;
-    max-width: 100%;
-}
-
-.personalize-themes > p {
-    margin-bottom: 12px;
-}
-
 /* Theme ----------------------------------------------------------------------- */
 
 /* The theme on a screen, and what it sets beside it, as Settings' Themes page
