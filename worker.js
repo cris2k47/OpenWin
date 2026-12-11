@@ -18,13 +18,11 @@
 //   website's Home page shows.
 // - /store-theme/9N6KKQNW55HK: the package of the theme in the Microsoft Store
 //   with that ID, which the page adds when you give it a link to the theme.
-//   store.js finds it, through the container StoreProxy starts, which
-//   wrangler.jsonc binds as STORE_PROXY, and this streams it from where the
-//   Store downloads it, with its name and SHA-256, which the page checks it
-//   against.
-import { DurableObject } from 'cloudflare:workers';
+//   A function on Vercel finds it (see vercel/api/store-theme.js), at the
+//   address wrangler.jsonc gives as STORE_LOOKUP, and this streams it from
+//   where the Store downloads it, with its name and SHA-256, which the page
+//   checks it against.
 import { BROWSERS, SEVEN_ZIP } from './site/setup.js';
-import { NotFound, findTheme } from './store.js';
 
 // The installers it streams, by the name in their address.
 const INSTALLERS = new Map([SEVEN_ZIP, ...BROWSERS.filter((browser) => browser.installer)].map((item) => [item.name.toLowerCase(), item]));
@@ -127,30 +125,34 @@ const THEME_LIMIT = 300e6;
 
 // A theme's package, streamed from the Store's CDN.
 async function storeTheme(id, env) {
+    // The function on Vercel that finds it, which a copy of this website
+    // needs a Vercel project of its own for, with its address in
+    // wrangler.jsonc and its key as the secret STORE_LOOKUP_KEY.
+    if (!env.STORE_LOOKUP || !env.STORE_LOOKUP_KEY) return failed('This copy of the website can\'t add themes from the Microsoft Store.', { id }, 503);
     let theme;
     try {
-        // FE3, through the container, which a copy of this website needs
-        // Cloudflare's Workers Paid plan for: one on the Free plan has no
-        // STORE_PROXY.
-        const proxy = env.STORE_PROXY?.getByName('fe3');
-        if (!proxy) return failed('This copy of the website can\'t add themes from the Microsoft Store.', { id }, 503);
-        theme = await findTheme(id, async (to, envelope) => {
-            const response = await proxy.fetch(new Request(`http://container${new URL(to).pathname}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
-                body: envelope,
-            }));
-            const text = await response.text();
-            if (!response.ok) throw new Error(`FE3 answered ${response.status}: ${text.slice(0, 500)}`);
-            return text;
+        const lookup = new URL(env.STORE_LOOKUP);
+        lookup.searchParams.set('id', id);
+        const response = await fetch(lookup, {
+            headers: { Authorization: `Bearer ${env.STORE_LOOKUP_KEY}` },
+            signal: AbortSignal.timeout(60_000),
         });
+        theme = await response.json().catch(() => null);
+        // A link that isn't to a theme, with why.
+        if (response.status === 404 && typeof theme?.error === 'string') return failed(theme.error, { id }, 404);
+        if (!response.ok || typeof theme !== 'object' || theme === null) {
+            throw new Error(`${lookup.host} answered ${response.status}: ${JSON.stringify(theme?.error ?? theme)}`);
+        }
     } catch (error) {
-        if (error instanceof NotFound) return failed(error.message, { id }, 404);
         console.error(`Couldn't find ${id}'s package: ${error.stack ?? error}`);
         return failed('Couldn\'t reach the Microsoft Store. Try again in a few minutes.', { id, reason: String(error) });
     }
-    if (!STORE_CDN.test(theme.url) || !(theme.size > 0) || theme.size > THEME_LIMIT) {
-        return failed(`The Microsoft Store gave a download of ${theme.name} that this website doesn't take.`, { id, url: theme.url, size: theme.size });
+    // Only a package from the Store's CDN, with what the page checks it by.
+    if (typeof theme.name !== 'string' || typeof theme.file !== 'string' || !/^[0-9a-f]{64}$/.test(theme.sha256) ||
+        typeof theme.url !== 'string' || !STORE_CDN.test(theme.url) ||
+        !Number.isSafeInteger(theme.size) || theme.size <= 0 || theme.size > THEME_LIMIT) {
+        const name = typeof theme.name === 'string' ? theme.name : 'the theme';
+        return failed(`The Microsoft Store gave a download of ${name} that this website doesn't take.`, { id, url: theme.url, size: theme.size });
     }
     let response;
     try {
@@ -174,38 +176,6 @@ async function storeTheme(id, env) {
             'Cache-Control': 'no-store',
         },
     });
-}
-
-// The container FE3's requests go through (see container/proxy.mjs), which
-// this Durable Object starts when the first comes, waits for until it
-// answers, and leaves running for ten minutes after the last, for the next
-// theme. It has the internet for FE3, the only place its code goes.
-export class StoreProxy extends DurableObject {
-    async fetch(request) {
-        this.starting ??= this.start().finally(() => {
-            this.starting = null;
-        });
-        await this.starting;
-        return this.ctx.container.getTcpPort(8080).fetch(request);
-    }
-
-    async start() {
-        const container = this.ctx.container;
-        if (!container.running) container.start({ enableInternet: true });
-        await container.setInactivityTimeout(10 * 60 * 1000);
-        const port = container.getTcpPort(8080);
-        for (let attempt = 0; attempt < 100; attempt++) {
-            try {
-                const response = await port.fetch('http://container/health', { signal: AbortSignal.timeout(1000) });
-                await response.body?.cancel();
-                if (response.ok) return;
-            } catch {
-                // Not listening yet.
-            }
-            await scheduler.wait(200);
-        }
-        throw new Error('The container didn\'t start.');
-    }
 }
 
 // Adds one to today's count for the file and default browser in the

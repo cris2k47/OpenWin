@@ -246,13 +246,13 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
 - The themes you add from the Microsoft Store, which your browser reads:
   each one's `.theme` file, which `setup.js` writes, goes in
   `C:\Windows\Resources\Themes` with Windows' own, and its pictures in a
-  folder of its own in `C:\Windows\Web\Wallpaper`.
-  [`store.js`](store.js) finds its package as the Store app does, and
-  `worker.js` streams it from Microsoft's servers, which your browser checks
-  against the SHA-256 the Store gives for it. The Store's service has a
-  certificate from Microsoft's own root, which only Windows trusts, so
-  `store.js` reaches it through a small [container](container/proxy.mjs) that
-  trusts that root.
+  folder of its own in `C:\Windows\Web\Wallpaper`. A function on Vercel,
+  [`vercel/api/store-theme.js`](vercel/api/store-theme.js), finds its package
+  as the Store app does, and `worker.js` streams it from Microsoft's servers,
+  which your browser checks against the SHA-256 the Store gives for it. The
+  Store's service has a certificate from Microsoft's own root, which only
+  Windows trusts: Cloudflare's Workers can't be told to trust it, and Vercel's
+  functions can.
 - [`site/zip.js`](site/zip.js) and [`site/iso.js`](site/iso.js) write the zip
   and the ISO image.
 - *See what's inside*, next to the download button, lists the same files, from
@@ -313,19 +313,31 @@ It answers only on the domains you add in the Worker's *Domains* tab. For a
 copy to answer on its `workers.dev` address too, set `workers_dev` to `true`
 in `wrangler.jsonc`.
 
-Themes from the Microsoft Store need Cloudflare's
-[Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/)
-plan, for the container `store.js` goes through, which Cloudflare builds from
-[`container/Dockerfile`](container/Dockerfile) and runs only while themes are
-being added. On the Free plan, leave out `containers`, `durable_objects` and
-`migrations` in `wrangler.jsonc`, and `containers` and `durable_objects` in its
-`previews`: the copy then has only Windows' own themes.
+Themes from the Microsoft Store need a [Vercel](https://vercel.com/) project
+too, for the function in [`vercel/`](vercel), which Vercel's free Hobby plan
+runs. In Vercel, import this repository with *Add New → Project*, set its
+*Root Directory* to `vercel`, and add the environment variable
+`STORE_LOOKUP_KEY`, with a long random value, such as one from
+`openssl rand -hex 32`. The function answers only requests with that key. Put
+its address, `https://<project>.vercel.app/api/store-theme`, in `STORE_LOOKUP`
+under `vars` in `wrangler.jsonc`, and add the key to the Worker as a secret
+named `STORE_LOOKUP_KEY`, in its *Settings → Variables and secrets*. Without
+them, the copy has only Windows' own themes.
 
 To try a branch before merging it into `main`, turn on *Builds for Preview
 branches* in the Worker's *Settings → Builds*, and *Preview* under *Worker URL*
 in its *Domains* tab. Each push to a branch other than `main` then builds a
 preview of it, at `<branch>-openwin.<subdomain>.workers.dev`, which counts
 downloads in the same database. Its *Access* tab can keep previews to you.
+Previews find themes at the address in `STORE_LOOKUP` under `previews` in
+`wrangler.jsonc`, here Vercel's deployment of `dev`, which Vercel makes on each
+push to it, at `https://<project>-git-dev-<team>.vercel.app/api/store-theme`.
+Vercel keeps a branch's deployments to you unless *Vercel Authentication* is
+off, in the project's *Settings → Deployment Protection*. Previews need the
+key too: add it with *Previews Base* chosen in the Worker's *Settings →
+Variables and secrets*, which gives it to the previews made after that. For
+one already made, run
+`npx wrangler preview secret put STORE_LOOKUP_KEY --name <branch>`.
 
 Cloudflare creates the D1 database for the download counts,
 `openwin-downloads`, on the first deploy. *Home* shows the total. To see the
@@ -348,18 +360,20 @@ npx wrangler dev
 ```
 
 Downloads you make there count in a local copy of the database, not the
-website's. It builds the container with [Docker](https://www.docker.com/);
-without Docker, add `--enable-containers=false`, and the Microsoft Store's
-themes can't be added.
+website's. To add themes from the Microsoft Store there, put the key in a file
+named `.dev.vars`, next to `wrangler.jsonc`, which Git leaves out:
+
+```
+STORE_LOOKUP_KEY=<the key>
+```
 
 ## Repository layout
 
 ```
 site/                     The website's page, and what writes your download
 worker.js                 Streams the installers and the Store's themes, and counts downloads
-store.js                  Finds a theme's package in the Microsoft Store
-container/                What store.js reaches the Microsoft Store through
 wrangler.jsonc            How Cloudflare runs the website
+vercel/                   The function on Vercel that finds a theme's package in the Microsoft Store
 build/                    The site's build, and the packages it makes
 $OEM$/                    The files a download can have as they are
   $$/Setup/Scripts/       RemoveEdge.cmd and RemoveSecHealthUI.cmd

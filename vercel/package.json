@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Finds the Microsoft Store's themes for the OpenWin website, as a function on Vercel",
+  "type": "module"
+}

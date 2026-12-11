@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/store-theme.js": {
+      "includeFiles": "api/_microsoft-root-2011.pem",
+      "maxDuration": 60
+    }
+  }
+}

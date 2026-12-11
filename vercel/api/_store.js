@@ -1,7 +1,7 @@
-// A theme in the Microsoft Store, for worker.js: what it's called, and where
-// its package is, which worker.js streams to the page that adds it. The page
-// gives the Store's ID for it, such as 9N6KKQNW55HK, from a link to it, such as
-// https://apps.microsoft.com/detail/9n6kkqnw55hk.
+// A theme in the Microsoft Store, for store-theme.js: what it's called,
+// and where its package is, which worker.js streams to the page that adds it.
+// The page gives the Store's ID for it, such as 9N6KKQNW55HK, from a link to
+// it, such as https://apps.microsoft.com/detail/9n6kkqnw55hk.
 //
 // The Store's catalog says what each product is: a theme is a package with
 // the extension Windows' themes have, and says which of Windows Update's
@@ -9,8 +9,10 @@
 // Store, FE3, says which updates that category has, which files each has, and
 // for the package's file, where to download it from and its SHA-256, which
 // the page checks. FE3 has a certificate from a Microsoft root that only
-// Windows trusts, which Cloudflare's Workers don't, so worker.js sends what's
-// for FE3 through a container that trusts that root, with post.
+// Windows trusts, which Cloudflare's Workers don't, so this runs on Vercel,
+// whose functions can trust it: store-theme.js sends what's for FE3, with
+// post. Its name starts with an underscore so that Vercel neither makes it a
+// function of its own nor serves it.
 const CATALOG = 'https://displaycatalog.mp.microsoft.com/v7.0/products';
 export const FE3 = 'https://fe3.delivery.mp.microsoft.com/ClientWebService/client.asmx';
 const NS = 'http://www.microsoft.com/SoftwareDistribution/Server/ClientWebService';
