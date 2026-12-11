@@ -2156,8 +2156,8 @@ let revealing = null;
 function findables() {
     const input = (list, value) => $(list).querySelector(`input[value="${CSS.escape(value)}"]`);
     const pages = [...document.querySelectorAll('.nav-list .nav-item[href^="#"]')].map((link) => ({ name: link.textContent.trim(), page: link.hash.slice(1), where: 'Page' }));
-    // The pages under Personalization, by its links to them.
-    const under = [...document.querySelectorAll('#personalization a.settings-card')].map((link) => ({ name: link.querySelector('.card-text > span').textContent, page: link.hash.slice(1), where: 'Personalization' }));
+    // The pages under Personalization and Remove, by their links to them.
+    const under = [...document.querySelectorAll('#personalization a.settings-card, #remove a.settings-card')].map((link) => ({ name: link.querySelector('.card-text > span').textContent, page: link.hash.slice(1), where: link.closest('[data-page]').querySelector('h1').textContent }));
     const where = (page) => [...pages, ...under].find((each) => each.page === page).name;
     const on = (page, list, items) => items.map(([name, value]) => ({ name, page, where: where(page), element: input(list, value) }));
     return [
@@ -2309,9 +2309,9 @@ $('find-results').addEventListener('click', (event) => {
 // The website's pages, each with its address, so that the browser's back
 // button, and the title bar's, go back to the one before: Home, with what
 // OpenWin is; a page for each choice, with the theme, Start and the taskbar
-// on pages of their own under Personalization; the download, which a preset
-// link opens; and how to install it. #files opens what's inside over the
-// download.
+// on pages of their own under Personalization, and the apps and system
+// packages under Remove; the download, which a preset link opens; and how to
+// install it. #files opens what's inside over the download.
 const TITLES = {
     home: 'OpenWin',
     personalization: 'Personalization - OpenWin',
@@ -2319,6 +2319,7 @@ const TITLES = {
     start: 'Start - OpenWin',
     taskbar: 'Taskbar - OpenWin',
     browser: 'Browser - OpenWin',
+    remove: 'Remove - OpenWin',
     apps: 'Apps - OpenWin',
     packages: 'System packages - OpenWin',
     settings: 'Settings - OpenWin',
@@ -2355,7 +2356,8 @@ function route(event) {
     for (const element of document.querySelectorAll('[data-page]')) element.hidden = element.dataset.page !== page;
     $('skip').href = `#${page}`;
     // A page under another, as Themes, Start and Taskbar are under
-    // Personalization, has the one it's under lit in the navigation.
+    // Personalization, and Apps and System packages under Remove, has the
+    // one it's under lit in the navigation.
     const nav = document.querySelector(`[data-page="${page}"]`).dataset.nav ?? page;
     for (const link of document.querySelectorAll('.nav-item[href^="#"]')) {
         if (link.hash === `#${nav}`) link.setAttribute('aria-current', 'page');

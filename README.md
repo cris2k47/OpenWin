@@ -19,7 +19,7 @@ The website looks and works like Windows 11's Settings app, with its pages in a
 navigation pane and a box in its title bar that finds any app or setting on
 them: *Home*, with what OpenWin is and your choices so far, then a page for
 each choice, with the theme, Start and the taskbar under *Personalization*,
-as in Settings:
+as in Settings, and the apps and system packages under *Remove*:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
   with Windows: Windows (light) or (dark), Windows spotlight, Glow, Captured
