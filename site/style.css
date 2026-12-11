@@ -1235,11 +1235,14 @@ button.settings-card {
     color: var(--link-2);
 }
 
+/* The downloads, as Settings' Home has your PC's status: each a subtle
+   button, with no background until you point at it or press it, at least
+   140px wide, and the last one's edge in line with the cards under it. */
 .banner-files {
     display: flex;
     flex: none;
     flex-wrap: wrap;
-    gap: 12px 40px;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1249,18 +1252,26 @@ button.settings-card {
     display: flex;
     align-items: center;
     gap: 16px;
+    min-width: 140px;
+    padding: 8px;
+    border-radius: 4px;
     color: var(--text-1);
     text-decoration: none;
 }
 
-.banner-files a:hover strong {
-    text-decoration: underline;
+.banner-files a:hover {
+    background: var(--subtle-2);
+}
+
+.banner-files a:active {
+    background: var(--subtle-3);
+    color: var(--text-2);
 }
 
 .banner-files .icon {
     flex: none;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     color: var(--link-2);
 }
 
@@ -1272,8 +1283,12 @@ button.settings-card {
 .banner-files small {
     display: block;
     color: var(--text-2);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.banner-files a:active small {
+    color: var(--text-3);
 }
 
 @container frame (max-width: 599px) {
@@ -1281,10 +1296,6 @@ button.settings-card {
         width: 96px;
         padding: 3px;
         border-radius: 6px;
-    }
-
-    .banner-files {
-        gap: 12px 32px;
     }
 }
 
