@@ -625,16 +625,6 @@ button.settings-card {
     background: var(--card-pressed) padding-box;
 }
 
-/* One you can't click, all dimmed, as WinUI's. */
-button.settings-card:disabled {
-    background: var(--card) padding-box;
-    color: var(--text-disabled);
-}
-
-button.settings-card:disabled :is(.icon, small) {
-    color: var(--text-disabled);
-}
-
 .card-text {
     display: flex;
     flex: 1;
@@ -2287,60 +2277,64 @@ button.settings-card:disabled :is(.icon, small) {
     background: var(--divider);
 }
 
-/* Pin apps, as a ContentDialog: a box to find one, the apps to check, and
-   Pin and Cancel, side by side. */
-dialog.pin-dialog {
-    width: min(500px, calc(100vw - 32px));
-    max-width: none;
-    max-height: calc(100dvh - 32px);
-}
-
-dialog.pin-dialog[open] {
-    display: flex;
-}
-
-.pin-form {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-height: 0;
-}
-
-.pin-body {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding-bottom: 16px;
-}
-
-.search-box.pin-search {
+/* Pin apps, in a card under the apps, as Settings' Add an app is: what it
+   does, and the button on the right. */
+.pin-add .button {
     flex: none;
-    max-width: none;
-    margin-bottom: 12px;
+}
+
+/* Choose an app, as Settings has it: a Flyout beside Pin apps, with its
+   title, and the apps under it, each a card with its picture and name, which
+   scroll with it. */
+.pin-flyout {
+    width: min(454px, calc(100vw - 16px));
+    max-height: min(754px, calc(100dvh - 16px));
+    padding: 12px 20px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.pin-flyout:focus {
+    outline: none;
+}
+
+.pin-flyout h2 {
+    margin: 0 0 16px;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 36px;
 }
 
 .pin-choices {
-    min-height: 0;
-    max-height: 360px;
-    margin: 0 -8px;
+    display: grid;
+    gap: 3px;
+    margin: 0;
     padding: 0;
-    overflow-y: auto;
     list-style: none;
-    scrollbar-width: thin;
 }
 
 .pin-choice {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 40px;
-    margin: 2px 4px;
-    padding: 4px 8px;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 11px;
+    border: 1px solid var(--card-stroke);
     border-radius: 4px;
+    background: var(--card) padding-box;
+    color: var(--text-1);
+    font-size: 14px;
+    text-align: left;
 }
 
 .pin-choice:hover {
-    background: var(--subtle-2);
+    background: var(--card-hover) padding-box;
+}
+
+.pin-choice:active {
+    background: var(--card-pressed) padding-box;
 }
 
 .pin-choice img {
@@ -2349,27 +2343,8 @@ dialog.pin-dialog[open] {
     height: 24px;
 }
 
-.pin-choice:has(.checkbox:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-}
-
-.pin-choice .checkbox:focus-visible {
-    outline: none;
-}
-
-.pin-dialog .empty {
-    padding: 16px 0;
-}
-
-.pin-dialog .field-help {
+.pin-flyout .field-help {
     margin-top: 12px;
-}
-
-.pin-dialog .dialog-footer {
-    display: grid;
-    flex: none;
-    grid-template-columns: 1fr 1fr;
 }
 
 /* Browser --------------------------------------------------------------------- */
@@ -2906,22 +2881,26 @@ dialog.custom-dialog {
     grid-template-columns: 1fr 1fr;
 }
 
-/* A theme's menu: a MenuFlyout above the theme you right-click. It's of
-   acrylic, which has the hue of the window under it, as Mica has the
-   picture's, at a flyout's lightness. */
-.menu {
+/* The menus, MenuFlyouts as a theme's, above the theme you right-click, and
+   Flyouts, as Choose an app. They're of acrylic, which has the hue of the
+   window under it, as Mica has the picture's, at a flyout's lightness. */
+.menu,
+.flyout {
     position: fixed;
     z-index: 41;
-    min-width: 98px;
-    padding: 2px 4px;
     border: 1px solid var(--flyout-stroke);
     border-radius: 8px;
     background: var(--flyout);
     box-shadow: var(--shadow-flyout);
 }
 
+.menu {
+    min-width: 98px;
+    padding: 2px 4px;
+}
+
 @media (hover: hover) {
-    .menu {
+    :is(.menu, .flyout) {
         background:
             linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
             linear-gradient(var(--flyout), var(--flyout)) fixed,

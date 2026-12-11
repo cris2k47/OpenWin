@@ -476,27 +476,32 @@ $('theme-menu').addEventListener('keydown', (event) => {
     }
 });
 // A click anywhere else only closes it, as one does in Settings, and the
-// theme has the focus again. A ComboBox's options close the same way.
+// theme has the focus again. A ComboBox's options, a pinned app's menu and
+// Choose an app close the same way.
 $('menu-backdrop').addEventListener('pointerdown', (event) => {
     event.preventDefault();
     closeMenu(true);
     closeCombo(true);
     closePinMenu(true);
+    closePinFlyout(true);
 });
 addEventListener('scroll', (event) => {
     closeMenu(false);
     closePinMenu(false);
     if (!$('combo-list').contains(event.target)) closeCombo(false);
+    if (!$('pin-flyout').contains(event.target)) closePinFlyout(false);
 }, true);
 addEventListener('resize', () => {
     closeMenu(false);
     closeCombo(false);
     closePinMenu(false);
+    closePinFlyout(false);
 });
 addEventListener('blur', () => {
     closeMenu(false);
     closeCombo(false);
     closePinMenu(false);
+    closePinFlyout(false);
 });
 
 // Deletes a theme you added, from the page and your browser. If it was the
@@ -1121,54 +1126,90 @@ function endDrag(event) {
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
 
-// Pin apps: the apps you can pin, by name, which you check to pin them, at
-// the end, in the order you check them, with a box to find one, and the ones
-// you remove, which you can't pin, under them.
+// Pin apps opens Choose an app, as Settings' Add an app does: a flyout on
+// the button's left, as Settings puts it, or under it or over it where
+// there's no room there, with the apps you can pin, by name, each a card
+// you choose to pin it at the end, and the ones you remove, which you can't
+// pin, under them. The arrow keys, Home and End go through the apps, Tab
+// stays in it, as a Flyout keeps it, and Escape or a click anywhere else
+// closes it.
 let pinGroup = null;
-let checkedPins = [];
-function openPinDialog(group) {
+function openPinFlyout(group) {
+    closeMenu(false);
+    closeCombo(false);
+    closePinMenu(false);
     pinGroup = group;
-    checkedPins = [];
-    $('pin-dialog-title').textContent = `Pin apps to ${PIN_GROUPS[group].where}`;
-    $('pin-search').value = '';
+    const flyout = $('pin-flyout');
+    const button = $(`${group}-pin-add`);
+    $('pin-flyout-where').textContent = ` to pin to ${PIN_GROUPS[group].where}`;
     const items = pinnable(group).map((id) => ({ id, ...pinInfo(id) })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-    $('pin-choices').innerHTML = items.map((item) => `<li data-name="${html(item.name.toLowerCase())}"><label class="pin-choice">
-        <input class="checkbox" type="checkbox" value="${html(item.id)}">
-        ${pinImage(item)}
-        <span>${html(item.name)}</span>
-    </label></li>`).join('');
-    $('pin-none').hidden = true;
+    $('pin-choices').innerHTML = items.map((item) => `<li><button class="pin-choice" type="button" data-id="${html(item.id)}">${pinImage(item)}<span>${html(item.name)}</span></button></li>`).join('');
     const removed = PINS.filter((pin) => choices.apps.includes(pin.id)).map((pin) => pin.name).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
     $('pin-removed').hidden = !removed.length;
     $('pin-removed').textContent = removed.length ? `You remove ${removed.length === 1 ? 'this app' : 'these apps'} on the Apps page, so ${removed.length === 1 ? 'it can\'t' : 'they can\'t'} be pinned: ${and(removed)}.` : '';
-    $('pin-confirm').disabled = true;
-    $('pin-dialog').showModal();
-}
-for (const group of Object.keys(PIN_GROUPS)) $(`${group}-pin-add`).addEventListener('click', () => openPinDialog(group));
-$('pin-choices').addEventListener('change', (event) => {
-    const { value, checked } = event.target;
-    checkedPins = checkedPins.filter((id) => id !== value);
-    if (checked) checkedPins.push(value);
-    $('pin-confirm').disabled = !checkedPins.length;
-});
-$('pin-search').addEventListener('input', () => {
-    const query = $('pin-search').value.trim().toLowerCase();
-    let shown = 0;
-    for (const item of $('pin-choices').children) {
-        item.hidden = !item.dataset.name.includes(query);
-        if (!item.hidden) shown++;
+    button.setAttribute('aria-expanded', 'true');
+    $('menu-backdrop').hidden = false;
+    flyout.hidden = false;
+    flyout.scrollTop = 0;
+    const box = button.getBoundingClientRect();
+    const width = flyout.offsetWidth;
+    const height = flyout.offsetHeight;
+    let left = box.left - 4 - width;
+    let top = box.top + box.height / 2 - height / 2;
+    if (left < 8) {
+        left = box.right - width;
+        top = box.bottom + 4 + height <= innerHeight - 8 ? box.bottom + 4 : box.top - 4 - height;
     }
-    $('pin-none').hidden = shown > 0;
+    flyout.style.left = `${Math.max(8, Math.min(left, innerWidth - width - 8))}px`;
+    flyout.style.top = `${Math.max(8, Math.min(top, innerHeight - height - 8))}px`;
+    pinChoices()[0]?.focus({ preventScroll: true });
+}
+
+const pinChoices = () => [...$('pin-choices').querySelectorAll('.pin-choice')];
+
+function closePinFlyout(focus) {
+    if ($('pin-flyout').hidden) return;
+    $('pin-flyout').hidden = true;
+    $('menu-backdrop').hidden = true;
+    const button = $(`${pinGroup}-pin-add`);
+    button.setAttribute('aria-expanded', 'false');
+    if (focus) button.focus();
+    pinGroup = null;
+}
+
+for (const group of Object.keys(PIN_GROUPS)) $(`${group}-pin-add`).addEventListener('click', () => openPinFlyout(group));
+// The app chosen is pinned, and the focus goes back to Pin apps, or to the
+// app if there's none left to pin.
+$('pin-choices').addEventListener('click', (event) => {
+    const choice = event.target.closest('.pin-choice');
+    if (!choice) return;
+    const group = pinGroup;
+    const { id } = choice.dataset;
+    closePinFlyout(false);
+    setPins(group, [...pinsOf(group), id]);
+    const button = $(`${group}-pin-add`);
+    (button.disabled ? pinButton(group, id) : button)?.focus();
+    pinStatus(group, `${pinInfo(id).name} pinned`);
 });
-$('pin-form').addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!checkedPins.length) return;
-    const names = checkedPins.map((id) => pinInfo(id).name);
-    setPins(pinGroup, [...pinsOf(pinGroup), ...checkedPins]);
-    $('pin-dialog').close();
-    pinStatus(pinGroup, `${and(names)} pinned`);
+$('pin-flyout').addEventListener('keydown', (event) => {
+    const items = pinChoices();
+    const at = items.indexOf(document.activeElement);
+    const go = (index) => items[Math.max(0, Math.min(index, items.length - 1))]?.focus();
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        closePinFlyout(true);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        go(at < 0 ? 0 : at + (event.key === 'ArrowDown' ? 1 : -1));
+    } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        go(event.key === 'Home' ? 0 : items.length - 1);
+    } else if (event.key === 'Tab') {
+        event.preventDefault();
+        const step = event.shiftKey ? -1 : 1;
+        go(at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length);
+    }
 });
-$('pin-cancel').addEventListener('click', () => $('pin-dialog').close());
 
 // ComboBox: the option chosen, which opens the options over it, as WinUI's
 // does, with the one chosen where it is. With the keyboard, the arrow keys,
