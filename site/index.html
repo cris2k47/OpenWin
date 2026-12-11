@@ -83,7 +83,6 @@
             </li>
             <li><a class="nav-item" href="#options"><svg class="icon" aria-hidden="true"><use href="#i-c-settings"/></svg><span>Options</span></a></li>
             <li><a class="nav-item" href="#download"><svg class="icon" aria-hidden="true"><use href="#i-c-download"/></svg><span>Download</span></a></li>
-            <li><a class="nav-item" href="#install"><svg class="icon" aria-hidden="true"><use href="#i-c-install"/></svg><span>Install</span></a></li>
         </ul>
         <ul class="nav-list nav-footer">
             <li><a class="nav-item" href="https://github.com/cris2k47/OpenWin" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span><svg class="icon nav-external" aria-hidden="true"><use href="#i-open"/></svg></a></li>
@@ -445,8 +444,8 @@
         </section>
 
         <!-- The download, as Windows Update shows updates: what it's doing,
-             with the button to start, then where it's for, more options and
-             your choices. -->
+             with the button to start, then where it's for, how to install
+             it there, more options and your choices. -->
         <section class="page" id="download" data-page="download" aria-labelledby="download-title" hidden>
             <header class="page-header"><h1 id="download-title">Download</h1></header>
             <div class="infobar" id="preset-note" hidden>
@@ -493,6 +492,27 @@
                 </label>
             </fieldset>
 
+            <!-- How to install it, for the one chosen, which app.js shows.
+                 Old links to #install, when it had a page of its own, go
+                 here. -->
+            <h2 class="group-title" id="install">How to install it</h2>
+            <div class="card install-steps" id="install-steps">
+                <ol class="steps" id="steps-usb">
+                    <li>Make a Windows 11 USB drive with Microsoft's <a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Media Creation Tool</a>.</li>
+                    <li>Extract OpenWin.zip and copy <code>autounattend.xml</code> and the <code>$OEM$</code> folder to the root of the drive, next to <code>setup.exe</code>.</li>
+                    <li>Boot the PC from the drive. Setup can erase the drive you install Windows on, so back up first.</li>
+                </ol>
+                <ol class="steps" id="steps-vm" hidden>
+                    <li>Download the Windows 11 ISO from <a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Microsoft</a>.</li>
+                    <li>Create the virtual machine with at least 2 CPUs and the Windows 11 ISO as its CD/DVD drive, and add a second CD/DVD drive with autounattend.iso.</li>
+                    <li>Start it and press a key when it says <em>Press any key to boot from CD or DVD</em>. <a href="https://github.com/cris2k47/OpenWin#install-in-a-virtual-machine" target="_blank" rel="noopener">Tips for VirtualBox, VMware and Hyper-V</a></li>
+                </ol>
+                <p class="inline-note">
+                    <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                    <span>Windows Setup does the rest. It doesn't ask for a product key or a Microsoft account, skips the privacy screens, and installs on PCs without TPM 2.0 or Secure Boot.</span>
+                </p>
+            </div>
+
             <h2 class="group-title">More options</h2>
             <div class="card-group">
                 <button class="settings-card" type="button" id="files-open">
@@ -512,53 +532,6 @@
 
             <h2 class="group-title">Your choices</h2>
             <div class="card-group" id="summary"></div>
-        </section>
-
-        <!-- How to install it, for each download, the one chosen open. -->
-        <section class="page" id="install" data-page="install" aria-labelledby="install-title" hidden>
-            <header class="page-header"><h1 id="install-title">Install</h1></header>
-            <p class="page-intro">Windows Setup does the rest. It doesn't ask for a product key or a Microsoft account, skips the privacy screens, and installs on PCs without TPM 2.0 or Secure Boot.</p>
-            <div class="card-group">
-                <details class="expander install-steps" id="steps-usb">
-                    <summary>
-                        <svg class="icon" aria-hidden="true"><use href="#i-l-usb"/></svg>
-                        <h2 class="card-text"><span>On a PC, from a USB drive</span><small>With OpenWin.zip</small></h2>
-                        <span class="badge">Your choice</span>
-                        <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                    </summary>
-                    <ol class="steps">
-                        <li>Make a Windows 11 USB drive with Microsoft's <a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Media Creation Tool</a>.</li>
-                        <li>Extract OpenWin.zip and copy <code>autounattend.xml</code> and the <code>$OEM$</code> folder to the root of the drive, next to <code>setup.exe</code>.</li>
-                        <li>Boot the PC from the drive. Setup can erase the drive you install Windows on, so back up first.</li>
-                    </ol>
-                </details>
-                <details class="expander install-steps" id="steps-vm">
-                    <summary>
-                        <svg class="icon" aria-hidden="true"><use href="#i-l-vm"/></svg>
-                        <h2 class="card-text"><span>In a virtual machine</span><small>With autounattend.iso</small></h2>
-                        <span class="badge">Your choice</span>
-                        <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                    </summary>
-                    <ol class="steps">
-                        <li>Download the Windows 11 ISO from <a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Microsoft</a>.</li>
-                        <li>Create the virtual machine with at least 2 CPUs and the Windows 11 ISO as its CD/DVD drive, and add a second CD/DVD drive with autounattend.iso.</li>
-                        <li>Start it and press a key when it says <em>Press any key to boot from CD or DVD</em>. <a href="https://github.com/cris2k47/OpenWin#install-in-a-virtual-machine" target="_blank" rel="noopener">Tips for VirtualBox, VMware and Hyper-V</a></li>
-                    </ol>
-                </details>
-            </div>
-            <h2 class="group-title">Related</h2>
-            <div class="card-group">
-                <a class="settings-card" href="#download">
-                    <svg class="icon" aria-hidden="true"><use href="#i-c-download"/></svg>
-                    <span class="card-text"><span>Download</span><small>Don't have your download yet? Your choices are kept as you go.</small></span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-                </a>
-                <a class="settings-card" href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">
-                    <svg class="icon" aria-hidden="true"><use href="#i-c-install"/></svg>
-                    <span class="card-text"><span>Windows 11, from Microsoft</span><small>Its Media Creation Tool, and its ISO for a virtual machine</small></span>
-                    <svg class="icon chevron" aria-hidden="true"><use href="#i-open"/></svg>
-                </a>
-            </div>
         </section>
     </main>
 

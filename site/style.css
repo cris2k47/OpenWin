@@ -1794,8 +1794,7 @@ button.settings-card {
 /* What's in it, under its header, from where its text starts, and a row
    with a button lined up with what the header shows on its right. */
 .expander-content,
-.expander-row,
-.expander .steps {
+.expander-row {
     padding: 16px 16px 16px 58px;
     border: 1px solid var(--card-stroke);
     border-top: 0;
@@ -1818,8 +1817,7 @@ button.settings-card {
 
 @container frame (max-width: 599px) {
     .expander-content,
-    .expander-row,
-    .expander .steps {
+    .expander-row {
         padding-left: 16px;
     }
 }
@@ -2633,42 +2631,21 @@ button.settings-card {
     flex: 1;
 }
 
-/* Install --------------------------------------------------------------------- */
+/* How to install it ------------------------------------------------------- */
 
-.install-steps h2 {
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 20px;
-}
-
-.badge {
-    display: none;
-    flex: none;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 16px;
-}
-
-/* The one for the download chosen. */
-.install-steps.current .badge {
-    display: block;
+/* The steps for the download chosen, each with its number in a circle, then
+   what Windows Setup does. */
+.install-steps {
+    padding: 20px 16px 16px;
 }
 
 .steps {
     display: grid;
     gap: 14px;
     margin: 0;
+    padding: 0;
     list-style: none;
     counter-reset: step;
-}
-
-.expander .steps {
-    padding-top: 20px;
-    padding-bottom: 20px;
 }
 
 .steps li {

@@ -1535,13 +1535,10 @@ const TARGETS = {
 let target = 'usb';
 let gathered;
 
-// How to install it, for both, opens the one for the download chosen.
+// The download chosen, with how to install it.
 function updateTarget() {
     for (const input of $('targets').querySelectorAll('input')) input.checked = input.value === target;
-    for (const [id, value] of [['steps-usb', 'usb'], ['steps-vm', 'vm']]) {
-        $(id).classList.toggle('current', target === value);
-        $(id).open = target === value;
-    }
+    for (const value of Object.keys(TARGETS)) $(`steps-${value}`).hidden = value !== target;
     $('download-label').textContent = `Download ${TARGETS[target].name}`;
     $('files-title').textContent = `What's inside ${TARGETS[target].name}`;
 }
@@ -2301,6 +2298,7 @@ function findables() {
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
         ...on('options', 'option-list', PREFERENCES.map((setting) => [setting.title, setting.id])),
+        { name: 'How to install it', page: 'download', where: where('download'), element: $('install-steps') },
     ];
 }
 
@@ -2441,8 +2439,8 @@ $('find-results').addEventListener('click', (event) => {
 // button, and the title bar's, go back to the one before: Home, with what
 // OpenWin is; a page for each choice, with the theme, Start and the taskbar
 // on pages of their own under Personalization, and the apps and system
-// packages under Remove; the download, which a preset link opens; and how to
-// install it. #files opens what's inside over the download.
+// packages under Remove; and the download, with how to install it, which a
+// preset link opens. #files opens what's inside over the download.
 const TITLES = {
     home: 'OpenWin',
     theme: 'Themes - OpenWin',
@@ -2454,7 +2452,6 @@ const TITLES = {
     packages: 'System packages - OpenWin',
     options: 'Options - OpenWin',
     download: 'Download - OpenWin',
-    install: 'Install - OpenWin',
 };
 let page = null;
 // How many of the website's pages back the browser can go, which the title
@@ -2485,7 +2482,11 @@ function route(event) {
     const changed = next !== page;
     const first = page === null;
     page = next;
-    for (const element of document.querySelectorAll('[data-page]')) element.hidden = element.dataset.page !== page;
+    for (const element of document.querySelectorAll('[data-page]')) {
+        element.hidden = element.dataset.page !== page;
+        // One that was opened at what a link went to slides in again.
+        if (element.hidden) element.style.animation = '';
+    }
     $('skip').href = `#${page}`;
     // The page's link is lit in the navigation, and a menu it's in, as
     // Themes is in Personalization, opens to show it, once for each time
@@ -2507,8 +2508,17 @@ function route(event) {
     if (shown) {
         show(shown);
     } else if (changed) {
-        if (target && !target.matches('[data-page]') && id !== 'files') target.scrollIntoView({ behavior: 'instant' });
-        else window.scrollTo({ top: 0, behavior: 'instant' });
+        if (target && !target.matches('[data-page]') && id !== 'files') {
+            // Where it is once the page has slid in from a little lower, as
+            // it does after. The first page doesn't, as the browser goes to
+            // it too while the website loads.
+            const section = target.closest('[data-page]');
+            section.style.animation = 'none';
+            target.scrollIntoView({ behavior: 'instant' });
+            if (!first) section.style.animation = '';
+        } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
         if (!first) {
             const heading = document.querySelector(`[data-page="${page}"] h1`);
             heading.tabIndex = -1;

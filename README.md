@@ -70,7 +70,8 @@ virtual machine. Before you do, *See what's inside* lists every file in it, with
 what each one is for and exactly what's in it: the text of each file OpenWin
 writes or keeps in this repository, and for the installers and OpenWin's
 packages, where they come from, with the SHA-256 of each package and the files
-in it. Once you've saved it, the *Install* page has how to install it, as below.
+in it. Under *Where will you install it?*, *How to install it* has the steps for
+the one you choose, as below.
 Your browser writes the files itself and asks the website only for the
 installers and packages. The website has no accounts and keeps nothing about
 you, only a count of the downloads each day, by file and default browser. It
