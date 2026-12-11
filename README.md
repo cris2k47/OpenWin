@@ -13,7 +13,7 @@ machine.
 
 ## What you choose
 
-![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the preferences, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
+![OpenWin's website: trying each theme, then choosing a browser, the apps and system packages to remove and the options, scrolling through autounattend.xml in what's inside OpenWin.zip, and downloading it](docs/website.gif)
 
 The website looks and works like Windows 11's Settings app, with its pages in a
 navigation pane and a box in its title bar that finds any app or setting on
@@ -59,8 +59,8 @@ open to show their pages under them, as in WinUI's navigation: *Themes*,
   than as apps, such as OneDrive, in the same kind of grid, each with its
   icon from Windows, Windows Security's for Defender. Here too, the
   recommended ones are checked.
-- **Your preferences**, on *Preferences*: File Explorer's, the mouse's and
-  others, which everyone who signs in starts with.
+- **Your options**, on *Options*: File Explorer's, the mouse's and others,
+  which everyone who signs in starts with.
 
 Then the *Download* page, which shows it as Windows Update shows an update, has
 all your choices, each a link back to its page. There, your browser puts the
@@ -154,7 +154,7 @@ from the Store, saying how far along it is, and the download waits for them.
   taskbar pins only File Explorer and your default browser, unless you pin
   others, unpin them or put them in another order.
 
-**Preferences you choose, which start like this**
+**Options you choose, which start like this**
 - File Explorer shows file name extensions and hidden files, and opens to
   This PC.
 - The full right-click menu, as in Windows 10.

@@ -820,7 +820,7 @@ function renderPreferences() {
         heading.textContent = title;
         const list = document.createElement('div');
         list.className = 'card-group';
-        $('preference-list').append(heading, list);
+        $('option-list').append(heading, list);
         for (const setting of settings) {
             const label = document.createElement('label');
             label.className = 'settings-card setting';
@@ -1477,7 +1477,7 @@ function renderSummary() {
         ['7-Zip', sevenZip, '7-zip', 'l-archive'],
         ['Apps', `${count} to remove`, 'apps'],
         ['System packages', `${packages} to remove`, 'packages'],
-        ['Preferences', `${on} of ${PREFERENCES.length} on`, 'preferences', 'l-settings'],
+        ['Options', `${on} of ${PREFERENCES.length} on`, 'options', 'l-settings'],
     ];
     const chevron = '<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>';
     const inside = (name, value, page, symbol) => `${icon(symbol ?? `l-${page}`)}<span class="card-text"><span>${name}</span></span><span class="card-value value">${value}</span>`;
@@ -2055,7 +2055,7 @@ function fileAbout(file) {
         case 'RemovePkgs.cmd':
             return 'Installs OpenWin\'s packages, in Setup\\Packages, with DISM: each one removes something you chose by emptying its components. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
         case 'OpenWin.reg':
-            return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment on each says what it does, such as setting your theme and preferences, ' +
+            return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment on each says what it does, such as setting your theme and options, ' +
                 (archiveApp(choices) === SEVEN_ZIP.name ? 'the Start menu\'s pins and 7-Zip\'s file types.' : 'and the Start menu\'s pins.');
         case 'OEMDefaultAssociations.xml': {
             // The download has it only with an app to name: your default
@@ -2300,7 +2300,7 @@ function findables() {
         { name: 'Default app for archives', page: '7-zip', where: where('7-zip'), element: $('combo-DefaultArchives') },
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
-        ...on('preferences', 'preference-list', PREFERENCES.map((setting) => [setting.title, setting.id])),
+        ...on('options', 'option-list', PREFERENCES.map((setting) => [setting.title, setting.id])),
     ];
 }
 
@@ -2452,7 +2452,7 @@ const TITLES = {
     '7-zip': '7-Zip - OpenWin',
     apps: 'Apps - OpenWin',
     packages: 'System packages - OpenWin',
-    preferences: 'Preferences - OpenWin',
+    options: 'Options - OpenWin',
     download: 'Download - OpenWin',
     install: 'Install - OpenWin',
 };
@@ -2477,8 +2477,8 @@ function route(event) {
     if (history.state?.depth === undefined) history.replaceState({ ...history.state, depth: event ? depth + 1 : 0 }, '');
     depth = history.state?.depth ?? 0;
     $('back').disabled = depth === 0;
-    // Preferences was Settings, at #settings, which old links still go to.
-    if (location.hash === '#settings') history.replaceState(history.state, '', '#preferences');
+    // Options was Settings, at #settings, which old links still go to.
+    if (location.hash === '#settings') history.replaceState(history.state, '', '#options');
     const id = location.hash.slice(1);
     const target = id ? document.getElementById(id) : null;
     const next = id === 'files' ? 'download' : target?.closest('[data-page]')?.dataset.page ?? (!id && preset ? 'download' : 'home');
