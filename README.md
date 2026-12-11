@@ -47,14 +47,13 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
   ![The Start page: the apps pinned to Start, in order, each with a handle to drag it and a menu, under their title, with Pin apps](docs/start.jpg)
 
 - **Your taskbar**, on a page like Settings' *Taskbar*: the apps pinned to
-  it, which you choose as you do Start's, Search as a box, an icon with or
-  without its label, or not at all, whether it has Task view, and its
-  position, the alignment of its icons and its size. Everyone who signs in
-  starts with them, and can change theirs. Windows is turning on positions
-  other than the bottom for a few PCs at a time, and until a PC has them, its
-  taskbar stays at the bottom.
+  it, which you choose as you do Start's, and its position, the alignment of
+  its icons and its size. Everyone who signs in starts with them, and can
+  change theirs. Windows is turning on positions other than the bottom for a
+  few PCs at a time, and until a PC has them, its taskbar stays at the
+  bottom.
 
-  ![The Taskbar page: the apps pinned to the taskbar, with Pin apps beside their title, Search as a box, Task view on, and the taskbar's position](docs/taskbar.jpg)
+  ![The Taskbar page: the apps pinned to the taskbar, with Pin apps beside their title, then the taskbar's position, the alignment of its icons and its size](docs/taskbar.jpg)
 
 - **Your browsers**: any of Brave, Google Chrome and Microsoft Edge, or none,
   and which of them is your default browser, the one that opens web pages and

@@ -837,10 +837,10 @@ function renderPreferences() {
 
 // The taskbar ------------------------------------------------------------------
 
-// The taskbar's settings, as Settings' Taskbar page has them: Search, its
-// alignment and size, each a ComboBox, Task view a toggle switch, and its
-// position a picture of the screen for each side, with the theme's
-// background. Each has its setting's ID (data-setting), from setup.js.
+// The taskbar's settings, as Settings' Taskbar page has them under Taskbar
+// behaviors: its alignment and size, each a ComboBox, and its position a
+// picture of the screen for each side, with the theme's background. Each has
+// its setting's ID (data-setting), from setup.js.
 const taskbarSetting = (id) => TASKBAR.find((setting) => setting.id === id);
 // The side a position is on, as style.css has it: bottom, top, left or right.
 const edge = (value) => taskbarSetting('Position').options.find(([, each]) => each === value)[0].toLowerCase();
@@ -860,8 +860,6 @@ function renderTaskbar() {
         <span>${html(name)}</span>
     </label>`).join('');
     tiles.addEventListener('change', (event) => setTaskbar('Position', Number(event.target.value)));
-    const toggle = document.querySelector('.toggle[data-setting="TaskView"]');
-    toggle.addEventListener('change', () => setTaskbar('TaskView', toggle.checked ? 1 : 0));
 }
 
 function setTaskbar(id, value) {
@@ -872,9 +870,6 @@ function setTaskbar(id, value) {
 // The taskbar as chosen, on its page.
 function updateTaskbar() {
     showCombos();
-    const toggle = document.querySelector('.toggle[data-setting="TaskView"]');
-    toggle.checked = choices.taskbar.TaskView === 1;
-    toggle.closest('label').querySelector('.toggle-state').textContent = toggle.checked ? 'On' : 'Off';
     for (const input of document.querySelectorAll('.position-tiles input')) input.checked = Number(input.value) === choices.taskbar.Position;
     updateLink();
 }

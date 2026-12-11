@@ -1768,22 +1768,11 @@ button.settings-card {
 
 /* Taskbar --------------------------------------------------------------------- */
 
-/* Its settings, each a row under its expander's header, as Settings has them:
-   an icon closer to its name than on a card, and a row with a toggle switch
-   taller than one with a ComboBox. */
+/* Its settings, each a row under its expander's header, as Settings has
+   them. */
 .expander-row.taskbar-setting {
     min-height: 51px;
     padding-top: 9px;
-}
-
-.taskbar-setting > .icon:first-child {
-    width: 20px;
-    height: 20px;
-    margin: 0 -6px 0 2px;
-}
-
-.expander-row.taskbar-toggle {
-    min-height: 59px;
 }
 
 /* ComboBox: the option chosen, and a chevron, which opens its options. */

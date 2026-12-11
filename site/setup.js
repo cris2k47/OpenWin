@@ -453,34 +453,18 @@ export const PREFERENCES = [
     },
 ];
 
-// The taskbar, as Settings has it under Personalization, Taskbar: the buttons
-// on it, under Taskbar items, then where it is, how its icons line up and how
-// big it is, under Taskbar behaviors. Each is a value in the user's registry,
-// by the key under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion
-// that has it, and each of its options by its name in Settings and the value
-// Settings writes for it, in the order Settings lists them, as Windows'
-// Settings and taskbar read and write them. Each starts with Windows' own
-// (windows), which isn't in OpenWin.reg: the others are, in the default
-// user's registry, HKEY_USERS\Default, for every new user. Preset links refer
-// to them, and to their options, by their place in these lists, so new ones
-// go at their end.
+// The taskbar, as Settings has it under Personalization, Taskbar, Taskbar
+// behaviors: where it is, how its icons line up and how big it is. Each is a
+// value in the user's registry, by the key under
+// HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion that has it,
+// and each of its options by its name in Settings and the value Settings
+// writes for it, in the order Settings lists them, as Windows' Settings and
+// taskbar read and write them. Each starts with Windows' own (windows), which
+// isn't in OpenWin.reg: the others are, in the default user's registry,
+// HKEY_USERS\Default, for every new user. Preset links refer to them by their
+// place in LINK_TASKBAR, which has them in this order, and to their options
+// by their place in their lists, so new ones go at their end.
 export const TASKBAR = [
-    {
-        id: 'Search',
-        title: 'Search',
-        key: 'Search',
-        name: 'SearchboxTaskbarMode',
-        options: [['Hide', 0], ['Search icon only', 1], ['Search icon and label', 3], ['Search box', 2]],
-        windows: 2,
-    },
-    {
-        id: 'TaskView',
-        title: 'Task view',
-        key: 'Explorer\\Advanced',
-        name: 'ShowTaskViewButton',
-        options: [['Off', 0], ['On', 1]],
-        windows: 1,
-    },
     {
         id: 'Position',
         title: 'Taskbar position',
@@ -645,7 +629,7 @@ export function defaultChoices() {
 // default browser by their place in THEMES and BROWSERS, then each setting by
 // its place in PREFERENCES, each app by its place in APPS, leaving out Edge's
 // own app, which goes with Edge, each system package by its place in
-// SYSTEM_PACKAGES, each of the taskbar's settings by its place in TASKBAR,
+// SYSTEM_PACKAGES, each of the taskbar's settings by its place in LINK_TASKBAR,
 // with its option's place in its options, the apps pinned to the taskbar and
 // to the Start menu, in their order, by their places in PINS, each browser by
 // its place in BROWSERS, and 7-Zip. It says how many settings, apps, system
@@ -695,13 +679,20 @@ const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
 const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
 const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
+// The taskbar's settings as links have them, by their places here: Search
+// and Task view, which were choices until the website took them out, then the
+// ones in TASKBAR, which new ones join at its end. Links give those two as
+// Windows has them, by the places of Search box and On in the options they
+// had, and the website no longer reads them.
+const TAKEN_OUT = { Search: 3, TaskView: 1 };
+const LINK_TASKBAR = [...Object.keys(TAKEN_OUT), ...TASKBAR.map((setting) => setting.id)];
 // The settings whose toggles were turned the other way round after links
 // began, which links have as they were, so that they keep meaning what they
 // did: Disable web results in Search was Web results in Search, so its bit is
 // 1 if web results are on.
 const FLIPPED = ['WebSearch'];
 if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63 ||
-    TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8) || PINS.length > 63) {
+    LINK_TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8) || PINS.length > 63) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
 
@@ -754,8 +745,8 @@ export function presetQuery(choices, store = []) {
         if (ids.length) put(choices.theme.startsWith(CUSTOM) ? ids.indexOf(choices.theme.slice(CUSTOM.length)) + 1 : 0, 4);
     }
     if (version > 5) {
-        put(TASKBAR.length, 4);
-        for (const setting of TASKBAR) put(option(setting), 3);
+        put(LINK_TASKBAR.length, 4);
+        for (const id of LINK_TASKBAR) put(id in TAKEN_OUT ? TAKEN_OUT[id] : option(TASKBAR.find((setting) => setting.id === id)), 3);
     }
     for (const [list, from] of [[pins, 7], [starts, 8]]) {
         if (version < from) continue;
@@ -841,8 +832,10 @@ export function presetChoices(search) {
         if (version > 5) {
             const count = get(4);
             for (let i = 0; i < count; i++) {
-                const option = TASKBAR[i]?.options[get(3)];
-                if (option) taskbar[TASKBAR[i].id] = option[1];
+                const index = get(3);
+                const setting = TASKBAR.find((each) => each.id === LINK_TASKBAR[i]);
+                const option = setting?.options[index];
+                if (option) taskbar[setting.id] = option[1];
             }
         }
         // The taskbar's pins and the Start menu's, without ones the website
