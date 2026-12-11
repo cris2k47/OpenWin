@@ -13,7 +13,7 @@ machine.
 
 ## What you choose
 
-![OpenWin's website on Home: the theme's background beside what OpenWin is and the two downloads, then cards to choose a theme, see how to install, see what's inside and find OpenWin's source code](docs/home.jpg)
+![OpenWin's website on Home: the theme's background beside what OpenWin is and the two downloads, then cards to find OpenWin's source code, see how to install, see what's inside and choose a theme](docs/home.jpg)
 
 The website looks and works like Windows 11's Settings app, with its pages in a
 navigation pane and a box in its title bar that finds any app or setting on
