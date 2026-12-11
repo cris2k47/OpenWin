@@ -22,7 +22,8 @@ const ROOT = readFileSync(new URL('./_microsoft-root-2011.pem', import.meta.url)
 const LIMIT = 8 << 20;
 
 export async function GET(request) {
-    const key = process.env.STORE_LOOKUP_KEY;
+    // Without spaces or a line break pasted with it.
+    const key = process.env.STORE_LOOKUP_KEY?.trim();
     if (!key) return answer(503, { error: 'This Vercel project has no STORE_LOOKUP_KEY.' });
     if (!same(request.headers.get('Authorization') ?? '', `Bearer ${key}`)) return answer(401, { error: 'Wrong key.' });
     const id = new URL(request.url, 'http://localhost').searchParams.get('id') ?? '';

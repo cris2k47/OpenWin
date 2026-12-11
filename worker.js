@@ -127,14 +127,16 @@ const THEME_LIMIT = 300e6;
 async function storeTheme(id, env) {
     // The function on Vercel that finds it, which a copy of this website
     // needs a Vercel project of its own for, with its address in
-    // wrangler.jsonc and its key as the secret STORE_LOOKUP_KEY.
-    if (!env.STORE_LOOKUP || !env.STORE_LOOKUP_KEY) return failed('This copy of the website can\'t add themes from the Microsoft Store.', { id }, 503);
+    // wrangler.jsonc and its key as the secret STORE_LOOKUP_KEY, which this
+    // takes without spaces or a line break pasted with it.
+    const key = env.STORE_LOOKUP_KEY?.trim();
+    if (!env.STORE_LOOKUP || !key) return failed('This copy of the website can\'t add themes from the Microsoft Store.', { id }, 503);
     let theme;
     try {
         const lookup = new URL(env.STORE_LOOKUP);
         lookup.searchParams.set('id', id);
         const response = await fetch(lookup, {
-            headers: { Authorization: `Bearer ${env.STORE_LOOKUP_KEY}` },
+            headers: { Authorization: `Bearer ${key}` },
             signal: AbortSignal.timeout(60_000),
         });
         theme = await response.json().catch(() => null);
