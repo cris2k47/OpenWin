@@ -2204,9 +2204,9 @@ button.settings-card {
 }
 
 /* Pinned apps, on the Taskbar and Start pages: each a card, with its
-   gripper, which you drag it by, and its menu's button, and Pin apps under
-   them. While one is dragged, it's over the others, which slide out of its
-   way. */
+   gripper, which you drag it by, and its menu's button, under their title,
+   with Pin apps. While one is dragged, it's over the others, which slide out
+   of its way. */
 .pin-list {
     position: relative;
     display: flex;
@@ -2299,9 +2299,9 @@ button.settings-card {
     background: var(--divider);
 }
 
-/* Pin apps, in a card under the apps, as Settings' Add an app is: what it
-   does, and the button on the right. */
-.pin-add .button {
+/* Pin apps, at the end of the pinned apps' title, as Settings has Add a
+   language at the end of Preferred languages'. */
+.pins-head .button {
     flex: none;
 }
 

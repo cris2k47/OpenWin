@@ -37,13 +37,13 @@ open to show their pages under them, as in WinUI's navigation: *Themes*,
   ![The Themes page: the current theme's background, color, sounds and mouse cursor, and the themes that come with Windows to choose from](docs/themes.jpg)
 
 - **Your Start menu**, on a page like Settings' *Start*, with the apps pinned
-  to it. *Pin apps*, under them, opens *Choose an app*, as Settings' *Add an
-  app* does, with your browsers and the apps that come with Windows, except
-  the ones you remove, and you put them in order by dragging them or from
-  each one's menu, which unpins it too. Everyone who signs in starts with
-  them, and can change theirs.
+  to it. *Pin apps*, beside their title, opens *Choose an app*, as Settings'
+  *Add an app* does, with your browsers and the apps that come with Windows,
+  except the ones you remove, and you put them in order by dragging them or
+  from each one's menu, which unpins it too. Everyone who signs in starts
+  with them, and can change theirs.
 
-  ![The Start page: the apps pinned to Start, in order, each with a handle to drag it and a menu, and Pin apps under them](docs/start.jpg)
+  ![The Start page: the apps pinned to Start, in order, each with a handle to drag it and a menu, under their title, with Pin apps](docs/start.jpg)
 
 - **Your taskbar**, on a page like Settings' *Taskbar*: the apps pinned to
   it, which you choose as you do Start's, Search as a box, an icon with or
@@ -53,7 +53,7 @@ open to show their pages under them, as in WinUI's navigation: *Themes*,
   other than the bottom for a few PCs at a time, and until a PC has them, its
   taskbar stays at the bottom.
 
-  ![The Taskbar page: the apps pinned to the taskbar, Search as a box, Task view on, and the taskbar's position](docs/taskbar.jpg)
+  ![The Taskbar page: the apps pinned to the taskbar, with Pin apps beside their title, Search as a box, Task view on, and the taskbar's position](docs/taskbar.jpg)
 
 - **Your browsers**: any of Brave, Google Chrome and Microsoft Edge, or none,
   and which of them is your default browser, the one that opens web pages and

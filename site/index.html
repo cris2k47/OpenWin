@@ -271,20 +271,17 @@
                 <h1 id="start-title">Start</h1>
             </header>
             <!-- The apps pinned to Start, as Settings lists your preferred
-                 languages: each a card you drag to move, with a menu, which
-                 app.js fills, and under them Pin apps, in a card as Settings'
-                 Add an app is, which opens Choose an app. -->
+                 languages: under their title, with Pin apps at its end, as
+                 Add a language is, which opens Choose an app, each a card you
+                 drag to move, with a menu, which app.js fills. -->
             <div class="card-group pins">
                 <div class="settings-card pins-head">
                     <svg class="icon" aria-hidden="true"><use href="#i-l-pin"/></svg>
                     <span class="card-text"><span id="start-pins-title">Pinned apps</span><small id="start-pins-help">Everyone starts with these pinned to Start, in this order. Drag one to move it.</small></span>
+                    <button class="button accent" type="button" id="start-pin-add" aria-haspopup="dialog" aria-expanded="false" aria-controls="pin-flyout">Pin apps</button>
                 </div>
                 <ol class="pin-list" id="start-pins" data-group="start" aria-labelledby="start-pins-title" aria-describedby="start-pins-help"></ol>
                 <p class="settings-card pins-empty" id="start-pins-empty" hidden>No apps are pinned: Start opens without any.</p>
-                <div class="settings-card pin-add">
-                    <span class="card-text" id="start-pin-add-help">Add more apps to Start</span>
-                    <button class="button accent" type="button" id="start-pin-add" aria-haspopup="dialog" aria-expanded="false" aria-controls="pin-flyout" aria-describedby="start-pin-add-help">Pin apps</button>
-                </div>
                 <p class="sr-only" id="start-pins-status" role="status" aria-live="polite"></p>
             </div>
         </section>
@@ -299,21 +296,18 @@
             </header>
             <div class="taskbar-settings">
                 <!-- The apps pinned to the taskbar, as Settings lists your
-                     preferred languages: each a card you drag to move, with a
-                     menu, which app.js fills, and under them Pin apps, in a
-                     card as Settings' Add an app is, which opens Choose an
-                     app. -->
+                     preferred languages: under their title, with Pin apps at
+                     its end, as Add a language is, which opens Choose an app,
+                     each a card you drag to move, with a menu, which app.js
+                     fills. -->
                 <div class="card-group pins">
                     <div class="settings-card pins-head">
                         <svg class="icon" aria-hidden="true"><use href="#i-l-pin"/></svg>
                         <span class="card-text"><span id="taskbar-pins-title">Pinned apps</span><small id="taskbar-pins-help">Everyone starts with these on the taskbar, in this order. Drag one to move it.</small></span>
+                        <button class="button accent" type="button" id="taskbar-pin-add" aria-haspopup="dialog" aria-expanded="false" aria-controls="pin-flyout">Pin apps</button>
                     </div>
                     <ol class="pin-list" id="taskbar-pins" data-group="taskbar" aria-labelledby="taskbar-pins-title" aria-describedby="taskbar-pins-help"></ol>
                     <p class="settings-card pins-empty" id="taskbar-pins-empty" hidden>No apps are pinned: the taskbar starts without any.</p>
-                    <div class="settings-card pin-add">
-                        <span class="card-text" id="taskbar-pin-add-help">Add more apps to the taskbar</span>
-                        <button class="button accent" type="button" id="taskbar-pin-add" aria-haspopup="dialog" aria-expanded="false" aria-controls="pin-flyout" aria-describedby="taskbar-pin-add-help">Pin apps</button>
-                    </div>
                     <p class="sr-only" id="taskbar-pins-status" role="status" aria-live="polite"></p>
                 </div>
                 <div class="card-group">
