@@ -117,21 +117,14 @@ function chooseTheme(file) {
     updateTheme();
 }
 
-// A desktop with the theme, as Settings' Home shows it: its background, a
-// window in its mode with a button in its accent color, and the taskbar,
-// where you chose it, with its icons lined up as you chose.
-function desktop(theme) {
-    const mode = theme.dark ? ' dark' : '';
-    const { Position, Alignment, Size } = choices.taskbar;
-    return `<div class="desktop" style="background-image:${background(theme)};--taskbar-accent:${theme.accent}">
-        <div class="desktop-window${mode}"><i></i><i></i><i></i><b style="background:${theme.accent}"></b></div>
-        <div class="desktop-taskbar${mode}" data-edge="${edge(Position)}" data-align="${Alignment === 0 ? 'start' : 'center'}" data-size="${Size === 1 ? 'small' : 'default'}"><i></i><i></i><i></i><i></i><i></i></div>
-    </div>`;
-}
-
-// The desktop on Home, as you choose it.
-function showDesktop(theme) {
-    $('home-preview').innerHTML = desktop(theme);
+// Home has six of the themes, as Settings' Home has: the first six, or where
+// the one chosen is further on, the first five and it.
+function showHomeThemes() {
+    const tiles = [...$('home-themes').querySelectorAll('.theme-tile')];
+    const chosen = tiles.findIndex((tile) => tile.querySelector('input').checked);
+    tiles.forEach((tile, index) => {
+        tile.hidden = chosen > 5 ? index > 4 && index !== chosen : index > 5;
+    });
 }
 
 // The theme on a screen, as Settings' Themes page shows it: its background,
@@ -144,14 +137,14 @@ function monitor(theme) {
 }
 
 // The theme chosen, on Home and the Themes page, with what it sets, as
-// Settings' Themes page has them, and on the taskbar's positions. The website
-// takes its mode and accent colors, as Settings does, and its background, as
-// Mica.
+// Settings' Themes page has them, and its background on Home's screen and the
+// taskbar's positions. The website takes its mode and accent colors, as
+// Settings does, and its background, as Mica.
 function updateTheme() {
     const theme = currentTheme();
     for (const input of document.querySelectorAll('.theme-tiles input')) input.checked = input.value === theme.file;
+    showHomeThemes();
     $('theme-preview').innerHTML = monitor(theme);
-    showDesktop(theme);
     for (const picture of document.querySelectorAll('.screen-picture')) {
         picture.style.backgroundImage = background(theme);
         picture.style.backgroundColor = pictureUrl(theme) ? '' : theme.fill;
@@ -876,14 +869,13 @@ function setTaskbar(id, value) {
     updateTaskbar();
 }
 
-// The taskbar as chosen, on its page and the desktops.
+// The taskbar as chosen, on its page.
 function updateTaskbar() {
     showCombos();
     const toggle = document.querySelector('.toggle[data-setting="TaskView"]');
     toggle.checked = choices.taskbar.TaskView === 1;
     toggle.closest('label').querySelector('.toggle-state').textContent = toggle.checked ? 'On' : 'Off';
     for (const input of document.querySelectorAll('.position-tiles input')) input.checked = Number(input.value) === choices.taskbar.Position;
-    showDesktop(currentTheme());
     updateLink();
 }
 
@@ -1471,7 +1463,7 @@ comboList.addEventListener('click', (event) => {
     closeCombo(true);
 });
 
-// Your choices, on Home and with the download, each going to its page.
+// Your choices, with the download, each going to its page.
 function renderSummary() {
     const theme = currentTheme();
     // The browsers, the default one first, or the one, and how it comes, or
@@ -1502,8 +1494,6 @@ function renderSummary() {
     $('summary').innerHTML = rows.map(([name, value, page, symbol]) => (page
         ? `<a class="settings-card summary-row" href="#${page}">${inside(name, value, page, symbol)}${chevron}</a>`
         : `<div class="settings-card summary-row">${inside(name, value, page, symbol)}</div>`)).join('');
-    $('home-summary').innerHTML = rows.filter(([, , page]) => page)
-        .map(([name, value, page, symbol]) => `<a class="home-row" href="#${page}">${inside(name, value, page, symbol)}${chevron}</a>`).join('');
 }
 
 // The address always has the link to your choices, a preset link: reloading
@@ -2228,6 +2218,11 @@ $('targets').addEventListener('change', (event) => {
     updateTarget();
     status('');
 });
+// OpenWin.zip and autounattend.iso, on Home, go to the download with it
+// chosen.
+for (const link of $('home').querySelectorAll('a[data-target]')) {
+    link.addEventListener('click', () => $('targets').querySelector(`input[value="${link.dataset.target}"]`).click());
+}
 updateTarget();
 status('');
 

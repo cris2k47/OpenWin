@@ -13,15 +13,16 @@ machine.
 
 ## What you choose
 
-![OpenWin's website on Home: what Windows 11 Setup does differently with OpenWin, and your choices so far, each with a link to its page](docs/home.jpg)
+![OpenWin's website on Home: the theme's background beside what OpenWin is and the two downloads, then cards to choose a theme, see how to install, see what's inside and find OpenWin's source code](docs/home.jpg)
 
 The website looks and works like Windows 11's Settings app, with its pages in a
 navigation pane and a box in its title bar that finds any app or setting on
-them: *Home*, with what OpenWin is and your choices so far, then a page for
-each choice, with *Personalization*, *Software* and *Remove* as menus, which
-open to show their pages under them, as in WinUI's navigation: *Themes*,
-*Start* and *Taskbar* under *Personalization*, *Browser* and *7-Zip* under
-*Software*, and *Apps* and *System packages* under *Remove*:
+them: *Home*, like Settings' *Home*, with what OpenWin is, its two downloads,
+themes to choose from, and how to install, what's inside and where the source
+code is, then a page for each choice, with *Personalization*, *Software* and
+*Remove* as menus, which open to show their pages under them, as in WinUI's
+navigation: *Themes*, *Start* and *Taskbar* under *Personalization*, *Browser*
+and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
   with Windows: Windows (light) or (dark), Windows spotlight, Glow, Captured

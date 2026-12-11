@@ -1162,30 +1162,48 @@ button.settings-card {
 
 /* Home ------------------------------------------------------------------------ */
 
-/* Where Settings' Home shows your PC: the desktop with the theme you chose,
-   and what OpenWin is. */
+/* Where Settings' Home shows your PC: its picture in a black frame, beside
+   its name and Rename, and on the right, its status, each an icon beside two
+   lines. The name wraps before the downloads go under it, until there isn't
+   room for both. */
 .banner {
-    display: grid;
-    gap: 20px 32px;
+    display: flex;
     align-items: center;
-    margin-bottom: 28px;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin: 4px 0 28px;
 }
 
-@container frame (min-width: 720px) {
+@container frame (max-width: 719px) {
     .banner {
-        grid-template-columns: 280px minmax(0, 1fr);
+        flex-wrap: wrap;
     }
 }
 
-.banner-device {
-    width: 100%;
-    max-width: 240px;
+.banner-main {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
 }
 
-@container frame (min-width: 720px) {
-    .banner-device {
-        max-width: none;
-    }
+.banner-screen {
+    flex: none;
+    width: 124px;
+    padding: 4px;
+    border-radius: 8px;
+    background: #000;
+    box-shadow: 0 0 0 1px var(--card-stroke);
+}
+
+.banner-screen .screen-picture {
+    aspect-ratio: 16 / 9;
+    border-radius: 3px;
+}
+
+.banner-text {
+    min-width: 0;
 }
 
 .banner-text h2 {
@@ -1193,129 +1211,184 @@ button.settings-card {
     text-wrap: balance;
 }
 
-/* Free and open source, not affiliated with Microsoft, and how many have
-   downloaded it, with a dot between each, as the Microsoft Store has under an
-   app's name. Each dot is in the space before its words, so one that would
-   start a line is cut off. */
-.banner-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 27px;
-    margin: 2px 0 10px;
-    overflow: hidden;
-    color: var(--text-2);
-    font-size: 12px;
-    line-height: 16px;
-}
-
-.banner-meta > span + span::before {
-    content: "";
-    display: inline-block;
-    width: 3px;
-    height: 3px;
-    margin: 0 12px 3px -15px;
-    border-radius: 50%;
-    background: var(--text-3);
-}
-
 .banner-text p {
-    max-width: 70ch;
+    color: var(--text-2);
 }
 
-.banner .button-row {
-    margin-top: 16px;
+/* Start building, a hyperlink button, as Rename is. */
+.banner-link {
+    display: inline-block;
+    margin: 0 -5px;
+    padding: 0 5px;
+    border-radius: 4px;
+    color: var(--link);
+    text-decoration: none;
 }
 
-/* The cards under it, in two columns on a wide window, as Settings' Home has
-   them. */
-.home-grid {
-    display: grid;
+.banner-link:hover {
+    background: var(--subtle-2);
+    color: var(--link);
+}
+
+.banner-link:active {
+    background: var(--subtle-3);
+    color: var(--link-2);
+}
+
+.banner-files {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.banner-files a {
+    display: flex;
+    align-items: center;
     gap: 16px;
+    color: var(--text-1);
+    text-decoration: none;
+}
+
+.banner-files a:hover strong {
+    text-decoration: underline;
+}
+
+.banner-files .icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    color: var(--link-2);
+}
+
+.banner-files strong {
+    display: block;
+    font-weight: 600;
+}
+
+.banner-files small {
+    display: block;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+@container frame (max-width: 599px) {
+    .banner-screen {
+        width: 96px;
+        padding: 3px;
+        border-radius: 6px;
+    }
+
+    .banner-files {
+        gap: 12px 32px;
+    }
+}
+
+/* The cards under it: two columns of them on a wide window, each its own
+   stack, as Settings has them, and one on a narrow one. */
+.home-columns {
+    display: grid;
+    gap: 8px 12px;
     align-items: start;
 }
 
 @container frame (min-width: 840px) {
-    .home-grid {
+    .home-columns {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 .home-column {
     display: grid;
-    gap: 16px;
+    gap: 8px;
     min-width: 0;
 }
 
 .home-card {
+    --pad: 24px;
+    position: relative;
     min-width: 0;
-    padding: 16px 20px 20px;
+    padding: var(--pad);
     overflow: hidden;
     border: 1px solid var(--card-stroke);
     border-radius: 8px;
     background: var(--card) padding-box;
+    container-type: inline-size;
 }
 
-.home-card-header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 16px;
+@container frame (max-width: 599px) {
+    .home-card {
+        --pad: 16px;
+    }
 }
 
-.home-card-header > .icon {
-    width: 28px;
-    height: 28px;
+.home-card h2 {
+    font: 600 20px/28px var(--font-display);
+    text-wrap: balance;
 }
 
-.home-card-header h2 {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-}
-
-/* A link across the end of a card. */
-.home-card-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 48px;
-    margin: 16px -20px -20px;
-    padding: 8px 20px;
-    border-top: 1px solid var(--divider);
-    color: var(--text-1);
-    text-decoration: none;
-}
-
-.home-card-link:hover {
-    background: var(--subtle-2);
-    color: var(--text-1);
-}
-
-.home-card-link:active {
-    background: var(--subtle-3);
+.home-card h2 + p {
+    margin-top: 12px;
     color: var(--text-2);
 }
 
-.home-card-link:focus-visible,
-.home-row:focus-visible {
-    outline-offset: -2px;
+/* A card's picture, above its title, as Cloud storage's is, and its badge,
+   as a subscription's Active is. */
+.home-card-icon {
+    display: block;
+    width: 32px;
+    height: 32px;
+    margin-bottom: 16px;
 }
 
-/* Your choices, each in a row that goes to its page. */
-.home-list {
-    margin: 0 -20px;
+.home-badge {
+    position: absolute;
+    top: var(--pad);
+    right: var(--pad);
+    padding: 2px 11px;
+    border: 1px solid var(--card-stroke);
+    border-radius: 4px;
+    background: var(--subtle-2);
+}
+
+.home-card > .button-row {
+    margin-top: 28px;
+}
+
+.home-card .button {
+    min-width: 120px;
+}
+
+/* How many times OpenWin has been downloaded. */
+.home-count {
+    margin-top: 24px;
+    color: var(--text-2);
+}
+
+/* Rows across the end of a card, each under a line, as Recommended
+   settings' are: an icon, a name, and a chevron, or for another website, its
+   icon. */
+.home-rows {
+    margin: 24px calc(-1 * var(--pad)) calc(-1 * var(--pad));
 }
 
 .home-row {
     display: flex;
     align-items: center;
-    gap: 16px;
-    min-height: 48px;
-    padding: 8px 20px;
+    gap: 20px;
+    min-height: 68px;
+    padding: 12px var(--pad) 12px calc(var(--pad) + 4px);
     border-top: 1px solid var(--divider);
     color: var(--text-1);
     text-decoration: none;
+}
+
+.home-row.plain {
+    padding-left: var(--pad);
 }
 
 .home-row:hover {
@@ -1325,108 +1398,28 @@ button.settings-card {
 
 .home-row:active {
     background: var(--subtle-3);
+    color: var(--text-2);
+}
+
+.home-row:focus-visible {
+    outline-offset: -2px;
 }
 
 .home-row > .icon:first-child {
+    flex: none;
     width: 20px;
     height: 20px;
 }
 
-.home-list + .home-card-link {
-    margin-top: 0;
+.home-row-text {
+    flex: 1;
+    min-width: 0;
 }
 
-/* What OpenWin changes about Windows 11 Setup. */
-.changes {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.changes li {
-    display: grid;
-    gap: 4px;
-    padding: 10px 0;
-}
-
-.changes li:first-child {
-    padding-top: 0;
-}
-
-.changes li:last-child {
-    padding-bottom: 0;
-}
-
-.changes li + li {
-    border-top: 1px solid var(--divider);
-}
-
-.changes li > span {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.changes .icon {
-    width: 20px;
-    height: 20px;
-}
-
-.removed {
-    color: var(--text-3);
-}
-
-.removed > span {
-    text-decoration: line-through;
-}
-
-.removed .icon {
-    color: var(--critical);
-}
-
-.added .icon {
-    color: var(--success);
-}
-
-.features {
-    display: grid;
-    gap: 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.features li {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-}
-
-.features .icon {
-    width: 20px;
-    height: 20px;
-    margin-top: 2px;
-}
-
-.features h3 {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-}
-
-.features p {
-    color: var(--text-2);
-}
-
-.home-card-footer {
-    margin: 20px -20px -20px;
-    padding: 16px 20px 20px;
-    border-top: 1px solid var(--divider);
-}
-
-.home-card-footer p {
-    margin-bottom: 12px;
-    color: var(--text-2);
+.home-row > .icon:last-child:not(:first-child) {
+    flex: none;
+    width: 16px;
+    height: 16px;
 }
 
 /* Theme ----------------------------------------------------------------------- */
@@ -1550,187 +1543,6 @@ button.settings-card {
     border-radius: 2px;
 }
 
-/* The theme chosen, as a desktop: its background, with a window in its mode
-   and a button in its accent color, and the taskbar. */
-.desktop {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border-radius: 8px;
-    background: center / cover no-repeat;
-    box-shadow: 0 0 0 1px var(--card-stroke), 0 2px 8px rgb(0 0 0 / 12%);
-}
-
-.desktop-window {
-    position: absolute;
-    top: 13%;
-    left: 15%;
-    display: flex;
-    flex-direction: column;
-    width: 56%;
-    height: 58%;
-    overflow: hidden;
-    border: 1px solid rgb(0 0 0 / 10%);
-    border-radius: 6px;
-    background: rgb(243 243 243 / 94%);
-    box-shadow: 0 10px 24px rgb(0 0 0 / 28%);
-}
-
-.desktop-window.dark {
-    border-color: rgb(255 255 255 / 10%);
-    background: rgb(32 32 32 / 94%);
-}
-
-.desktop-window i {
-    display: block;
-    height: 7%;
-    min-height: 4px;
-    margin: 4% 8% 0;
-    border-radius: 2px;
-    background: rgb(0 0 0 / 12%);
-}
-
-.desktop-window.dark i {
-    background: rgb(255 255 255 / 16%);
-}
-
-.desktop-window i:first-child {
-    width: 30%;
-    margin-top: 6%;
-}
-
-.desktop-window i:nth-child(2) {
-    width: 70%;
-    margin-top: 10%;
-}
-
-.desktop-window i:nth-child(3) {
-    width: 55%;
-}
-
-.desktop-window b {
-    align-self: flex-end;
-    width: 26%;
-    height: 12%;
-    margin: auto 8% 8% 0;
-    border-radius: 3px;
-}
-
-.desktop-taskbar {
-    --line: rgb(0 0 0 / 8%);
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2.4%;
-    height: 10%;
-    border-top: 1px solid var(--line);
-    background: rgb(238 238 238 / 88%);
-}
-
-.desktop-taskbar.dark {
-    --line: rgb(255 255 255 / 8%);
-    background: rgb(28 28 28 / 88%);
-}
-
-.desktop-taskbar i {
-    position: relative;
-    width: 4.2%;
-    aspect-ratio: 1;
-    border-radius: 20%;
-    background: rgb(0 0 0 / 18%);
-}
-
-.desktop-taskbar.dark i {
-    background: rgb(255 255 255 / 24%);
-}
-
-/* The app that's open, with its line in the accent color under it. */
-.desktop-taskbar i:nth-child(3)::after {
-    content: "";
-    position: absolute;
-    bottom: -45%;
-    left: 30%;
-    width: 40%;
-    height: 14%;
-    border-radius: 2px;
-    background: var(--taskbar-accent);
-}
-
-/* The taskbar where you chose it, its icons lined up as you chose, and
-   smaller if you chose it small. On the left or right, the line by the app
-   that's open is beside it. */
-.desktop-taskbar[data-edge="top"] {
-    top: 0;
-    bottom: auto;
-    border-top: 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.desktop-taskbar:is([data-edge="left"], [data-edge="right"]) {
-    top: 0;
-    flex-direction: column;
-    gap: 3.8%;
-    width: 6.25%;
-    height: auto;
-    border-top: 0;
-}
-
-.desktop-taskbar[data-edge="left"] {
-    right: auto;
-    border-right: 1px solid var(--line);
-}
-
-.desktop-taskbar[data-edge="right"] {
-    left: auto;
-    border-left: 1px solid var(--line);
-}
-
-.desktop-taskbar:is([data-edge="left"], [data-edge="right"]) i {
-    width: 67%;
-}
-
-.desktop-taskbar:is([data-edge="left"], [data-edge="right"]) i:nth-child(3)::after {
-    bottom: 30%;
-    left: -32%;
-    width: 14%;
-    height: 40%;
-}
-
-.desktop-taskbar[data-edge="right"] i:nth-child(3)::after {
-    right: -32%;
-    left: auto;
-}
-
-.desktop-taskbar[data-align="start"] {
-    justify-content: flex-start;
-    padding: 0 1.6%;
-}
-
-.desktop-taskbar[data-align="start"]:is([data-edge="left"], [data-edge="right"]) {
-    padding: 2.6% 0;
-}
-
-.desktop-taskbar[data-size="small"] {
-    height: 8%;
-}
-
-.desktop-taskbar[data-size="small"] i {
-    width: 3.4%;
-}
-
-.desktop-taskbar[data-size="small"]:is([data-edge="left"], [data-edge="right"]) {
-    width: 5%;
-    height: auto;
-}
-
-.desktop-taskbar[data-size="small"]:is([data-edge="left"], [data-edge="right"]) i {
-    width: 67%;
-}
-
 /* Expander: a card that opens to show more, as Settings' do, with its
    chevron on the right. Its header is filled and bordered as a button when
    pointed at, and each part under it is a card of its own, with the lines
@@ -1825,8 +1637,7 @@ button.settings-card {
 /* The themes, as Settings shows them to choose from: each its background,
    with a small window on it in its mode, and its name when pointed at. Three
    to a row where there isn't room for more. */
-.expander-content,
-.home-card {
+.expander-content {
     container-type: inline-size;
 }
 
@@ -1853,20 +1664,21 @@ button.settings-card {
     }
 }
 
-/* On Home, across the card, four to a row, or three on a narrow one. */
-.home-card .theme-tiles {
+/* On Home, as Personalize your device has them: six, in two rows of three,
+   across the card, but no bigger than on a computer when the card is wide. */
+.home-themes {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 388px;
+    margin-top: 24px;
 }
 
-@container (max-width: 419px) {
-    .home-card .theme-tiles {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-.home-card .theme-tile {
+.home-themes .theme-tile {
     width: auto;
+}
+
+.home-themes + .home-rows {
+    margin-top: 32px;
 }
 
 .theme-tile input {
@@ -3307,7 +3119,7 @@ dialog.custom-dialog {
         flex: 1 1 100%;
     }
 
-    :is(.command-bar, .banner) .button-row .button,
+    .command-bar .button-row .button,
     .update-status > .button {
         flex: 1 1 auto;
     }
