@@ -32,7 +32,7 @@
   // Settings. A copy of the website without its own Vercel project, its
   // address here and its key has only Windows' own themes.
   "vars": {
-    "STORE_LOOKUP": ""
+    "STORE_LOOKUP": "https://openwin-store.vercel.app/api/store-theme"
   },
   // The previews of other branches, which have only the settings above that
   // are for every version: they count downloads in the same database, which
@@ -43,7 +43,7 @@
       { "binding": "DB", "database_name": "openwin-downloads", "database_id": "6dd5120e-d252-4542-8d8a-7bc8c2437e17" }
     ],
     "vars": {
-      "STORE_LOOKUP": ""
+      "STORE_LOOKUP": "https://openwin-store-git-dev-cris2k47.vercel.app/api/store-theme"
     }
   }
 }

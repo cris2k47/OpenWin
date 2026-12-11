@@ -141,7 +141,9 @@ async function storeTheme(id, env) {
         // A link that isn't to a theme, with why.
         if (response.status === 404 && typeof theme?.error === 'string') return failed(theme.error, { id }, 404);
         if (!response.ok || typeof theme !== 'object' || theme === null) {
-            throw new Error(`${lookup.host} answered ${response.status}: ${JSON.stringify(theme?.error ?? theme)}`);
+            // Vercel's firewall says so when it stopped the request itself.
+            const mitigated = response.headers.get('x-vercel-mitigated');
+            throw new Error(`${lookup.host} answered ${response.status}${mitigated ? ` (x-vercel-mitigated: ${mitigated})` : ''}: ${JSON.stringify(theme?.error ?? theme)}`);
         }
     } catch (error) {
         console.error(`Couldn't find ${id}'s package: ${error.stack ?? error}`);
