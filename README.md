@@ -172,9 +172,10 @@ from the Store, saying how far along it is, and the download waits for them.
   Notes, Teams, To Do, Weather and Widgets.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive.
-  Microsoft Defender can go too, with SmartScreen, phishing protection and
-  Windows Security, whose app and page in Settings would have nothing to show,
-  and Windows Update then doesn't install the Malicious Software Removal Tool.
+  Microsoft Defender can go too, and Windows Update then doesn't install the
+  Malicious Software Removal Tool. Windows Security stays, without Virus &
+  threat protection, so you can still turn SmartScreen, phishing protection,
+  the firewall and Core isolation on and off.
 - The Start menu pins only your default browser, Microsoft Store, Settings,
   Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
   taskbar pins only File Explorer and your default browser, unless you pin
@@ -403,7 +404,7 @@ wrangler.jsonc            How Cloudflare runs the website
 vercel/                   The function on Vercel that finds a theme's package in the Microsoft Store
 build/                    The site's build, and the packages it makes
 $OEM$/                    The files a download can have as they are
-  $$/Setup/Scripts/       RemoveEdge.cmd and RemoveSecHealthUI.cmd
+  $$/Setup/Scripts/       RemoveEdge.cmd
   $1/Users/Default/       Brave's and Edge's settings for every new user
 docs/                     Screenshots and the Donate button for this README
 .github/FUNDING.yml       GitHub's Sponsor button

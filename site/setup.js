@@ -133,8 +133,7 @@ export function archiveApp(choices) {
 // recommended ones start checked. Not every edition of Windows has all of
 // them, and RemoveApps.cmd skips the ones it doesn't find. Windows doesn't let
 // anyone remove some, such as Windows Security and App Installer, so they
-// aren't here, though Windows Security goes with Microsoft Defender, in
-// SYSTEM_PACKAGES, as it has nothing to show without it.
+// aren't here.
 //
 // One isn't removed like the others: Microsoft Edge, which stays if you
 // choose Edge as one of your browsers, and otherwise goes with it, as
@@ -210,9 +209,8 @@ export const APPS = [
 // packages that remove them. RemovePkgs.cmd installs the packages of the
 // ones you choose, which build/packages.mjs makes and which empty their
 // components rather than remove them, so that Windows Update keeps working.
-// Some also run a script of their own from the repository's $OEM$ folder
-// (script), for what their packages can't remove, and set registry values
-// (registry) in OpenWin.reg, as the settings do.
+// Some also set registry values (registry) in OpenWin.reg, as the settings
+// do, for what their packages can't remove.
 // Each has its icon from Windows in the website's images/package-icons
 // folder, by its id. The recommended ones start checked. Preset links refer to them by their
 // place in this list, so new ones go at its end, and taking one out takes a
@@ -228,21 +226,11 @@ export const SYSTEM_PACKAGES = [
         id: 'Defender',
         name: 'Microsoft Defender',
         packages: ['OpenWin-Defender'],
-        // Windows Security's app, and its page in Settings, which have nothing
-        // to show without Defender. Windows marks the app non-removable, and
-        // DISM can't remove it, so RemoveSecHealthUI.cmd removes it for every
-        // user with PowerShell's Remove-AppxPackage, which also keeps Windows
-        // from installing it for new users. It reports an error even so, as
-        // Windows keeps the app's files for its own account, which it can't
-        // be removed for. The policy Settings Page Visibility hides its page.
-        //
         // The Malicious Software Removal Tool, MRT.exe, isn't part of Windows,
         // so no component of it can be emptied: Windows Update installs it, as
         // KB890830, and runs it once a month with each new version. Its
         // DontOfferThroughWUAU keeps Windows Update from offering it at all.
-        script: 'RemoveSecHealthUI.cmd',
         registry: {
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer': { SettingsPageVisibility: 'hide:windowsdefender' },
             'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MRT': { DontOfferThroughWUAU: 1 },
         },
     },
@@ -267,15 +255,19 @@ export const COMPONENT_PACKAGES = {
     // tasks, PowerShell module, event logs and offline scan, and the
     // definitions Windows comes with; Defender for Endpoint, which does
     // nothing on a PC no company has enrolled, and its drivers; Windows
-    // Security's service and its icon by the clock, though Windows doesn't let
-    // anyone remove its app; SmartScreen, which checks the programs and files
-    // you download; phishing protection, which warns when your Windows
-    // password is typed into a site or app; what's left of Application Guard,
-    // which Windows no longer has; and their policies. Windows 11 has most of
-    // them in the packages most of Windows comes in. Security Center, through
-    // which any antivirus reports to Windows, the Antimalware Scan Interface,
-    // through which any antivirus scans scripts, and Exploit protection stay,
-    // as they aren't Defender's alone.
+    // Security's icon by the clock; what's left of Application Guard, which
+    // Windows no longer has; and their policies. Windows 11 has most of them
+    // in the packages most of Windows comes in.
+    //
+    // Windows Security's app stays, with its service, and leaves out Virus &
+    // threat protection without an antivirus, so you can still turn on and off
+    // what it has for the rest of Windows: SmartScreen, which checks the
+    // programs and files you download, and phishing protection, which warns
+    // when your Windows password is typed into a site or app, which stay with
+    // their policies, the firewall, Core isolation and Exploit protection.
+    // Security Center, through which any antivirus reports to Windows, and the
+    // Antimalware Scan Interface, through which any antivirus scans scripts,
+    // stay too, as they aren't Defender's alone.
     'OpenWin-Defender': [
         // Its antivirus.
         'Microsoft-Windows-DeviceManagement-CspDefinition-Defender',
@@ -315,31 +307,8 @@ export const COMPONENT_PACKAGES = {
         'Windows-SenseClient-MDM',
         'Windows-SenseClient-Service',
         'Windows-SenseClient-Task',
-        // Windows Security's service and its icon by the clock.
+        // Windows Security's icon by the clock.
         'Windows-SecurityHealth-SSO',
-        'Windows-Shield-Provider',
-        // SmartScreen.
-        'Microsoft-Windows-AppRep',
-        { name: 'Microsoft-Windows-AppRep', architecture: 'wow64' },
-        'Microsoft-Windows-AppRep-ChxApp.appxmain',
-        'Microsoft-Windows-AppRep-ChxApp.appxsetup',
-        'Microsoft-Windows-SmartScreen',
-        { name: 'Microsoft-Windows-SmartScreen', architecture: 'wow64' },
-        // Phishing protection.
-        'Microsoft-OneCore-WebThreatDefense-Adm',
-        'Microsoft-OneCore-WebThreatDefense-ClipboardMonitor',
-        { name: 'Microsoft-OneCore-WebThreatDefense-ClipboardMonitor', architecture: 'wow64' },
-        'Microsoft-OneCore-WebThreatDefense-Driver',
-        'Microsoft-OneCore-WebThreatDefense-Driver-Client-Host',
-        'Microsoft-OneCore-WebThreatDefense-Driver-Client-Sensor',
-        { name: 'Microsoft-OneCore-WebThreatDefense-Driver-Client-Sensor', architecture: 'wow64' },
-        'Microsoft-OneCore-WebThreatDefense-SecretFilterAP',
-        'Microsoft-OneCore-WebThreatDefense-Service',
-        'Microsoft-OneCore-WebThreatDefense-ThreatAssessment',
-        'Microsoft-OneCore-WebThreatDefense-ThreatExperienceManager',
-        'Microsoft-OneCore-WebThreatDefense-ThreatIntelligence',
-        'Microsoft-Onecore-WebThreatDefense-ThreatResponseEngine',
-        'Microsoft-OneCore-WebThreatDefense-User-Service',
         // What's left of Application Guard.
         'Microsoft-Windows-HVSI-ApplicationGuardCSP',
         { name: 'Microsoft-Windows-HVSI-ApplicationGuardCSP', architecture: 'wow64' },
@@ -350,10 +319,6 @@ export const COMPONENT_PACKAGES = {
         'Microsoft-Windows-DeviceManagement-PolicyDefinition-ADMXWindowsDefender',
         'Microsoft-Windows-DeviceManagement-PolicyDefinition-AppHVSI',
         'Microsoft-Windows-DeviceManagement-PolicyDefinition-Defender',
-        'Microsoft-Windows-DeviceManagement-PolicyDefinition-DefenderSecCenter',
-        'Microsoft-Windows-DeviceManagement-PolicyDefinition-SmartScreen',
-        'Microsoft-Windows-DeviceManagement-PolicyDefinition-WebThreatDefense',
-        'Microsoft-Windows-SmartScreen-Adm',
         'Windows-Defender-Group-Policy',
     ],
 };
@@ -966,12 +931,6 @@ export function createSetup(choices, oem, added = []) {
     }
     if (browsers.some((item) => item.name === 'Edge')) files.delete(`${scripts}RemoveEdge.cmd`);
     else commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemoveEdge.cmd"');
-    // The system packages' own scripts, which the download has only for the
-    // ones chosen.
-    for (const item of SYSTEM_PACKAGES.filter((item) => item.script)) {
-        if (systemPackages.includes(item)) commands.push(`conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\${item.script}"`);
-        else files.delete(`${scripts}${item.script}`);
-    }
     if (packages.length) {
         files.set(`${scripts}RemovePkgs.cmd`, removePackages(packages));
         commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemovePkgs.cmd"');
