@@ -318,7 +318,10 @@ export function buildPackages(names, components) {
     const signer = certificate();
     return names.map((name) => {
         if (!components[name]) throw new Error(`${name} has no components to empty.`);
-        const [mum, ...rest] = packageFiles(name, components[name]);
+        // The groups the website shows a package's components in make one
+        // list in the package.
+        const entries = components[name].flatMap((each) => each.components ?? [each]);
+        const [mum, ...rest] = packageFiles(name, entries);
         const cat = catalog([mum, ...rest].map(([, bytes]) => bytes), signer);
         return { name, cab: cabinet([mum, ['update.cat', cat], ...rest]) };
     });

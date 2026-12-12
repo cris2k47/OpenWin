@@ -3221,6 +3221,18 @@ dialog.custom-dialog {
     font-size: 12px;
 }
 
+/* A package's components in groups, each under its heading. */
+.components-heading {
+    margin: 16px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.file-heading + .components-heading {
+    margin-top: 0;
+}
+
 /* The files in a package, each opening to show what's in it, like an
    Expander. */
 .cabinet details {

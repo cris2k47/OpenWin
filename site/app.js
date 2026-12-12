@@ -1989,9 +1989,12 @@ function renderFile(file) {
         content = '<p class="file-note">It\'s a program, so there\'s no text to show.</p>';
     } else {
         const components = COMPONENT_PACKAGES[item.name] ?? [];
-        content = section('What it empties', `<ul class="components">${components.map((each) => (typeof each === 'string'
+        // In the groups setup.js has them in, each under its heading.
+        const groups = components.some((each) => each.components) ? components : [{ components }];
+        const component = (each) => (typeof each === 'string'
             ? `<li><code>${html(each)}</code></li>`
-            : `<li><code>${html(each.name)}</code><span>32-bit</span></li>`)).join('')}</ul>`) +
+            : `<li><code>${html(each.name)}</code><span>32-bit</span></li>`);
+        content = section('What it empties', groups.map((group) => `${group.heading ? `<h4 class="components-heading">${html(group.heading)}</h4>` : ''}<ul class="components">${group.components.map(component).join('')}</ul>`).join('')) +
             section('What\'s in it', '<div class="cabinet" id="cabinet"><p class="file-note">Downloading it from this website…</p></div>');
     }
     viewer.innerHTML = `<h2>${html(nameOf(file.path))}</h2><p class="file-about">${html(fileAbout(file))}</p><dl class="facts">${fileFacts(file).map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('')}</dl>${content}`;

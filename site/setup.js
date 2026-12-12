@@ -231,7 +231,9 @@ export const SYSTEM_PACKAGES = [
 // component of what it removes, the parts Windows' packages are made of, for
 // x64, with the 32-bit ones x64 Windows has for some. They leave each
 // language's components, which hold only the text in that language, as
-// emptying those would take one for every language Windows comes in.
+// emptying those would take one for every language Windows comes in. A
+// package's components can come in groups, each with the heading the website
+// shows it under.
 export const COMPONENT_PACKAGES = {
     // OneDrive's installer, which installs it for each new user, its folders
     // and sync icons in File Explorer, and its setting in Settings' Windows
@@ -246,9 +248,10 @@ export const COMPONENT_PACKAGES = {
     // tasks, PowerShell module, event logs and offline scan, and the
     // definitions Windows comes with; Defender for Endpoint, which does
     // nothing on a PC no company has enrolled, with its drivers and the
-    // telemetry library only it uses; Windows Security's icon by the clock; what's left of Application Guard, which
-    // Windows no longer has; and their policies. Windows 11 has most of them
-    // in the packages most of Windows comes in.
+    // telemetry library only it uses; Windows Security's icon by the clock;
+    // what's left of Application Guard, which Windows no longer has; and their
+    // policies. Windows 11 has most of them in the packages most of Windows
+    // comes in.
     //
     // Windows Security's app stays, with its service, and leaves out Virus &
     // threat protection without an antivirus, so you can still turn on and off
@@ -260,60 +263,85 @@ export const COMPONENT_PACKAGES = {
     // Antimalware Scan Interface, through which any antivirus scans scripts,
     // stay too, as they aren't Defender's alone.
     'OpenWin-Defender': [
-        // Its antivirus.
-        'Microsoft-Windows-DeviceManagement-CspDefinition-Defender',
-        'Security-Malware-Windows-Defender',
-        'Windows-Defender-Branding',
-        { name: 'Windows-Defender-Branding', architecture: 'wow64' },
-        'Windows-Defender-Drivers',
-        'Windows-Defender-Drivers-Backup',
-        'Windows-Defender-Drivers-NisDrvWfpEtw',
-        'Windows-Defender-Events',
-        { name: 'Windows-Defender-Events', architecture: 'wow64' },
-        'Windows-Defender-Global-Config',
-        'Windows-Defender-Management-MDM',
-        'Windows-Defender-Management-Onecore',
-        'Windows-Defender-Management-Powershell',
-        { name: 'Windows-Defender-Management-Powershell', architecture: 'x86' },
-        'Windows-Defender-Management-V1',
-        'Windows-Defender-Nis-Drivers',
-        'Windows-Defender-Nis-Service',
-        'Windows-Defender-Offline-Amcore',
-        'Windows-Defender-Offline-Onecore',
-        'Windows-Defender-Service',
-        { name: 'Windows-Defender-Service', architecture: 'wow64' },
-        'Windows-Defender-Service-MpClientEtw',
-        { name: 'Windows-Defender-Service-MpClientEtw', architecture: 'wow64' },
-        'Windows-Defender-Service-MpRtpEtw',
-        'Windows-Defender-Service-MpSvcEtw',
-        'Windows-Defender-UI',
-        { name: 'Windows-Defender-UI', architecture: 'wow64' },
-        // The definitions Windows comes with.
-        'Windows-Defender-AM-Engine',
-        'Windows-Defender-AM-Sigs',
-        // Defender for Endpoint, its drivers and TelLib, the library it sends
-        // what it finds to its company's account with, which nothing else in
-        // Windows loads.
-        'Microsoft-Windows-TelLib',
-        'Windows-SecCoreDriver',
-        'Windows-SECDriver',
-        'Windows-SecWfpDriver',
-        'Windows-SenseClient-MDM',
-        'Windows-SenseClient-Service',
-        'Windows-SenseClient-Task',
-        // Windows Security's icon by the clock.
-        'Windows-SecurityHealth-SSO',
-        // What's left of Application Guard.
-        'Microsoft-Windows-HVSI-ApplicationGuardCSP',
-        { name: 'Microsoft-Windows-HVSI-ApplicationGuardCSP', architecture: 'wow64' },
-        'Microsoft-Windows-HVSI-CSP',
-        'Microsoft-Windows-HVSI-Management-Api',
-        { name: 'Microsoft-Windows-HVSI-Management-Api', architecture: 'wow64' },
-        // Their policies.
-        'Microsoft-Windows-DeviceManagement-PolicyDefinition-ADMXWindowsDefender',
-        'Microsoft-Windows-DeviceManagement-PolicyDefinition-AppHVSI',
-        'Microsoft-Windows-DeviceManagement-PolicyDefinition-Defender',
-        'Windows-Defender-Group-Policy',
+        {
+            heading: 'Its antivirus',
+            components: [
+                'Microsoft-Windows-DeviceManagement-CspDefinition-Defender',
+                'Security-Malware-Windows-Defender',
+                'Windows-Defender-Branding',
+                { name: 'Windows-Defender-Branding', architecture: 'wow64' },
+                'Windows-Defender-Drivers',
+                'Windows-Defender-Drivers-Backup',
+                'Windows-Defender-Drivers-NisDrvWfpEtw',
+                'Windows-Defender-Events',
+                { name: 'Windows-Defender-Events', architecture: 'wow64' },
+                'Windows-Defender-Global-Config',
+                'Windows-Defender-Management-MDM',
+                'Windows-Defender-Management-Onecore',
+                'Windows-Defender-Management-Powershell',
+                { name: 'Windows-Defender-Management-Powershell', architecture: 'x86' },
+                'Windows-Defender-Management-V1',
+                'Windows-Defender-Nis-Drivers',
+                'Windows-Defender-Nis-Service',
+                'Windows-Defender-Offline-Amcore',
+                'Windows-Defender-Offline-Onecore',
+                'Windows-Defender-Service',
+                { name: 'Windows-Defender-Service', architecture: 'wow64' },
+                'Windows-Defender-Service-MpClientEtw',
+                { name: 'Windows-Defender-Service-MpClientEtw', architecture: 'wow64' },
+                'Windows-Defender-Service-MpRtpEtw',
+                'Windows-Defender-Service-MpSvcEtw',
+                'Windows-Defender-UI',
+                { name: 'Windows-Defender-UI', architecture: 'wow64' },
+            ],
+        },
+        {
+            heading: 'The definitions Windows comes with',
+            components: [
+                'Windows-Defender-AM-Engine',
+                'Windows-Defender-AM-Sigs',
+            ],
+        },
+        {
+            heading: 'Defender for Endpoint',
+            // With its drivers and TelLib, the library it sends what it finds
+            // to its company's account with, which nothing else in Windows
+            // loads.
+            components: [
+                'Microsoft-Windows-TelLib',
+                'Windows-SecCoreDriver',
+                'Windows-SECDriver',
+                'Windows-SecWfpDriver',
+                'Windows-SenseClient-MDM',
+                'Windows-SenseClient-Service',
+                'Windows-SenseClient-Task',
+            ],
+        },
+        {
+            heading: 'Windows Security\'s icon by the clock',
+            components: [
+                'Windows-SecurityHealth-SSO',
+            ],
+        },
+        {
+            heading: 'What\'s left of Application Guard',
+            components: [
+                'Microsoft-Windows-HVSI-ApplicationGuardCSP',
+                { name: 'Microsoft-Windows-HVSI-ApplicationGuardCSP', architecture: 'wow64' },
+                'Microsoft-Windows-HVSI-CSP',
+                'Microsoft-Windows-HVSI-Management-Api',
+                { name: 'Microsoft-Windows-HVSI-Management-Api', architecture: 'wow64' },
+            ],
+        },
+        {
+            heading: 'Their policies',
+            components: [
+                'Microsoft-Windows-DeviceManagement-PolicyDefinition-ADMXWindowsDefender',
+                'Microsoft-Windows-DeviceManagement-PolicyDefinition-AppHVSI',
+                'Microsoft-Windows-DeviceManagement-PolicyDefinition-Defender',
+                'Windows-Defender-Group-Policy',
+            ],
+        },
     ],
 };
 
