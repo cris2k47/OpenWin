@@ -81,14 +81,14 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 
   ![The Options page: File Explorer's options, Disable mouse acceleration, Disable automatic driver installs and Disable web results in Search, each with a toggle](docs/options.jpg)
 
-Then the *Download* page, which shows it as Windows Update shows an update, has
-all your choices, each a link back to its page. There, your browser puts the
-download together, with the latest installers, and you save it as `OpenWin.zip`
-for a USB drive or as `autounattend.iso` for a virtual machine. Under *Where
-will you install it?*, *How to install it* has the steps for the one you
-choose, as below.
+Then the *Download* page takes you the rest of the way, in steps along one
+line: check your choices, each a link back to its page, choose where you'll
+install it, on a PC or in a virtual machine, and download it. Your browser puts
+the download together, with the latest installers, and you save it as
+`OpenWin.zip` for a USB drive or as `autounattend.iso` for a virtual machine.
+The steps after it are how to install it there, as below.
 
-![The Download page: Download OpenWin.zip, where you'll install it, on a PC from a USB drive or in a virtual machine, how to install it there, and See what's inside](docs/download.jpg)
+![The Download page, in steps: check your choices, each with what you chose, choose where you'll install it, on a PC or in a virtual machine, then Download OpenWin.zip, with See what's inside, and make a Windows 11 USB drive with the Media Creation Tool](docs/download.jpg)
 
 Before you save it, *See what's inside* lists every file in it, with what each
 one is for and exactly what's in it: the text of each file OpenWin writes or
@@ -107,9 +107,9 @@ many there have been in all.
 ### Presets
 
 Once you change any of OpenWin's recommendations, the website's address has
-your choices in it, as a short code, and the *Download* page has it under *More
-options*, to copy: a link that opens that page with them already made, to share
-or keep as a preset, such as
+your choices in it, as a short code, and the *Download* page has *Copy link*
+next to them, to copy it: a link that opens that page with them already made, to
+share or keep as a preset, such as
 [openwin.dev/?p=QiR8rjk-tuQMoCA](https://openwin.dev/?p=QiR8rjk-tuQMoCA), which
 has Google Chrome, the Glow theme and OneDrive kept.
 The code has every choice, so a preset stays as it was made, even when OpenWin's

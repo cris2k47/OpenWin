@@ -276,6 +276,10 @@ code {
     color: var(--on-accent);
 }
 
+.nowrap {
+    white-space: nowrap;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
@@ -380,6 +384,89 @@ code {
 
 .hyperlink:hover {
     text-decoration: underline;
+}
+
+/* One that's a button, for something on the page. */
+button.hyperlink {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+button.hyperlink:hover {
+    color: var(--link-2);
+}
+
+/* Segmented, as the Windows Community Toolkit has it: its options side by
+   side in a sunken box, the one chosen raised, with a short accent line
+   under it. */
+.segmented {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--control-stroke);
+    border-radius: 6px;
+    background: var(--control-alt);
+}
+
+.segmented label {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.segmented input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.segmented label > span {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 32px;
+    padding: 5px 10px 7px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: var(--text-2);
+    white-space: nowrap;
+}
+
+.segmented label:hover > span {
+    background: var(--subtle-2);
+    color: var(--text-1);
+}
+
+.segmented input:checked + span {
+    border-color: var(--control-border);
+    background: var(--control);
+    color: var(--text-1);
+}
+
+.segmented input:checked + span::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    width: 16px;
+    height: 3px;
+    margin-left: -8px;
+    border-radius: 1.5px;
+    background: var(--accent);
+}
+
+.segmented input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
 }
 
 /* TextBox, with a darker line along its bottom, which turns to the accent
@@ -2388,113 +2475,239 @@ button.settings-card {
     background: var(--critical-bg);
 }
 
-/* What the download is doing, as Windows Update says what it's doing: a big
-   icon, what's happening, and the button to start. */
-.update-status {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px 20px;
-    padding-bottom: 8px;
+/* One line of steps, from your choices to Windows, each with its number in a
+   circle on the line: the download's in the accent color, then a check once
+   it's downloaded, and at the end, Windows Setup's check. */
+.path {
+    padding: 28px 24px 4px;
+    counter-reset: step;
 }
 
-.status-icon {
-    flex: none;
-    width: 64px;
-    height: 64px;
+.path-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.status-text {
-    display: flex;
-    flex: 1 1 260px;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+.path-step {
+    position: relative;
+    padding: 0 0 28px 50px;
 }
 
-.status-text h2 {
-    font: 600 20px/28px var(--font-display);
+.path-steps > .path-step {
+    counter-increment: step;
 }
 
-#download-text {
+.path-step::before {
+    content: counter(step);
+    position: absolute;
+    top: -4px;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--control-strong);
+    border-radius: 50%;
+    color: var(--text-1);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.path-step::after {
+    content: "";
+    position: absolute;
+    top: 32px;
+    bottom: 4px;
+    left: 15px;
+    width: 1px;
+    background: var(--control-strong);
+    opacity: 0.6;
+}
+
+.path-step h2 {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.path-step p {
+    max-width: 75ch;
+    margin-top: 2px;
     color: var(--text-2);
 }
 
-.status-text .progress {
+.path-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 12px;
+}
+
+/* A button's name wraps if there isn't room for it, on a small phone. */
+.path-actions .button {
+    white-space: normal;
+}
+
+/* A button's icon after its text, for one that opens another website. */
+.path-actions .button .icon {
+    width: 12px;
+    height: 12px;
+    margin-left: 2px;
+}
+
+.path-actions #download-button .icon {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+/* The download, where to start, in the accent color, and once it's done, a
+   check; if it couldn't be, the critical color. */
+.path-download::before {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.path-download.done::before,
+.path-end::before {
+    content: "";
+    border-color: var(--accent);
+    background: var(--accent) var(--checkmark) center / 16px no-repeat;
+}
+
+.path-end::before {
+    border-color: var(--success);
+    background-color: var(--success);
+}
+
+.path-download.error::before {
+    content: "!";
+    border-color: var(--critical);
+    background: none;
+    color: var(--critical);
+}
+
+.path-end::after {
+    display: none;
+}
+
+.path-download .progress {
     max-width: 480px;
     margin-top: 10px;
 }
 
-#next-step {
-    align-self: flex-start;
-    margin-top: 4px;
+/* Your choices, with Copy link across from them, in two columns, each its
+   name over its value. */
+.path-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 16px;
 }
 
-.update-status > .button {
+#share-box {
     flex: none;
 }
 
-.summary-row .card-value {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-/* The link and Copy under the card's text. */
-.share {
+.summary-grid {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 12px 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 12px;
 }
 
-.share-row {
+.summary-grid .summary-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 14px;
+    min-height: 56px;
+    padding: 8px 12px;
+}
+
+.summary-grid .summary-row > .icon:first-child {
+    grid-row: 1 / 3;
+    margin: 0;
+}
+
+.summary-grid .summary-row .card-text {
+    grid-column: 2;
+    align-self: end;
+}
+
+.summary-grid .summary-row .card-value {
     display: flex;
     grid-column: 2;
-    gap: 8px;
-}
-
-.share-row .textbox {
-    flex: 1;
-}
-
-/* How to install it ------------------------------------------------------- */
-
-/* The steps for the download chosen, each with its number in a circle, then
-   what Windows Setup does. */
-.install-steps {
-    padding: 20px 16px 16px;
-}
-
-.steps {
-    display: grid;
-    gap: 14px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: step;
-}
-
-.steps li {
-    position: relative;
-    max-width: 75ch;
-    padding-left: 36px;
-    counter-increment: step;
-}
-
-.steps li::before {
-    content: counter(step);
-    position: absolute;
-    top: -2px;
-    left: 0;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border: 1px solid var(--control-strong);
-    border-radius: 50%;
-    color: var(--text-1);
+    grid-row: 2;
+    align-items: center;
+    align-self: start;
+    min-width: 0;
+    max-width: none;
     font-size: 12px;
-    font-weight: 600;
+    line-height: 16px;
+    text-align: left;
+}
+
+.summary-grid .summary-row > .icon.chevron {
+    grid-column: 3;
+    grid-row: 1 / 3;
+}
+
+/* Where you'll install it. */
+.targets {
+    max-width: 440px;
+    margin-top: 12px;
+}
+
+@container frame (max-width: 719px) {
+    .summary-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container frame (max-width: 599px) {
+    .path {
+        padding: 24px 16px 4px;
+    }
+
+    .path-step {
+        padding-left: 44px;
+    }
+
+    .summary-grid {
+        margin-left: -4px;
+    }
+
+    /* Where you'll install it, without its icons, each as wide as its name,
+       which wraps if there still isn't room. */
+    .targets label {
+        flex-basis: auto;
+    }
+
+    .targets label > span {
+        padding-inline: 6px;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .targets .icon {
+        display: none;
+    }
+}
+
+/* On the smallest phones, a little less room around the steps, for where
+   you'll install it to fit on one line. */
+@container frame (max-width: 359px) {
+    .path {
+        padding-inline: 12px;
+    }
+
+    .path-step {
+        padding-left: 40px;
+    }
 }
 
 /* An app's or system package's tooltip, like WinUI's ToolTip: its whole name,
@@ -3129,8 +3342,7 @@ dialog.custom-dialog {
         flex: 1 1 100%;
     }
 
-    .command-bar .button-row .button,
-    .update-status > .button {
+    .command-bar .button-row .button {
         flex: 1 1 auto;
     }
 }

@@ -1458,7 +1458,7 @@ comboList.addEventListener('click', (event) => {
     closeCombo(true);
 });
 
-// Your choices, with the download, each going to its page.
+// Your choices, the download's first step, each going to its page.
 function renderSummary() {
     const theme = currentTheme();
     // The browsers, the default one first, or the one, and how it comes, or
@@ -1495,8 +1495,8 @@ function renderSummary() {
 // the page keeps them, and the download offers it to copy, to share them or
 // keep them, once they aren't the website's own, when it would only be the
 // website's address. It has the themes you added from the Microsoft Store,
-// and a link's still being added. The summary next to the download follows
-// them too.
+// and a link's still being added. The Download page's list of your choices
+// follows them too.
 // The address as the website last left it, for going back or forward.
 let address = location.href;
 
@@ -1516,14 +1516,20 @@ function updateLink() {
 
 async function copyLink() {
     const label = $('share-copy').querySelector('span');
+    let copied = true;
     try {
         await navigator.clipboard.writeText($('share-link').value);
-        label.textContent = 'Copied';
-        setTimeout(() => (label.textContent = 'Copy'), 2000);
     } catch {
-        // Without the clipboard, selected for you to copy.
+        // Without the clipboard, the way browsers copied before it had one.
+        $('share-link').focus();
         $('share-link').select();
+        copied = document.execCommand('copy');
+        $('share-copy').focus();
     }
+    if (!copied) return;
+    label.textContent = 'Copied';
+    clearTimeout(copyLink.timer);
+    copyLink.timer = setTimeout(() => (label.textContent = 'Copy link'), 2000);
 }
 
 // The download -------------------------------------------------------------
@@ -1538,26 +1544,26 @@ const TARGETS = {
 let target = 'usb';
 let gathered;
 
-// The download chosen, with how to install it.
+// The download chosen, with how to install it. Its button says only
+// Download, as its step says what.
 function updateTarget() {
     for (const input of $('targets').querySelectorAll('input')) input.checked = input.value === target;
     for (const value of Object.keys(TARGETS)) $(`steps-${value}`).hidden = value !== target;
-    $('download-label').textContent = `Download ${TARGETS[target].name}`;
     $('files-title').textContent = `What's inside ${TARGETS[target].name}`;
 }
 
-// What the download is doing, as Windows Update says what it's doing: its
-// icon, what's happening and how far along it is, and once it's done, a link
-// to how to install it, or if it can't be, why.
+// What the download is doing, in its step: what it downloads, until it's
+// started, then what's happening and how far along it is, and once it's
+// done, its number turns to a check, with a link to the next step, or if it
+// can't be, to an exclamation mark, with why.
 function status(text, outcome = null) {
     const { name, about } = TARGETS[target];
     $('download-heading').textContent = outcome === 'done' ? `${name} is ready`
         : outcome === 'error' ? `Couldn't download ${name}`
-            : text ? `Preparing ${name}` : 'Ready to download';
+            : text ? `Preparing ${name}` : `Download ${name}`;
     $('download-text').textContent = text || about;
     $('download-status').classList.toggle('error', outcome === 'error');
     $('download-status').classList.toggle('done', outcome === 'done');
-    $('download-status').querySelector('.status-icon use').setAttribute('href', `#i-c-${outcome === 'error' ? 'error' : outcome === 'done' ? 'success' : 'ready'}`);
     $('next-step').hidden = outcome !== 'done';
 }
 
@@ -2206,7 +2212,6 @@ const themesLoaded = loadThemes().then((themes) => {
 
 $('download-button').addEventListener('click', download);
 $('share-copy').addEventListener('click', copyLink);
-$('share-link').addEventListener('focus', (event) => event.target.select());
 $('preset-note').hidden = !preset;
 $('targets').addEventListener('change', (event) => {
     target = event.target.value;
@@ -2306,7 +2311,7 @@ function findables() {
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
         ...on('options', 'option-list', PREFERENCES.map((setting) => [setting.title, setting.id])),
-        { name: 'How to install it', page: 'download', where: where('download'), element: $('install-steps') },
+        { name: 'How to install it', page: 'download', where: where('download'), element: $('install') },
     ];
 }
 
