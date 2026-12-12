@@ -162,33 +162,16 @@ function updateTheme() {
 }
 
 // Mica: the theme's background, small and blurred, which style.css spreads
-// over the window, blended here with the window's color, as Windows blends
-// what's under it, and with a flyout's for menus. Chrome draws CSS's blend
-// modes differently on a page's title, which stays at the top, so it would
-// stand out from the window around it. Each picture is made once, and
-// blended once in each mode.
+// over the window and blends with its color, as Windows blends what's under
+// it. Each is made once.
 const micas = new Map();
-const blends = new Map();
 function mica(theme) {
-    const root = document.documentElement;
     const name = theme.custom ? theme.file : picture(theme);
     const url = pictureUrl(theme);
     const show = () => {
-        if (currentTheme() !== theme) return;
-        const key = `${name} ${root.dataset.mode}`;
-        if (!blends.has(key)) {
-            const tint = cssColor('--mica-tint');
-            blends.set(key, ['--mica', '--flyout'].map((color) => dataUrl(blend(micas.get(name), cssColor(color), tint))));
-        }
-        const [main, flyout] = blends.get(key);
-        root.style.setProperty('--mica-image', `url(${main})`);
-        root.style.setProperty('--flyout-image', `url(${flyout})`);
+        if (currentTheme() === theme) document.documentElement.style.setProperty('--mica-image', `url(${micas.get(name)})`);
     };
-    if (!url) {
-        root.style.removeProperty('--mica-image');
-        root.style.removeProperty('--flyout-image');
-        return;
-    }
+    if (!url) return document.documentElement.style.removeProperty('--mica-image');
     if (micas.has(name)) return show();
     const image = new Image();
     image.addEventListener('load', () => {
@@ -202,63 +185,14 @@ function mica(theme) {
             half.getContext('2d').drawImage(canvas, 0, 0, half.width, half.height);
             canvas = half;
         } while (canvas.width > 100);
-        const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        const context = canvas.getContext('2d');
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
         blur(pixels.data, canvas.width, canvas.height, 6);
-        micas.set(name, pixels);
+        context.putImageData(pixels, 0, 0);
+        micas.set(name, canvas.toDataURL());
         show();
     });
     image.src = url;
-}
-
-// One of style.css's colors, as a canvas reads it: its red, green and blue,
-// from 0 to 255, and how opaque it is, from 0 to 1.
-function cssColor(name) {
-    const context = document.createElement('canvas').getContext('2d');
-    context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name);
-    const value = context.fillStyle;
-    if (value.startsWith('#')) return [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)).concat(1);
-    return value.match(/[\d.]+/g).map(Number);
-}
-
-// Mica's picture blended with a color as CSS's blend modes blend them: on the
-// color, the picture takes its lightness and keeps its hue (luminosity), then
-// the tint gives it its own hue and saturation, as far as it's opaque
-// (color). Windows' gray tints leave half of the picture's saturation in
-// light mode and a fifth in dark mode.
-function blend(pixels, color, [red, green, blue, opacity]) {
-    const blended = new ImageData(pixels.width, pixels.height);
-    const { data } = pixels;
-    for (let i = 0; i < data.length; i += 4) {
-        const alpha = data[i + 3] / 255;
-        const shown = setLightness([0, 1, 2].map((c) => data[i + c] * alpha + color[c] * (1 - alpha)), lightness(color));
-        const tinted = setLightness([red, green, blue], lightness(shown));
-        for (let c = 0; c < 3; c++) blended.data[i + c] = Math.round(tinted[c] * opacity + shown[c] * (1 - opacity));
-        blended.data[i + 3] = 255;
-    }
-    return blended;
-}
-
-// A color's lightness as CSS's blend modes take it, and a color given another
-// lightness, its channels brought back between 0 and 255 keeping its hue.
-const lightness = ([red, green, blue]) => 0.3 * red + 0.59 * green + 0.11 * blue;
-function setLightness(color, value) {
-    const moved = color.map((c) => c + value - lightness(color));
-    const low = Math.min(...moved);
-    const high = Math.max(...moved);
-    return moved.map((c) => {
-        if (low < 0) c = value + ((c - value) * value) / (value - low);
-        if (high > 255) c = value + ((c - value) * (255 - value)) / (high - value);
-        return c;
-    });
-}
-
-// Pixels as a picture style.css can show.
-function dataUrl(pixels) {
-    const canvas = document.createElement('canvas');
-    canvas.width = pixels.width;
-    canvas.height = pixels.height;
-    canvas.getContext('2d').putImageData(pixels, 0, 0);
-    return canvas.toDataURL();
 }
 
 // Blurs a picture's pixels: three box blurs across and down, which come close
@@ -2564,7 +2498,7 @@ function route(event) {
     for (const element of document.querySelectorAll('[data-page]')) {
         element.hidden = element.dataset.page !== page;
         // One that was opened at what a link went to slides in again.
-        if (element.hidden) element.style.animation = '';
+        if (element.hidden) element.style.removeProperty('--page-in');
     }
     $('skip').href = `#${page}`;
     // The page's link is lit in the navigation, and a menu it's in, as
@@ -2592,9 +2526,9 @@ function route(event) {
             // it does after. The first page doesn't, as the browser goes to
             // it too while the website loads.
             const section = target.closest('[data-page]');
-            section.style.animation = 'none';
+            section.style.setProperty('--page-in', 'none');
             target.scrollIntoView({ behavior: 'instant' });
-            if (!first) section.style.animation = '';
+            if (!first) section.style.removeProperty('--page-in');
         } else {
             window.scrollTo({ top: 0, behavior: 'instant' });
         }
