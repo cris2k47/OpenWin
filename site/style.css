@@ -22,9 +22,10 @@
     --header: 63px;
     --content: 1000px;
 
-    /* Mica: the window's color, with the hue of the picture under it, which
-       app.js sets as --mica-image, at half its saturation in light mode and
-       a fifth in dark mode. */
+    /* Mica: the window's color, with the hue of the picture under it, at
+       half its saturation in light mode and a fifth in dark mode, as far as
+       --mica-tint's gray lets it through: app.js blends them as
+       --mica-image, and the picture with --flyout as --flyout-image. */
     --mica: #f3f3f3;
     --mica-tint: rgb(243 243 243 / 50%);
     --card: rgb(255 255 255 / 70%);
@@ -180,10 +181,8 @@ body {
 
 /* Mica, behind the pages and on what covers them as they scroll: the title
    bar, the navigation and a page's title, each with the part of the window
-   it's on. As Windows makes it, the picture takes
-   the window color's lightness, keeping its hue, then the window color
-   takes most of its saturation. Only with a mouse, as phones scroll a fixed
-   background. */
+   it's on, of the picture app.js blends with the window's color. Only with
+   a mouse, as phones scroll a fixed background. */
 body,
 .titlebar,
 .pane,
@@ -196,11 +195,7 @@ body,
     .titlebar,
     .pane,
     .page-header {
-        background:
-            linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
-            linear-gradient(var(--mica), var(--mica)) fixed,
-            var(--mica-image, none) center / cover no-repeat fixed var(--mica);
-        background-blend-mode: color, luminosity, normal;
+        background: var(--mica-image, none) center / cover no-repeat fixed var(--mica);
     }
 }
 
@@ -1163,7 +1158,6 @@ button.settings-card {
         border-right: 1px solid var(--flyout-stroke);
         border-top-right-radius: 8px;
         background: var(--flyout);
-        background-blend-mode: normal;
         box-shadow: var(--shadow-flyout);
         visibility: hidden;
         transform: translateX(-100%);
@@ -2928,11 +2922,7 @@ dialog.custom-dialog {
 
 @media (hover: hover) {
     :is(.menu, .flyout) {
-        background:
-            linear-gradient(var(--mica-tint), var(--mica-tint)) fixed,
-            linear-gradient(var(--flyout), var(--flyout)) fixed,
-            var(--mica-image, none) center / cover no-repeat fixed var(--flyout);
-        background-blend-mode: color, luminosity, normal;
+        background: var(--flyout-image, none) center / cover no-repeat fixed var(--flyout);
     }
 }
 
