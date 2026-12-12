@@ -226,12 +226,20 @@ export const SYSTEM_PACKAGES = [
         id: 'Defender',
         name: 'Microsoft Defender',
         packages: ['OpenWin-Defender'],
-        // The Malicious Software Removal Tool, MRT.exe, isn't part of Windows,
-        // so no component of it can be emptied: Windows Update installs it, as
-        // KB890830, and runs it once a month with each new version. Its
-        // DontOfferThroughWUAU keeps Windows Update from offering it at all.
         registry: {
+            // The Malicious Software Removal Tool, MRT.exe, isn't part of
+            // Windows, so no component of it can be emptied: Windows Update
+            // installs it, as KB890830, and runs it once a month with each new
+            // version. Its DontOfferThroughWUAU keeps Windows Update from
+            // offering it at all.
             'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MRT': { DontOfferThroughWUAU: 1 },
+            // Windows Security leaves out Virus & threat protection without an
+            // antivirus, but Settings' Windows Security page still lists it,
+            // and opening it from there only says the page isn't available.
+            // Settings asks Windows Security's service, before it lists each
+            // area, whether Windows Security's policy hides it, so the policy
+            // that hides this one, UILockdown, leaves it out of both.
+            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Virus and threat protection': { UILockdown: 1 },
         },
     },
 ];

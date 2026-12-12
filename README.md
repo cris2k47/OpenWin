@@ -174,8 +174,8 @@ from the Store, saying how far along it is, and the download waits for them.
   which keeps Windows Update working. OpenWin recommends removing OneDrive.
   Microsoft Defender can go too, and Windows Update then doesn't install the
   Malicious Software Removal Tool. Windows Security stays, without Virus &
-  threat protection, so you can still turn SmartScreen, phishing protection,
-  the firewall and Core isolation on and off.
+  threat protection in it or in Settings, so you can still turn SmartScreen,
+  phishing protection, the firewall and Core isolation on and off.
 - The Start menu pins only your default browser, Microsoft Store, Settings,
   Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
   taskbar pins only File Explorer and your default browser, unless you pin
