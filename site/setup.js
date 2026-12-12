@@ -145,15 +145,21 @@ export function archiveApp(choices) {
 // (update), even after they're removed, so OpenWin.reg deletes the entry of
 // each one you remove.
 //
+// Removing Microsoft Bing Search or Copilot also sets a policy's registry
+// values, in OpenWin.reg, by key, as the settings do (registry), with what it
+// does (about), which the website shows with the app: Bing Search's turns off
+// web results in Search, and Copilot's is Turn off Windows Copilot, for every
+// new user.
+//
 // Each has its icon, as Settings shows it, in the website's images/app-icons
 // folder, by its package's name: the one for dark mode, and for light mode
 // one of its own (light), or for a white one, the same on a square of the
 // app's color (plate), as Windows has them.
 //
 // Preset links refer to the apps by their place in this list, so new ones go
-// at its end, and ones Windows no longer has stay, which RemoveApps.cmd skips.
-// One that moves to SYSTEM_PACKAGES, as OneDrive and Copilot did, takes a new
-// version of the links.
+// at its end, as Copilot did when it came back, and ones Windows no longer
+// has stay, which RemoveApps.cmd skips. One that moves to SYSTEM_PACKAGES, as
+// OneDrive and Copilot did, takes a new version of the links.
 export const APPS = [
     { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension', plate: '#0078D7' },
     { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension', plate: '#0078D7' },
@@ -166,7 +172,15 @@ export const APPS = [
     { id: 'Microsoft.HEIFImageExtension', name: 'HEIF Image Extensions', plate: '#0078D7' },
     { id: 'Microsoft.HEVCVideoExtension', name: 'HEVC Video Extensions from Device Manufacturer', plate: '#0078D7' },
     { id: 'Microsoft.MicrosoftOfficeHub', name: 'Microsoft 365 Copilot', recommended: true },
-    { id: 'Microsoft.BingSearch', name: 'Microsoft Bing Search', recommended: true },
+    {
+        id: 'Microsoft.BingSearch',
+        name: 'Microsoft Bing Search',
+        recommended: true,
+        // The policy Turn off display of recent search entries in the File
+        // Explorer search box, which also turns off web results in Search.
+        about: 'Removing it also turns off web results in Search, with a policy in OpenWin.reg.',
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': { DisableSearchBoxSuggestions: 1 } },
+    },
     { id: 'Clipchamp.Clipchamp', name: 'Microsoft Clipchamp', recommended: true },
     { id: 'Microsoft.MicrosoftEdge.Stable', name: 'Microsoft Edge', browser: 'Edge' },
     { id: 'MicrosoftCorporationII.MicrosoftFamily', name: 'Microsoft Family', recommended: true },
@@ -202,6 +216,15 @@ export const APPS = [
     { id: 'Microsoft.GamingApp', name: 'Xbox' },
     { id: 'Microsoft.XboxIdentityProvider', name: 'Xbox Identity Provider' },
     { id: 'Microsoft.Xbox.TCUI', name: 'Xbox TCUI', plate: '#464646' },
+    {
+        id: 'Microsoft.Copilot',
+        name: 'Copilot',
+        recommended: true,
+        // The policy Turn off Windows Copilot, which is the user's, in the
+        // default user's registry.
+        about: 'Removing it also sets the policy Turn off Windows Copilot for every new user, in OpenWin.reg.',
+        registry: { 'HKEY_USERS\\Default\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot': { TurnOffWindowsCopilot: 1 } },
+    },
 ];
 
 // The parts of Windows that come with its own system packages rather than as
@@ -357,7 +380,8 @@ export const PACKAGES = SYSTEM_PACKAGES.flatMap((item) => item.packages);
 // toggles end up the other way from Windows, each under its title: those in
 // HKEY_LOCAL_MACHINE for the whole PC, and those in HKEY_USERS\Default, the
 // default user's registry, for every new user. Preset links refer to them by
-// their place in this list, so new ones go at its end.
+// their place in this list, so new ones go at its end, with one taken out
+// (LINK_PREFERENCES).
 export const PREFERENCES = [
     {
         id: 'FileExtensions',
@@ -400,16 +424,6 @@ export const PREFERENCES = [
         on: true,
         windows: false,
         registry: { 'HKEY_USERS\\Default\\Control Panel\\Mouse': { MouseSpeed: '0', MouseThreshold1: '0', MouseThreshold2: '0' } },
-    },
-    {
-        id: 'WebSearch',
-        title: 'Disable web results in Search',
-        description: 'Search doesn\'t suggest results from the web.',
-        on: true,
-        windows: false,
-        // The policy Turn off display of recent search entries in the File
-        // Explorer search box, which it also does.
-        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': { DisableSearchBoxSuggestions: 1 } },
     },
     {
         id: 'DriverInstalls',
@@ -625,8 +639,8 @@ export function defaultChoices() {
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // default browser by their place in THEMES and BROWSERS, then each setting by
-// its place in PREFERENCES, each app by its place in APPS, leaving out Edge's
-// own app, which goes with Edge, each system package by its place in
+// its place in LINK_PREFERENCES, each app by its place in APPS, leaving out
+// Edge's own app, which goes with Edge, each system package by its place in
 // SYSTEM_PACKAGES, each of the taskbar's settings by its place in LINK_TASKBAR,
 // with its option's place in its options, the apps pinned to the taskbar and
 // to the Start menu, in their order, by their places in PINS, each browser by
@@ -642,19 +656,19 @@ export function defaultChoices() {
 //
 // In bits: the format's version (4), the theme (4), the default browser (3,
 // or NO_BROWSER without any), how many settings (6) and each setting (1 if
-// on, or for one in FLIPPED, 1 if off), how many apps (7) and each app (1 if
-// removed), how many system packages (6) and each one (1 if removed); in
-// links of version 5 and later, the themes from the Microsoft Store, how many
-// (4), each one's ID (6 for each of its 12 letters and digits, 0 to 9 then A
-// to Z) and, if any, which of them everyone starts with (4: its place from 1,
-// or 0 if none of them); in links of version 6 and later, how many taskbar
-// settings (4) and each one's option (3); in links of version 7 and later,
-// how many apps are pinned to the taskbar (6) and each one's place in PINS
-// (6); in links of version 8 and later, how many are pinned to the Start menu
-// (6) and each one's place in PINS (6); in links of version 9 and later, how
-// many browsers (4) and each one (1 if chosen); and in links of version 10,
-// 7-Zip (1 if installed) and the app for archives (1 if 7-Zip, 0 if Windows
-// Explorer), in bytes, written in base64url.
+// on), how many apps (7) and each app (1 if removed), how many system
+// packages (6) and each one (1 if removed); in links of version 5 and later,
+// the themes from the Microsoft Store, how many (4), each one's ID (6 for
+// each of its 12 letters and digits, 0 to 9 then A to Z) and, if any, which
+// of them everyone starts with (4: its place from 1, or 0 if none of them);
+// in links of version 6 and later, how many taskbar settings (4) and each
+// one's option (3); in links of version 7 and later, how many apps are pinned
+// to the taskbar (6) and each one's place in PINS (6); in links of version 8
+// and later, how many are pinned to the Start menu (6) and each one's place
+// in PINS (6); in links of version 9 and later, how many browsers (4) and
+// each one (1 if chosen); and in links of version 10, 7-Zip (1 if installed)
+// and the app for archives (1 if 7-Zip, 0 if Windows Explorer), in bytes,
+// written in base64url.
 //
 // Links with 7-Zip installed and opening archives are of version 9, with only
 // one browser too, the default one, of version 8, with the Start menu's pins
@@ -668,28 +682,34 @@ export function defaultChoices() {
 // the apps, the 3rd of them. Links of version 1, from before system packages
 // had a page of their own, have no system packages, and OneDrive among the
 // apps too, the 17th of them. The website still reads all three, without the
-// choices it no longer has.
+// choices it no longer has, and with their Copilot as its app, which came
+// back as the last of the apps.
 const CHOOSABLE = APPS.filter((app) => !app.browser);
 const VERSION = 10;
 const ADDED_THEME = 15;
 const NO_BROWSER = 7;
 const STORE_THEMES = 15;
-const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
-const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
+const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Microsoft.Copilot'];
+// Links of versions 1 and 2 have Copilot's app 3rd, rather than last.
+const OLD_APPS = CHOOSABLE.map((app) => app.id).filter((id) => id !== 'Microsoft.Copilot');
+const V2_APPS = [...OLD_APPS.slice(0, 2), 'Microsoft.Copilot', ...OLD_APPS.slice(2)];
 const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
 // The taskbar's settings as links have them, by their places here: Search
 // and Task view, which were choices until the website took them out, then the
 // ones in TASKBAR, which new ones join at its end. Links give those two as
 // Windows has them, by the places of Search box and On in the options they
 // had, and the website no longer reads them.
-const TAKEN_OUT = { Search: 3, TaskView: 1 };
-const LINK_TASKBAR = [...Object.keys(TAKEN_OUT), ...TASKBAR.map((setting) => setting.id)];
-// The settings whose toggles were turned the other way round after links
-// began, which links have as they were, so that they keep meaning what they
-// did: Disable web results in Search was Web results in Search, so its bit is
-// 1 if web results are on.
-const FLIPPED = ['WebSearch'];
-if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63 ||
+const TASKBAR_TAKEN_OUT = { Search: 3, TaskView: 1 };
+const LINK_TASKBAR = [...Object.keys(TASKBAR_TAKEN_OUT), ...TASKBAR.map((setting) => setting.id)];
+// The settings as links have them, by their places here: the ones in
+// PREFERENCES, which new ones join at its end, with Disable web results in
+// Search 6th, which was a setting until it went with removing Microsoft Bing
+// Search. Links give it as Windows has it, web results on, which is 1, as its
+// toggle was Web results in Search when links began, and the website no
+// longer reads it.
+const SETTINGS_TAKEN_OUT = { WebSearch: 1 };
+const LINK_PREFERENCES = [...PREFERENCES.slice(0, 5).map((setting) => setting.id), 'WebSearch', ...PREFERENCES.slice(5).map((setting) => setting.id)];
+if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || LINK_PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63 ||
     LINK_TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8) || PINS.length > 63) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
@@ -731,8 +751,8 @@ export function presetQuery(choices, store = []) {
     put(version, 4);
     put(choices.theme.startsWith(CUSTOM) ? ADDED_THEME : THEMES.findIndex((theme) => theme.file === choices.theme), 4);
     put(choices.browser ? BROWSERS.findIndex((browser) => browser.name === choices.browser) : NO_BROWSER, 3);
-    put(PREFERENCES.length, 6);
-    for (const setting of PREFERENCES) put(choices.preferences[setting.id] !== FLIPPED.includes(setting.id) ? 1 : 0, 1);
+    put(LINK_PREFERENCES.length, 6);
+    for (const id of LINK_PREFERENCES) put(id in SETTINGS_TAKEN_OUT ? SETTINGS_TAKEN_OUT[id] : choices.preferences[id] ? 1 : 0, 1);
     put(CHOOSABLE.length, 7);
     for (const app of CHOOSABLE) put(choices.apps.includes(app.id) ? 1 : 0, 1);
     put(SYSTEM_PACKAGES.length, 6);
@@ -744,7 +764,7 @@ export function presetQuery(choices, store = []) {
     }
     if (version > 5) {
         put(LINK_TASKBAR.length, 4);
-        for (const id of LINK_TASKBAR) put(id in TAKEN_OUT ? TAKEN_OUT[id] : option(TASKBAR.find((setting) => setting.id === id)), 3);
+        for (const id of LINK_TASKBAR) put(id in TASKBAR_TAKEN_OUT ? TASKBAR_TAKEN_OUT[id] : option(TASKBAR.find((setting) => setting.id === id)), 3);
     }
     for (const [list, from] of [[pins, 7], [starts, 8]]) {
         if (version < from) continue;
@@ -794,7 +814,8 @@ export function presetChoices(search) {
         const settings = get(6);
         for (let i = 0; i < settings; i++) {
             const bit = get(1) === 1;
-            if (PREFERENCES[i]) preferences[PREFERENCES[i].id] = bit !== FLIPPED.includes(PREFERENCES[i].id);
+            const setting = PREFERENCES.find((each) => each.id === LINK_PREFERENCES[i]);
+            if (setting) preferences[setting.id] = bit;
         }
         // The apps and system packages to remove, by their IDs, which differ.
         const removed = new Set([...choices.apps, ...choices.packages]);
@@ -1279,14 +1300,18 @@ function answerFile(commands) {
 }
 
 // OpenWin.reg, with a comment over each part that names it, as the website
-// does: what the apps removed leave behind, the theme and the taskbar, the
+// does: what goes with the apps removed, the theme and the taskbar, the
 // Start menu's pins, OOBE without an internet connection, the options, and
 // 7-Zip's file types, if you choose it to open archives and disk images.
 function registry(theme, apps, preferences, taskbar, archives) {
     const vertical = taskbar.some(({ setting, option }) => setting.id === 'Position' && ['Left', 'Right'].includes(option[0]));
     const sections = [
-        ...apps.filter((app) => app.update).map((app) => comment(`Remove ${app.name}`) + '\n' +
-            `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`),
+        // The entry Windows Update would reinstall an app from, and its
+        // policy.
+        ...apps.filter((app) => app.update || app.registry).map((app) => comment(`Remove ${app.name}`) + '\n' + [
+            app.update && `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`,
+            app.registry && keys(app.registry),
+        ].filter(Boolean).join('\n\n')),
         // The policy Load a specific theme: everyone starts with it at their
         // first sign-in.
         comment(`Theme: ${theme.name}`) + '\n' +

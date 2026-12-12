@@ -8,7 +8,9 @@ the app's color, as Windows does.
 They're from the apps in the install.wim of Windows 11 26H2 (build 26300):
 of its Enterprise edition, except Microsoft 365 Copilot's, from Pro, and
 Microsoft Family's, from Home, as Enterprise doesn't have them. Microsoft
-Edge's is from msedge.exe.
+Edge's is from msedge.exe, and Copilot's is its logo at 256 pixels from the
+WebView2 runtime in System32 (copilot_overlay_unscaled_images.pak), made
+smaller.
 
 The Taskbar and Start pages show them too, for the apps you pin.
 

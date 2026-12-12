@@ -601,14 +601,14 @@ function updateSevenZip() {
 }
 
 // What to know about an app that isn't like the others: Edge's own app, which
-// goes with Edge.
+// goes with Edge, and the ones whose removal sets a policy too (about).
 function note(app) {
     if (app.browser) {
         return 'Edge\'s own app: it opens Edge from its notifications and runs the web apps installed from Edge. ' + (choices.browsers.includes(app.browser)
             ? 'It stays with Edge, one of your browsers.'
             : 'It\'s removed with Edge, which is uninstalled as you didn\'t choose it. Choose Microsoft Edge as one of your browsers to keep it.');
     }
-    return '';
+    return app.about ?? '';
 }
 
 // The tooltip an app or system package shows when pointed at, like Windows'
@@ -789,7 +789,6 @@ const SETTING_ICONS = {
     ThisPC: 'l-this-pc',
     ClassicMenu: 'l-classic-menu',
     MouseAcceleration: 'l-mouse',
-    WebSearch: 'l-web-search',
     DriverInstalls: 'l-drivers',
     CloudContent: 'l-cloud-off',
     MRT: 'l-shield-dismiss',
@@ -799,7 +798,7 @@ const SETTING_ICONS = {
 const SETTING_GROUPS = [
     ['File Explorer', ['FileExtensions', 'HiddenFiles', 'ThisPC', 'ClassicMenu']],
     ['Devices', ['MouseAcceleration']],
-    ['Search and content', ['WebSearch', 'CloudContent']],
+    ['Personalization', ['CloudContent']],
     ['Windows Update', ['DriverInstalls', 'MRT']],
 ];
 

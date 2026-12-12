@@ -79,7 +79,7 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 - **Your options**, on *Options*: File Explorer's, the mouse's and others,
   which everyone who signs in starts with.
 
-  ![The Options page: File Explorer's options, Disable mouse acceleration, Disable web results in Search and Disable cloud optimized content, each with a toggle](docs/options.jpg)
+  ![The Options page: File Explorer's options, Disable mouse acceleration and Disable cloud optimized content, each with a toggle](docs/options.jpg)
 
 Then the *Download* page takes you the rest of the way, in steps along one
 line: check your choices, each a link back to its page, choose where you'll
@@ -166,10 +166,12 @@ from the Store, saying how far along it is, and the download waits for them.
 **No bloat**
 - Microsoft Edge is uninstalled, unless you choose it.
 - The apps you choose are removed for everyone. OpenWin recommends removing
-  these: Clipchamp, Clock, Camera, Dev Home, Family, Feedback Hub, Get Help,
-  Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone Link,
-  Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
-  Notes, Teams, To Do, Weather and Widgets.
+  these: Clipchamp, Clock, Camera, Copilot, Dev Home, Family, Feedback Hub,
+  Get Help, Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone
+  Link, Power Automate, Quick Assist, Solitaire Collection, Sound Recorder,
+  Sticky Notes, Teams, To Do, Weather and Widgets. Removing Microsoft Bing
+  turns off web results in Search too, and removing Copilot sets the policy
+  Turn off Windows Copilot for every new user.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive.
   Microsoft Defender can go too. Windows Security stays, without Virus &
@@ -185,7 +187,6 @@ from the Store, saying how far along it is, and the download waits for them.
   This PC.
 - The classic right-click menu, as in Windows 10.
 - Mouse acceleration is off.
-- No web results in Search.
 - Windows Update installs drivers, as usual. You can turn that off, except on
   Home editions.
 - Windows Update installs the Malicious Software Removal Tool and runs it each
