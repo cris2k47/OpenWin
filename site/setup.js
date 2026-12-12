@@ -209,8 +209,6 @@ export const APPS = [
 // packages that remove them. RemovePkgs.cmd installs the packages of the
 // ones you choose, which build/packages.mjs makes and which empty their
 // components rather than remove them, so that Windows Update keeps working.
-// Some also set registry values (registry) in OpenWin.reg, as the settings
-// do, for what their packages can't remove.
 // Each has its icon from Windows in the website's images/package-icons
 // folder, by its id. The recommended ones start checked. Preset links refer to them by their
 // place in this list, so new ones go at its end, and taking one out takes a
@@ -226,21 +224,6 @@ export const SYSTEM_PACKAGES = [
         id: 'Defender',
         name: 'Microsoft Defender',
         packages: ['OpenWin-Defender'],
-        registry: {
-            // The Malicious Software Removal Tool, MRT.exe, isn't part of
-            // Windows, so no component of it can be emptied: Windows Update
-            // installs it, as KB890830, and runs it once a month with each new
-            // version. Its DontOfferThroughWUAU keeps Windows Update from
-            // offering it at all.
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MRT': { DontOfferThroughWUAU: 1 },
-            // Windows Security leaves out Virus & threat protection without an
-            // antivirus, but Settings' Windows Security page still lists it,
-            // and opening it from there only says the page isn't available.
-            // Settings asks Windows Security's service, before it lists each
-            // area, whether Windows Security's policy hides it, so the policy
-            // that hides this one, UILockdown, leaves it out of both.
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Virus and threat protection': { UILockdown: 1 },
-        },
     },
 ];
 
@@ -262,8 +245,8 @@ export const COMPONENT_PACKAGES = {
     // Microsoft Defender: its antivirus, with its services, drivers, scheduled
     // tasks, PowerShell module, event logs and offline scan, and the
     // definitions Windows comes with; Defender for Endpoint, which does
-    // nothing on a PC no company has enrolled, and its drivers; Windows
-    // Security's icon by the clock; what's left of Application Guard, which
+    // nothing on a PC no company has enrolled, with its drivers and the
+    // telemetry library only it uses; Windows Security's icon by the clock; what's left of Application Guard, which
     // Windows no longer has; and their policies. Windows 11 has most of them
     // in the packages most of Windows comes in.
     //
@@ -308,7 +291,10 @@ export const COMPONENT_PACKAGES = {
         // The definitions Windows comes with.
         'Windows-Defender-AM-Engine',
         'Windows-Defender-AM-Sigs',
-        // Defender for Endpoint and its drivers.
+        // Defender for Endpoint, its drivers and TelLib, the library it sends
+        // what it finds to its company's account with, which nothing else in
+        // Windows loads.
+        'Microsoft-Windows-TelLib',
         'Windows-SecCoreDriver',
         'Windows-SECDriver',
         'Windows-SecWfpDriver',
@@ -423,6 +409,17 @@ export const PREFERENCES = [
         windows: false,
         // The policy Turn off cloud optimized content.
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent': { DisableCloudOptimizedContent: 1 } },
+    },
+    {
+        id: 'MRT',
+        title: 'Disable the Malicious Software Removal Tool',
+        description: 'Windows Update doesn\'t install it and run it each month to scan your PC.',
+        on: false,
+        windows: false,
+        // MRT.exe isn't part of Windows: Windows Update installs it, as
+        // KB890830, and runs it once a month with each new version. Its policy
+        // DontOfferThroughWUAU keeps Windows Update from offering it at all.
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MRT': { DontOfferThroughWUAU: 1 } },
     },
 ];
 
@@ -949,7 +946,7 @@ export function createSetup(choices, oem, added = []) {
     // registry, which reg.exe loads as HKEY_USERS\Default.
     // A theme you added by its folder's name, as OpenWin.reg keeps to the
     // letters reg.exe reads in any language.
-    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, apps, systemPackages, preferences, taskbar, archives));
+    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, apps, preferences, taskbar, archives));
     commands.push(
         'reg load "HKU\\Default" "%SYSTEMDRIVE%\\Users\\Default\\NTUSER.DAT"',
         'reg import "%SYSTEMROOT%\\Setup\\Files\\OpenWin.reg"',
@@ -1254,16 +1251,14 @@ function answerFile(commands) {
 }
 
 // OpenWin.reg, with a comment over each part that names it, as the website
-// does: what the apps and system packages removed leave behind, the theme
-// and the taskbar, the Start menu's pins, OOBE without an internet
-// connection, the options, and 7-Zip's file types, if you choose it to open
-// archives and disk images.
-function registry(theme, apps, systemPackages, preferences, taskbar, archives) {
+// does: what the apps removed leave behind, the theme and the taskbar, the
+// Start menu's pins, OOBE without an internet connection, the options, and
+// 7-Zip's file types, if you choose it to open archives and disk images.
+function registry(theme, apps, preferences, taskbar, archives) {
     const vertical = taskbar.some(({ setting, option }) => setting.id === 'Position' && ['Left', 'Right'].includes(option[0]));
     const sections = [
         ...apps.filter((app) => app.update).map((app) => comment(`Remove ${app.name}`) + '\n' +
             `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`),
-        ...[...apps, ...systemPackages].filter((item) => item.registry).map((item) => comment(`Remove ${item.name}`) + '\n' + keys(item.registry)),
         // The policy Load a specific theme: everyone starts with it at their
         // first sign-in.
         comment(`Theme: ${theme.name}`) + '\n' +

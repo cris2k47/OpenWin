@@ -792,6 +792,7 @@ const SETTING_ICONS = {
     WebSearch: 'l-web-search',
     DriverInstalls: 'l-drivers',
     CloudContent: 'l-cloud-off',
+    MRT: 'l-shield-dismiss',
 };
 
 // The settings in groups, as Settings has them, by what they're about.
@@ -799,6 +800,7 @@ const SETTING_GROUPS = [
     ['File Explorer', ['FileExtensions', 'HiddenFiles', 'ThisPC', 'ClassicMenu']],
     ['Devices', ['MouseAcceleration', 'DriverInstalls']],
     ['Search and content', ['WebSearch', 'CloudContent']],
+    ['Windows Update', ['MRT']],
 ];
 
 // The settings, each a card with a toggle switch, and On or Off next to it.

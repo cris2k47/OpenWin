@@ -172,10 +172,9 @@ from the Store, saying how far along it is, and the download waits for them.
   Notes, Teams, To Do, Weather and Widgets.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive.
-  Microsoft Defender can go too, and Windows Update then doesn't install the
-  Malicious Software Removal Tool. Windows Security stays, without Virus &
-  threat protection in it or in Settings, so you can still turn SmartScreen,
-  phishing protection, the firewall and Core isolation on and off.
+  Microsoft Defender can go too. Windows Security stays, without Virus &
+  threat protection, so you can still turn SmartScreen, phishing protection,
+  the firewall and Core isolation on and off.
 - The Start menu pins only your default browser, Microsoft Store, Settings,
   Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
   taskbar pins only File Explorer and your default browser, unless you pin
@@ -189,6 +188,8 @@ from the Store, saying how far along it is, and the download waits for them.
 - No web results in Search.
 - Windows Update installs drivers, as usual. You can turn that off, except on
   Home editions.
+- Windows Update installs the Malicious Software Removal Tool and runs it each
+  month, as usual. You can turn that off.
 - No cloud optimized content: Windows doesn't set Spotlight as your
   background or pin Outlook and the apps it promotes.
 
