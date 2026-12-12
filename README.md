@@ -166,12 +166,11 @@ from the Store, saying how far along it is, and the download waits for them.
 **No bloat**
 - Microsoft Edge is uninstalled, unless you choose it.
 - The apps you choose are removed for everyone. OpenWin recommends removing
-  these: Clipchamp, Clock, Camera, Copilot, Dev Home, Family, Feedback Hub,
-  Get Help, Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone
-  Link, Power Automate, Quick Assist, Solitaire Collection, Sound Recorder,
-  Sticky Notes, Teams, To Do, Weather and Widgets. Removing Microsoft Bing
-  turns off web results in Search too, and removing Copilot sets the policy
-  Turn off Windows Copilot for every new user.
+  these: Clipchamp, Clock, Camera, Dev Home, Family, Feedback Hub, Get Help,
+  Microsoft 365 Copilot, Microsoft Bing, News, Outlook (new), Phone Link,
+  Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
+  Notes, Teams, To Do, Weather and Widgets. Removing Microsoft Bing turns off
+  web results in Search too.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive.
   Microsoft Defender can go too. Windows Security stays, without Virus &
