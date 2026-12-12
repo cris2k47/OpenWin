@@ -2476,8 +2476,8 @@ button.settings-card {
 }
 
 /* One line of steps, from your choices to Windows, each with its number in a
-   circle on the line: the download's in the accent color, then a check once
-   it's downloaded, and at the end, Windows Setup's check. */
+   circle on the line, the download's in the accent color, then a check once
+   it's downloaded. */
 .path {
     padding: 28px 24px 4px;
     counter-reset: step;
@@ -2571,16 +2571,9 @@ button.settings-card {
     color: var(--on-accent);
 }
 
-.path-download.done::before,
-.path-end::before {
+.path-download.done::before {
     content: "";
-    border-color: var(--accent);
     background: var(--accent) var(--checkmark) center / 16px no-repeat;
-}
-
-.path-end::before {
-    border-color: var(--success);
-    background-color: var(--success);
 }
 
 .path-download.error::before {
@@ -2590,7 +2583,8 @@ button.settings-card {
     color: var(--critical);
 }
 
-.path-end::after {
+/* The line ends at the last step. */
+.path-last::after {
     display: none;
 }
 
