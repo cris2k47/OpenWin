@@ -79,7 +79,7 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 - **Your options**, on *Options*: File Explorer's, the mouse's and others,
   which everyone who signs in starts with.
 
-  ![The Options page: File Explorer's options, Disable mouse acceleration, Disable automatic driver installs and Disable web results in Search, each with a toggle](docs/options.jpg)
+  ![The Options page: File Explorer's options, Disable mouse acceleration, Disable web results in Search and Disable cloud optimized content, each with a toggle](docs/options.jpg)
 
 Then the *Download* page takes you the rest of the way, in steps along one
 line: check your choices, each a link back to its page, choose where you'll

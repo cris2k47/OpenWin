@@ -798,9 +798,9 @@ const SETTING_ICONS = {
 // The settings in groups, as Settings has them, by what they're about.
 const SETTING_GROUPS = [
     ['File Explorer', ['FileExtensions', 'HiddenFiles', 'ThisPC', 'ClassicMenu']],
-    ['Devices', ['MouseAcceleration', 'DriverInstalls']],
+    ['Devices', ['MouseAcceleration']],
     ['Search and content', ['WebSearch', 'CloudContent']],
-    ['Windows Update', ['MRT']],
+    ['Windows Update', ['DriverInstalls', 'MRT']],
 ];
 
 // The settings, each a card with a toggle switch, and On or Off next to it.
