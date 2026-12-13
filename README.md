@@ -158,9 +158,7 @@ from the Store, saying how far along it is, and the download waits for them.
   is installed for everyone, and as your default browser, it's the default PDF
   viewer too, pinned to the Start menu and taskbar. LibreWolf doesn't update
   itself: LibreWolf WinUpdater, which its installer adds, updates it when you
-  open it. LibreWolf keeps all its default settings, and each user starts with
-  the shortcut it adds to the Start menu itself the first time it opens, which
-  Windows pins it by.
+  open it. LibreWolf keeps all its default settings.
 
 **With more than one browser**
 - Each browser you choose is installed, with its settings above, and your
@@ -272,8 +270,8 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
   `OpenWin.reg`, with a comment naming each setting as the website does, the
   default apps, which name your default browser and 7-Zip, if you choose it
-  for archives, the Start menu's and the taskbar's pins, the apps you pin, in
-  your order, and LibreWolf's shortcut in the Start menu, if you choose it.
+  for archives, and the Start menu's and the taskbar's pins, the apps you pin,
+  in your order.
 - The rest comes from the installers and from this repository's `$OEM$` folder,
   which the site's build bundles: the files in it that your choices need, such
   as `RemoveEdge.cmd` and your browsers' settings. [`worker.js`](worker.js)

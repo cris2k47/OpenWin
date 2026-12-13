@@ -1983,7 +1983,7 @@ function renderFile(file) {
         const text = decode(file.data);
         shownText = text;
         content = text === null
-            ? `<p class="file-note">${file.path.endsWith('.lnk') ? 'It\'s a shortcut, so there\'s no text to show.' : 'It isn\'t text, so there\'s nothing to show.'}</p>`
+            ? '<p class="file-note">It isn\'t text, so there\'s nothing to show.</p>'
             : section('What\'s in it', `${codeHtml(text)}${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, `<button class="button" type="button" data-copy>${icon('copy')}<span>Copy</span></button>`);
     } else if (item.link) {
         content = '<p class="file-note">It\'s a program, so there\'s no text to show.</p>';
@@ -2021,9 +2021,6 @@ function fileFacts(file) {
     facts.push(['On the PC', place !== file.path
         ? `<code>${wrapPath(place.replaceAll('/', '\\'))}</code>`
         : 'Windows Setup reads it from the drive, and keeps a copy in <code>C:\\Windows\\Panther</code>.']);
-    // A browser's shortcut: what it opens, and the ID Windows pins it by.
-    const shortcut = BROWSERS.find((each) => each.shortcut?.path === file.path);
-    if (shortcut) facts.push(['Opens', `<code>${wrapPath(shortcut.shortcut.target)}</code>`], ['AppUserModelID', `<code>${shortcut.app}</code>`]);
     if (file.theme) {
         facts.push(['From', file.path.endsWith('.theme')
             ? `Your browser, which writes it with ${repository('site/setup.js')} from the one in the theme's package from the Microsoft Store`
@@ -2083,8 +2080,6 @@ function fileAbout(file) {
                 sevenZip ? '' : 'Archives and disk images open in Windows Explorer, as Windows has it.',
             ].filter(Boolean).join(' ');
         }
-        case 'LibreWolf.lnk':
-            return 'LibreWolf\'s shortcut in the Start menu for every new user, as LibreWolf adds it itself the first time it starts, in place of this one. Unlike the one its installer adds for everyone, it has the AppUserModelID of LibreWolf\'s windows, which Windows pins apps by: so LibreWolf can be pinned from the first sign-in, and its pin and its windows share a button on the taskbar.';
         case 'LayoutModification.json':
             return choices.start.length
                 ? `The apps pinned to the Start menu for every new user, in place of Windows' own, in this order: ${and(choices.start.map((id) => pinInfo(id).name))}. OpenWin.reg's policy ConfigureStartPinsJSON points to it, and Windows pins them once, so that each user can change them.`

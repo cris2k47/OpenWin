@@ -115,17 +115,11 @@ export const BROWSERS = [
         // The AppUserModelID of LibreWolf's windows, which, as Firefox does,
         // it makes from the folder it's installed in,
         // C:\Program Files\LibreWolf. The shortcut its installer adds to the
-        // Start menu doesn't have it, so Windows can't pin LibreWolf by it
-        // until LibreWolf adds one that does, to the user's Start menu, the
-        // first time it starts. Every new user starts with that one instead
-        // (shortcut), which LibreWolf then replaces with its own.
+        // Start menu doesn't have it, but the one LibreWolf adds to the
+        // user's Start menu the first time it starts does.
         app: '83C1C0F3FA8524B1',
         html: 'LibreWolfHTM',
         pdf: 'LibreWolfHTM',
-        shortcut: {
-            path: '$OEM$/$1/Users/Default/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/LibreWolf.lnk',
-            target: 'C:\\Program Files\\LibreWolf\\librewolf.exe',
-        },
     },
 ];
 
@@ -962,11 +956,6 @@ export function createSetup(choices, oem, added = []) {
         .map((pin) => (pin.browser ? { ...pin, desktop: pinBrowser(pin, choices).app } : pin));
     files.set(`${shell}LayoutModification.json`, startPins(pinList(startPinned(choices))));
     files.set(`${shell}LayoutModification.xml`, taskbarPins(pinList(pinned(choices))));
-    // The shortcut in the Start menu that a browser needs for Windows to pin
-    // it by its app, for every new user.
-    for (const item of browsers) {
-        if (item.shortcut) files.set(item.shortcut.path, shortcut(item.shortcut.target, item.app));
-    }
     // The themes you added, for everyone: each one's .theme file in
     // C:\Windows\Resources\Themes, with Windows' own, which Settings lists
     // them from, and its pictures in a folder of its own in
@@ -1254,91 +1243,6 @@ function taskbarPins(pins) {
         '</LayoutModificationTemplate>',
         '',
     ].join('\n');
-}
-
-// A shortcut (.lnk) to a program, with the AppUserModelID Windows pins it by
-// and groups its windows by on the taskbar, as Microsoft's [MS-SHLLINK]
-// lays one out: its header; the folder the program starts in, and its icon,
-// the program's first; the program's path in an
-// EnvironmentVariableDataBlock, which Windows takes it from when the
-// shortcut is used (PreferEnvironmentPath), rather than from the shell's
-// items for it, which only a PC with the program on it can make; and the ID
-// in a PropertyStoreDataBlock, as the string System.AppUserModel.ID, as
-// [MS-PROPSTORE] and [MS-OLEPS] write it.
-function shortcut(target, appId) {
-    if (!/^[ -~]{1,259}$/.test(target) || !/^[ -~]{1,128}$/.test(appId)) throw new Error('Unknown shortcut.');
-    const bytes = [];
-    const u16 = (value) => bytes.push(value & 0xff, (value >>> 8) & 0xff);
-    const u32 = (value) => {
-        u16(value & 0xffff);
-        u16(value >>> 16);
-    };
-    // A GUID's first three parts are little-endian, and the rest as written.
-    const guid = (text) => {
-        const hex = text.replaceAll('-', '');
-        u32(parseInt(hex.slice(0, 8), 16));
-        u16(parseInt(hex.slice(8, 12), 16));
-        u16(parseInt(hex.slice(12, 16), 16));
-        for (let at = 16; at < 32; at += 2) bytes.push(parseInt(hex.slice(at, at + 2), 16));
-    };
-    const utf16 = (text) => [...text].forEach((character) => u16(character.charCodeAt(0)));
-    const zeros = (count) => bytes.push(...new Array(count).fill(0));
-
-    // HasWorkingDir, HasIconLocation, IsUnicode, HasExpString and
-    // PreferEnvironmentPath, without a list of shell items
-    // (HasLinkTargetIDList) or the target's volume (HasLinkInfo).
-    const flags = 0x10 | 0x40 | 0x80 | 0x200 | 0x2000000;
-    u32(0x4c);
-    guid('00021401-0000-0000-C000-000000000046');
-    u32(flags);
-    // No attributes, times or size for the target, the program's first icon,
-    // a normal window, no hotkey, and the reserved fields.
-    zeros(4 + 3 * 8 + 4);
-    u32(0);
-    u32(1);
-    zeros(2 + 2 + 4 + 4);
-
-    // Its strings, each its length in characters and those, in UTF-16.
-    const folder = target.slice(0, target.lastIndexOf('\\'));
-    for (const text of [folder, target]) {
-        u16(text.length);
-        utf16(text);
-    }
-
-    // The path, in 260 characters of the PC's code page and 260 of UTF-16,
-    // each ending in a null.
-    u32(0x314);
-    u32(0xa0000001);
-    [...target].forEach((character) => bytes.push(character.charCodeAt(0)));
-    zeros(260 - target.length);
-    utf16(target);
-    zeros(2 * (260 - target.length));
-
-    // The ID: a storage of properties named by number in
-    // PKEY_AppUserModel_ID's format, with its property 5, a VT_LPWSTR: its
-    // length in characters with the null, and those, padded to 4 bytes. A
-    // value and a storage of size 0 end each list.
-    const characters = 2 * (appId.length + 1);
-    const value = 4 + 4 + 1 + 4 + 4 + Math.ceil(characters / 4) * 4;
-    const storage = 4 + 4 + 16 + value + 4;
-    u32(4 + 4 + storage + 4);
-    u32(0xa0000009);
-    u32(storage);
-    u32(0x53505331);
-    guid('9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3');
-    u32(value);
-    u32(5);
-    bytes.push(0);
-    u16(0x1f);
-    u16(0);
-    u32(appId.length + 1);
-    utf16(appId);
-    zeros(Math.ceil(characters / 4) * 4 - 2 * appId.length);
-    u32(0);
-    u32(0);
-    // The end of the blocks.
-    u32(0);
-    return new Uint8Array(bytes);
 }
 
 function answerFile(commands) {
