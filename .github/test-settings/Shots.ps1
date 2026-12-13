@@ -2,8 +2,9 @@
 # It opens each of Settings' pages by its ms-settings: link, the ones Microsoft
 # documents and the ones Windows' own files have, and takes a picture of each,
 # from the top of the page down to its end, then again with its expandable
-# cards open. Then it opens the pages those pages' cards lead to, one click
-# down, and takes pictures of the ones it hasn't seen. It saves the pictures,
+# cards open. Then it opens the pages those pages' cards, the arrows at their
+# right and their rows' menus lead to, one click down and then two, and takes
+# pictures of the ones it hasn't seen. It saves the pictures,
 # with what's on each page and where, in C:\OpenWinTest, picks up where it left
 # off if Windows restarted, and shuts Windows down once it's done or out of time.
 $ErrorActionPreference = 'Continue'
@@ -332,9 +333,13 @@ function Find-Scroller($Elements, $WindowRect) {
     $best
 }
 
-# The page's title, as its breadcrumb shows it, between the title bar and
-# the page's scrolling part, or else at the top of that part.
+# The page's title, as its breadcrumb shows it: its parts, or else what's
+# between the title bar and the page's scrolling part, or at the top of that
+# part.
 function Get-Title($Elements, $Scroller, $WindowRect) {
+    $crumbs = @($Elements | Where-Object { $_.Class -eq 'Microsoft.UI.Xaml.Controls.BreadcrumbBarItem' -and $_.Name -and -not $_.Rect.IsEmpty } |
+            Sort-Object { $_.Rect.Left } | ForEach-Object Name)
+    if ($crumbs.Count -gt 0) { return $crumbs -join ' > ' }
     if (-not $Scroller) { return '' }
     $left = $Scroller.Rect.Left - 4
     $words = '^(Back|Minimize|Maximize|Restore|Close|Settings)$|Search|Find a setting'
@@ -385,25 +390,78 @@ function Open-Expanders($Elements, $Scroller) {
     $opened
 }
 
-# Cards that lead to other pages: as wide as the page, clicked rather than
-# switched, expanded, typed in or picked, and not named for something they do.
-$danger = '(?i)\b(restart|reset|remove|delete|uninstall|sign ?out|sign ?in|get help|give feedback|shut ?down|disconnect|turn off|disable|clear|install|update now|download|repair|reinstall|get started|buy|upgrade|activate|product key|pair|add|join|leave|stop|pause|format|erase|go back|roll ?back|sync now|check for updates|retry|run|launch|rename|copy|browse|create|set up|connect|record|test|calibrate|identify|detect|apply|save|reboot|end task|terminate|close)\b'
+# What leads to other pages: cards as wide as the page, the arrows at the
+# right of cards, which Settings makes their buttons, and tiles, clicked
+# rather than switched, expanded, typed in or picked, and not named for
+# something they do; and the More options buttons on rows, whose menus can
+# have the row's options, such as an app's Advanced options.
+$danger = '(?i)\b(restart|reset|remove|delete|uninstall|sign ?out|sign ?in|get help|give feedback|shut ?down|disconnect|turn off|disable|clear|install|update now|download|repair|reinstall|get started|buy|upgrade|activate|product key|pair|add|join|leave|stop|pause|format|erase|go back|roll ?back|sync now|check for updates|retry|run|launch|rename|copy|browse|create|set up|connect|record|test|calibrate|identify|detect|apply|save|reboot|end task|terminate|close|narrator home)\b'
+$menuButtons = 'AppOptionsButton', 'OptionsFlyoutButton'
 function Get-Candidates($Elements, $Scroller) {
     if (-not $Scroller) { return }
-    $names = New-Object System.Collections.Generic.List[string]
-    $left = $Scroller.Rect.Left - 4
-    $right = $Scroller.Rect.Right + 4
-    $width = $Scroller.Rect.Width
-    foreach ($item in @($Elements | Where-Object { -not $_.Rect.IsEmpty } | Sort-Object { $_.Rect.Top })) {
+    $box = $Scroller.Rect
+    $inside = @(foreach ($item in $Elements) {
+            $rect = $item.Rect
+            if ($rect.IsEmpty -or $rect.Left -lt $box.Left - 4 -or $rect.Right -gt $box.Right + 4 -or $rect.Top -lt $box.Top - 4 -or $rect.Bottom -gt $box.Bottom + 4) { continue }
+            $item
+        })
+    $rows = @($inside | Where-Object { $_.Name -and ($_.Type -eq $CT::Group -or $_.Type -eq $CT::ListItem) -and $_.Rect.Width -ge 300 })
+    foreach ($item in @($inside | Sort-Object { $_.Rect.Top }, { $_.Rect.Left })) {
         if (-not $item.Invoke -or -not $item.Enabled -or -not $item.Name) { continue }
         if ($item.Toggle -or $item.Expand -or $item.Value -or $item.Range -or $item.Select) { continue }
         if ($item.Type -eq $CT::Hyperlink -or $item.Type -eq $CT::MenuItem -or $item.Type -eq $CT::SplitButton) { continue }
         $rect = $item.Rect
-        if ($rect.Width -lt $width * 0.6 -or $rect.Height -lt 40 -or $rect.Left -lt $left -or $rect.Right -gt $right) { continue }
-        if ($item.Name -match $danger -or $names.Contains($item.Name)) { continue }
-        $names.Add($item.Name)
+        # The card or row it's on: the smallest named one around it.
+        $row = $null
+        foreach ($other in $rows) {
+            $r = $other.Rect
+            if ($r.Left -le $rect.Left + 1 -and $r.Right -ge $rect.Right - 1 -and $r.Top -le $rect.Top + 1 -and $r.Bottom -ge $rect.Bottom - 1 -and
+                (-not $row -or $r.Width * $r.Height -lt $row.Rect.Width * $row.Rect.Height)) { $row = $other }
+        }
+        if ($menuButtons -contains $item.Id) {
+            if ($row -and $row.Name -notmatch $danger) { New-Step $item.Name $row.Name $true $item.Id }
+            continue
+        }
+        $wide = $rect.Width -ge $box.Width * 0.6 -and $rect.Height -ge 40
+        $arrow = $item.Id -eq 'EntityItemButton' -and $item.Class -eq 'Button'
+        $tile = $rect.Width -ge 150 -and $rect.Height -ge 100
+        if (-not ($wide -or $arrow -or $tile) -or $item.Name -match $danger) { continue }
+        # Cards alike, such as each app's on Default apps, by their kind.
+        $family = ''
+        if ($row -and $row.Id -match '^(SystemSettings_[^_]+_[^_]+)') { $family = $Matches[1] }
+        elseif ($tile -and -not $wide) { $family = 'tile' }
+        New-Step $item.Name '' $false $family
     }
-    $names
+}
+
+# A click to make: the element's name, and for a menu, the row its button is
+# on, so that each row's More options button can be told apart. at is how far
+# down the page it was, and open whether it showed only with the page's
+# expandable cards open.
+function New-Step([string]$Name, [string]$Row, [bool]$Menu, [string]$Family) {
+    [pscustomobject]@{ name = $Name; row = $Row; menu = $Menu; family = $Family; at = 0; open = $false }
+}
+
+function Get-StepLabel($Step) {
+    $text = [string]$Step.name
+    if ($Step.row) { $text = [string]$Step.row }
+    ($text -split ',')[0].Trim()
+}
+
+function Get-StepKey($Step) { "$($Step.row)|$($Step.name)" }
+
+# Adds what leads elsewhere on the page as it is now to what Save-Page found,
+# as long lists have only the rows in view.
+$script:found = $null
+function Add-Found($Window, $Scroller, [double]$Percent, [bool]$Open) {
+    if ($null -eq $script:found -or -not $Window -or -not $Scroller) { return }
+    foreach ($step in @(Get-Candidates @(Get-Elements $Window) $Scroller)) {
+        $key = Get-StepKey $step
+        if ($script:found.Contains($key)) { continue }
+        $step.at = [math]::Round($Percent, 3)
+        $step.open = $Open
+        $script:found.Add($key, $step)
+    }
 }
 
 function Save-Elements([string]$Name, $Elements) {
@@ -428,7 +486,7 @@ function Save-Elements([string]$Name, $Elements) {
 
 # Pictures of the page from its top down to its end, each just under a
 # screenful further down, so they overlap a little, with how far down each is.
-function Save-Scrolled([string]$Name, [string]$Tag, $Pattern) {
+function Save-Scrolled([string]$Name, [string]$Tag, $Pattern, $Window, $Scroller) {
     $scrollable = $false
     if ($Pattern) { try { $scrollable = $Pattern.Current.VerticallyScrollable } catch { } }
     if ($scrollable) {
@@ -455,6 +513,9 @@ function Save-Scrolled([string]$Name, [string]$Tag, $Pattern) {
         }
         $file = '{0}-{1}{2}.png' -f $Name, $Tag, $index
         Save-Capture $file
+        $at = 0
+        if ($scrollable) { $at = $percent }
+        Add-Found $Window $Scroller $at ($Tag -eq 'x')
         $shot = [ordered]@{ file = $file }
         if ($scrollable) {
             $shot.percent = [math]::Round($percent, 3)
@@ -523,44 +584,124 @@ function Save-Page([string]$Name, [hashtable]$Record) {
         return $Record
     }
     Add-Seen $Name $grid $title
-    $Record.files = @(Save-Scrolled $Name '' $pattern)
-    Save-Elements $Name $elements
-    $opened = Open-Expanders $elements $scroller
-    if ($opened -gt 0) {
-        $Record.expanded = $opened
-        Start-Sleep -Milliseconds 800
-        $elements = @(Get-Elements $window)
-        $scroller = Find-Scroller $elements $windowRect
-        $pattern = $null
-        if ($scroller) {
-            $pattern = $scroller.Pattern
-            $Record.expandedScroller = Get-Box $scroller.Rect
+    $script:found = New-Object System.Collections.Specialized.OrderedDictionary
+    try {
+        $Record.files = @(Save-Scrolled $Name '' $pattern $window $scroller)
+        Save-Elements $Name $elements
+        $opened = Open-Expanders $elements $scroller
+        if ($opened -gt 0) {
+            $Record.expanded = $opened
+            Start-Sleep -Milliseconds 800
+            $elements = @(Get-Elements $window)
+            $scroller = Find-Scroller $elements $windowRect
+            $pattern = $null
+            if ($scroller) {
+                $pattern = $scroller.Pattern
+                $Record.expandedScroller = Get-Box $scroller.Rect
+            }
+            $Record.expandedFiles = @(Save-Scrolled $Name 'x' $pattern $window $scroller)
+            Save-Elements "$Name-x" $elements
         }
-        $Record.expandedFiles = @(Save-Scrolled $Name 'x' $pattern)
-        Save-Elements "$Name-x" $elements
+        $Record.candidates = @($script:found.Values)
     }
-    $Record.candidates = @(Get-Candidates $elements $scroller)
+    finally { $script:found = $null }
     $Record
 }
 
-# A card on the page by its name, scrolling down to it if it shows only then.
-function Find-Card($Window, [string]$Name) {
-    $conditions = [System.Windows.Automation.Condition[]]@(
-        [System.Windows.Automation.PropertyCondition]::new($AE::NameProperty, $Name),
-        [System.Windows.Automation.PropertyCondition]::new($AE::IsInvokePatternAvailableProperty, $true))
-    $condition = [System.Windows.Automation.AndCondition]::new($conditions)
-    $element = $null
-    try { $element = $Window.FindFirst($TS::Descendants, $condition) } catch { }
-    if ($element) { return $element }
-    $scroller = Find-Scroller @(Get-Elements $Window) $Window.Current.BoundingRectangle
-    if (-not $scroller) { return $null }
-    foreach ($percent in 25, 50, 75, 100) {
-        try { $scroller.Pattern.SetScrollPercent(-1, $percent) } catch { return $null }
-        Start-Sleep -Milliseconds 400
-        try { $element = $Window.FindFirst($TS::Descendants, $condition) } catch { }
+function Find-Named($Within, [string]$Name, [bool]$Invokable) {
+    $condition = [System.Windows.Automation.PropertyCondition]::new($AE::NameProperty, $Name)
+    if ($Invokable) {
+        $condition = [System.Windows.Automation.AndCondition]::new([System.Windows.Automation.Condition[]]@($condition,
+                [System.Windows.Automation.PropertyCondition]::new($AE::IsInvokePatternAvailableProperty, $true)))
+    }
+    try { $Within.FindFirst($TS::Descendants, $condition) } catch { $null }
+}
+
+# One whose name starts with the label, for names with a size or a state in
+# them that can change, such as "Temporary files, 1.2 GB".
+function Find-Labeled($Within, [string]$Label, [bool]$Invokable) {
+    if (-not $Label) { return $null }
+    $condition = [System.Windows.Automation.Condition]::TrueCondition
+    if ($Invokable) { $condition = [System.Windows.Automation.PropertyCondition]::new($AE::IsInvokePatternAvailableProperty, $true) }
+    try { $all = $Within.FindAll($TS::Descendants, $condition) } catch { return $null }
+    foreach ($element in $all) {
+        try { $name = $element.Current.Name } catch { continue }
+        if ($name -and ($name -eq $Label -or $name.StartsWith("$Label,"))) { return $element }
+    }
+    $null
+}
+
+# What to click for a step on the page, scrolled to where it was, or down the
+# page bit by bit, with the page's expandable cards open if it was in one.
+function Find-Step($Window, $Step) {
+    $label = Get-StepLabel $Step
+    $scroller = $null
+    if ($Step.open) {
+        $elements = @(Get-Elements $Window)
+        $scroller = Find-Scroller $elements $Window.Current.BoundingRectangle
+        [void](Open-Expanders $elements $scroller)
+        Start-Sleep -Milliseconds 800
+        $scroller = $null
+    }
+    foreach ($percent in @(-1) + @([double]$Step.at, 25, 50, 75, 100 | Select-Object -Unique)) {
+        if ($percent -ge 0) {
+            if (-not $scroller) {
+                $scroller = Find-Scroller @(Get-Elements $Window) $Window.Current.BoundingRectangle
+                if (-not $scroller) { return $null }
+                try { if (-not $scroller.Pattern.Current.VerticallyScrollable) { return $null } } catch { return $null }
+            }
+            try { $scroller.Pattern.SetScrollPercent(-1, $percent) } catch { return $null }
+            Start-Sleep -Milliseconds 400
+        }
+        $element = $null
+        if ($Step.row) {
+            $row = Find-Named $Window ([string]$Step.row) $false
+            if (-not $row) { $row = Find-Labeled $Window $label $false }
+            if ($row) { $element = Find-Named $row ([string]$Step.name) $true }
+        }
+        else {
+            $element = Find-Named $Window ([string]$Step.name) $true
+            if (-not $element) { $element = Find-Labeled $Window $label $true }
+        }
         if ($element) { return $element }
     }
     $null
+}
+
+# The row's options in the menu its More options button opened, in Settings'
+# own windows, which hold its menus too.
+$wantedItems = '(?i)^(advanced options|language options|options|properties|details|view details|more details)$'
+function Find-MenuItem($Seen) {
+    $condition = [System.Windows.Automation.AndCondition]::new([System.Windows.Automation.Condition[]]@(
+            [System.Windows.Automation.PropertyCondition]::new($AE::ControlTypeProperty, $CT::MenuItem),
+            [System.Windows.Automation.PropertyCondition]::new($AE::IsEnabledProperty, $true)))
+    $ids = @(Get-Process -Name SystemSettings, ApplicationFrameHost -ErrorAction SilentlyContinue | ForEach-Object Id)
+    try { $tops = $root.FindAll($TS::Children, [System.Windows.Automation.Condition]::TrueCondition) } catch { return $null }
+    foreach ($top in $tops) {
+        try { if ($ids -notcontains $top.Current.ProcessId) { continue } } catch { continue }
+        try { $items = $top.FindAll($TS::Descendants, $condition) } catch { continue }
+        foreach ($item in $items) {
+            try { $name = $item.Current.Name } catch { continue }
+            if ($name -match $wantedItems) { return $item }
+            if ($name -and -not $Seen.Contains($name)) { $Seen.Add($name) }
+        }
+    }
+    $null
+}
+
+function Invoke-Step($Window, $Step) {
+    $element = Find-Step $Window $Step
+    if (-not $element) { throw "couldn't find $(Get-StepLabel $Step)" }
+    $element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    if (-not $Step.menu) { return }
+    Start-Sleep -Milliseconds 900
+    $seen = New-Object System.Collections.Generic.List[string]
+    $item = Find-MenuItem $seen
+    if (-not $item) {
+        [OpenWinShots.Native]::Press(0x1B)
+        throw "its menu has no options: $($seen -join ', ')"
+    }
+    $item.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
 # --- Links ---
@@ -749,55 +890,90 @@ foreach ($uri in $links) {
     Say ('link {0}/{1} {2}: {3}' -f $index, $links.Count, $uri, (Get-Result $record))
 }
 
-# --- One click down ---
+# --- Clicks down ---
 
-# The pages' cards, a page's first card on every page, then each page's
-# second card, and so on, so every page gets some if time runs out. Cards
-# named for a page already taken are left alone.
-$pages = @($records | Where-Object { $_.kind -eq 'uri' -and -not $_.duplicateOf -and @($_.candidates | Where-Object { $_ }).Count -gt 0 })
-Say "$($pages.Count) pages have cards to open"
-for ($rank = 0; $rank -lt 6; $rank++) {
-    foreach ($page in $pages) {
-        if ((Get-Date) -gt $deadline) { break }
-        $cards = @($page.candidates | Where-Object { $_ })
-        if ($rank -ge $cards.Count) { continue }
-        $card = [string]$cards[$rank]
-        $label = ($card -split ',')[0].Trim()
-        $key = "card $($page.uri) | $card"
-        if ($attempted.Contains($key) -or ($label -and $titles.Contains($label))) { continue }
-        Mark-Attempt $key
-        Beat
-        $began = Get-Date
-        $record = @{ kind = 'card'; parent = $page.uri; parentName = $page.name; parentTitle = $page.title; via = $card }
-        try {
-            Start-Process $page.uri
-            $window = Wait-SettingsWindow 20
-            if (-not $window) { throw "Settings didn't open" }
-            $before = Wait-Steady 4
-            $element = Find-Card $window $card
-            if (-not $element) { throw "couldn't find the card" }
-            $element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-            Start-Sleep -Milliseconds 1500
-            $closed = @(Close-NewWindows $baseline)
-            if ($closed.Count -gt 0) { $record.closed = $closed }
-            $window = Wait-SettingsWindow 10
-            if (-not $window) { throw 'Settings closed' }
-            $after = Wait-Steady 5
-            if ([OpenWinShots.Picture]::Differ($after, $before, 12) -le 8) { $record.result = 'nothing changed' }
-            else {
-                $number++
-                $name = 'c{0:000}-{1}--{2}' -f $number, (Get-Slug $page.uri), (Get-Slug $label)
-                $record.n = $number
-                $record.name = $name
-                $record = Save-Page $name $record
+# What the pages lead to, one click down from the pages taken from links,
+# then two: each page's first card, then each page's second, and so on, so
+# every page gets some if time runs out. Cards named for a page already taken
+# are left alone, and of cards alike, such as each app's on Default apps, only
+# the first few are opened.
+function Get-Steps($Record) {
+    $counts = @{}
+    foreach ($step in @($Record.candidates | Where-Object { $_ -and $_.name })) {
+        $family = [string]$step.family
+        $cap = 6
+        if (-not $family) { $cap = 1000 }
+        elseif ($family -eq 'tile' -or $step.menu) { $cap = 4 }
+        if (-not $counts.ContainsKey($family)) { $counts[$family] = 0 }
+        if ($counts[$family] -ge $cap) { continue }
+        $counts[$family]++
+        $step
+    }
+}
+
+for ($depth = 1; $depth -le 2; $depth++) {
+    if ((Get-Date) -gt $deadline) { break }
+    $queues = @(foreach ($source in @($records | Where-Object { $_.files -and -not $_.duplicateOf -and @($_.path | Where-Object { $_ }).Count -eq $depth - 1 })) {
+            $steps = @(Get-Steps $source)
+            if ($steps.Count -gt 0) { [pscustomobject]@{ Source = $source; Steps = $steps } }
+        })
+    Say "$($queues.Count) pages have cards to open, $depth click$(if ($depth -gt 1) { 's' }) down, $(($queues | ForEach-Object { $_.Steps.Count } | Measure-Object -Sum).Sum) cards"
+    $more = $true
+    for ($rank = 0; $more -and (Get-Date) -le $deadline; $rank++) {
+        $more = $false
+        foreach ($queue in $queues) {
+            if ((Get-Date) -gt $deadline) { break }
+            if ($rank -ge $queue.Steps.Count) { continue }
+            $more = $true
+            $source = $queue.Source
+            $step = $queue.Steps[$rank]
+            $label = Get-StepLabel $step
+            $path = @(@($source.path | Where-Object { $_ }) + $step)
+            $uri = [string]$source.uri
+            $trail = @($path | ForEach-Object { Get-StepLabel $_ }) -join ' > '
+            $key = "card $uri | $(@($path | ForEach-Object { Get-StepKey $_ }) -join ' | ')"
+            if ($attempted.Contains($key) -or ($label -and $titles.Contains($label))) { continue }
+            Mark-Attempt $key
+            Beat
+            $began = Get-Date
+            $record = @{ kind = 'card'; uri = $uri; path = $path; parent = $source.name; parentTitle = $source.title; via = $trail }
+            $closedAll = New-Object System.Collections.Generic.List[string]
+            try {
+                # Closes a dialog the last card may have left open.
+                [OpenWinShots.Native]::Press(0x1B)
+                Start-Process $uri
+                $window = Wait-SettingsWindow 20
+                if (-not $window) { throw "Settings didn't open" }
+                $before = Wait-Steady 4
+                for ($i = 0; $i -lt $path.Count; $i++) {
+                    Invoke-Step $window $path[$i]
+                    Start-Sleep -Milliseconds 1500
+                    foreach ($closed in @(Close-NewWindows $baseline)) { if ($closed) { $closedAll.Add([string]$closed) } }
+                    $window = Wait-SettingsWindow 10
+                    if (-not $window) { throw 'Settings closed' }
+                    if ($i -lt $path.Count - 1) { $before = Wait-Steady 4 }
+                }
+                if ($closedAll.Count -gt 0) { $record.closed = @($closedAll) }
+                $after = Wait-Steady 5
+                if ([OpenWinShots.Picture]::Differ($after, $before, 12) -le 8) { $record.result = 'nothing changed' }
+                else {
+                    $number++
+                    $name = 'c{0:000}-{1}--{2}' -f $number, (Get-Slug $uri), (@($path | ForEach-Object { Get-Slug (Get-StepLabel $_) }) -join '--')
+                    if ($name.Length -gt 120) { $name = $name.Substring(0, 120).Trim('-') }
+                    $record.n = $number
+                    $record.name = $name
+                    $record = Save-Page $name $record
+                }
+                [OpenWinShots.Native]::Press(0x1B)
             }
-            # Closes a dialog the card may have opened on the same page.
-            [OpenWinShots.Native]::Press(0x1B)
+            catch {
+                if ($closedAll.Count -gt 0) { $record.closed = @($closedAll) }
+                $record.error = $_.Exception.Message
+            }
+            $record.seconds = [int]((Get-Date) - $began).TotalSeconds
+            Write-Record $record
+            Say ('card {0} > {1}: {2}' -f $uri, $trail, (Get-Result $record))
         }
-        catch { $record.error = $_.Exception.Message }
-        $record.seconds = [int]((Get-Date) - $began).TotalSeconds
-        Write-Record $record
-        Say ('card {0} > {1}: {2}' -f $page.uri, $label, (Get-Result $record))
     }
 }
 
