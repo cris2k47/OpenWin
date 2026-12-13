@@ -52,6 +52,12 @@ function currentTheme() {
         THEMES.find((theme) => theme.file === DEFAULT_THEME);
 }
 
+// What a theme's background is, as the Themes page says: its picture's name,
+// Windows spotlight, or a slideshow, with how many pictures.
+function themeBackground(theme) {
+    return theme.background ?? (theme.spotlight ? 'Windows spotlight' : `Slideshow (${theme.pictures} images)`);
+}
+
 // A theme's tile, as Settings has it: the picture Windows shows for it, with
 // a window on it in the theme's mode, with a button in its accent color, and
 // for Windows spotlight, its own picture, with its badge.
@@ -150,7 +156,7 @@ function updateTheme() {
         picture.style.backgroundColor = pictureUrl(theme) ? '' : theme.fill;
     }
     $('theme-name').textContent = theme.name;
-    $('theme-background').textContent = theme.background ?? (theme.spotlight ? 'Windows spotlight' : `Slideshow (${theme.pictures} images)`);
+    $('theme-background').textContent = themeBackground(theme);
     $('theme-accent').textContent = theme.color;
     const root = document.documentElement;
     const look = themeLook(theme);
@@ -875,20 +881,14 @@ function updateTaskbar() {
     updateLink();
 }
 
-// What the summary says of it: where it is, how its icons line up, if it's
-// small, and how many apps are pinned to it.
+// What the Download page's tile says of it: where it is, then how its icons
+// line up, if it's small, and how many apps are pinned to it.
 function taskbarSummary() {
     const side = edge(choices.taskbar.Position);
     const where = { bottom: 'At the bottom', top: 'At the top', left: 'On the left', right: 'On the right' }[side];
-    const icons = choices.taskbar.Alignment === 1 ? 'centered' : ['left', 'right'].includes(side) ? 'icons at the top' : 'icons on the left';
+    const icons = choices.taskbar.Alignment === 1 ? 'Centered' : ['left', 'right'].includes(side) ? 'Icons at the top' : 'Icons on the left';
     const count = choices.pins.length;
-    return `${where}, ${icons}${choices.taskbar.Size === 1 ? ', small' : ''}, ${count === 0 ? 'no apps' : count === 1 ? '1 app' : `${count} apps`} pinned`;
-}
-
-// And of Start: how many apps are pinned to it.
-function startSummary() {
-    const count = choices.start.length;
-    return `${count === 0 ? 'No apps' : count === 1 ? '1 app' : `${count} apps`} pinned`;
+    return [where, `${icons}${choices.taskbar.Size === 1 ? ', small' : ''}, ${count === 0 ? 'no apps' : count === 1 ? '1 app' : `${count} apps`} pinned`];
 }
 
 // Names, as a sentence has them: A, B and C.
@@ -1283,10 +1283,10 @@ $('pin-flyout').addEventListener('keydown', (event) => {
 // options are in one list for every ComboBox (combo-list), which the
 // ComboBox keeps the focus while it's open, and the backdrop behind it closes
 // it, as the theme's menu's does. Each ComboBox chooses one of the taskbar's
-// settings, the default browser or the app for archives (data-setting), and
-// one without any options, as the default browser's is without a browser, or
-// that can't be changed, as the app for archives without 7-Zip, is grayed
-// out.
+// settings, the default browser, the app for archives or where you'll install
+// the download (data-setting), and one without any options, as the default
+// browser's is without a browser, or that can't be changed, as the app for
+// archives without 7-Zip, is grayed out.
 const comboList = $('combo-list');
 let openCombo = null;
 let comboActive = -1;
@@ -1314,9 +1314,17 @@ function makeCombo(combo) {
 
 // A ComboBox's options, by their names, the one chosen, what choosing
 // another does, and whether it can't be changed (off): the default browser's
-// are the browsers chosen, and the app for archives is Windows Explorer
-// without 7-Zip.
+// are the browsers chosen, the app for archives is Windows Explorer without
+// 7-Zip, and the download's are where you can install it.
 function comboOptions(combo) {
+    if (combo.dataset.setting === 'Target') {
+        const values = Object.keys(TARGETS);
+        return {
+            names: values.map((value) => TARGETS[value].where),
+            chosen: values.indexOf(target),
+            choose: (index) => chooseTarget(values[index]),
+        };
+    }
     if (combo.dataset.setting === 'DefaultBrowser') {
         const browsers = chosenBrowsers(choices);
         return {
@@ -1459,45 +1467,43 @@ comboList.addEventListener('click', (event) => {
     closeCombo(true);
 });
 
-// Your choices, the download's first step, each going to its page.
+// Your choices, in the Download page's tiles, as Settings' About page has a
+// PC's: what each is, what you chose, and a little more, each going to its
+// page.
 function renderSummary() {
     const theme = currentTheme();
-    // The browsers, the default one first, or the one, and how it comes, or
-    // None.
+    // The default browser, and how it comes, or the others, or None.
     const browsers = chosenBrowsers(choices);
     const browser = browsers.find((item) => item.name === choices.browser);
-    const browserSummary = !browser ? 'None'
-        : browsers.length > 1 ? and([`${browser.title} (default)`, ...browsers.filter((item) => item !== browser).map((item) => item.title)])
-        : browser.command ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`;
-    // 7-Zip, and whether it opens archives.
-    const sevenZip = !choices.sevenZip ? 'Not installed'
-        : archiveApp(choices) === SEVEN_ZIP.name ? 'The latest version, which opens archives' : 'The latest version, with Windows Explorer opening archives';
+    const others = browsers.filter((item) => item !== browser).map((item) => item.title);
+    const browserMore = !browser ? 'Windows has no browser'
+        : others.length ? `Default, with ${and(others)}`
+        : browser.command ? 'The latest version' : 'Comes with Windows';
+    // 7-Zip, and what opens archives.
+    const archives = archiveApp(choices) === SEVEN_ZIP.name ? 'Opens archives' : 'Windows Explorer opens archives';
+    const pinned = choices.start.length;
     const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
-    const count = appCount();
-    const packages = choices.packages.length;
-    const rows = [
-        ['Theme', `<i class="dot" style="background:${theme.accent}"></i>${html(theme.name)}`, 'theme'],
-        ['Taskbar', taskbarSummary(), 'taskbar'],
-        ['Start', startSummary(), 'start'],
-        ['Browser', html(browserSummary), 'browser'],
-        ['7-Zip', sevenZip, '7-zip', 'l-archive'],
-        ['Apps', `${count} to remove`, 'apps'],
-        ['System packages', `${packages} to remove`, 'packages'],
-        ['Options', `${on} of ${PREFERENCES.length} on`, 'options', 'l-settings'],
+    const count = (number) => (number === 0 ? 'None' : String(number));
+    const tiles = [
+        ['Theme', theme.name, `${themeBackground(theme)}, ${theme.color}`, 'theme'],
+        ['Taskbar', ...taskbarSummary(), 'taskbar'],
+        ['Start', pinned === 0 ? 'No apps' : pinned === 1 ? '1 app' : `${pinned} apps`, 'Pinned', 'start'],
+        ['Browser', browser?.title ?? 'None', browserMore, 'browser'],
+        ['7-Zip', choices.sevenZip ? 'The latest version' : 'Not installed', archives, '7-zip', 'l-archive'],
+        ['Apps', count(appCount()), 'To remove', 'apps'],
+        ['System packages', count(choices.packages.length), 'To remove', 'packages'],
+        ['Options', `${on} of ${PREFERENCES.length}`, 'On', 'options', 'l-settings'],
     ];
-    const chevron = '<svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>';
-    const inside = (name, value, page, symbol) => `${icon(symbol ?? `l-${page}`)}<span class="card-text"><span>${name}</span></span><span class="card-value value">${value}</span>`;
-    $('summary').innerHTML = rows.map(([name, value, page, symbol]) => (page
-        ? `<a class="settings-card summary-row" href="#${page}">${inside(name, value, page, symbol)}${chevron}</a>`
-        : `<div class="settings-card summary-row">${inside(name, value, page, symbol)}</div>`)).join('');
+    $('summary').innerHTML = tiles.map(([name, value, more, page, symbol]) => `<li><a class="summary-tile" href="#${page}">
+        <span class="summary-tile-name">${icon(symbol ?? `l-${page}`)}${name}</span>
+        <span class="summary-tile-value">${html(value)}</span><small>${html(more)}</small></a></li>`).join('');
 }
 
 // The address always has the link to your choices, a preset link: reloading
-// the page keeps them, and the download offers it to copy, to share them or
-// keep them, once they aren't the website's own, when it would only be the
+// the page keeps them, and the Download page offers it to copy, to share them
+// or keep them, once they aren't the website's own, when it would only be the
 // website's address. It has the themes you added from the Microsoft Store,
-// and a link's still being added. The Download page's list of your choices
-// follows them too.
+// and a link's still being added. The Download page's tiles follow them too.
 // The address as the website last left it, for going back or forward.
 let address = location.href;
 
@@ -1516,7 +1522,7 @@ function updateLink() {
 }
 
 async function copyLink() {
-    const label = $('share-copy').querySelector('span');
+    const button = $('share-copy');
     let copied = true;
     try {
         await navigator.clipboard.writeText($('share-link').value);
@@ -1525,47 +1531,54 @@ async function copyLink() {
         $('share-link').focus();
         $('share-link').select();
         copied = document.execCommand('copy');
-        $('share-copy').focus();
+        button.focus();
     }
     if (!copied) return;
-    label.textContent = 'Copied';
+    button.textContent = 'Copied';
     clearTimeout(copyLink.timer);
-    copyLink.timer = setTimeout(() => (label.textContent = 'Copy link'), 2000);
+    copyLink.timer = setTimeout(() => (button.textContent = 'Copy link'), 2000);
 }
 
 // The download -------------------------------------------------------------
 
 // What to download: OpenWin.zip for a USB drive, or autounattend.iso for a
 // virtual machine, made from the same files, which stay in memory once
-// downloaded until a choice changes.
+// downloaded until a choice changes. Each has its picture, where it's for, in
+// the download's ComboBox, and its steps' title and picture.
 const TARGETS = {
-    usb: { name: 'OpenWin.zip', about: 'With your choices, to copy to a Windows 11 USB drive.', make: zip },
-    vm: { name: 'autounattend.iso', about: 'With your choices, for a virtual machine\'s second CD/DVD drive.', make: iso },
+    usb: { name: 'OpenWin.zip', where: 'On a PC', about: 'With your choices, to copy to a Windows 11 USB drive.', symbol: 'l-zip', how: 'How to install it on a PC', steps: 'l-usb', make: zip },
+    vm: { name: 'autounattend.iso', where: 'In a virtual machine', about: 'With your choices, for a virtual machine\'s second CD/DVD drive.', symbol: 'disc', how: 'How to install it in a virtual machine', steps: 'l-vm', make: iso },
 };
 let target = 'usb';
 let gathered;
 
-// The download chosen, with how to install it. Its button says only
-// Download, as its step says what.
+// The download chosen, on its card, with how to install it, and what's
+// inside it.
 function updateTarget() {
-    for (const input of $('targets').querySelectorAll('input')) input.checked = input.value === target;
-    for (const value of Object.keys(TARGETS)) $(`steps-${value}`).hidden = value !== target;
-    $('files-title').textContent = `What's inside ${TARGETS[target].name}`;
+    const { name, symbol, how, steps } = TARGETS[target];
+    $('download-name').textContent = name;
+    $('download-icon').setAttribute('href', `#i-${symbol}`);
+    $('install-icon').setAttribute('href', `#i-${steps}`);
+    $('install-title').textContent = how;
+    for (const element of $('install').querySelectorAll('[data-target]')) element.hidden = element.dataset.target !== target;
+    $('files-about').textContent = `Every file in ${name}, with what each one is for`;
+    $('files-title').textContent = `What's inside ${name}`;
+    showCombos();
 }
 
-// What the download is doing, in its step: what it downloads, until it's
-// started, then what's happening and how far along it is, and once it's
-// done, its number turns to a check, with a link to the next step, or if it
-// can't be, to an exclamation mark, with why.
+function chooseTarget(value) {
+    if (value === target) return;
+    target = value;
+    updateTarget();
+    status('');
+}
+
+// What the download is doing, on its card: what it is, until it's started,
+// then what's happening and how far along it is, and once it's done, its
+// size, or if it can't be, why.
 function status(text, outcome = null) {
-    const { name, about } = TARGETS[target];
-    $('download-heading').textContent = outcome === 'done' ? `${name} is ready`
-        : outcome === 'error' ? `Couldn't download ${name}`
-            : text ? `Preparing ${name}` : `Download ${name}`;
-    $('download-text').textContent = text || about;
+    $('download-text').textContent = text || TARGETS[target].about;
     $('download-status').classList.toggle('error', outcome === 'error');
-    $('download-status').classList.toggle('done', outcome === 'done');
-    $('next-step').hidden = outcome !== 'done';
 }
 
 function progress(fraction) {
@@ -2222,15 +2235,10 @@ const themesLoaded = loadThemes().then((themes) => {
 $('download-button').addEventListener('click', download);
 $('share-copy').addEventListener('click', copyLink);
 $('preset-note').hidden = !preset;
-$('targets').addEventListener('change', (event) => {
-    target = event.target.value;
-    updateTarget();
-    status('');
-});
 // OpenWin.zip and autounattend.iso, on Home, go to the download with it
 // chosen.
 for (const link of $('home').querySelectorAll('a[data-target]')) {
-    link.addEventListener('click', () => $('targets').querySelector(`input[value="${link.dataset.target}"]`).click());
+    link.addEventListener('click', () => chooseTarget(link.dataset.target));
 }
 updateTarget();
 status('');

@@ -391,9 +391,10 @@
             <div class="setting-groups" id="option-list"></div>
         </section>
 
-        <!-- The download, as Windows Update shows updates: what it's doing,
-             with the button to start, then where it's for, how to install
-             it there, more options and your choices. -->
+        <!-- The download, as Settings' About page shows a PC: your choices in
+             tiles, each going to its page, then the download's card, with
+             where you'll install it and its button, how to install it there,
+             for the one chosen, which app.js shows, and related links. -->
         <section class="page" id="download" data-page="download" aria-labelledby="download-title" hidden>
             <header class="page-header"><h1 id="download-title">Download</h1></header>
             <div class="infobar" id="preset-note" hidden>
@@ -411,86 +412,85 @@
                     <button class="button link-themes-cancel" type="button">Cancel</button>
                 </div>
             </div>
-
-            <!-- One line of steps, from your choices to Windows: check them,
-                 choose where you'll install it, download it, then how to
-                 install it there, for the one chosen, which app.js shows. -->
-            <div class="card path">
-                <ol class="path-steps">
-                    <li class="path-step">
-                        <div class="path-head">
-                            <div>
-                                <h2>Check your choices</h2>
-                                <p>Select one to change it.</p>
-                            </div>
-                            <span id="share-box" hidden>
-                                <input class="sr-only" type="text" id="share-link" readonly tabindex="-1" aria-label="Link to your choices">
-                                <button class="button" type="button" id="share-copy" title="A link that opens OpenWin with your choices, to share them or keep them"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy link</span></button>
-                            </span>
-                        </div>
-                        <div class="summary-grid" id="summary"></div>
-                    </li>
-                    <li class="path-step">
-                        <h2 id="targets-title">Choose where you'll install it</h2>
-                        <fieldset class="segmented targets" id="targets" aria-labelledby="targets-title">
-                            <label><input type="radio" name="target" value="usb" checked><span><svg class="icon" aria-hidden="true"><use href="#i-l-usb"/></svg>On a PC</span></label>
-                            <label><input type="radio" name="target" value="vm"><span><svg class="icon" aria-hidden="true"><use href="#i-l-vm"/></svg>In a virtual machine</span></label>
-                        </fieldset>
-                    </li>
-                    <li class="path-step path-download" id="download-status" aria-live="polite">
-                        <h2 id="download-heading">Download OpenWin.zip</h2>
-                        <p id="download-text"></p>
+            <ul class="summary-tiles" id="summary" aria-label="Your choices"></ul>
+            <div class="card-group">
+                <!-- The download: what it is, until it's started, then what's
+                     happening and how far along it is, and once it's done,
+                     its size, or if it can't be, why. -->
+                <div class="settings-card download-card" id="download-status">
+                    <svg class="icon" aria-hidden="true"><use id="download-icon" href="#i-l-zip"/></svg>
+                    <div class="card-text" aria-live="polite">
+                        <span id="download-name">OpenWin.zip</span>
+                        <small id="download-text"></small>
                         <div class="progress" id="download-progress" hidden><div></div></div>
-                        <div class="path-actions">
-                            <button class="button accent" type="button" id="download-button">
-                                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-                                <span>Download</span>
-                            </button>
-                            <button class="hyperlink" type="button" id="files-open">See what's inside</button>
-                            <a class="hyperlink" id="next-step" href="#install" hidden>See the next step</a>
-                        </div>
-                    </li>
-                </ol>
-                <!-- Old links to #install, when it had a page of its own, go
-                     here. -->
-                <div id="install">
-                    <ol class="path-steps" id="steps-usb">
-                        <li class="path-step">
-                            <h2>Make a Windows 11 USB drive</h2>
-                            <p>With Microsoft's Media Creation Tool, on a USB drive of at least 8 GB.</p>
-                            <div class="path-actions"><a class="button" href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Get the Media Creation Tool<svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></a></div>
-                        </li>
-                        <li class="path-step">
-                            <h2>Copy OpenWin to it</h2>
-                            <p>Extract OpenWin.zip and copy <code>autounattend.xml</code> and the <code>$OEM$</code> folder to the root of the drive, next to <code>setup.exe</code>.</p>
-                        </li>
-                        <li class="path-step">
-                            <h2>Boot the PC from it</h2>
-                            <p>Setup can erase the drive you install Windows on, so back up first.</p>
-                        </li>
-                    </ol>
-                    <ol class="path-steps" id="steps-vm" hidden>
-                        <li class="path-step">
-                            <h2>Download Windows 11</h2>
-                            <p>The Windows 11 ISO, from Microsoft.</p>
-                            <div class="path-actions"><a class="button" href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Download Windows 11<svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></a></div>
-                        </li>
-                        <li class="path-step">
-                            <h2>Create the virtual machine</h2>
-                            <p>With at least 2 CPUs and the Windows 11 ISO as its CD/DVD drive, and a second CD/DVD drive with autounattend.iso.</p>
-                        </li>
-                        <li class="path-step">
-                            <h2>Start it</h2>
-                            <p>Press a key when it says <em>Press any key to boot from CD or DVD</em>. <a href="https://github.com/cris2k47/OpenWin#install-in-a-virtual-machine" target="_blank" rel="noopener">Tips for VirtualBox, VMware and <span class="nowrap">Hyper-V</span></a></p>
-                        </li>
-                    </ol>
-                    <ol class="path-steps">
-                        <li class="path-step path-last">
-                            <h2>Set up Windows</h2>
-                            <p>Setup still asks you some things, such as where to install Windows and a name for your account. It doesn't ask for a product key or a Microsoft account, skips the privacy screens, and installs on PCs without TPM 2.0 or Secure Boot. <a href="https://github.com/cris2k47/OpenWin#what-setup-still-asks-you" target="_blank" rel="noopener">What Setup still asks</a></p>
-                        </li>
-                    </ol>
+                    </div>
+                    <div class="download-actions">
+                        <span class="sr-only" id="target-label">Where you'll install it</span>
+                        <div class="combo" data-setting="Target" aria-labelledby="target-label"></div>
+                        <button class="button accent" type="button" id="download-button">Download</button>
+                    </div>
                 </div>
+                <!-- How to install it, for where you'll install it, which
+                     app.js shows. Old links to #install, when it had a page
+                     of its own, come here. -->
+                <details class="expander" id="install" open>
+                    <summary>
+                        <svg class="icon" aria-hidden="true"><use id="install-icon" href="#i-l-usb"/></svg>
+                        <span class="card-text"><span id="install-title">How to install it on a PC</span></span>
+                        <svg class="icon expander-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="expander-content">
+                        <ol class="install-steps">
+                            <li data-target="usb">
+                                <span class="card-text"><span>Make a Windows 11 USB drive</span><small>With Microsoft's Media Creation Tool, on a USB drive of at least 8 GB.</small></span>
+                            </li>
+                            <li data-target="usb">
+                                <span class="card-text"><span>Copy OpenWin to it</span><small>Extract OpenWin.zip and copy <code>autounattend.xml</code> and the <code>$OEM$</code> folder to the root of the drive, next to <code>setup.exe</code>.</small></span>
+                            </li>
+                            <li data-target="usb">
+                                <span class="card-text"><span>Boot the PC from it</span><small>Setup can erase the drive you install Windows on, so back up first.</small></span>
+                            </li>
+                            <li data-target="vm" hidden>
+                                <span class="card-text"><span>Download Windows 11</span><small>The Windows 11 ISO, from Microsoft.</small></span>
+                            </li>
+                            <li data-target="vm" hidden>
+                                <span class="card-text"><span>Create the virtual machine</span><small>With at least 2 CPUs and the Windows 11 ISO as its CD/DVD drive, and a second CD/DVD drive with autounattend.iso.</small></span>
+                            </li>
+                            <li data-target="vm" hidden>
+                                <span class="card-text"><span>Start it</span><small>Press a key when it says <em>Press any key to boot from CD or DVD</em>. <a href="https://github.com/cris2k47/OpenWin#install-in-a-virtual-machine" target="_blank" rel="noopener">Tips for VirtualBox, VMware and <span class="nowrap">Hyper-V</span></a></small></span>
+                            </li>
+                            <li>
+                                <span class="card-text"><span>Set up Windows</span><small>Setup still asks you some things, such as where to install Windows and a name for your account. It doesn't ask for a product key or a Microsoft account, skips the privacy screens, and installs on PCs without TPM 2.0 or Secure Boot. <a href="https://github.com/cris2k47/OpenWin#what-setup-still-asks-you" target="_blank" rel="noopener">What Setup still asks</a></small></span>
+                            </li>
+                        </ol>
+                        <p class="install-links">
+                            <a data-target="usb" href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Get the Media Creation Tool</a>
+                            <a data-target="vm" href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener" hidden>Download Windows 11</a>
+                        </p>
+                    </div>
+                </details>
+            </div>
+            <h2 class="group-title">Related</h2>
+            <div class="card-group">
+                <button class="settings-card" type="button" id="files-open">
+                    <svg class="icon" aria-hidden="true"><use href="#i-folder-open"/></svg>
+                    <span class="card-text"><span>See what's inside</span><small id="files-about"></small></span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </button>
+                <!-- A link that opens OpenWin with your choices, once they
+                     aren't the website's own, when it would only be the
+                     website's address. -->
+                <div class="settings-card" id="share-box" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-l-link"/></svg>
+                    <span class="card-text"><span id="share-title">Link to your choices</span><small id="share-help">Opens OpenWin with your choices, to share them or keep them</small></span>
+                    <input class="sr-only" type="text" id="share-link" readonly tabindex="-1" aria-label="Link to your choices">
+                    <button class="button" type="button" id="share-copy" aria-describedby="share-title share-help">Copy link</button>
+                </div>
+                <a class="settings-card" href="https://github.com/cris2k47/OpenWin" target="_blank" rel="noopener">
+                    <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+                    <span class="card-text"><span>Source code on GitHub</span><small>Free and open source, under the MIT License</small></span>
+                    <svg class="icon chevron" aria-hidden="true"><use href="#i-open"/></svg>
+                </a>
             </div>
         </section>
     </main>
@@ -577,7 +577,6 @@
         <symbol id="i-info" viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1m0 5.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m.5 1.25a.5.5 0 0 0-1 0v3a.5.5 0 0 0 1 0z"/></symbol>
         <symbol id="i-open" viewBox="0 0 16 16"><path d="M4.5 3C3.67 3 3 3.67 3 4.5v7c0 .83.67 1.5 1.5 1.5h7c.83 0 1.5-.67 1.5-1.5V9.27a.5.5 0 0 1 1 0v2.23a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 11.5v-7A2.5 2.5 0 0 1 4.5 2h2.23a.5.5 0 0 1 0 1zm4.27-.5c0-.28.22-.5.5-.5h4.23c.28 0 .5.22.5.5v4.23a.5.5 0 0 1-1 0V3.71L9.62 7.08a.5.5 0 1 1-.7-.7L12.29 3H9.27a.5.5 0 0 1-.5-.5"/></symbol>
         <symbol id="i-reset" viewBox="0 0 16 16"><path d="M13 8a5 5 0 0 0-9-3h2a.5.5 0 1 1 0 1H2.99a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 1 0v1.53A5.99 5.99 0 0 1 14 8a6 6 0 0 1-11.97.54.5.5 0 0 1 1-.08A5 5 0 0 0 13 8"/></symbol>
-        <symbol id="i-download" viewBox="0 0 16 16"><path d="M3.5 13h9a.5.5 0 0 1 .09 1H3.5a.5.5 0 0 1-.09-1zh9zM7.91 1H8a.5.5 0 0 1 .5.41v8.89l2.68-2.69a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.64l-.06.07-3.54 3.53a.5.5 0 0 1-.63.06l-.07-.06L4.1 8.32a.5.5 0 0 1 .64-.77l.07.06L7.5 10.3V1.5a.5.5 0 0 1 .41-.5H8z"/></symbol>
         <symbol id="i-folder-open" viewBox="0 0 16 16"><path d="M2 4.5v4.6l.92-1.6A3 3 0 0 1 5.52 6h6.4c-.21-.58-.77-1-1.42-1H7a.5.5 0 0 1-.35-.15l-1.71-1.7A.5.5 0 0 0 4.59 3H3.5C2.67 3 2 3.67 2 4.5M7.07 14H3.5A2.5 2.5 0 0 1 1 11.5v-7A2.5 2.5 0 0 1 3.5 2h1.09c.4 0 .78.16 1.06.44L7.2 4h3.29a2.5 2.5 0 0 1 2.46 2.04 2.5 2.5 0 0 1 1.7 3.71l-1.58 2.75a3 3 0 0 1-2.6 1.5zM5.52 7A2 2 0 0 0 3.8 8L2.2 10.75A1.5 1.5 0 0 0 3.5 13h6.98a2 2 0 0 0 1.73-1l1.59-2.75A1.5 1.5 0 0 0 12.5 7z"/></symbol>
         <symbol id="i-l-browser" viewBox="0 0 20 20"><path d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-15c.66 0 1.4.59 2.02 1.9q.33.71.56 1.6H7.42q.23-.89.56-1.6C8.59 3.6 9.34 3 10 3M7.07 4.49q-.4.9-.68 2.01H3.94A7 7 0 0 1 7.7 3.38q-.36.5-.64 1.1M6.2 7.5a16 16 0 0 0 0 5H3.46a7 7 0 0 1 0-5zm.2 6q.26 1.12.68 2.01.28.61.64 1.1a7 7 0 0 1-3.77-3.11zm1.03 0h5.16a9 9 0 0 1-.56 1.6C11.41 16.4 10.66 17 10 17s-1.4-.59-2.02-1.9q-.33-.71-.56-1.6m5.37-1H7.21a15 15 0 0 1 0-5h5.58a15 15 0 0 1 0 5m.82 1h2.45a7 7 0 0 1-3.77 3.12q.36-.5.64-1.1.4-.9.68-2.02m2.93-1h-2.73a16 16 0 0 0 0-5h2.73a7 7 0 0 1 0 5m-4.25-9.12a7 7 0 0 1 3.77 3.12h-2.45a11 11 0 0 0-.68-2.01q-.28-.61-.64-1.1"/></symbol>
         <symbol id="i-l-apps" viewBox="0 0 20 20"><path d="M4.5 17A1.5 1.5 0 0 1 3 15.65V4.5c0-.78.6-1.42 1.36-1.5H9c.78 0 1.42.6 1.5 1.36v.4l2.19-2.27a1.5 1.5 0 0 1 2-.14l.12.1 2.76 2.72c.55.55.6 1.42.11 2.02l-.1.11-2.31 2.2h.23c.78 0 1.42.6 1.5 1.36v4.64c0 .78-.6 1.42-1.36 1.5H4.5m5-6.5H4v5c0 .22.14.4.33.47l.08.02.09.01h5zm6 0h-5V16h5a.5.5 0 0 0 .5-.4V11a.5.5 0 0 0-.41-.5zm-5-2.79V9.5h1.79zM9 4.01H4.5a.5.5 0 0 0-.5.4v5.1h5.5v-5a.5.5 0 0 0-.33-.48l-.08-.02zm5.12-.84a.5.5 0 0 0-.64-.05l-.07.06-2.62 2.71a.5.5 0 0 0-.05.63l.06.07 2.61 2.62c.17.17.43.2.62.07l.08-.06 2.76-2.63a.5.5 0 0 0 .05-.64l-.05-.06z"/></symbol>
@@ -586,6 +585,9 @@
         <symbol id="i-l-archive" viewBox="0 0 20 20"><path d="M8.5 10a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM2 4.75C2 3.78 2.78 3 3.75 3h12.5c.97 0 1.75.78 1.75 1.75v1.5c0 .7-.4 1.3-1 1.58V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7.83c-.6-.28-1-.88-1-1.58zM3.75 4a.75.75 0 0 0-.75.75v1.5c0 .41.34.75.75.75h12.5c.41 0 .75-.34.75-.75v-1.5a.75.75 0 0 0-.75-.75zM4 8v6c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V8z"/></symbol>
         <symbol id="i-l-usb" viewBox="0 0 20 20"><path d="M7.5 2h5c.28 0 .5.22.5.5V6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8c0-1.1.9-2 2-2V2.5c0-.28.22-.5.5-.5M12 6V3H8v3zM7 7a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/></symbol>
         <symbol id="i-l-vm" viewBox="0 0 20 20"><path d="M4 2a2 2 0 0 0-2 2v9c0 1.1.9 2 2 2h3v2H5.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1H13v-2h3a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm8 13v2H8v-2zM3 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+        <symbol id="i-l-zip" viewBox="0 0 20 20"><path d="M6.98 3c.47 0 .91.18 1.24.51L9.71 5h5.79A2.5 2.5 0 0 1 18 7.5v7a2.5 2.5 0 0 1-2.5 2.5H15v.54c0 .25-.2.46-.46.46h-3.08l-.1-.01a.46.46 0 0 1-.36-.45V17H4.5A2.5 2.5 0 0 1 2 14.5v-9A2.5 2.5 0 0 1 4.5 3zM13 13a1 1 0 0 0-1 1v3h2v-3a1 1 0 0 0-1-1M8.15 7.56A1.5 1.5 0 0 1 7.09 8H3v6.5c0 .83.67 1.5 1.5 1.5H11v-2a2 2 0 1 1 4 0v2h.5c.83 0 1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5H9.7zM13 12h-1.5a.5.5 0 0 1 0-1H13zm1.5-2a.5.5 0 0 1 0 1H13v-1zM13 10h-1.5a.5.5 0 0 1 0-1H13zm1.5-2a.5.5 0 0 1 0 1H13V8zM13 8h-1.5a.5.5 0 0 1 0-1H13zM4.5 4C3.67 4 3 4.67 3 5.5V7h4.09a.5.5 0 0 0 .35-.15L8.79 5.5 7.51 4.22A.8.8 0 0 0 6.98 4z"/></symbol>
+        <symbol id="i-l-link" viewBox="0 0 20 20"><path d="M8 6a.5.5 0 0 1 .09 1H6a3 3 0 0 0-.2 6H8a.5.5 0 0 1 .09 1H6a4 4 0 0 1-.22-8H8m6 0a4 4 0 0 1 .22 8H12a.5.5 0 0 1-.09-1H14a3 3 0 0 0 .2-6H12a.5.5 0 0 1-.09-1H14M6 9.5h8a.5.5 0 0 1 .09 1H6a.5.5 0 0 1-.09-1zh8z"/></symbol>
+        <symbol id="i-disc" viewBox="0 0 16 16"><path d="M8 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4M7 8a1 1 0 1 1 2 0 1 1 0 0 1-2 0m1-6a6 6 0 1 0 0 12A6 6 0 0 0 8 2M3 8a5 5 0 1 1 10 0A5 5 0 0 1 3 8"/></symbol>
         <symbol id="i-l-file-extensions" viewBox="0 0 20 20"><path d="M6.5 10a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zM4 4c0-1.1.9-2 2-2h4.59q.62.01 1.06.44l3.91 3.91c.28.28.44.67.44 1.06V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8h-3.5A1.5 1.5 0 0 1 10 6.5V3zm5.5 4h3.3L11 3.2v3.3c0 .28.22.5.5.5"/></symbol>
         <symbol id="i-l-eye" viewBox="0 0 20 20"><path d="M3.26 11.6A7 7 0 0 1 10 6c3.2 0 6.06 2.33 6.74 5.6a.5.5 0 0 0 .98-.2A8 8 0 0 0 10 5a8 8 0 0 0-7.72 6.4.5.5 0 0 0 .98.2M10 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7m-2.5 3.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0"/></symbol>
         <symbol id="i-l-this-pc" viewBox="0 0 20 20"><path d="M2 12q0-.61.24-1.16l2.41-5.63A2 2 0 0 1 6.5 4h7.1c.75 0 1.43.41 1.77 1.09a55 55 0 0 1 2.45 5.77q.2.56.19 1.14v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm11.6-7H6.48a1 1 0 0 0-.92.6l-1.9 4.43L4 10h12q.23 0 .45.05a57 57 0 0 0-2-4.52A1 1 0 0 0 13.6 5M16 15a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1zm-1.25-1.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5"/></symbol>

@@ -376,99 +376,6 @@ code {
     gap: 8px;
 }
 
-/* A link that looks like WinUI's HyperlinkButton. */
-.hyperlink {
-    border-radius: 4px;
-    text-decoration: none;
-}
-
-.hyperlink:hover {
-    text-decoration: underline;
-}
-
-/* One that's a button, for something on the page. */
-button.hyperlink {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--link);
-    text-underline-offset: 2px;
-    cursor: pointer;
-}
-
-button.hyperlink:hover {
-    color: var(--link-2);
-}
-
-/* Segmented, as the Windows Community Toolkit has it: its options side by
-   side in a sunken box, the one chosen raised, with a short accent line
-   under it. */
-.segmented {
-    display: flex;
-    gap: 2px;
-    padding: 2px;
-    border: 1px solid var(--control-stroke);
-    border-radius: 6px;
-    background: var(--control-alt);
-}
-
-.segmented label {
-    position: relative;
-    display: flex;
-    flex: 1 1 0;
-    min-width: 0;
-}
-
-.segmented input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.segmented label > span {
-    position: relative;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 0;
-    min-height: 32px;
-    padding: 5px 10px 7px;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    color: var(--text-2);
-    white-space: nowrap;
-}
-
-.segmented label:hover > span {
-    background: var(--subtle-2);
-    color: var(--text-1);
-}
-
-.segmented input:checked + span {
-    border-color: var(--control-border);
-    background: var(--control);
-    color: var(--text-1);
-}
-
-.segmented input:checked + span::after {
-    content: "";
-    position: absolute;
-    bottom: 2px;
-    left: 50%;
-    width: 16px;
-    height: 3px;
-    margin-left: -8px;
-    border-radius: 1.5px;
-    background: var(--accent);
-}
-
-.segmented input:focus-visible + span {
-    outline: 2px solid var(--focus);
-    outline-offset: 1px;
-}
-
 /* TextBox, with a darker line along its bottom, which turns to the accent
    while you type. */
 .textbox {
@@ -661,12 +568,6 @@ button.hyperlink:hover {
 /* SettingsCard: an icon, what it's about, and its value or control on the
    right. One that's a link goes to another page. Its fill stops at its
    border, as WinUI's do, so its edge is drawn on the window's background. */
-.card {
-    border: 1px solid var(--card-stroke);
-    border-radius: 4px;
-    background: var(--card) padding-box;
-}
-
 .card-group {
     display: flex;
     flex-direction: column;
@@ -737,17 +638,6 @@ button.settings-card {
     width: 16px;
     height: 16px;
     color: var(--text-1);
-}
-
-.dot {
-    display: inline-block;
-    flex: none;
-    width: 12px;
-    height: 12px;
-    margin-right: 8px;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
-    vertical-align: -1px;
 }
 
 .group-title {
@@ -2482,233 +2372,165 @@ button.settings-card {
     background: var(--critical-bg);
 }
 
-/* One line of steps, from your choices to Windows, each with its number in a
-   circle on the line, the download's in the accent color, then a check once
-   it's downloaded. */
-.path {
-    padding: 28px 24px 4px;
-    counter-reset: step;
-}
+/* The Download page --------------------------------------------------------- */
 
-.path-steps {
-    margin: 0;
+/* Your choices, in tiles, as Settings' About page has a PC's: four to a row,
+   each with what it is, what you chose and a little more, going to its page,
+   and two to a row on a narrow window. */
+.summary-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 4px 0 24px;
     padding: 0;
     list-style: none;
 }
 
-.path-step {
-    position: relative;
-    padding: 0 0 28px 50px;
-}
-
-.path-steps > .path-step {
-    counter-increment: step;
-}
-
-.path-step::before {
-    content: counter(step);
-    position: absolute;
-    top: -4px;
-    left: 0;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border: 1px solid var(--control-strong);
-    border-radius: 50%;
+.summary-tile {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 140px;
+    padding: 16px;
+    border: 1px solid var(--card-stroke);
+    border-radius: 6px;
+    background: var(--card) padding-box;
     color: var(--text-1);
-    font-size: 13px;
-    font-weight: 600;
+    text-decoration: none;
 }
 
-.path-step::after {
-    content: "";
-    position: absolute;
-    top: 32px;
-    bottom: 4px;
-    left: 15px;
-    width: 1px;
-    background: var(--control-strong);
-    opacity: 0.6;
+.summary-tile:hover {
+    background: var(--card-hover) padding-box;
+    color: var(--text-1);
 }
 
-.path-step h2 {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
+.summary-tile:active {
+    background: var(--card-pressed) padding-box;
 }
 
-.path-step p {
-    max-width: 75ch;
-    margin-top: 2px;
-    color: var(--text-2);
-}
-
-.path-actions {
+.summary-tile-name {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
-    margin-top: 12px;
-}
-
-/* A button's name wraps if there isn't room for it, on a small phone. */
-.path-actions .button {
-    white-space: normal;
-}
-
-/* A button's icon after its text, for one that opens another website. */
-.path-actions .button .icon {
-    width: 12px;
-    height: 12px;
-    margin-left: 2px;
-}
-
-.path-actions #download-button .icon {
-    width: 16px;
-    height: 16px;
-    margin: 0;
-}
-
-/* The download, where to start, in the accent color, and once it's done, a
-   check; if it couldn't be, the critical color. */
-.path-download::before {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
-}
-
-.path-download.done::before {
-    content: "";
-    background: var(--accent) var(--checkmark) center / 16px no-repeat;
-}
-
-.path-download.error::before {
-    content: "!";
-    border-color: var(--critical);
-    background: none;
-    color: var(--critical);
-}
-
-/* The line ends at the last step. */
-.path-last::after {
-    display: none;
-}
-
-.path-download .progress {
-    max-width: 480px;
-    margin-top: 10px;
-}
-
-/* Your choices, with Copy link across from them, in two columns, each its
-   name over its value. */
-.path-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px 16px;
-}
-
-#share-box {
-    flex: none;
-}
-
-.summary-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    margin-top: 12px;
-}
-
-.summary-grid .summary-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0 14px;
-    min-height: 56px;
-    padding: 8px 12px;
-}
-
-.summary-grid .summary-row > .icon:first-child {
-    grid-row: 1 / 3;
-    margin: 0;
-}
-
-.summary-grid .summary-row .card-text {
-    grid-column: 2;
-    align-self: end;
-}
-
-.summary-grid .summary-row .card-value {
-    display: flex;
-    grid-column: 2;
-    grid-row: 2;
-    align-items: center;
-    align-self: start;
-    min-width: 0;
-    max-width: none;
+    gap: 8px;
     font-size: 12px;
     line-height: 16px;
-    text-align: left;
 }
 
-.summary-grid .summary-row > .icon.chevron {
-    grid-column: 3;
-    grid-row: 1 / 3;
+.summary-tile-value {
+    margin-top: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
 }
 
-/* Where you'll install it. */
-.targets {
-    max-width: 440px;
-    margin-top: 12px;
+.summary-tile small {
+    margin-top: auto;
+    padding-top: 8px;
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 16px;
 }
 
 @container frame (max-width: 719px) {
-    .summary-grid {
-        grid-template-columns: minmax(0, 1fr);
+    .summary-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .summary-tile {
+        min-height: 120px;
     }
 }
 
+/* The download's card: where you'll install it and its button, across from
+   what it is, or under it where there isn't room, from where its text
+   starts, as a SettingsCard puts what it has on a narrow window. If it can't
+   be downloaded, why is in the critical color. */
+.download-card {
+    flex-wrap: wrap;
+    row-gap: 12px;
+}
+
+.download-card .progress {
+    max-width: 480px;
+    margin: 8px 0 4px;
+}
+
+.download-card.error #download-text {
+    color: var(--critical);
+}
+
+.download-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+/* As wide as its longest option, so that choosing the other doesn't move the
+   button. */
+.download-actions .combo {
+    min-width: 188px;
+}
+
+@container frame (max-width: 719px) {
+    .download-actions {
+        flex-basis: 100%;
+        padding-left: 42px;
+    }
+}
+
+/* On a phone, from the card's edge, as what's in an expander is. */
 @container frame (max-width: 599px) {
-    .path {
-        padding: 24px 16px 4px;
-    }
-
-    .path-step {
-        padding-left: 44px;
-    }
-
-    .summary-grid {
-        margin-left: -4px;
-    }
-
-    /* Where you'll install it, without its icons, each as wide as its name,
-       which wraps if there still isn't room. */
-    .targets label {
-        flex-basis: auto;
-    }
-
-    .targets label > span {
-        padding-inline: 6px;
-        text-align: center;
-        white-space: normal;
-    }
-
-    .targets .icon {
-        display: none;
+    .download-actions {
+        padding-left: 0;
     }
 }
 
-/* On the smallest phones, a little less room around the steps, for where
-   you'll install it to fit on one line. */
-@container frame (max-width: 359px) {
-    .path {
-        padding-inline: 12px;
-    }
+/* How to install it: each step numbered in a circle, then the links it
+   needs. */
+.install-steps {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
 
-    .path-step {
-        padding-left: 40px;
-    }
+.install-steps > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    counter-increment: step;
+}
+
+.install-steps > li::before {
+    content: counter(step);
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--control-strong);
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.install-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: 16px 0 0 40px;
+}
+
+.install-links a {
+    text-decoration: none;
+}
+
+.install-links a:hover {
+    text-decoration: underline;
 }
 
 /* An app's or system package's tooltip, like WinUI's ToolTip: its whole name,

@@ -81,14 +81,14 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 
   ![The Options page: File Explorer's options, Disable mouse acceleration and Disable cloud optimized content, each with a toggle](docs/options.jpg)
 
-Then the *Download* page takes you the rest of the way, in steps along one
-line: check your choices, each a link back to its page, choose where you'll
-install it, on a PC or in a virtual machine, and download it. Your browser puts
-the download together, with the latest installers, and you save it as
-`OpenWin.zip` for a USB drive or as `autounattend.iso` for a virtual machine.
-The steps after it are how to install it there, as below.
+Then the *Download* page has your choices in tiles, as Settings' *About* page
+has a PC's, each a link back to its page. Choose where you'll install it, *On a
+PC* or *In a virtual machine*, and download it: your browser puts the download
+together, with the latest installers, and you save it as `OpenWin.zip` for a
+USB drive or as `autounattend.iso` for a virtual machine. Under it are the steps
+to install it there, as below.
 
-![The Download page, in steps: check your choices, each with what you chose, choose where you'll install it, on a PC or in a virtual machine, then Download OpenWin.zip, with See what's inside, and make a Windows 11 USB drive with the Media Creation Tool](docs/download.jpg)
+![The Download page: your choices in tiles, each with what you chose, then OpenWin.zip, with On a PC and Download, and how to install it on a PC, in numbered steps](docs/download.jpg)
 
 Before you save it, *See what's inside* lists every file in it, with what each
 one is for and exactly what's in it: the text of each file OpenWin writes or
@@ -108,7 +108,7 @@ many there have been in all.
 
 Once you change any of OpenWin's recommendations, the website's address has
 your choices in it, as a short code, and the *Download* page has *Copy link*
-next to them, to copy it: a link that opens that page with them already made, to
+under them, to copy it: a link that opens that page with them already made, to
 share or keep as a preset, such as
 [openwin.dev/?p=QiR8rjk-tuQMoCA](https://openwin.dev/?p=QiR8rjk-tuQMoCA), which
 has Google Chrome, the Glow theme and OneDrive kept.
@@ -211,7 +211,7 @@ from the Store, saying how far along it is, and the download waits for them.
 
 1. Make a Windows 11 USB drive with the [Media Creation Tool](https://www.microsoft.com/software-download/windows11).
 2. On [openwin.dev](https://openwin.dev), make your choices and download
-   `OpenWin.zip`, with *On a PC, from a USB drive*.
+   `OpenWin.zip`, with *On a PC*.
 3. Extract it and copy `autounattend.xml` and the `$OEM$` folder to the root of
    the USB drive, next to `setup.exe`.
 4. Boot the PC from the USB drive.
@@ -294,7 +294,7 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   functions can.
 - [`site/zip.js`](site/zip.js) and [`site/iso.js`](site/iso.js) write the zip
   and the ISO image.
-- *See what's inside*, next to the download button, lists the same files, from
+- *See what's inside*, under the download, lists the same files, from
   `setup.js`, with what each one is for: its text, or for an installer or a
   package, where it comes from, and for a package, the SHA-256 it's checked
   against. To show what's in a package, your browser downloads it, checks it
