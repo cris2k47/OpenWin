@@ -369,13 +369,22 @@ function Get-Title($Elements, $Scroller, $WindowRect) {
     $names -join ' > '
 }
 
-# Opens the page's expandable cards, the ones as wide as the page.
+# Opens the page's expandable cards: the ones as wide as the page, and the
+# ones Settings opens with the arrow at their right, its Show more settings
+# buttons (ExpanderToggleButton), in the page, above or below what's in view.
 function Open-Expanders($Elements, $Scroller) {
     $opened = 0
     $skip = @($CT::ComboBox, $CT::MenuItem, $CT::SplitButton, $CT::TreeItem, $CT::Menu, $CT::MenuBar)
     foreach ($item in $Elements) {
         if (-not $item.Expand -or -not $item.Enabled -or $item.Rect.IsEmpty -or $skip -contains $item.Type) { continue }
-        if ($Scroller -and ($item.Rect.Width -lt $Scroller.Rect.Width * 0.6 -or $item.Rect.Left -lt $Scroller.Rect.Left - 4)) { continue }
+        if ($Scroller) {
+            $box = $Scroller.Rect
+            $rect = $item.Rect
+            if ($item.Class -eq 'ExpanderToggleButton') {
+                if ($rect.Left -lt $box.Left - 4 -or $rect.Right -gt $box.Right + 4 -or $rect.Top -lt $box.Top - 4) { continue }
+            }
+            elseif ($rect.Width -lt $box.Width * 0.6 -or $rect.Left -lt $box.Left - 4) { continue }
+        }
         try {
             $pattern = $item.Element.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
             if ($pattern.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
