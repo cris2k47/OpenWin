@@ -57,15 +57,18 @@ export const CUSTOM = 'custom:';
 export const STORE_ID = /^9[0-9A-Z]{11}$/;
 
 // The browsers, of which you choose the ones to install, if any, with one of
-// them as your default browser: to start with, the first, alone. Brave's and
-// Chrome's installers come from the links their makers keep for the latest
-// version (installer), which worker.js streams them from, and RemoveEdge.cmd
-// uninstalls Edge unless you choose it, so without any, Windows has none. The
-// default browser's app is pinned to the Start menu and the taskbar (app), as
-// are the others you pin, and if it's Brave or Chrome, its file types for web
-// pages and PDFs become the default apps for them (html and pdf), as Windows
-// already opens them in Edge. Brave's and Edge's settings for every new user
-// are in $OEM$, in the default user's profile (settings).
+// them as your default browser: to start with, the first, alone. Each one's
+// installer runs with command, and worker.js streams it: Brave's and
+// Chrome's from the links their makers keep for the latest version
+// (installer), and LibreWolf's, whose name has its version, from its latest
+// release, which worker.js finds it in (release), as it does 7-Zip's, and
+// the download names it file. RemoveEdge.cmd uninstalls Edge unless you
+// choose it, so without any, Windows has none. The default browser's app is
+// pinned to the Start menu and the taskbar (app), as are the others you pin,
+// and if it isn't Edge, its file types for web pages and PDFs become the
+// default apps for them (html and pdf), as Windows already opens them in
+// Edge. Brave's and Edge's settings for every new user are in $OEM$, in the
+// default user's profile (settings).
 export const BROWSERS = [
     {
         name: 'Brave',
@@ -98,6 +101,31 @@ export const BROWSERS = [
         description: 'Comes with Windows, and stays installed if you choose it, without its welcome screens or Copilot button.',
         app: 'MSEdge',
         settings: '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Edge/',
+    },
+    {
+        name: 'LibreWolf',
+        title: 'LibreWolf',
+        description: 'A version of Firefox focused on privacy, with uBlock Origin. Updates when you open LibreWolf WinUpdater, which comes with it.',
+        // Installs for every user, with LibreWolf WinUpdater, which it adds
+        // where LibreWolf isn't installed yet: the one for x64 PCs in
+        // LibreWolf's latest release.
+        release: 'https://librewolf.dev/librewolf/bsys6/releases/latest',
+        file: 'librewolf-windows-x86_64-setup.exe',
+        command: (file) => `"%SYSTEMROOT%\\Setup\\Files\\${file}" /S`,
+        // The AppUserModelID of LibreWolf's windows, which, as Firefox does,
+        // it makes from the folder it's installed in,
+        // C:\Program Files\LibreWolf. The shortcut its installer adds to the
+        // Start menu doesn't have it, so Windows can't pin LibreWolf by it
+        // until LibreWolf adds one that does, to the user's Start menu, the
+        // first time it starts. Every new user starts with that one instead
+        // (shortcut), which LibreWolf then replaces with its own.
+        app: '83C1C0F3FA8524B1',
+        html: 'LibreWolfHTM',
+        pdf: 'LibreWolfHTM',
+        shortcut: {
+            path: '$OEM$/$1/Users/Default/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/LibreWolf.lnk',
+            target: 'C:\\Program Files\\LibreWolf\\librewolf.exe',
+        },
     },
 ];
 
@@ -542,6 +570,7 @@ export const PINS = [
     { id: 'Brave', browser: 'Brave' },
     { id: 'Chrome', browser: 'Chrome' },
     { id: 'Edge', browser: 'Edge' },
+    { id: 'LibreWolf', browser: 'LibreWolf' },
 ];
 export const DEFAULT_PINS = ['Explorer', 'Browser'];
 export const DEFAULT_START = [
@@ -933,6 +962,11 @@ export function createSetup(choices, oem, added = []) {
         .map((pin) => (pin.browser ? { ...pin, desktop: pinBrowser(pin, choices).app } : pin));
     files.set(`${shell}LayoutModification.json`, startPins(pinList(startPinned(choices))));
     files.set(`${shell}LayoutModification.xml`, taskbarPins(pinList(pinned(choices))));
+    // The shortcut in the Start menu that a browser needs for Windows to pin
+    // it by its app, for every new user.
+    for (const item of browsers) {
+        if (item.shortcut) files.set(item.shortcut.path, shortcut(item.shortcut.target, item.app));
+    }
     // The themes you added, for everyone: each one's .theme file in
     // C:\Windows\Resources\Themes, with Windows' own, which Settings lists
     // them from, and its pictures in a folder of its own in
@@ -947,8 +981,10 @@ export function createSetup(choices, oem, added = []) {
     // if you choose it, and each browser's but Edge's; and the packages.
     const streamed = (name, file, link) => ({ name, path: `$OEM$/$$/Setup/Files/${file}`, file, url: `installer/${name.toLowerCase()}`, link });
     const sevenZip = (choices.sevenZip ?? true) ? streamed(SEVEN_ZIP.name, SEVEN_ZIP.file, SEVEN_ZIP.release) : null;
-    const installers = browsers.filter((item) => item.installer)
-        .map((item) => ({ browser: item, download: streamed(item.name, item.installer.slice(item.installer.lastIndexOf('/') + 1), item.installer) }));
+    const installers = browsers.filter((item) => item.command).map((item) => ({
+        browser: item,
+        download: streamed(item.name, item.file ?? item.installer.slice(item.installer.lastIndexOf('/') + 1), item.installer ?? item.release),
+    }));
     const downloads = [...(sevenZip ? [sevenZip] : []), ...installers.map(({ download }) => download)];
     for (const name of packages) {
         const built = oem.packages[name];
@@ -1218,6 +1254,91 @@ function taskbarPins(pins) {
         '</LayoutModificationTemplate>',
         '',
     ].join('\n');
+}
+
+// A shortcut (.lnk) to a program, with the AppUserModelID Windows pins it by
+// and groups its windows by on the taskbar, as Microsoft's [MS-SHLLINK]
+// lays one out: its header; the folder the program starts in, and its icon,
+// the program's first; the program's path in an
+// EnvironmentVariableDataBlock, which Windows takes it from when the
+// shortcut is used (PreferEnvironmentPath), rather than from the shell's
+// items for it, which only a PC with the program on it can make; and the ID
+// in a PropertyStoreDataBlock, as the string System.AppUserModel.ID, as
+// [MS-PROPSTORE] and [MS-OLEPS] write it.
+function shortcut(target, appId) {
+    if (!/^[ -~]{1,259}$/.test(target) || !/^[ -~]{1,128}$/.test(appId)) throw new Error('Unknown shortcut.');
+    const bytes = [];
+    const u16 = (value) => bytes.push(value & 0xff, (value >>> 8) & 0xff);
+    const u32 = (value) => {
+        u16(value & 0xffff);
+        u16(value >>> 16);
+    };
+    // A GUID's first three parts are little-endian, and the rest as written.
+    const guid = (text) => {
+        const hex = text.replaceAll('-', '');
+        u32(parseInt(hex.slice(0, 8), 16));
+        u16(parseInt(hex.slice(8, 12), 16));
+        u16(parseInt(hex.slice(12, 16), 16));
+        for (let at = 16; at < 32; at += 2) bytes.push(parseInt(hex.slice(at, at + 2), 16));
+    };
+    const utf16 = (text) => [...text].forEach((character) => u16(character.charCodeAt(0)));
+    const zeros = (count) => bytes.push(...new Array(count).fill(0));
+
+    // HasWorkingDir, HasIconLocation, IsUnicode, HasExpString and
+    // PreferEnvironmentPath, without a list of shell items
+    // (HasLinkTargetIDList) or the target's volume (HasLinkInfo).
+    const flags = 0x10 | 0x40 | 0x80 | 0x200 | 0x2000000;
+    u32(0x4c);
+    guid('00021401-0000-0000-C000-000000000046');
+    u32(flags);
+    // No attributes, times or size for the target, the program's first icon,
+    // a normal window, no hotkey, and the reserved fields.
+    zeros(4 + 3 * 8 + 4);
+    u32(0);
+    u32(1);
+    zeros(2 + 2 + 4 + 4);
+
+    // Its strings, each its length in characters and those, in UTF-16.
+    const folder = target.slice(0, target.lastIndexOf('\\'));
+    for (const text of [folder, target]) {
+        u16(text.length);
+        utf16(text);
+    }
+
+    // The path, in 260 characters of the PC's code page and 260 of UTF-16,
+    // each ending in a null.
+    u32(0x314);
+    u32(0xa0000001);
+    [...target].forEach((character) => bytes.push(character.charCodeAt(0)));
+    zeros(260 - target.length);
+    utf16(target);
+    zeros(2 * (260 - target.length));
+
+    // The ID: a storage of properties named by number in
+    // PKEY_AppUserModel_ID's format, with its property 5, a VT_LPWSTR: its
+    // length in characters with the null, and those, padded to 4 bytes. A
+    // value and a storage of size 0 end each list.
+    const characters = 2 * (appId.length + 1);
+    const value = 4 + 4 + 1 + 4 + 4 + Math.ceil(characters / 4) * 4;
+    const storage = 4 + 4 + 16 + value + 4;
+    u32(4 + 4 + storage + 4);
+    u32(0xa0000009);
+    u32(storage);
+    u32(0x53505331);
+    guid('9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3');
+    u32(value);
+    u32(5);
+    bytes.push(0);
+    u16(0x1f);
+    u16(0);
+    u32(appId.length + 1);
+    utf16(appId);
+    zeros(Math.ceil(characters / 4) * 4 - 2 * appId.length);
+    u32(0);
+    u32(0);
+    // The end of the blocks.
+    u32(0);
+    return new Uint8Array(bytes);
 }
 
 function answerFile(commands) {

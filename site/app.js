@@ -1468,7 +1468,7 @@ function renderSummary() {
     const browser = browsers.find((item) => item.name === choices.browser);
     const browserSummary = !browser ? 'None'
         : browsers.length > 1 ? and([`${browser.title} (default)`, ...browsers.filter((item) => item !== browser).map((item) => item.title)])
-        : browser.installer ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`;
+        : browser.command ? `${browser.title}, the latest version` : `${browser.title}, which comes with Windows`;
     // 7-Zip, and whether it opens archives.
     const sevenZip = !choices.sevenZip ? 'Not installed'
         : archiveApp(choices) === SEVEN_ZIP.name ? 'The latest version, which opens archives' : 'The latest version, with Windows Explorer opening archives';
@@ -1768,6 +1768,7 @@ const INSTALLERS = {
     '7-Zip': '7-Zip\'s installer, which installs 7-Zip for everyone: the latest version, from 7-Zip\'s latest release on GitHub. Its name there has the version, such as 7z2606-x64.exe for 7-Zip 26.06, so the download names it 7z-x64.exe for any version. GitHub doesn\'t let other websites download from it, so this website streams the file from there as you download.',
     Brave: 'Brave\'s offline installer, which installs Brave for everyone: the latest version, from the link to Brave\'s latest release on GitHub. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
     Chrome: 'Google Chrome\'s installer for organizations, which installs Chrome for everyone: the latest version, from the link Google always has it at. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
+    LibreWolf: 'LibreWolf\'s installer, which installs LibreWolf for everyone, with LibreWolf WinUpdater, which updates it when you open it: the latest version, from LibreWolf\'s latest release. Its name there has the version, such as librewolf-162.0-1-windows-x86_64-setup.exe for LibreWolf 162.0-1, so the download names it librewolf-windows-x86_64-setup.exe for any version. LibreWolf\'s download site doesn\'t let other websites download from it, so this website streams the file from there as you download.',
 };
 // What the browser's files in the default user's profile are for.
 const PROFILES = {
@@ -1982,7 +1983,7 @@ function renderFile(file) {
         const text = decode(file.data);
         shownText = text;
         content = text === null
-            ? '<p class="file-note">It isn\'t text, so there\'s nothing to show.</p>'
+            ? `<p class="file-note">${file.path.endsWith('.lnk') ? 'It\'s a shortcut, so there\'s no text to show.' : 'It isn\'t text, so there\'s nothing to show.'}</p>`
             : section('What\'s in it', `${codeHtml(text)}${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, `<button class="button" type="button" data-copy>${icon('copy')}<span>Copy</span></button>`);
     } else if (item.link) {
         content = '<p class="file-note">It\'s a program, so there\'s no text to show.</p>';
@@ -2020,6 +2021,9 @@ function fileFacts(file) {
     facts.push(['On the PC', place !== file.path
         ? `<code>${wrapPath(place.replaceAll('/', '\\'))}</code>`
         : 'Windows Setup reads it from the drive, and keeps a copy in <code>C:\\Windows\\Panther</code>.']);
+    // A browser's shortcut: what it opens, and the ID Windows pins it by.
+    const shortcut = BROWSERS.find((each) => each.shortcut?.path === file.path);
+    if (shortcut) facts.push(['Opens', `<code>${wrapPath(shortcut.shortcut.target)}</code>`], ['AppUserModelID', `<code>${shortcut.app}</code>`]);
     if (file.theme) {
         facts.push(['From', file.path.endsWith('.theme')
             ? `Your browser, which writes it with ${repository('site/setup.js')} from the one in the theme's package from the Microsoft Store`
@@ -2079,6 +2083,8 @@ function fileAbout(file) {
                 sevenZip ? '' : 'Archives and disk images open in Windows Explorer, as Windows has it.',
             ].filter(Boolean).join(' ');
         }
+        case 'LibreWolf.lnk':
+            return 'LibreWolf\'s shortcut in the Start menu for every new user, as LibreWolf adds it itself the first time it starts, in place of this one. Unlike the one its installer adds for everyone, it has the AppUserModelID of LibreWolf\'s windows, which Windows pins apps by: so LibreWolf can be pinned from the first sign-in, and its pin and its windows share a button on the taskbar.';
         case 'LayoutModification.json':
             return choices.start.length
                 ? `The apps pinned to the Start menu for every new user, in place of Windows' own, in this order: ${and(choices.start.map((id) => pinInfo(id).name))}. OpenWin.reg's policy ConfigureStartPinsJSON points to it, and Windows pins them once, so that each user can change them.`

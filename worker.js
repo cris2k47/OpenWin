@@ -2,13 +2,14 @@
 // puts in dist/ as they are, and runs this for any other address, of which
 // only these exist:
 //
-// - /installer/7-zip, /installer/brave and /installer/chrome: the latest
-//   installer, streamed from its official link, as those links don't let
-//   other websites download from them: the ones site/setup.js has for Brave
-//   and Chrome, which always have their latest version, and for 7-Zip, the
-//   one in its latest release on GitHub (sevenZipLink). Only those links are
-//   fetched. A HEAD answers only the installer's size, which the page shows
-//   before you download.
+// - /installer/7-zip, /installer/brave, /installer/chrome and
+//   /installer/librewolf: the latest installer, streamed from its official
+//   link, as those links don't let other websites download from them: the
+//   ones site/setup.js has for Brave and Chrome, which always have their
+//   latest version, and for 7-Zip and LibreWolf, the one in their latest
+//   release (sevenZipLink and libreWolfLink). Only those links are fetched.
+//   A HEAD answers only the installer's size, which the page shows before
+//   you download.
 // - /count: the download count, in the D1 database wrangler.jsonc binds as
 //   DB. A POST, which the page sends once it has made a browser's first
 //   download, counts it: how many of each file with each default browser,
@@ -24,8 +25,10 @@
 //   checks it against.
 import { BROWSERS, SEVEN_ZIP } from './site/setup.js';
 
-// The installers it streams, by the name in their address.
-const INSTALLERS = new Map([SEVEN_ZIP, ...BROWSERS.filter((browser) => browser.installer)].map((item) => [item.name.toLowerCase(), item]));
+// The installers it streams, by the name in their address, and how it finds
+// the ones without a link that always has their latest version.
+const INSTALLERS = new Map([SEVEN_ZIP, ...BROWSERS.filter((browser) => browser.command)].map((item) => [item.name.toLowerCase(), item]));
+const LATEST = { [SEVEN_ZIP.name]: sevenZipLink, LibreWolf: libreWolfLink };
 
 // What the page counts: its two files, with each of its browsers as the
 // default one, or None, without any.
@@ -53,7 +56,7 @@ export default {
         let link = item.installer;
         let response;
         try {
-            link ??= await sevenZipLink();
+            link ??= await LATEST[item.name]();
             // Uncompressed, as far as Cloudflare lets it be: Google gzips
             // Chrome's installer for anyone who accepts it, and a gzipped
             // download's Content-Length is its compressed size, or there's
@@ -61,10 +64,10 @@ export default {
             // the installer's own size in X-Identity-Content-Length either way.
             response = await fetch(link, { method: request.method, headers: { 'Accept-Encoding': 'identity' } });
         } catch (error) {
-            // No link yet if 7-Zip's latest version wasn't found.
+            // No link yet if the latest version wasn't found.
             return failed(link
                 ? `Couldn't reach ${item.name}'s download link. Try again in a few minutes.`
-                : 'Couldn\'t find 7-Zip\'s latest version on GitHub. Try again in a few minutes.', { link, reason: String(error) });
+                : `Couldn't find ${item.name}'s latest version. Try again in a few minutes.`, { link, reason: String(error) });
         }
         const header = (key) => response.headers.get(key);
         const size = Number(header('X-Identity-Content-Length') ?? header('Content-Length'));
@@ -107,6 +110,24 @@ async function sevenZipLink() {
     const tag = location?.match(/\/releases\/download\/((\d+)\.(\d\d))\/7zr\.exe$/);
     if (!tag) throw new Error(`${SEVEN_ZIP_LATEST} answered ${response.status}${location ? `, to ${location}` : ''}`);
     return `https://github.com/ip7z/7zip/releases/download/${tag[1]}/7z${tag[2]}${tag[3]}-x64.exe`;
+}
+
+// The link to LibreWolf's latest installer for x64 PCs, whose name has the
+// version, such as librewolf-162.0-1-windows-x86_64-setup.exe, from
+// LibreWolf's latest release, as the API of librewolf.dev, which LibreWolf's
+// website links to its releases on, answers it: only a link to LibreWolf's
+// downloads, on dl.librewolf.net.
+const LIBREWOLF_LATEST = 'https://librewolf.dev/api/v1/repos/librewolf/bsys6/releases/latest';
+
+async function libreWolfLink() {
+    const response = await fetch(LIBREWOLF_LATEST, { headers: { Accept: 'application/json' } });
+    const release = response.ok ? await response.json().catch(() => null) : null;
+    const link = (Array.isArray(release?.assets) ? release.assets : [])
+        .find((asset) => /^librewolf-[0-9][0-9a-z.-]*-windows-x86_64-setup\.exe$/.test(asset?.name))?.browser_download_url;
+    if (typeof link !== 'string' || !link.startsWith('https://dl.librewolf.net/')) {
+        throw new Error(`${LIBREWOLF_LATEST} answered ${response.status}${release?.tag_name ? `, with ${release.tag_name}` : ''}${link ? `, with ${link}` : ''}`);
+    }
+    return link;
 }
 
 // An answer that the installer couldn't be streamed, with why for the page

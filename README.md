@@ -55,11 +55,11 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 
   ![The Taskbar page: the apps pinned to the taskbar, with Pin apps beside their title, then the taskbar's position, the alignment of its icons and its size](docs/taskbar.jpg)
 
-- **Your browsers**: any of Brave, Google Chrome and Microsoft Edge, or none,
-  and which of them is your default browser, the one that opens web pages and
-  PDFs.
+- **Your browsers**: any of Brave, Google Chrome, Microsoft Edge and
+  LibreWolf, or none, and which of them is your default browser, the one that
+  opens web pages and PDFs.
 
-  ![The Browser page: Brave as the default browser, and Brave, Google Chrome and Microsoft Edge to choose from, with Brave checked](docs/browser.jpg)
+  ![The Browser page: Brave as the default browser, and Brave, Google Chrome, Microsoft Edge and LibreWolf to choose from, with Brave checked](docs/browser.jpg)
 
 - **7-Zip**: whether to install it, and your default app for archives and
   disk images, 7-Zip or Windows Explorer, which comes with Windows and opens
@@ -152,6 +152,15 @@ from the Store, saying how far along it is, and the download waits for them.
   they can change later in Edge's settings:
   - No Copilot button on the toolbar.
   - The Downloads button is always shown.
+
+**With LibreWolf**
+- **LibreWolf**, a version of Firefox focused on privacy, with uBlock Origin,
+  is installed for everyone, and as your default browser, it's the default PDF
+  viewer too, pinned to the Start menu and taskbar. LibreWolf doesn't update
+  itself: LibreWolf WinUpdater, which its installer adds, updates it when you
+  open it. LibreWolf keeps all its default settings, and each user starts with
+  the shortcut it adds to the Start menu itself the first time it opens, which
+  Windows pins it by.
 
 **With more than one browser**
 - Each browser you choose is installed, with its settings above, and your
@@ -263,15 +272,15 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
   `OpenWin.reg`, with a comment naming each setting as the website does, the
   default apps, which name your default browser and 7-Zip, if you choose it
-  for archives, and the Start menu's and the taskbar's pins, the apps you pin,
-  in your order.
+  for archives, the Start menu's and the taskbar's pins, the apps you pin, in
+  your order, and LibreWolf's shortcut in the Start menu, if you choose it.
 - The rest comes from the installers and from this repository's `$OEM$` folder,
   which the site's build bundles: the files in it that your choices need, such
   as `RemoveEdge.cmd` and your browsers' settings. [`worker.js`](worker.js)
   streams the installers from their official links, which don't let other
-  websites download from them: the latest 7-Zip from its latest release on
-  GitHub, and Brave and Chrome, from the links Brave and Google keep for their
-  latest version, each if you choose it.
+  websites download from them: the latest 7-Zip and LibreWolf from their latest
+  releases, on GitHub and librewolf.dev, and Brave and Chrome from the links
+  Brave and Google keep for their latest version, each if you choose it.
 - The themes you add from the Microsoft Store, which your browser reads:
   each one's `.theme` file, which `setup.js` writes, goes in
   `C:\Windows\Resources\Themes` with Windows' own, and its pictures in a
@@ -302,12 +311,13 @@ for privacy.
 
 ## Always up to date
 
-Your download always has the latest 7-Zip, Brave and Google Chrome, the ones
-you choose, which your browser downloads as it makes it: Brave and Chrome from
-the links Brave and Google keep for their latest version, and 7-Zip from its
-latest release on GitHub, which `worker.js` looks up, as the installer's name
-has its version. The download names it `7z-x64.exe` for any version. Edge
-comes with Windows and updates itself.
+Your download always has the latest 7-Zip, Brave, Google Chrome and
+LibreWolf, the ones you choose, which your browser downloads as it makes it:
+Brave and Chrome from the links Brave and Google keep for their latest
+version, and 7-Zip and LibreWolf from their latest releases, which `worker.js`
+looks up, as their installers' names have their versions. The download names
+them `7z-x64.exe` and `librewolf-windows-x86_64-setup.exe` for any version.
+Edge comes with Windows and updates itself.
 
 The packages that remove system packages aren't in this repository either.
 The site's build makes one for each, such as `OpenWin-OneDrive`, with
@@ -417,16 +427,17 @@ Each download has the files of `$OEM$` that your choices need, and the ones
 
 ## License
 
-OpenWin is under the [MIT License](LICENSE). Brave, Chrome and 7-Zip, which
-it installs, keep their own licenses, as do the themes you add.
+OpenWin is under the [MIT License](LICENSE). Brave, Chrome, LibreWolf and
+7-Zip, which it installs, keep their own licenses, as do the themes you add.
 
 ## Credits
 
 - [Brave](https://brave.com/) by Brave Software, under the Mozilla Public License 2.0.
 - [Google Chrome](https://www.google.com/chrome/) by Google, under the [Google Chrome Terms of Service](https://www.google.com/chrome/terms/).
+- [LibreWolf](https://librewolf.net/) by the LibreWolf community, under the Mozilla Public License 2.0.
 - [7-Zip](https://www.7-zip.org/) by Igor Pavlov, under the GNU LGPL with the unRAR restriction.
 - The website's icons are [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft, under the MIT License.
 
 Windows is a trademark of Microsoft, and the pictures of its themes and the
 icons of its apps and system packages on the website are Microsoft's. OpenWin isn't affiliated with
-Microsoft, Brave Software, Google or 7-Zip.
+Microsoft, Brave Software, Google, LibreWolf or 7-Zip.
