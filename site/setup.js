@@ -133,10 +133,8 @@ export function archiveApp(choices) {
 // recommended ones start checked. Not every edition of Windows has all of
 // them, and RemoveApps.cmd skips the ones it doesn't find. Windows doesn't let
 // anyone remove some, such as Windows Security and App Installer, so they
-// aren't here, though Windows Security's app goes with the rest of Windows
-// Security, in SYSTEM_PACKAGES. Nor is Copilot, until there's a way to keep it
-// off: it comes back after it's removed, even with the policy Turn off Windows
-// Copilot.
+// aren't here. Nor is Copilot, until there's a way to keep it off: it comes
+// back after it's removed, even with the policy Turn off Windows Copilot.
 //
 // One isn't removed like the others: Microsoft Edge, which stays if you
 // choose Edge as one of your browsers, and otherwise goes with it, as
@@ -225,10 +223,8 @@ export const APPS = [
 // packages that remove them. RemovePkgs.cmd installs the packages of the
 // ones you choose, which build/packages.mjs makes and which empty their
 // components rather than remove them, so that Windows Update keeps working.
-// Some also run a script of their own from the repository's $OEM$ folder
-// (script), for what their packages can't remove, and set registry values
-// (registry) in OpenWin.reg, as the settings do, with what they do (about),
-// which the website shows with them.
+// Some also set registry values (registry) in OpenWin.reg, as the settings
+// do, and have a note (about), which the website shows with them.
 // Each has its icon from Windows in the website's images/package-icons
 // folder, by its id. The recommended ones start checked. Preset links refer to them by their
 // place in this list, so new ones go at its end, and taking one out takes a
@@ -241,32 +237,15 @@ export const SYSTEM_PACKAGES = [
         packages: ['OpenWin-OneDrive'],
     },
     {
-        // Its id, and its package's name, are from when it removed Microsoft
-        // Defender alone.
         id: 'Defender',
-        name: 'Windows Security',
+        name: 'Microsoft Defender',
         packages: ['OpenWin-Defender'],
-        // Windows Security's app, which has nothing to show without the rest
-        // of Windows Security. Windows marks it non-removable, and DISM can't
-        // remove it, so RemoveSecHealthUI.cmd removes it for every user with
-        // PowerShell's Remove-AppxPackage, which also keeps Windows from
-        // installing it for new users. It reports an error even so, as Windows
-        // keeps the app's files for its own account, which it can't be removed
-        // for.
-        script: 'RemoveSecHealthUI.cmd',
-        about: 'Removing it also removes its app, with RemoveSecHealthUI.cmd, and turns off Smart App Control, which is part of Windows itself, in OpenWin.reg.',
+        about: 'SmartScreen and phishing protection go with it, but Windows Security\'s app stays, with its service, so you can still change what can\'t be removed: the firewall, Core isolation and Exploit protection.',
         registry: {
-            // Settings' Windows Security page, which the policy Settings Page
-            // Visibility hides.
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer': { SettingsPageVisibility: 'hide:windowsdefender' },
             // SmartScreen, off, as Windows Security's Check apps and files
             // turns it off, so that File Explorer doesn't ask it about the
             // files you download before it opens them.
             'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer': { SmartScreenEnabled: 'Off' },
-            // Smart App Control, which Windows' code integrity enforces, and
-            // which only Windows Security's app turns off:
-            // VerifiedAndReputablePolicyState 0 is off.
-            'HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy': { VerifiedAndReputablePolicyState: 0 },
         },
     },
 ];
@@ -288,29 +267,28 @@ export const COMPONENT_PACKAGES = {
         { name: 'Microsoft-Windows-OneDrive-SetupRegistry', architecture: 'wow64' },
         'Microsoft-Windows-SystemSettings-SettingsHandlers-OneDriveBackup',
     ],
-    // Windows Security: Microsoft Defender's antivirus, with its services,
-    // drivers, scheduled tasks, PowerShell module, event logs and offline
-    // scan, and the definitions Windows comes with; Defender for Endpoint,
-    // which does nothing on a PC no company has enrolled, with its drivers
-    // and the telemetry library only it uses; Windows Security's service,
-    // which its app shows everything from, and its icon by the clock;
+    // Microsoft Defender: its antivirus, with its services, drivers, scheduled
+    // tasks, PowerShell module, event logs and offline scan, and the
+    // definitions Windows comes with; Defender for Endpoint, which does
+    // nothing on a PC no company has enrolled, with its drivers and the
+    // telemetry library only it uses; Windows Security's icon by the clock;
     // SmartScreen, which checks the programs and files you download; phishing
     // protection, which warns when your Windows password is typed into a site
     // or app; what's left of Application Guard, which Windows no longer has;
     // and their policies. Windows 11 has most of them in the packages most of
     // Windows comes in.
     //
-    // What Windows Security's app shows for the rest of Windows stays as
-    // Windows has it: the firewall, without which Windows can't install apps
-    // from Microsoft Store, and which Control Panel's Windows Defender
-    // Firewall still turns on and off, and Core isolation and Exploit
-    // protection, which Windows' kernel provides. Security Center, through
-    // which any antivirus reports to Windows, and the Antimalware Scan
-    // Interface, through which any antivirus scans scripts, stay too, as they
-    // aren't Windows Security's alone.
+    // Windows Security's app stays, with its service and its policies, and
+    // leaves out Virus & threat protection without an antivirus, so you can
+    // still turn on and off what it has for the rest of Windows, which can't
+    // be removed: the firewall, without which Windows can't install apps from
+    // Microsoft Store, and Core isolation and Exploit protection, which
+    // Windows' kernel provides. Security Center, through which any antivirus
+    // reports to Windows, and the Antimalware Scan Interface, through which
+    // any antivirus scans scripts, stay too, as they aren't Defender's alone.
     'OpenWin-Defender': [
         {
-            heading: 'Microsoft Defender Antivirus',
+            heading: 'Its antivirus',
             components: [
                 'Microsoft-Windows-DeviceManagement-CspDefinition-Defender',
                 'Security-Malware-Windows-Defender',
@@ -364,10 +342,9 @@ export const COMPONENT_PACKAGES = {
             ],
         },
         {
-            heading: 'Windows Security\'s service and its icon by the clock',
+            heading: 'Windows Security\'s icon by the clock',
             components: [
                 'Windows-SecurityHealth-SSO',
-                'Windows-Shield-Provider',
             ],
         },
         {
@@ -417,7 +394,6 @@ export const COMPONENT_PACKAGES = {
                 'Microsoft-Windows-DeviceManagement-PolicyDefinition-ADMXWindowsDefender',
                 'Microsoft-Windows-DeviceManagement-PolicyDefinition-AppHVSI',
                 'Microsoft-Windows-DeviceManagement-PolicyDefinition-Defender',
-                'Microsoft-Windows-DeviceManagement-PolicyDefinition-DefenderSecCenter',
                 'Microsoft-Windows-DeviceManagement-PolicyDefinition-SmartScreen',
                 'Microsoft-Windows-DeviceManagement-PolicyDefinition-WebThreatDefense',
                 'Microsoft-Windows-SmartScreen-Adm',
@@ -1041,12 +1017,6 @@ export function createSetup(choices, oem, added = []) {
     }
     if (browsers.some((item) => item.name === 'Edge')) files.delete(`${scripts}RemoveEdge.cmd`);
     else commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemoveEdge.cmd"');
-    // The system packages' own scripts, which the download has only for the
-    // ones chosen.
-    for (const item of SYSTEM_PACKAGES.filter((item) => item.script)) {
-        if (systemPackages.includes(item)) commands.push(`conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\${item.script}"`);
-        else files.delete(`${scripts}${item.script}`);
-    }
     if (packages.length) {
         files.set(`${scripts}RemovePkgs.cmd`, removePackages(packages));
         commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemovePkgs.cmd"');
