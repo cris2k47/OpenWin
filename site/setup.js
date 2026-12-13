@@ -263,20 +263,20 @@ export const COMPONENT_PACKAGES = {
     // PowerShell module, event logs and offline scan, and the definitions
     // Windows comes with; Defender for Endpoint, which works with it and does
     // nothing on a PC no company has enrolled, with its drivers and the
-    // telemetry library only it uses; and their policies. Windows 11 has most
-    // of them in the packages most of Windows comes in.
+    // telemetry library only it uses; and their policies. Windows Security's
+    // icon by the clock goes with them. Windows 11 has most of them in the
+    // packages most of Windows comes in.
     //
-    // Windows Security's app stays, with its service and its icon by the
-    // clock, and leaves out Virus & threat protection without an antivirus, so
-    // you can still turn on and off what it has for the rest of Windows:
-    // SmartScreen, which checks the programs and files you download, and
-    // phishing protection, which warns when your Windows password is typed
-    // into a site or app, which stay with their policies, the firewall, Core
-    // isolation and Exploit protection. What's left of Application Guard,
-    // which Windows no longer has, stays as Windows has it. Security Center,
-    // through which any antivirus reports to Windows, and the Antimalware Scan
-    // Interface, through which any antivirus scans scripts, stay too, as they
-    // aren't Defender's alone.
+    // Windows Security's app stays, with its service, and leaves out Virus &
+    // threat protection without an antivirus, so you can still turn on and off
+    // what it has for the rest of Windows: SmartScreen, which checks the
+    // programs and files you download, and phishing protection, which warns
+    // when your Windows password is typed into a site or app, which stay with
+    // their policies, the firewall, Core isolation and Exploit protection.
+    // What's left of Application Guard, which Windows no longer has, stays as
+    // Windows has it. Security Center, through which any antivirus reports to
+    // Windows, and the Antimalware Scan Interface, through which any antivirus
+    // scans scripts, stay too, as they aren't Defender's alone.
     'OpenWin-Defender': [
         {
             heading: 'Its antivirus',
@@ -330,6 +330,12 @@ export const COMPONENT_PACKAGES = {
                 'Windows-SenseClient-MDM',
                 'Windows-SenseClient-Service',
                 'Windows-SenseClient-Task',
+            ],
+        },
+        {
+            heading: 'Windows Security\'s icon by the clock',
+            components: [
+                'Windows-SecurityHealth-SSO',
             ],
         },
         {
