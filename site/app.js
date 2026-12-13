@@ -2125,15 +2125,14 @@ async function showCabinet(item, token) {
         return;
     }
     if (token !== shown) return;
-    // Open: the package's manifest, update.mum, and its deployment's, which
-    // lists the components, the third file as build/packages.mjs makes it.
+    // Each file closed, as there are many, until you open it.
     $('cabinet').innerHTML = `<p class="file-note">Your browser downloaded it and checked its size and SHA-256, as it does for the download. It's a cabinet with these ${files.length} files:</p>` +
-        files.map((file, index) => {
+        files.map((file) => {
             const text = file.name.endsWith('.cat') ? null : decode(file.data);
             const body = text === null
                 ? '<p class="file-note">The catalog Windows checks the package against: the SHA-256 and SHA-1 hashes of the other files, signed with the build\'s certificate. It isn\'t text, so there\'s nothing to show.</p>'
                 : codeHtml(text);
-            return `<details${index === 0 || index === 2 ? ' open' : ''}><summary><span class="name">${wrappable(file.name)}</span><span class="size">${exactSize(file.data.length)}</span></summary>${body}</details>`;
+            return `<details><summary><span class="name">${wrappable(file.name)}</span><span class="size">${exactSize(file.data.length)}</span></summary>${body}</details>`;
         }).join('');
 }
 
