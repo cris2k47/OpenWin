@@ -2022,7 +2022,7 @@ function fileFacts(file) {
         ? `<code>${wrapPath(place.replaceAll('/', '\\'))}</code>`
         : 'Windows Setup reads it from the drive, and keeps a copy in <code>C:\\Windows\\Panther</code>.']);
     // A browser's shortcut: what it opens, and the ID Windows pins it by.
-    const shortcut = BROWSERS.find((each) => each.shortcut?.path === file.path);
+    const shortcut = BROWSERS.find((each) => each.shortcut?.paths.includes(file.path));
     if (shortcut) facts.push(['Opens', `<code>${wrapPath(shortcut.shortcut.target)}</code>`], ['AppUserModelID', `<code>${shortcut.app}</code>`]);
     if (file.theme) {
         facts.push(['From', file.path.endsWith('.theme')
@@ -2084,7 +2084,9 @@ function fileAbout(file) {
             ].filter(Boolean).join(' ');
         }
         case 'LibreWolf.lnk':
-            return 'LibreWolf\'s shortcut in the Start menu for every new user, as LibreWolf adds it itself the first time it starts, in place of this one. Unlike the one its installer adds for everyone, it has the AppUserModelID of LibreWolf\'s windows, which Windows pins apps by: so LibreWolf can be pinned from the first sign-in, and its pin and its windows share a button on the taskbar.';
+            return file.path.startsWith('$OEM$/$1/Users/Public/Desktop/')
+                ? 'LibreWolf\'s shortcut on the desktop, for everyone. LibreWolf\'s installer adds one only if you check Create desktop shortcut on its last page, which it skips when it installs silently, as here. Like the one in the Start menu, it has the AppUserModelID of LibreWolf\'s windows, which Windows pins apps by.'
+                : 'LibreWolf\'s shortcut in the Start menu for every new user, as LibreWolf adds it itself the first time it starts, in place of this one. Unlike the one its installer adds for everyone, it has the AppUserModelID of LibreWolf\'s windows, which Windows pins apps by: so LibreWolf can be pinned from the first sign-in, and its pin and its windows share a button on the taskbar.';
         case 'LayoutModification.json':
             return choices.start.length
                 ? `The apps pinned to the Start menu for every new user, in place of Windows' own, in this order: ${and(choices.start.map((id) => pinInfo(id).name))}. OpenWin.reg's policy ConfigureStartPinsJSON points to it, and Windows pins them once, so that each user can change them.`

@@ -117,14 +117,18 @@ export const BROWSERS = [
         // C:\Program Files\LibreWolf. The shortcut its installer adds to the
         // Start menu doesn't have it, so Windows can't pin LibreWolf by it
         // until LibreWolf adds one that does, to the user's Start menu, the
-        // first time it starts. Every new user starts with that one instead
-        // (shortcut), which LibreWolf then replaces with its own.
+        // first time it starts. Every new user starts with that one instead,
+        // which LibreWolf then replaces with its own, and everyone's desktop
+        // has one too, which the installer adds only when asked (shortcut).
         app: '83C1C0F3FA8524B1',
         html: 'LibreWolfHTM',
         pdf: 'LibreWolfHTM',
         shortcut: {
-            path: '$OEM$/$1/Users/Default/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/LibreWolf.lnk',
             target: 'C:\\Program Files\\LibreWolf\\librewolf.exe',
+            paths: [
+                '$OEM$/$1/Users/Default/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/LibreWolf.lnk',
+                '$OEM$/$1/Users/Public/Desktop/LibreWolf.lnk',
+            ],
         },
     },
 ];
@@ -962,10 +966,10 @@ export function createSetup(choices, oem, added = []) {
         .map((pin) => (pin.browser ? { ...pin, desktop: pinBrowser(pin, choices).app } : pin));
     files.set(`${shell}LayoutModification.json`, startPins(pinList(startPinned(choices))));
     files.set(`${shell}LayoutModification.xml`, taskbarPins(pinList(pinned(choices))));
-    // The shortcut in the Start menu that a browser needs for Windows to pin
-    // it by its app, for every new user.
+    // A browser's shortcuts: in the Start menu, which Windows needs to pin it
+    // by its app, for every new user, and on everyone's desktop.
     for (const item of browsers) {
-        if (item.shortcut) files.set(item.shortcut.path, shortcut(item.shortcut.target, item.app));
+        for (const path of item.shortcut?.paths ?? []) files.set(path, shortcut(item.shortcut.target, item.app));
     }
     // The themes you added, for everyone: each one's .theme file in
     // C:\Windows\Resources\Themes, with Windows' own, which Settings lists
