@@ -600,8 +600,9 @@ function updateSevenZip() {
     updateLink();
 }
 
-// What to know about an app that isn't like the others: Edge's own app, which
-// goes with Edge, and the ones whose removal sets a policy too (about).
+// What to know about an app or system package that isn't like the others:
+// Edge's own app, which goes with Edge, and the ones whose removal does more
+// too (about).
 function note(app) {
     if (app.browser) {
         return 'Edge\'s own app: it opens Edge from its notifications and runs the web apps installed from Edge. ' + (choices.browsers.includes(app.browser)
@@ -2060,6 +2061,8 @@ function fileAbout(file) {
             return `Removes the ${choices.apps.length === 1 ? 'app' : `${choices.apps.length} apps`} you chose for everyone, with DISM. For each, it finds the full name of the app's package in the registry, which has its version, such as Microsoft.BingNews_4.11.6001.0_neutral_~_8wekyb3d8bbwe. Editions without some of them skip those.`;
         case 'RemoveEdge.cmd':
             return `Uninstalls Microsoft Edge, as you didn't choose it, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards.`;
+        case 'RemoveSecHealthUI.cmd':
+            return 'Removes Windows Security\'s app for every user, as you chose to remove Windows Security. Windows marks the app as one that can\'t be removed, so DISM can\'t remove it, and the script uses PowerShell\'s Remove-AppxPackage instead, which also keeps Windows from installing it for new users. It reports an error even so, as Windows keeps the app\'s files for its own account.';
         case 'RemovePkgs.cmd':
             return 'Installs OpenWin\'s packages, in Setup\\Packages, with DISM: each one removes something you chose by emptying its components. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
         case 'OpenWin.reg':

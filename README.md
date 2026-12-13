@@ -73,8 +73,7 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 
 - **The system packages to remove**, which come with Windows itself rather
   than as apps, such as OneDrive, in the same kind of grid, each with its
-  icon from Windows, Windows Security's for Defender. Here too, the
-  recommended ones are checked.
+  icon from Windows. Here too, the recommended ones are checked.
 
 - **Your options**, on *Options*: File Explorer's, the mouse's and others,
   which everyone who signs in starts with.
@@ -173,9 +172,11 @@ from the Store, saying how far along it is, and the download waits for them.
   web results in Search too.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive.
-  Microsoft Defender can go too. Windows Security stays, without Virus &
-  threat protection, so you can still turn SmartScreen, phishing protection,
-  the firewall and Core isolation on and off.
+  Windows Security can go too, with its app, Microsoft Defender, SmartScreen
+  and phishing protection, and Smart App Control, which is part of Windows
+  itself, is turned off. The firewall stays, as Windows can't install apps
+  from Microsoft Store without it, and Control Panel still turns it on and
+  off.
 - The Start menu pins only your default browser, Microsoft Store, Settings,
   Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
   taskbar pins only File Explorer and your default browser, unless you pin
@@ -316,9 +317,9 @@ what it removes, the parts Windows' packages are made of, with an empty one
 of a higher version, so Windows removes their files and registry values, and
 its own packages stay as they are. It leaves the components for each
 language, which hold only the text in that language, as replacing those
-would take one for every language Windows comes in. Microsoft Defender
-couldn't be removed any other way: Windows 11 has it in the packages most of
-Windows comes in.
+would take one for every language Windows comes in. Windows Security
+couldn't be removed any other way: Windows 11 has most of it in the packages
+most of Windows comes in.
 
 The packages are signed with a certificate made for each build, which
 Windows accepts once `RemovePkgs.cmd` adds an empty test root key to the
@@ -405,7 +406,7 @@ wrangler.jsonc            How Cloudflare runs the website
 vercel/                   The function on Vercel that finds a theme's package in the Microsoft Store
 build/                    The site's build, and the packages it makes
 $OEM$/                    The files a download can have as they are
-  $$/Setup/Scripts/       RemoveEdge.cmd
+  $$/Setup/Scripts/       RemoveEdge.cmd and RemoveSecHealthUI.cmd
   $1/Users/Default/       Brave's and Edge's settings for every new user
 docs/                     Screenshots and the Donate button for this README
 .github/FUNDING.yml       GitHub's Sponsor button
