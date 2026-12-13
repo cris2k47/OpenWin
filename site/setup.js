@@ -223,8 +223,6 @@ export const APPS = [
 // packages that remove them. RemovePkgs.cmd installs the packages of the
 // ones you choose, which build/packages.mjs makes and which empty their
 // components rather than remove them, so that Windows Update keeps working.
-// Some also set registry values (registry) in OpenWin.reg, as the settings
-// do, and have a note (about), which the website shows with them.
 // Each has its icon from Windows in the website's images/package-icons
 // folder, by its id. The recommended ones start checked. Preset links refer to them by their
 // place in this list, so new ones go at its end, and taking one out takes a
@@ -240,13 +238,6 @@ export const SYSTEM_PACKAGES = [
         id: 'Defender',
         name: 'Microsoft Defender',
         packages: ['OpenWin-Defender'],
-        about: 'SmartScreen and phishing protection go with it, but Windows Security\'s app stays, with its service, so you can still change what can\'t be removed: the firewall, Core isolation and Exploit protection.',
-        registry: {
-            // SmartScreen, off, as Windows Security's Check apps and files
-            // turns it off, so that File Explorer doesn't ask it about the
-            // files you download before it opens them.
-            'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer': { SmartScreenEnabled: 'Off' },
-        },
     },
 ];
 
@@ -267,25 +258,25 @@ export const COMPONENT_PACKAGES = {
         { name: 'Microsoft-Windows-OneDrive-SetupRegistry', architecture: 'wow64' },
         'Microsoft-Windows-SystemSettings-SettingsHandlers-OneDriveBackup',
     ],
-    // Microsoft Defender: its antivirus, with its services, drivers, scheduled
-    // tasks, PowerShell module, event logs and offline scan, and the
-    // definitions Windows comes with; Defender for Endpoint, which does
+    // Microsoft Defender, which Windows Security shows as Virus & threat
+    // protection: its antivirus, with its services, drivers, scheduled tasks,
+    // PowerShell module, event logs and offline scan, and the definitions
+    // Windows comes with; Defender for Endpoint, which works with it and does
     // nothing on a PC no company has enrolled, with its drivers and the
-    // telemetry library only it uses; Windows Security's icon by the clock;
-    // SmartScreen, which checks the programs and files you download; phishing
-    // protection, which warns when your Windows password is typed into a site
-    // or app; what's left of Application Guard, which Windows no longer has;
-    // and their policies. Windows 11 has most of them in the packages most of
-    // Windows comes in.
+    // telemetry library only it uses; and their policies. Windows 11 has most
+    // of them in the packages most of Windows comes in.
     //
-    // Windows Security's app stays, with its service and its policies, and
-    // leaves out Virus & threat protection without an antivirus, so you can
-    // still turn on and off what it has for the rest of Windows, which can't
-    // be removed: the firewall, without which Windows can't install apps from
-    // Microsoft Store, and Core isolation and Exploit protection, which
-    // Windows' kernel provides. Security Center, through which any antivirus
-    // reports to Windows, and the Antimalware Scan Interface, through which
-    // any antivirus scans scripts, stay too, as they aren't Defender's alone.
+    // Windows Security's app stays, with its service and its icon by the
+    // clock, and leaves out Virus & threat protection without an antivirus, so
+    // you can still turn on and off what it has for the rest of Windows:
+    // SmartScreen, which checks the programs and files you download, and
+    // phishing protection, which warns when your Windows password is typed
+    // into a site or app, which stay with their policies, the firewall, Core
+    // isolation and Exploit protection. What's left of Application Guard,
+    // which Windows no longer has, stays as Windows has it. Security Center,
+    // through which any antivirus reports to Windows, and the Antimalware Scan
+    // Interface, through which any antivirus scans scripts, stay too, as they
+    // aren't Defender's alone.
     'OpenWin-Defender': [
         {
             heading: 'Its antivirus',
@@ -342,61 +333,10 @@ export const COMPONENT_PACKAGES = {
             ],
         },
         {
-            heading: 'Windows Security\'s icon by the clock',
-            components: [
-                'Windows-SecurityHealth-SSO',
-            ],
-        },
-        {
-            heading: 'SmartScreen',
-            // With the window that warns about what it blocks.
-            components: [
-                'Microsoft-Windows-AppRep',
-                { name: 'Microsoft-Windows-AppRep', architecture: 'wow64' },
-                'Microsoft-Windows-AppRep-ChxApp.appxmain',
-                'Microsoft-Windows-AppRep-ChxApp.appxsetup',
-                'Microsoft-Windows-SmartScreen',
-                { name: 'Microsoft-Windows-SmartScreen', architecture: 'wow64' },
-            ],
-        },
-        {
-            heading: 'Phishing protection',
-            components: [
-                'Microsoft-OneCore-WebThreatDefense-ClipboardMonitor',
-                { name: 'Microsoft-OneCore-WebThreatDefense-ClipboardMonitor', architecture: 'wow64' },
-                'Microsoft-OneCore-WebThreatDefense-Driver',
-                'Microsoft-OneCore-WebThreatDefense-Driver-Client-Host',
-                'Microsoft-OneCore-WebThreatDefense-Driver-Client-Sensor',
-                { name: 'Microsoft-OneCore-WebThreatDefense-Driver-Client-Sensor', architecture: 'wow64' },
-                'Microsoft-OneCore-WebThreatDefense-SecretFilterAP',
-                'Microsoft-OneCore-WebThreatDefense-Service',
-                'Microsoft-OneCore-WebThreatDefense-ThreatAssessment',
-                'Microsoft-OneCore-WebThreatDefense-ThreatExperienceManager',
-                'Microsoft-OneCore-WebThreatDefense-ThreatIntelligence',
-                'Microsoft-Onecore-WebThreatDefense-ThreatResponseEngine',
-                'Microsoft-OneCore-WebThreatDefense-User-Service',
-            ],
-        },
-        {
-            heading: 'What\'s left of Application Guard',
-            components: [
-                'Microsoft-Windows-HVSI-ApplicationGuardCSP',
-                { name: 'Microsoft-Windows-HVSI-ApplicationGuardCSP', architecture: 'wow64' },
-                'Microsoft-Windows-HVSI-CSP',
-                'Microsoft-Windows-HVSI-Management-Api',
-                { name: 'Microsoft-Windows-HVSI-Management-Api', architecture: 'wow64' },
-            ],
-        },
-        {
             heading: 'Their policies',
             components: [
-                'Microsoft-OneCore-WebThreatDefense-Adm',
                 'Microsoft-Windows-DeviceManagement-PolicyDefinition-ADMXWindowsDefender',
-                'Microsoft-Windows-DeviceManagement-PolicyDefinition-AppHVSI',
                 'Microsoft-Windows-DeviceManagement-PolicyDefinition-Defender',
-                'Microsoft-Windows-DeviceManagement-PolicyDefinition-SmartScreen',
-                'Microsoft-Windows-DeviceManagement-PolicyDefinition-WebThreatDefense',
-                'Microsoft-Windows-SmartScreen-Adm',
                 'Windows-Defender-Group-Policy',
             ],
         },
@@ -1027,7 +967,7 @@ export function createSetup(choices, oem, added = []) {
     // registry, which reg.exe loads as HKEY_USERS\Default.
     // A theme you added by its folder's name, as OpenWin.reg keeps to the
     // letters reg.exe reads in any language.
-    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, apps, systemPackages, preferences, taskbar, archives));
+    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, apps, preferences, taskbar, archives));
     commands.push(
         'reg load "HKU\\Default" "%SYSTEMDRIVE%\\Users\\Default\\NTUSER.DAT"',
         'reg import "%SYSTEMROOT%\\Setup\\Files\\OpenWin.reg"',
@@ -1332,11 +1272,10 @@ function answerFile(commands) {
 }
 
 // OpenWin.reg, with a comment over each part that names it, as the website
-// does: what goes with the apps and system packages removed, the theme and
-// the taskbar, the Start menu's pins, OOBE without an internet connection, the
-// options, and 7-Zip's file types, if you choose it to open archives and disk
-// images.
-function registry(theme, apps, systemPackages, preferences, taskbar, archives) {
+// does: what goes with the apps removed, the theme and the taskbar, the
+// Start menu's pins, OOBE without an internet connection, the options, and
+// 7-Zip's file types, if you choose it to open archives and disk images.
+function registry(theme, apps, preferences, taskbar, archives) {
     const vertical = taskbar.some(({ setting, option }) => setting.id === 'Position' && ['Left', 'Right'].includes(option[0]));
     const sections = [
         // The entry Windows Update would reinstall an app from, and its
@@ -1345,7 +1284,6 @@ function registry(theme, apps, systemPackages, preferences, taskbar, archives) {
             app.update && `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`,
             app.registry && keys(app.registry),
         ].filter(Boolean).join('\n\n')),
-        ...systemPackages.filter((item) => item.registry).map((item) => comment(`Remove ${item.name}`) + '\n' + keys(item.registry)),
         // The policy Load a specific theme: everyone starts with it at their
         // first sign-in.
         comment(`Theme: ${theme.name}`) + '\n' +

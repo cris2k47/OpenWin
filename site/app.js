@@ -600,9 +600,8 @@ function updateSevenZip() {
     updateLink();
 }
 
-// What to know about an app or system package that isn't like the others:
-// Edge's own app, which goes with Edge, and the ones whose removal does more
-// too (about).
+// What to know about an app that isn't like the others: Edge's own app, which
+// goes with Edge, and the ones whose removal sets a policy too (about).
 function note(app) {
     if (app.browser) {
         return 'Edge\'s own app: it opens Edge from its notifications and runs the web apps installed from Edge. ' + (choices.browsers.includes(app.browser)

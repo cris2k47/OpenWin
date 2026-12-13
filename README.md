@@ -173,10 +173,9 @@ from the Store, saying how far along it is, and the download waits for them.
   web results in Search too.
 - The system packages you choose have their parts replaced with empty ones,
   which keeps Windows Update working. OpenWin recommends removing OneDrive.
-  Microsoft Defender can go too, with SmartScreen and phishing protection.
-  Windows Security stays, without Virus & threat protection, so you can still
-  turn on and off what can't be removed: the firewall, Core isolation and
-  Exploit protection.
+  Microsoft Defender can go too. Windows Security stays, without Virus &
+  threat protection, so you can still turn SmartScreen, phishing protection,
+  the firewall and Core isolation on and off.
 - The Start menu pins only your default browser, Microsoft Store, Settings,
   Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
   taskbar pins only File Explorer and your default browser, unless you pin
