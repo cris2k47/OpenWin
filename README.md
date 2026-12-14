@@ -195,6 +195,9 @@ from the Store, saying how far along it is, and the download waits for them.
   This PC.
 - The classic right-click menu, as in Windows 10.
 - Mouse acceleration is off.
+- Windows Update downloads and installs updates by itself, as usual. You can
+  have it do that only when you choose to, in Settings, except on Home
+  editions.
 - Windows Update installs drivers, as usual. You can turn that off, except on
   Home editions.
 - Windows Update installs the Malicious Software Removal Tool and runs it each

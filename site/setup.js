@@ -476,6 +476,19 @@ export const PREFERENCES = [
         // DontOfferThroughWUAU keeps Windows Update from offering it at all.
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MRT': { DontOfferThroughWUAU: 1 } },
     },
+    {
+        id: 'ManualUpdates',
+        title: 'Install updates manually',
+        description: 'Windows Update downloads and installs updates only when you choose to, in Settings, except on Home editions.',
+        on: false,
+        windows: false,
+        // The policy Configure Automatic Updates, set to Disabled
+        // (NoAutoUpdate): the updates on Windows Update are downloaded and
+        // installed only when you get them in Settings. Microsoft supports it
+        // on Pro, Enterprise and Education editions, and Home editions
+        // ignore it.
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU': { NoAutoUpdate: 1 } },
+    },
 ];
 
 // The taskbar, as Settings has it under Personalization, Taskbar, Taskbar

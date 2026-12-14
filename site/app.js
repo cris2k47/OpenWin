@@ -798,6 +798,7 @@ const SETTING_ICONS = {
     DriverInstalls: 'l-drivers',
     CloudContent: 'l-cloud-off',
     MRT: 'l-shield-dismiss',
+    ManualUpdates: 'l-sync-off',
 };
 
 // The settings in groups, as Settings has them, by what they're about.
@@ -805,7 +806,7 @@ const SETTING_GROUPS = [
     ['File Explorer', ['FileExtensions', 'HiddenFiles', 'ThisPC', 'ClassicMenu']],
     ['Devices', ['MouseAcceleration']],
     ['Personalization', ['CloudContent']],
-    ['Windows Update', ['DriverInstalls', 'MRT']],
+    ['Windows Update', ['ManualUpdates', 'DriverInstalls', 'MRT']],
 ];
 
 // The settings, each a card with a toggle switch, and On or Off next to it.
