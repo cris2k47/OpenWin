@@ -79,7 +79,7 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 - **Your options**, on *Options*: File Explorer's, the mouse's and others,
   which everyone who signs in starts with.
 
-  ![The Options page: File Explorer's options, Disable mouse acceleration and Disable cloud optimized content, each with a toggle](docs/options.jpg)
+  ![The Options page: File Explorer's options, Disable mouse acceleration, Disable cloud optimized content and Install updates manually, each with a toggle](docs/options.jpg)
 
 Then the *Download* page has your choices in tiles, as Settings' *About* page
 has a PC's, each a link back to its page. Choose where you'll install it, *On a

@@ -804,8 +804,7 @@ const SETTING_ICONS = {
 // The settings in groups, as Settings has them, by what they're about.
 const SETTING_GROUPS = [
     ['File Explorer', ['FileExtensions', 'HiddenFiles', 'ThisPC', 'ClassicMenu']],
-    ['Devices', ['MouseAcceleration']],
-    ['Personalization', ['CloudContent']],
+    ['Devices and personalization', ['MouseAcceleration', 'CloudContent']],
     ['Windows Update', ['ManualUpdates', 'DriverInstalls', 'MRT']],
 ];
 
