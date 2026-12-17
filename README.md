@@ -180,11 +180,12 @@ from the Store, saying how far along it is, and the download waits for them.
   Power Automate, Quick Assist, Solitaire Collection, Sound Recorder, Sticky
   Notes, Teams, To Do, Weather and Widgets. Removing Microsoft Bing turns off
   web results in Search too.
-- The system packages you choose have their parts replaced with empty ones,
-  which keeps Windows Update working. OpenWin recommends removing OneDrive.
-  Microsoft Defender can go too. Windows Security stays, without Virus &
-  threat protection, so you can still turn SmartScreen, phishing protection,
-  the firewall and Core isolation on and off.
+- The system packages you choose are replaced with empty ones, which keeps
+  Windows Update working. OpenWin recommends removing OneDrive.
+  Microsoft Defender can go too, which also takes Windows Security's icon
+  by the clock out of the startup apps. Windows Security stays, without
+  Virus & threat protection, so you can still turn SmartScreen, phishing
+  protection, the firewall and Core isolation on and off.
 - The Start menu pins only your default browser, Microsoft Store, Settings,
   Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
   taskbar pins only File Explorer and your default browser, unless you pin
@@ -323,16 +324,12 @@ looks up, as their installers' names have their versions. The download names
 them `7z-x64.exe` and `librewolf-windows-x86_64-setup.exe` for any version.
 Edge comes with Windows and updates itself.
 
-The packages that remove system packages aren't in this repository either.
-The site's build makes one for each, such as `OpenWin-OneDrive`, with
-[`build/packages.mjs`](build/packages.mjs). It replaces every component of
-what it removes, the parts Windows' packages are made of, with an empty one
-of a higher version, so Windows removes their files and registry values, and
-its own packages stay as they are. It leaves the components for each
-language, which hold only the text in that language, as replacing those
-would take one for every language Windows comes in. Microsoft Defender
-couldn't be removed any other way: Windows 11 has it in the packages most of
-Windows comes in.
+The empty packages that replace Windows' system packages, such as OneDrive's,
+aren't in this repository either. For each one that `RemovePkgs.cmd` can
+replace, the site's build makes an empty package with the same name and a
+higher version, with [`build/packages.mjs`](build/packages.mjs), which
+`RemovePkgs.cmd` installs in place of the original. Windows' packages for
+each language, which hold only the text in that language, stay.
 
 The packages are signed with a certificate made for each build, which
 Windows accepts once `RemovePkgs.cmd` adds an empty test root key to the

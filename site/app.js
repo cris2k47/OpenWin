@@ -4,7 +4,7 @@
 // which this puts together in your browser from oem.json, which
 // build/build.mjs makes, the installers and the files setup.js writes, with
 // every file in it and what's in it, and how to install it.
-import { APPS, ARCHIVE_APPS, BROWSERS, COMPONENT_PACKAGES, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SEVEN_ZIP, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenBrowsers, createSetup, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
+import { APPS, ARCHIVE_APPS, BROWSERS, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SEVEN_ZIP, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenBrowsers, createSetup, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -2001,14 +2001,7 @@ function renderFile(file) {
     } else if (item.link) {
         content = '<p class="file-note">It\'s a program, so there\'s no text to show.</p>';
     } else {
-        const components = COMPONENT_PACKAGES[item.name] ?? [];
-        // In the groups setup.js has them in, each under its heading.
-        const groups = components.some((each) => each.components) ? components : [{ components }];
-        const component = (each) => (typeof each === 'string'
-            ? `<li><code>${html(each)}</code></li>`
-            : `<li><code>${html(each.name)}</code><span>32-bit</span></li>`);
-        content = section('What it empties', groups.map((group) => `${group.heading ? `<h4 class="components-heading">${html(group.heading)}</h4>` : ''}<ul class="components">${group.components.map(component).join('')}</ul>`).join('')) +
-            section('What\'s in it', '<div class="cabinet" id="cabinet"><p class="file-note">Downloading it from this website…</p></div>');
+        content = section('What\'s in it', '<div class="cabinet" id="cabinet"><p class="file-note">Downloading it from this website…</p></div>');
     }
     viewer.innerHTML = `<h2>${html(nameOf(file.path))}</h2><p class="file-about">${html(fileAbout(file))}</p><dl class="facts">${fileFacts(file).map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('')}</dl>${content}`;
     viewer.querySelector('.file-picture')?.addEventListener('error', (event) => {
@@ -2066,7 +2059,7 @@ function fileAbout(file) {
     if (item?.link) return INSTALLERS[item.name] ?? `${item.name}'s installer.`;
     if (item) {
         const owner = SYSTEM_PACKAGES.find((each) => each.packages.includes(item.name));
-        return `OpenWin's package that removes ${owner.name}, which RemovePkgs.cmd installs. It has an empty version of each of the components below, the parts Windows' packages are made of, higher than any Windows ships, so Windows removes the files and registry values of its own and keeps its packages as they are, which keeps Windows Update working. It leaves each language's components, which hold only the text in that language. This website builds it and signs it with a certificate made for each build.`;
+        return `One of the empty packages that remove ${owner.name}, which RemovePkgs.cmd installs. It has the name of Windows' own package and a higher version than any Windows ships, so Windows replaces that package, and everything it installed, with nothing. Windows' package for each language, which holds only the text in that language, stays. This website builds it and signs it with a certificate made for each build.`;
     }
     if (profile && PROFILES[profile.name]?.[name] && file.path.includes('/User Data/')) return PROFILES[profile.name][name];
     if (file.theme) return themeAbout(file);
@@ -2078,7 +2071,7 @@ function fileAbout(file) {
         case 'RemoveEdge.cmd':
             return `Uninstalls Microsoft Edge, as you didn't choose it, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards.`;
         case 'RemovePkgs.cmd':
-            return 'Installs OpenWin\'s packages, in Setup\\Packages, with DISM: each one removes something you chose by emptying its components. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
+            return 'Installs the empty packages in Setup\\Packages with DISM, each in place of one of Windows\' own, which removes what you chose. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
         case 'OpenWin.reg':
             return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment over each names it, as this website does, such as your theme and options, ' +
                 (archiveApp(choices) === SEVEN_ZIP.name ? 'the Start menu\'s pins and 7-Zip\'s file types.' : 'and the Start menu\'s pins.');
@@ -2151,7 +2144,7 @@ async function showCabinet(item, token) {
         files.map((file) => {
             const text = file.name.endsWith('.cat') ? null : decode(file.data);
             const body = text === null
-                ? '<p class="file-note">The catalog Windows checks the package against: the SHA-256 and SHA-1 hashes of the other files, signed with the build\'s certificate. It isn\'t text, so there\'s nothing to show.</p>'
+                ? '<p class="file-note">The catalog Windows checks the package against: the SHA-256 and SHA-1 hashes of update.mum, signed with the build\'s certificate. It isn\'t text, so there\'s nothing to show.</p>'
                 : codeHtml(text);
             return `<details><summary><span class="name">${wrappable(file.name)}</span><span class="size">${exactSize(file.data.length)}</span></summary>${body}</details>`;
         }).join('');

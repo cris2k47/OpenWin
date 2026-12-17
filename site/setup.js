@@ -251,138 +251,48 @@ export const APPS = [
 ];
 
 // The parts of Windows that come with its own system packages rather than as
-// apps, by the names Windows shows for them and the names of OpenWin's
-// packages that remove them. RemovePkgs.cmd installs the packages of the
-// ones you choose, which build/packages.mjs makes and which empty their
-// components rather than remove them, so that Windows Update keeps working.
-// Each has its icon from Windows in the website's images/package-icons
-// folder, by its id. The recommended ones start checked. Preset links refer to them by their
-// place in this list, so new ones go at its end, and taking one out takes a
-// new version of the links.
+// apps, by the names Windows shows for them and the names of their packages.
+// RemovePkgs.cmd replaces the packages of the ones you choose with empty
+// ones, which build/packages.mjs makes, rather than removing them, so that
+// Windows Update keeps working. Some also change the registry, in
+// OpenWin.reg, by key, as the settings do (registry). Each has its icon from
+// Windows in the website's images/package-icons folder, by its id. The
+// recommended ones start checked. Preset links refer to them by their place
+// in this list, so new ones go at its end, and taking one out takes a new
+// version of the links.
 export const SYSTEM_PACKAGES = [
     {
         id: 'OneDrive',
         name: 'Microsoft OneDrive',
         recommended: true,
-        packages: ['OpenWin-OneDrive'],
+        packages: ['Microsoft-Windows-OneDrive-Setup-Package', 'Microsoft-Windows-OneDrive-Setup-WOW64-Package'],
     },
+    // Every package that has nothing but Defender: its antivirus, in
+    // Package03, which an update could number differently, the definitions
+    // Windows comes with, Defender for Endpoint, what's left of Application
+    // Guard and Defender's Group Policy template. Its 32-bit parts, Windows
+    // Security's icon by the clock and the policies' definitions stay, as
+    // they're in packages with much of the rest of Windows. The icon is taken
+    // out of the startup apps, as its Run value, which starts it for everyone,
+    // is deleted.
     {
         id: 'Defender',
         name: 'Microsoft Defender',
-        packages: ['OpenWin-Defender'],
+        packages: [
+            'Microsoft-Windows-Client-Desktop-Required-Package03',
+            'Windows-Defender-AM-Default-Definitions-Package',
+            'Microsoft-Windows-SenseClient-Package',
+            'Microsoft-Windows-SenseClient-Task-Package',
+            'Windows-Defender-ApplicationGuard-Inbox-Package',
+            'Windows-Defender-ApplicationGuard-Inbox-WOW64-Package',
+            'Windows-Defender-Group-Policy-Package',
+        ],
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run': { SecurityHealth: null } },
     },
 ];
 
-// OpenWin's packages, by the names of the components each one empties: every
-// component of what it removes, the parts Windows' packages are made of, for
-// x64, with the 32-bit ones x64 Windows has for some. They leave each
-// language's components, which hold only the text in that language, as
-// emptying those would take one for every language Windows comes in. A
-// package's components can come in groups, each with the heading the website
-// shows it under.
-export const COMPONENT_PACKAGES = {
-    // OneDrive's installer, which installs it for each new user, its folders
-    // and sync icons in File Explorer, and its setting in Settings' Windows
-    // backup.
-    'OpenWin-OneDrive': [
-        'Microsoft-Windows-OneDrive-Setup',
-        'Microsoft-Windows-OneDrive-SetupRegistry',
-        { name: 'Microsoft-Windows-OneDrive-SetupRegistry', architecture: 'wow64' },
-        'Microsoft-Windows-SystemSettings-SettingsHandlers-OneDriveBackup',
-    ],
-    // Microsoft Defender, which Windows Security shows as Virus & threat
-    // protection: its antivirus, with its services, drivers, scheduled tasks,
-    // PowerShell module, event logs and offline scan, and the definitions
-    // Windows comes with; Defender for Endpoint, which works with it and does
-    // nothing on a PC no company has enrolled, with its drivers and the
-    // telemetry library only it uses; and their policies. Windows Security's
-    // icon by the clock goes with them. Windows 11 has most of them in the
-    // packages most of Windows comes in.
-    //
-    // Windows Security's app stays, with its service, and leaves out Virus &
-    // threat protection without an antivirus, so you can still turn on and off
-    // what it has for the rest of Windows: SmartScreen, which checks the
-    // programs and files you download, and phishing protection, which warns
-    // when your Windows password is typed into a site or app, which stay with
-    // their policies, the firewall, Core isolation and Exploit protection.
-    // What's left of Application Guard, which Windows no longer has, stays as
-    // Windows has it. Security Center, through which any antivirus reports to
-    // Windows, and the Antimalware Scan Interface, through which any antivirus
-    // scans scripts, stay too, as they aren't Defender's alone.
-    'OpenWin-Defender': [
-        {
-            heading: 'Its antivirus',
-            components: [
-                'Microsoft-Windows-DeviceManagement-CspDefinition-Defender',
-                'Security-Malware-Windows-Defender',
-                'Windows-Defender-Branding',
-                { name: 'Windows-Defender-Branding', architecture: 'wow64' },
-                'Windows-Defender-Drivers',
-                'Windows-Defender-Drivers-Backup',
-                'Windows-Defender-Drivers-NisDrvWfpEtw',
-                'Windows-Defender-Events',
-                { name: 'Windows-Defender-Events', architecture: 'wow64' },
-                'Windows-Defender-Global-Config',
-                'Windows-Defender-Management-MDM',
-                'Windows-Defender-Management-Onecore',
-                'Windows-Defender-Management-Powershell',
-                { name: 'Windows-Defender-Management-Powershell', architecture: 'x86' },
-                'Windows-Defender-Management-V1',
-                'Windows-Defender-Nis-Drivers',
-                'Windows-Defender-Nis-Service',
-                'Windows-Defender-Offline-Amcore',
-                'Windows-Defender-Offline-Onecore',
-                'Windows-Defender-Service',
-                { name: 'Windows-Defender-Service', architecture: 'wow64' },
-                'Windows-Defender-Service-MpClientEtw',
-                { name: 'Windows-Defender-Service-MpClientEtw', architecture: 'wow64' },
-                'Windows-Defender-Service-MpRtpEtw',
-                'Windows-Defender-Service-MpSvcEtw',
-                'Windows-Defender-UI',
-                { name: 'Windows-Defender-UI', architecture: 'wow64' },
-            ],
-        },
-        {
-            heading: 'The definitions Windows comes with',
-            components: [
-                'Windows-Defender-AM-Engine',
-                'Windows-Defender-AM-Sigs',
-            ],
-        },
-        {
-            heading: 'Defender for Endpoint',
-            // With its drivers and TelLib, the library it sends what it finds
-            // to its company's account with, which nothing else in Windows
-            // loads.
-            components: [
-                'Microsoft-Windows-TelLib',
-                'Windows-SecCoreDriver',
-                'Windows-SECDriver',
-                'Windows-SecWfpDriver',
-                'Windows-SenseClient-MDM',
-                'Windows-SenseClient-Service',
-                'Windows-SenseClient-Task',
-            ],
-        },
-        {
-            heading: 'Windows Security\'s icon by the clock',
-            components: [
-                'Windows-SecurityHealth-SSO',
-            ],
-        },
-        {
-            heading: 'Their policies',
-            components: [
-                'Microsoft-Windows-DeviceManagement-PolicyDefinition-ADMXWindowsDefender',
-                'Microsoft-Windows-DeviceManagement-PolicyDefinition-Defender',
-                'Windows-Defender-Group-Policy',
-            ],
-        },
-    ],
-};
-
-// The names of the packages RemovePkgs.cmd can install, which build/build.mjs
-// builds.
+// The names of the Windows packages RemovePkgs.cmd can replace, which
+// build/build.mjs makes empty packages for.
 export const PACKAGES = SYSTEM_PACKAGES.flatMap((item) => item.packages);
 
 // The settings everyone starts with, by the names Windows gives them. Each
@@ -1026,7 +936,7 @@ export function createSetup(choices, oem, added = []) {
     // registry, which reg.exe loads as HKEY_USERS\Default.
     // A theme you added by its folder's name, as OpenWin.reg keeps to the
     // letters reg.exe reads in any language.
-    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, apps, preferences, taskbar, archives));
+    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, [...apps, ...systemPackages], preferences, taskbar, archives));
     commands.push(
         'reg load "HKU\\Default" "%SYSTEMDRIVE%\\Users\\Default\\NTUSER.DAT"',
         'reg import "%SYSTEMROOT%\\Setup\\Files\\OpenWin.reg"',
@@ -1183,7 +1093,7 @@ function removeApps(ids) {
     ].join('\n');
 }
 
-// Installs OpenWin's packages, which empty components. Windows accepts their
+// Installs the empty packages in place of Windows' own. Windows accepts their
 // signature once the test root key is in the registry, even empty.
 function removePackages(names) {
     return [
@@ -1416,14 +1326,15 @@ function answerFile(commands) {
 }
 
 // OpenWin.reg, with a comment over each part that names it, as the website
-// does: what goes with the apps removed, the theme and the taskbar, the
-// Start menu's pins, OOBE without an internet connection, the options, and
-// 7-Zip's file types, if you choose it to open archives and disk images.
+// does: what goes with the apps and system packages removed, the theme and
+// the taskbar, the Start menu's pins, OOBE without an internet connection,
+// the options, and 7-Zip's file types, if you choose it to open archives and
+// disk images.
 function registry(theme, apps, preferences, taskbar, archives) {
     const vertical = taskbar.some(({ setting, option }) => setting.id === 'Position' && ['Left', 'Right'].includes(option[0]));
     const sections = [
-        // The entry Windows Update would reinstall an app from, and its
-        // policy.
+        // The entry Windows Update would reinstall an app from, and what else
+        // an app or system package changes.
         ...apps.filter((app) => app.update || app.registry).map((app) => comment(`Remove ${app.name}`) + '\n' + [
             app.update && `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`,
             app.registry && keys(app.registry),
@@ -1476,12 +1387,14 @@ function registry(theme, apps, preferences, taskbar, archives) {
 }
 
 // Keys and their values, as .reg files have them: a number as a DWORD, text
-// as a string, and { expand } as a string that Windows expands.
+// as a string, { expand } as a string that Windows expands, and null for a
+// value to delete.
 function keys(values) {
     return Object.entries(values).map(([key, entries]) => [
         `[${key}]`,
         ...Object.entries(entries).map(([name, value]) => {
             const start = `${name ? `"${name}"` : '@'}=`;
+            if (value === null) return `${start}-`;
             if (typeof value === 'number') return `${start}dword:${value.toString(16).padStart(8, '0')}`;
             if (typeof value === 'string') return `${start}"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
             return expandable(start, value.expand);

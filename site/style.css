@@ -2929,8 +2929,7 @@ dialog.custom-dialog {
     overflow-wrap: anywhere;
 }
 
-.facts code,
-.components code {
+.facts code {
     padding: 0;
     background: none;
     font-size: 12px;
@@ -3023,36 +3022,6 @@ dialog.custom-dialog {
 
 .link:hover {
     color: var(--link-2);
-}
-
-.components {
-    display: grid;
-    gap: 3px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.components li {
-    overflow-wrap: anywhere;
-}
-
-.components span {
-    margin-left: 8px;
-    color: var(--text-2);
-    font-size: 12px;
-}
-
-/* A package's components in groups, each under its heading. */
-.components-heading {
-    margin: 16px 0 6px;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 16px;
-}
-
-.file-heading + .components-heading {
-    margin-top: 0;
 }
 
 /* The files in a package, each opening to show what's in it, like an
