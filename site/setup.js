@@ -294,6 +294,7 @@ export const SYSTEM_PACKAGES = [
     {
         id: 'Recall',
         name: 'Recall',
+        recommended: true,
         packages: ['UserExperience-Recall-Package', 'UserExperience-AIX-Package'],
     },
 ];

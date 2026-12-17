@@ -181,13 +181,13 @@ from the Store, saying how far along it is, and the download waits for them.
   Notes, Teams, To Do, Weather and Widgets. Removing Microsoft Bing turns off
   web results in Search too.
 - The system packages you choose are replaced with empty ones, which keeps
-  Windows Update working. OpenWin recommends removing OneDrive.
-  Microsoft Defender can go too, which also takes Windows Security's icon
-  by the clock out of the startup apps. Windows Security stays, without
-  Virus & threat protection, so you can still turn SmartScreen, phishing
-  protection, the firewall and Core isolation on and off. Recall can go as
-  well: it starts off, and its packages take its feature and the app that
-  waits in WinSxS until the feature is turned on.
+  Windows Update working. OpenWin recommends removing OneDrive and Recall,
+  whose packages take its feature, which starts off, and its app, which
+  waits in WinSxS until the feature is turned on. Microsoft Defender can go
+  too, which also takes Windows Security's icon by the clock out of the
+  startup apps. Windows Security stays, without Virus & threat protection, so
+  you can still turn SmartScreen, phishing protection, the firewall and Core
+  isolation on and off.
 - The Start menu pins only your default browser, Microsoft Store, Settings,
   Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
   taskbar pins only File Explorer and your default browser, unless you pin
