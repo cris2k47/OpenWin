@@ -618,8 +618,8 @@ function note(app) {
 }
 
 // The tooltip an app or system package shows when pointed at, like Windows'
-// own: its whole name, in case it doesn't fit, the names of its packages, and
-// its note if it has one. It shows a moment after the pointer stops on one,
+// own: its whole name, in case it doesn't fit, the names of its packages, one
+// per line, and its note if it has one. It shows a moment after the pointer stops on one,
 // at once when the keyboard moves to one, and on a tap on a grayed-out one,
 // as touch screens have nothing to point with. Each list comes with what it
 // lists.
@@ -638,7 +638,7 @@ function tooltips(lists) {
         const input = row.querySelector('input');
         const app = lists.find(([list]) => list.contains(row))[1].find((item) => item.id === input.value);
         const text = note(app);
-        tooltip.innerHTML = `<span>${html(app.name)}</span><span class="tooltip-id">${html(app.packages ? app.packages.join(', ') : app.id)}</span>${text ? `<span class="tooltip-note">${html(text)}</span>` : ''}`;
+        tooltip.innerHTML = `<span>${html(app.name)}</span><span class="tooltip-id">${html(app.packages ? app.packages.join('\n') : app.id)}</span>${text ? `<span class="tooltip-note">${html(text)}</span>` : ''}`;
         tooltip.hidden = false;
         // Under the app's name, or over it if there's no room under it.
         const name = row.querySelector('.name').getBoundingClientRect();

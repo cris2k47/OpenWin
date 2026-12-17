@@ -185,7 +185,9 @@ from the Store, saying how far along it is, and the download waits for them.
   Microsoft Defender can go too, which also takes Windows Security's icon
   by the clock out of the startup apps. Windows Security stays, without
   Virus & threat protection, so you can still turn SmartScreen, phishing
-  protection, the firewall and Core isolation on and off.
+  protection, the firewall and Core isolation on and off. Recall can go as
+  well: it starts off, and its packages take its feature and the app that
+  waits in WinSxS until the feature is turned on.
 - The Start menu pins only your default browser, Microsoft Store, Settings,
   Photos, Paint, Calculator, Notepad, Snipping Tool and File Explorer, and the
   taskbar pins only File Explorer and your default browser, unless you pin

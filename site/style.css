@@ -2534,14 +2534,16 @@ button.settings-card {
 }
 
 /* An app's or system package's tooltip, like WinUI's ToolTip: its whole name,
-   its packages and its note. */
+   its packages, one per line, however wide the longest is, and its note, as
+   wide as WinUI's at most. */
 .tooltip {
     position: fixed;
     z-index: 100;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-width: 320px;
+    width: max-content;
+    max-width: calc(100vw - 16px);
     padding: 6px 8px 8px;
     border: 1px solid var(--flyout-stroke);
     border-radius: 4px;
@@ -2557,10 +2559,12 @@ button.settings-card {
     color: var(--text-2);
     font-family: var(--mono);
     font-size: 11px;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
 .tooltip-note {
+    max-width: 302px;
     margin-top: 4px;
 }
 

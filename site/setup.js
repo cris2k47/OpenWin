@@ -289,6 +289,13 @@ export const SYSTEM_PACKAGES = [
         ],
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run': { SecurityHealth: null } },
     },
+    // Recall's optional feature, which starts off, and its app, which waits in
+    // WinSxS until the feature is turned on. Neither has anything else.
+    {
+        id: 'Recall',
+        name: 'Recall',
+        packages: ['UserExperience-Recall-Package', 'UserExperience-AIX-Package'],
+    },
 ];
 
 // The names of the Windows packages RemovePkgs.cmd can replace, which
