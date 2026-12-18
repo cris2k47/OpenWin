@@ -169,7 +169,7 @@ function manifest(name) {
     return Buffer.from([
         '<?xml version="1.0" encoding="utf-8" standalone="yes"?>',
         '<assembly xmlns="urn:schemas-microsoft-com:asm.v3" manifestVersion="1.0" copyright="OpenWin">',
-        `  <assemblyIdentity name="${name}" version="10.0.65535.65535" processorArchitecture="amd64" language="neutral" buildType="release" publicKeyToken="31bf3856ad364e35"/>`,
+        `  <assemblyIdentity name="${name}" version="65535.65535.65535.65535" processorArchitecture="amd64" language="neutral" buildType="release" publicKeyToken="31bf3856ad364e35"/>`,
         `  <package identifier="${name}" releaseType="Feature Pack"></package>`,
         '</assembly>',
         '',
