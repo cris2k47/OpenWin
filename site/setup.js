@@ -168,10 +168,9 @@ export function archiveApp(choices) {
 // aren't here. Nor is Copilot, until there's a way to keep it off: it comes
 // back after it's removed, even with the policy Turn off Windows Copilot.
 //
-// One isn't removed like the others: Microsoft Edge, which stays if you
-// choose Edge as one of your browsers, and otherwise goes with it, as
-// RemoveEdge.cmd uninstalls it. OneDrive isn't an app of this kind, but comes
-// with Windows' own packages, in SYSTEM_PACKAGES.
+// Microsoft Edge isn't here either, as it goes with your choice of browsers:
+// RemoveEdge.cmd uninstalls it unless you choose it. OneDrive isn't an app of
+// this kind, but comes with Windows' own packages, in SYSTEM_PACKAGES.
 //
 // Windows Update reinstalls Dev Home, Cross Device Experience Host and
 // Outlook for Windows once Windows is set up, from an entry of their own
@@ -214,7 +213,6 @@ export const APPS = [
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer': { DisableSearchBoxSuggestions: 1 } },
     },
     { id: 'Clipchamp.Clipchamp', name: 'Microsoft Clipchamp', recommended: true },
-    { id: 'Microsoft.MicrosoftEdge.Stable', name: 'Microsoft Edge', browser: 'Edge' },
     { id: 'MicrosoftCorporationII.MicrosoftFamily', name: 'Microsoft Family', recommended: true },
     { id: 'Microsoft.BingNews', name: 'Microsoft News', recommended: true },
     { id: 'Microsoft.Windows.Photos', name: 'Microsoft Photos' },
@@ -584,15 +582,15 @@ export function defaultChoices() {
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // default browser by their place in THEMES and BROWSERS, then each setting by
-// its place in LINK_PREFERENCES, each app by its place in APPS, leaving out
-// Edge's own app, which goes with Edge, each system package by its place in
-// SYSTEM_PACKAGES, each of the taskbar's settings by its place in LINK_TASKBAR,
-// with its option's place in its options, the apps pinned to the taskbar and
-// to the Start menu, in their order, by their places in PINS, each browser by
-// its place in BROWSERS, and 7-Zip. It says how many settings, apps, system
-// packages, taskbar settings and browsers it has, so that a link made before
-// the website added more gives those the website's own choices. So that
-// links keep meaning what they did, those lists only ever grow at their end.
+// its place in LINK_PREFERENCES, each app by its place in APPS, each system
+// package by its place in SYSTEM_PACKAGES, each of the taskbar's settings by
+// its place in LINK_TASKBAR, with its option's place in its options, the apps
+// pinned to the taskbar and to the Start menu, in their order, by their places
+// in PINS, each browser by its place in BROWSERS, and 7-Zip. It says how many
+// settings, apps, system packages, taskbar settings and browsers it has, so
+// that a link made before the website added more gives those the website's own
+// choices. So that links keep meaning what they did, those lists only ever grow
+// at their end.
 //
 // A theme you added isn't in THEMES: links give it as ADDED_THEME. Links
 // have the ones from the Microsoft Store by their ID in the Store, for the
@@ -628,13 +626,12 @@ export function defaultChoices() {
 // had a page of their own, have no system packages, and OneDrive among the
 // apps too, the 17th of them. The website still reads all three, without the
 // choices it no longer has.
-const CHOOSABLE = APPS.filter((app) => !app.browser);
 const VERSION = 10;
 const ADDED_THEME = 15;
 const NO_BROWSER = 7;
 const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
-const V2_APPS = [...CHOOSABLE.slice(0, 2).map((app) => app.id), 'Copilot', ...CHOOSABLE.slice(2).map((app) => app.id)];
+const V2_APPS = [...APPS.slice(0, 2).map((app) => app.id), 'Copilot', ...APPS.slice(2).map((app) => app.id)];
 const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
 // The taskbar's settings as links have them, by their places here: Search
 // and Task view, which were choices until the website took them out, then the
@@ -651,7 +648,7 @@ const LINK_TASKBAR = [...Object.keys(TASKBAR_TAKEN_OUT), ...TASKBAR.map((setting
 // longer reads it.
 const SETTINGS_TAKEN_OUT = { WebSearch: 1 };
 const LINK_PREFERENCES = [...PREFERENCES.slice(0, 5).map((setting) => setting.id), 'WebSearch', ...PREFERENCES.slice(5).map((setting) => setting.id)];
-if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || LINK_PREFERENCES.length > 63 || CHOOSABLE.length > 127 || SYSTEM_PACKAGES.length > 63 ||
+if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || LINK_PREFERENCES.length > 63 || APPS.length > 127 || SYSTEM_PACKAGES.length > 63 ||
     LINK_TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8) || PINS.length > 63) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
@@ -682,7 +679,7 @@ export function presetQuery(choices, store = []) {
     const zipped = !sevenZip || archives !== SEVEN_ZIP.name;
     const same = !ids.length && !taskbar && !pinsDiffer && !startDiffers && !listed && !zipped && choices.theme === start.theme && choices.browser === start.browser &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
-        CHOOSABLE.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
+        APPS.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
         SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
     if (same) return '';
     const version = zipped ? 10 : listed ? 9 : startDiffers ? 8 : pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
@@ -695,8 +692,8 @@ export function presetQuery(choices, store = []) {
     put(choices.browser ? BROWSERS.findIndex((browser) => browser.name === choices.browser) : NO_BROWSER, 3);
     put(LINK_PREFERENCES.length, 6);
     for (const id of LINK_PREFERENCES) put(id in SETTINGS_TAKEN_OUT ? SETTINGS_TAKEN_OUT[id] : choices.preferences[id] ? 1 : 0, 1);
-    put(CHOOSABLE.length, 7);
-    for (const app of CHOOSABLE) put(choices.apps.includes(app.id) ? 1 : 0, 1);
+    put(APPS.length, 7);
+    for (const app of APPS) put(choices.apps.includes(app.id) ? 1 : 0, 1);
     put(SYSTEM_PACKAGES.length, 6);
     for (const item of SYSTEM_PACKAGES) put(choices.packages.includes(item.id) ? 1 : 0, 1);
     if (version > 4) {
@@ -768,7 +765,7 @@ export function presetChoices(search) {
                 if (ids[i]) remove ? removed.add(ids[i]) : removed.delete(ids[i]);
             }
         };
-        read(version === 1 ? V1_APPS : version === 2 ? V2_APPS : CHOOSABLE.map((app) => app.id), 7);
+        read(version === 1 ? V1_APPS : version === 2 ? V2_APPS : APPS.map((app) => app.id), 7);
         if (version > 1) read(version < 4 ? V3_PACKAGES : SYSTEM_PACKAGES.map((item) => item.id), 6);
         const store = [];
         let starting = 0;
@@ -841,7 +838,7 @@ export function presetChoices(search) {
         }
         choices.preferences = preferences;
         choices.taskbar = taskbar;
-        choices.apps = CHOOSABLE.filter((app) => removed.has(app.id)).map((app) => app.id);
+        choices.apps = APPS.filter((app) => removed.has(app.id)).map((app) => app.id);
         choices.packages = SYSTEM_PACKAGES.filter((item) => removed.has(item.id)).map((item) => item.id);
         choices.pins = pinned({ ...choices, pins });
         choices.start = startPinned({ ...choices, start });
@@ -869,7 +866,7 @@ export function createSetup(choices, oem, added = []) {
     if (!theme || (choices.browser && !browser)) throw new Error('Unknown theme or browser.');
     const browsers = chosenBrowsers(choices);
     const chosen = new Set(choices.apps);
-    const apps = APPS.filter((app) => chosen.has(app.id) && !app.browser);
+    const apps = APPS.filter((app) => chosen.has(app.id));
     const systemPackages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id));
     const removals = apps.map((app) => app.id);
     const packages = systemPackages.flatMap((item) => item.packages);

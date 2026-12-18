@@ -573,16 +573,6 @@ function setDefaultBrowser(name) {
 function updateBrowser() {
     for (const input of $('browsers').querySelectorAll('input')) input.checked = choices.browsers.includes(input.value);
     showCombos();
-    // Edge's own app goes with Edge: kept with it, and removed by its
-    // uninstaller without it.
-    for (const input of $('app-list').querySelectorAll('input:disabled')) {
-        const app = APPS.find((item) => item.id === input.value);
-        const kept = choices.browsers.includes(app.browser);
-        const row = input.closest('.check');
-        input.checked = !kept;
-        row.querySelector('.id').textContent = kept ? 'Kept with Edge' : 'Removed with Edge';
-        row.querySelector('.browser-note').textContent = note(app);
-    }
     updateAppCount();
 }
 
@@ -606,23 +596,11 @@ function updateSevenZip() {
     updateLink();
 }
 
-// What to know about an app that isn't like the others: Edge's own app, which
-// goes with Edge, and the ones whose removal sets a policy too (about).
-function note(app) {
-    if (app.browser) {
-        return 'Edge\'s own app: it opens Edge from its notifications and runs the web apps installed from Edge. ' + (choices.browsers.includes(app.browser)
-            ? 'It stays with Edge, one of your browsers.'
-            : 'It\'s removed with Edge, which is uninstalled as you didn\'t choose it. Choose Microsoft Edge as one of your browsers to keep it.');
-    }
-    return app.about ?? '';
-}
-
 // The tooltip an app or system package shows when pointed at, like Windows'
 // own: its whole name, in case it doesn't fit, the names of its packages, one
-// per line, and its note if it has one. It shows a moment after the pointer stops on one,
-// at once when the keyboard moves to one, and on a tap on a grayed-out one,
-// as touch screens have nothing to point with. Each list comes with what it
-// lists.
+// per line, and its note if it has one. It shows a moment after the pointer
+// stops on one, and at once when the keyboard moves to one. Each list comes
+// with what it lists.
 function tooltips(lists) {
     const tooltip = document.createElement('div');
     tooltip.className = 'tooltip';
@@ -637,8 +615,7 @@ function tooltips(lists) {
         clearTimeout(timer);
         const input = row.querySelector('input');
         const app = lists.find(([list]) => list.contains(row))[1].find((item) => item.id === input.value);
-        const text = note(app);
-        tooltip.innerHTML = `<span>${html(app.name)}</span><span class="tooltip-id">${html(app.packages ? app.packages.join('\n') : app.id)}</span>${text ? `<span class="tooltip-note">${html(text)}</span>` : ''}`;
+        tooltip.innerHTML = `<span>${html(app.name)}</span><span class="tooltip-id">${html(app.packages ? app.packages.join('\n') : app.id)}</span>${app.about ? `<span class="tooltip-note">${html(app.about)}</span>` : ''}`;
         tooltip.hidden = false;
         // Under the app's name, or over it if there's no room under it.
         const name = row.querySelector('.name').getBoundingClientRect();
@@ -666,23 +643,14 @@ function tooltips(lists) {
             hide();
             timer = setTimeout(() => show(row), 500);
         });
-        // Only a mouse leaving one hides it: a finger leaves at the end of
-        // every tap, before the tap's click, which shows or hides it.
         list.addEventListener('pointerout', (event) => {
             const row = event.target.closest('.check');
-            if (event.pointerType === 'mouse' && row && !row.contains(event.relatedTarget)) hide();
+            if (row && !row.contains(event.relatedTarget)) hide();
         });
         list.addEventListener('focusin', (event) => {
             if (event.target.matches(':focus-visible')) show(event.target.closest('.check'));
         });
         list.addEventListener('focusout', hide);
-        list.addEventListener('click', (event) => {
-            const row = event.target.closest('.check');
-            if (!row?.querySelector('input:disabled')) return;
-            event.preventDefault();
-            if (row === shownFor) hide();
-            else show(row);
-        });
     }
     document.addEventListener('pointerdown', (event) => {
         if (shownFor && !shownFor.contains(event.target)) hide();
@@ -706,12 +674,12 @@ function renderApps() {
         const item = document.createElement('li');
         item.dataset.name = app.name.toLowerCase();
         item.innerHTML = `<label class="check app-card">${appIcon(app)}
-            <span class="card-text"><span class="name">${html(app.name)}</span><small class="id">${html(app.id)}</small></span>${app.browser ? '<span class="sr-only browser-note"></span>' : ''}
-            <input class="checkbox" type="checkbox" value="${app.id}"${app.browser ? ' disabled' : ''}></label>`;
+            <span class="card-text"><span class="name">${html(app.name)}</span><small class="id">${html(app.id)}</small></span>
+            <input class="checkbox" type="checkbox" value="${app.id}"></label>`;
         list.append(item);
     }
     list.addEventListener('change', () => {
-        choices.apps = [...list.querySelectorAll('input:checked:not(:disabled)')].map((input) => input.value);
+        choices.apps = [...list.querySelectorAll('input:checked')].map((input) => input.value);
         updateAppCount();
     });
     $('search').addEventListener('input', () => {
@@ -739,16 +707,12 @@ function appIcon(app, folder = 'app-icons') {
 
 function setApps(ids) {
     choices.apps = ids;
-    for (const input of $('app-list').querySelectorAll('input:not(:disabled)')) input.checked = ids.includes(input.value);
+    for (const input of $('app-list').querySelectorAll('input')) input.checked = ids.includes(input.value);
     updateAppCount();
 }
 
-function appCount() {
-    return choices.apps.length + (choices.browsers.includes('Edge') ? 0 : 1);
-}
-
 function updateAppCount() {
-    const count = appCount();
+    const count = choices.apps.length;
     $('app-count').textContent = count === 1 ? '1 app to remove' : `${count} apps to remove`;
     // The apps you remove can't be pinned, nor the browsers you don't choose.
     updatePins();
@@ -1490,7 +1454,7 @@ function renderSummary() {
         ['Start', pinned === 0 ? 'No apps' : pinned === 1 ? '1 app' : `${pinned} apps`, 'Pinned', 'start'],
         ['Browser', browser?.title ?? 'None', browserMore, 'browser'],
         ['7-Zip', choices.sevenZip ? 'The latest version' : 'Not installed', archives, '7-zip', 'l-archive'],
-        ['Apps', count(appCount()), 'To remove', 'apps'],
+        ['Apps', count(choices.apps.length), 'To remove', 'apps'],
         ['System packages', count(choices.packages.length), 'To remove', 'packages'],
         ['Options', `${on} of ${PREFERENCES.length}`, 'On', 'options', 'l-settings'],
     ];

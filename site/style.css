@@ -441,16 +441,6 @@ code {
     background-color: var(--accent-2);
 }
 
-.checkbox:disabled {
-    border-color: var(--control-strong-disabled);
-    background-color: transparent;
-}
-
-.checkbox:disabled:checked {
-    border-color: transparent;
-    background-color: var(--accent-disabled);
-}
-
 /* RadioButton: a ring of the accent around a dot, which grows when pointed
    at. */
 .radio {
@@ -2256,17 +2246,6 @@ button.settings-card {
 .check .id {
     font-family: var(--mono);
     font-size: 11px;
-}
-
-/* Edge's own app, which goes with the browser, and says why when pointed at
-   or tapped. */
-.check:has(.checkbox:disabled) .name {
-    color: var(--text-2);
-}
-
-.check:has(.checkbox:disabled) .id {
-    font-family: inherit;
-    font-size: 12px;
 }
 
 /* The apps, as Settings' Installed apps shows them in its grid, four to a
