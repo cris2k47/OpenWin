@@ -1339,8 +1339,9 @@ function registry(theme, apps, preferences, taskbar, archives) {
     const vertical = taskbar.some(({ setting, option }) => setting.id === 'Position' && ['Left', 'Right'].includes(option[0]));
     const sections = [
         // The entry Windows Update would reinstall an app from, and what else
-        // an app or system package changes.
-        ...apps.filter((app) => app.update || app.registry).map((app) => comment(`Remove ${app.name}`) + '\n' + [
+        // an app or system package changes: first the ones that only remove
+        // the entry, then the ones that change values.
+        ...apps.filter((app) => app.update || app.registry).sort((a, b) => Boolean(a.registry) - Boolean(b.registry)).map((app) => comment(`Remove ${app.name}`) + '\n' + [
             app.update && `[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\${app.update}]`,
             app.registry && keys(app.registry),
         ].filter(Boolean).join('\n\n')),
