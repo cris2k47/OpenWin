@@ -1,16 +1,20 @@
-// Builds the empty Windows packages OpenWin installs in place of the ones it
-// removes, with nothing but Node, so that they build on Linux. Each has the
-// name of the package it replaces and a higher version than any Windows
-// ships, so Windows replaces that package, and everything it installed, with
-// nothing.
+// Builds the packages OpenWin installs to remove Windows' system packages,
+// with nothing but Node, so that they build on Linux. Each is OpenWin's
+// package for one of them, such as OpenWin-OneDrive, with an empty package
+// for each of Windows' packages it replaces, which has its name and a higher
+// version than any Windows ships, so Windows replaces those packages, and
+// everything they installed, with nothing. The empty ones are hidden parts of
+// OpenWin's, as Windows' language packs have theirs, so DISM lists only
+// OpenWin's.
 //
 // A package is a cabinet with its manifest, update.mum, and a catalog,
 // update.cat, which lists the manifest's hashes and which Windows checks the
-// signature of. This builds them as makecat, signtool and makecab do on
-// Windows: the same catalog, signed with a certificate made for each build,
+// signature of, and the manifest and catalog of each package in it, by its
+// full name. This builds them as makecat, signtool and makecab do on
+// Windows: the same catalogs, signed with a certificate made for each build,
 // which Windows accepts once OpenWin adds an empty test root key.
 //
-// build.mjs builds one for each Windows package site/setup.js can replace.
+// build.mjs builds one for each of site/setup.js's system packages.
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 
 // DER, the encoding of everything in a catalog and a certificate.
@@ -164,13 +168,38 @@ function catalog(files, signer) {
     )));
 }
 
+// The version of every package built here, the highest there can be.
+const VERSION = '65535.65535.65535.65535';
+const identity = (name) => `<assemblyIdentity name="${name}" version="${VERSION}" processorArchitecture="amd64" language="neutral" buildType="release" publicKeyToken="31bf3856ad364e35"/>`;
+
 // The manifest of an empty package.
 function manifest(name) {
     return Buffer.from([
         '<?xml version="1.0" encoding="utf-8" standalone="yes"?>',
         '<assembly xmlns="urn:schemas-microsoft-com:asm.v3" manifestVersion="1.0" copyright="OpenWin">',
-        `  <assemblyIdentity name="${name}" version="65535.65535.65535.65535" processorArchitecture="amd64" language="neutral" buildType="release" publicKeyToken="31bf3856ad364e35"/>`,
+        `  ${identity(name)}`,
         `  <package identifier="${name}" releaseType="Feature Pack"></package>`,
+        '</assembly>',
+        '',
+    ].join('\r\n'), 'utf8');
+}
+
+// The manifest of OpenWin's package with these empty packages in its cabinet,
+// as hidden parts of it.
+function parentManifest(name, children) {
+    return Buffer.from([
+        '<?xml version="1.0" encoding="utf-8" standalone="yes"?>',
+        '<assembly xmlns="urn:schemas-microsoft-com:asm.v3" manifestVersion="1.0" copyright="OpenWin">',
+        `  ${identity(name)}`,
+        `  <package identifier="${name}" releaseType="Feature Pack">`,
+        ...children.flatMap((child) => [
+            `    <update name="${child}">`,
+            '      <package contained="true" integrate="hidden">',
+            `        ${identity(child)}`,
+            '      </package>',
+            '    </update>',
+        ]),
+        '  </package>',
         '</assembly>',
         '',
     ].join('\r\n'), 'utf8');
@@ -233,12 +262,18 @@ function cabinet(files) {
     return Buffer.concat([head, folder, ...entries, ...blocks]);
 }
 
-// The packages, by name, as the bytes of their cabinets, all signed with the
-// same certificate.
-export function buildPackages(names) {
+// The packages, by name, with the Windows packages each replaces, as the
+// bytes of their cabinets, all signed with the same certificate.
+export function buildPackages(packages) {
     const signer = certificate();
-    return names.map((name) => {
-        const mum = manifest(name);
-        return { name, cab: cabinet([['update.mum', mum], ['update.cat', catalog([mum], signer)]]) };
+    return Object.entries(packages).map(([name, children]) => {
+        const mum = parentManifest(name, children);
+        const files = [['update.mum', mum], ['update.cat', catalog([mum], signer)]];
+        for (const child of children) {
+            const empty = manifest(child);
+            const full = `${child}~31bf3856ad364e35~amd64~~${VERSION}`;
+            files.push([`${full}.mum`, empty], [`${full}.cat`, catalog([empty], signer)]);
+        }
+        return { name, cab: cabinet(files) };
     });
 }

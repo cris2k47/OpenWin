@@ -4,7 +4,7 @@
 // which this puts together in your browser from oem.json, which
 // build/build.mjs makes, the installers and the files setup.js writes, with
 // every file in it and what's in it, and how to install it.
-import { APPS, ARCHIVE_APPS, BROWSERS, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SEVEN_ZIP, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenBrowsers, createSetup, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
+import { APPS, ARCHIVE_APPS, BROWSERS, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SEVEN_ZIP, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenBrowsers, createSetup, packageName, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -2022,8 +2022,8 @@ function fileAbout(file) {
     const profile = BROWSERS.find((each) => each.settings && file.path.startsWith(each.settings));
     if (item?.link) return INSTALLERS[item.name] ?? `${item.name}'s installer.`;
     if (item) {
-        const owner = SYSTEM_PACKAGES.find((each) => each.packages.includes(item.name));
-        return `One of the empty packages that remove ${owner.name}, which RemovePkgs.cmd installs. It has the name of Windows' own package and a higher version than any Windows ships, so Windows replaces that package, and everything it installed, with nothing. Windows' package for each language, which holds only the text in that language, stays. This website builds it and signs it with a certificate made for each build.`;
+        const owner = SYSTEM_PACKAGES.find((each) => packageName(each) === item.name);
+        return `OpenWin's package that removes ${owner.name}, which RemovePkgs.cmd installs. It has an empty package for each of Windows' packages that ${owner.name} comes in, with its name and a higher version than any Windows ships, so Windows replaces those packages, and everything they installed, with nothing. They're hidden parts of this one, as Windows' language packs have theirs, so DISM lists only this one. Windows' packages for each language, which hold only the text in that language, stay. This website builds it and signs it with a certificate made for each build.`;
     }
     if (profile && PROFILES[profile.name]?.[name] && file.path.includes('/User Data/')) return PROFILES[profile.name][name];
     if (file.theme) return themeAbout(file);
@@ -2035,7 +2035,7 @@ function fileAbout(file) {
         case 'RemoveEdge.cmd':
             return `Uninstalls Microsoft Edge, as you didn't choose it, with Edge's own uninstaller. It first changes the two registry values Edge checks before it lets itself be uninstalled. The uninstaller only removes Edge when the old Edge's folder, in C:\\Windows\\SystemApps, starts it, so the script makes that folder, with an empty MicrosoftEdge.exe and a copy of cmd.exe that starts the uninstaller, and deletes it afterwards.`;
         case 'RemovePkgs.cmd':
-            return 'Installs the empty packages in Setup\\Packages with DISM, each in place of one of Windows\' own, which removes what you chose. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
+            return 'Installs OpenWin\'s packages in Setup\\Packages with DISM, one for each system package you chose, whose empty packages take the place of Windows\' own, which removes what you chose. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
         case 'OpenWin.reg':
             return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment over each names it, as this website does, such as your theme and options, ' +
                 (archiveApp(choices) === SEVEN_ZIP.name ? 'the Start menu\'s pins and 7-Zip\'s file types.' : 'and the Start menu\'s pins.');
@@ -2108,7 +2108,7 @@ async function showCabinet(item, token) {
         files.map((file) => {
             const text = file.name.endsWith('.cat') ? null : decode(file.data);
             const body = text === null
-                ? '<p class="file-note">The catalog Windows checks the package against: the SHA-256 and SHA-1 hashes of update.mum, signed with the build\'s certificate. It isn\'t text, so there\'s nothing to show.</p>'
+                ? `<p class="file-note">The catalog Windows checks ${wrappable(`${file.name.slice(0, -4)}.mum`)} against: its SHA-256 and SHA-1 hashes, signed with the build's certificate. It isn't text, so there's nothing to show.</p>`
                 : codeHtml(text);
             return `<details><summary><span class="name">${wrappable(file.name)}</span><span class="size">${exactSize(file.data.length)}</span></summary>${body}</details>`;
         }).join('');

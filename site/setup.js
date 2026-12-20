@@ -251,13 +251,13 @@ export const APPS = [
 // The parts of Windows that come with its own system packages rather than as
 // apps, by the names Windows shows for them and the names of their packages.
 // RemovePkgs.cmd replaces the packages of the ones you choose with empty
-// ones, which build/packages.mjs makes, rather than removing them, so that
-// Windows Update keeps working. Some also change the registry, in
-// OpenWin.reg, by key, as the settings do (registry). Each has its icon from
-// Windows in the website's images/package-icons folder, by its id. The
-// recommended ones start checked. Preset links refer to them by their place
-// in this list, so new ones go at its end, and taking one out takes a new
-// version of the links.
+// ones rather than removing them, so that Windows Update keeps working: it
+// installs OpenWin's package for each, which has them (PACKAGES). Some also
+// change the registry, in OpenWin.reg, by key, as the settings do
+// (registry). Each has its icon from Windows in the website's
+// images/package-icons folder, by its id. The recommended ones start checked.
+// Preset links refer to them by their place in this list, so new ones go at
+// its end, and taking one out takes a new version of the links.
 export const SYSTEM_PACKAGES = [
     {
         id: 'OneDrive',
@@ -297,9 +297,11 @@ export const SYSTEM_PACKAGES = [
     },
 ];
 
-// The names of the Windows packages RemovePkgs.cmd can replace, which
-// build/build.mjs makes empty packages for.
-export const PACKAGES = SYSTEM_PACKAGES.flatMap((item) => item.packages);
+// OpenWin's packages, which RemovePkgs.cmd can install and build/build.mjs
+// builds: one for each of SYSTEM_PACKAGES, named after it, with an empty
+// package for each of its packages.
+export const packageName = (item) => `OpenWin-${item.id}`;
+export const PACKAGES = Object.fromEntries(SYSTEM_PACKAGES.map((item) => [packageName(item), item.packages]));
 
 // The settings everyone starts with, by the names Windows gives them. Each
 // says which way its toggle starts (on), which way Windows has it (windows),
@@ -869,7 +871,7 @@ export function createSetup(choices, oem, added = []) {
     const apps = APPS.filter((app) => chosen.has(app.id));
     const systemPackages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id));
     const removals = apps.map((app) => app.id);
-    const packages = systemPackages.flatMap((item) => item.packages);
+    const packages = systemPackages.map(packageName);
     const preferences = PREFERENCES.filter((setting) => (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
     // The taskbar's settings that aren't as Windows has them, with the
     // options chosen.
@@ -1098,8 +1100,9 @@ function removeApps(ids) {
     ].join('\n');
 }
 
-// Installs the empty packages in place of Windows' own. Windows accepts their
-// signature once the test root key is in the registry, even empty.
+// Installs OpenWin's packages, whose empty packages take the place of
+// Windows' own. Windows accepts their signature once the test root key is in
+// the registry, even empty.
 function removePackages(names) {
     return [
         '@echo off',

@@ -5,8 +5,8 @@
 // - oem.json, with the files of the repository's $OEM$ folder, which the page
 //   puts in your download as your choices need them, and the size and
 //   SHA-256 of each package.
-// - files/, with the empty packages RemovePkgs.cmd installs, which
-//   packages.mjs makes.
+// - files/, with the packages RemovePkgs.cmd installs, which packages.mjs
+//   makes.
 //
 // The installers aren't in it: the page downloads the latest of each from
 // its link through worker.js as you download.

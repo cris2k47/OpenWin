@@ -326,12 +326,15 @@ looks up, as their installers' names have their versions. The download names
 them `7z-x64.exe` and `librewolf-windows-x86_64-setup.exe` for any version.
 Edge comes with Windows and updates itself.
 
-The empty packages that replace Windows' system packages, such as OneDrive's,
-aren't in this repository either. For each one that `RemovePkgs.cmd` can
-replace, the site's build makes an empty package with the same name and a
-higher version, with [`build/packages.mjs`](build/packages.mjs), which
-`RemovePkgs.cmd` installs in place of the original. Windows' packages for
-each language, which hold only the text in that language, stay.
+The packages that replace Windows' system packages aren't in this
+repository either. For each system package on the site, the site's build
+makes OpenWin's package, such as `OpenWin-OneDrive`, with
+[`build/packages.mjs`](build/packages.mjs). It has an empty package for each
+of Windows' packages it replaces, with the same name and a higher version,
+as hidden parts of it, the way Windows' language packs have theirs, so DISM
+lists only OpenWin's package. `RemovePkgs.cmd` installs it, and Windows
+replaces its own packages with the empty ones. Windows' packages for each
+language, which hold only the text in that language, stay.
 
 The packages are signed with a certificate made for each build, which
 Windows accepts once `RemovePkgs.cmd` adds an empty test root key to the
