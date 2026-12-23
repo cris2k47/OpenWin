@@ -2912,7 +2912,8 @@ dialog.custom-dialog {
     overflow-wrap: anywhere;
 }
 
-.facts code {
+.facts code,
+.replaced code {
     padding: 0;
     background: none;
     font-size: 12px;
@@ -3005,6 +3006,31 @@ dialog.custom-dialog {
 
 .link:hover {
     color: var(--link-2);
+}
+
+/* Windows' packages that one of OpenWin's replaces, in groups, each under
+   its heading. */
+.replaced {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.replaced li {
+    overflow-wrap: anywhere;
+}
+
+.replaced-heading {
+    margin: 16px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.file-heading + .replaced-heading {
+    margin-top: 0;
 }
 
 /* The files in a package, each opening to show what's in it, like an

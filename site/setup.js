@@ -249,7 +249,8 @@ export const APPS = [
 ];
 
 // The parts of Windows that come with its own system packages rather than as
-// apps, by the names Windows shows for them and the names of their packages.
+// apps, by the names Windows shows for them and the names of their packages,
+// which can come in groups, each with the heading the website shows it under.
 // RemovePkgs.cmd replaces the packages of the ones you choose with empty
 // ones rather than removing them, so that Windows Update keeps working: it
 // installs OpenWin's package for each, which has them (PACKAGES). Some also
@@ -277,13 +278,26 @@ export const SYSTEM_PACKAGES = [
         id: 'Defender',
         name: 'Microsoft Defender',
         packages: [
-            'Microsoft-Windows-Client-Desktop-Required-Package03',
-            'Windows-Defender-AM-Default-Definitions-Package',
-            'Microsoft-Windows-SenseClient-Package',
-            'Microsoft-Windows-SenseClient-Task-Package',
-            'Windows-Defender-ApplicationGuard-Inbox-Package',
-            'Windows-Defender-ApplicationGuard-Inbox-WOW64-Package',
-            'Windows-Defender-Group-Policy-Package',
+            {
+                heading: 'Its antivirus',
+                packages: ['Microsoft-Windows-Client-Desktop-Required-Package03'],
+            },
+            {
+                heading: 'The definitions Windows comes with',
+                packages: ['Windows-Defender-AM-Default-Definitions-Package'],
+            },
+            {
+                heading: 'Defender for Endpoint',
+                packages: ['Microsoft-Windows-SenseClient-Package', 'Microsoft-Windows-SenseClient-Task-Package'],
+            },
+            {
+                heading: 'What\'s left of Application Guard',
+                packages: ['Windows-Defender-ApplicationGuard-Inbox-Package', 'Windows-Defender-ApplicationGuard-Inbox-WOW64-Package'],
+            },
+            {
+                heading: 'Its Group Policy template',
+                packages: ['Windows-Defender-Group-Policy-Package'],
+            },
         ],
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run': { SecurityHealth: null } },
     },
@@ -299,9 +313,10 @@ export const SYSTEM_PACKAGES = [
 
 // OpenWin's packages, which RemovePkgs.cmd can install and build/build.mjs
 // builds: one for each of SYSTEM_PACKAGES, named after it, with an empty
-// package for each of its packages.
+// package for each of its packages, out of their groups.
 export const packageName = (item) => `OpenWin-${item.id}`;
-export const PACKAGES = Object.fromEntries(SYSTEM_PACKAGES.map((item) => [packageName(item), item.packages]));
+export const packagesOf = (item) => item.packages.flatMap((each) => each.packages ?? each);
+export const PACKAGES = Object.fromEntries(SYSTEM_PACKAGES.map((item) => [packageName(item), packagesOf(item)]));
 
 // The settings everyone starts with, by the names Windows gives them. Each
 // says which way its toggle starts (on), which way Windows has it (windows),

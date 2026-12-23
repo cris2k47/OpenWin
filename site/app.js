@@ -4,7 +4,7 @@
 // which this puts together in your browser from oem.json, which
 // build/build.mjs makes, the installers and the files setup.js writes, with
 // every file in it and what's in it, and how to install it.
-import { APPS, ARCHIVE_APPS, BROWSERS, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SEVEN_ZIP, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenBrowsers, createSetup, packageName, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
+import { APPS, ARCHIVE_APPS, BROWSERS, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SEVEN_ZIP, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenBrowsers, createSetup, packageName, packagesOf, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -615,7 +615,7 @@ function tooltips(lists) {
         clearTimeout(timer);
         const input = row.querySelector('input');
         const app = lists.find(([list]) => list.contains(row))[1].find((item) => item.id === input.value);
-        tooltip.innerHTML = `<span>${html(app.name)}</span><span class="tooltip-id">${html(app.packages ? app.packages.join('\n') : app.id)}</span>${app.about ? `<span class="tooltip-note">${html(app.about)}</span>` : ''}`;
+        tooltip.innerHTML = `<span>${html(app.name)}</span><span class="tooltip-id">${html(app.packages ? packagesOf(app).join('\n') : app.id)}</span>${app.about ? `<span class="tooltip-note">${html(app.about)}</span>` : ''}`;
         tooltip.hidden = false;
         // Under the app's name, or over it if there's no room under it.
         const name = row.querySelector('.name').getBoundingClientRect();
@@ -728,7 +728,7 @@ function renderPackages() {
     for (const item of items) {
         const row = document.createElement('li');
         row.innerHTML = `<label class="check app-card">${appIcon(item, 'package-icons')}
-            <span class="card-text"><span class="name">${html(item.name)}</span><small class="id">${html(item.packages.join(', '))}</small></span>
+            <span class="card-text"><span class="name">${html(item.name)}</span><small class="id">${html(packagesOf(item).join(', '))}</small></span>
             <input class="checkbox" type="checkbox" value="${item.id}"></label>`;
         list.append(row);
     }
@@ -1965,7 +1965,12 @@ function renderFile(file) {
     } else if (item.link) {
         content = '<p class="file-note">It\'s a program, so there\'s no text to show.</p>';
     } else {
-        content = section('What\'s in it', '<div class="cabinet" id="cabinet"><p class="file-note">Downloading it from this website…</p></div>');
+        // Windows' packages that OpenWin's package replaces, in the groups
+        // setup.js has them in, each under its heading.
+        const owner = SYSTEM_PACKAGES.find((each) => packageName(each) === item.name);
+        const groups = owner.packages.some((each) => each.packages) ? owner.packages : [{ packages: owner.packages }];
+        content = section('What it replaces', groups.map((group) => `${group.heading ? `<h4 class="replaced-heading">${html(group.heading)}</h4>` : ''}<ul class="replaced">${group.packages.map((name) => `<li><code>${html(name)}</code></li>`).join('')}</ul>`).join('')) +
+            section('What\'s in it', '<div class="cabinet" id="cabinet"><p class="file-note">Downloading it from this website…</p></div>');
     }
     viewer.innerHTML = `<h2>${html(nameOf(file.path))}</h2><p class="file-about">${html(fileAbout(file))}</p><dl class="facts">${fileFacts(file).map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('')}</dl>${content}`;
     viewer.querySelector('.file-picture')?.addEventListener('error', (event) => {
