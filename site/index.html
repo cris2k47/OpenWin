@@ -71,7 +71,7 @@
                 <button class="nav-item nav-parent" type="button" aria-expanded="false" aria-controls="nav-software"><svg class="icon" aria-hidden="true"><use href="#i-c-software"/></svg><span>Software</span><svg class="icon nav-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
                 <ul class="nav-list nav-children" id="nav-software" hidden>
                     <li><a class="nav-item" href="#browser"><span>Browser</span></a></li>
-                    <li><a class="nav-item" href="#7-zip"><span>7-Zip</span></a></li>
+                    <li><a class="nav-item" href="#file-archiver"><span>File archiver</span></a></li>
                 </ul>
             </li>
             <li class="nav-group">
@@ -326,19 +326,12 @@
             <fieldset class="card-group choices" id="browsers" aria-labelledby="browsers-title"></fieldset>
         </section>
 
-        <!-- 7-Zip, which the download installs unless you don't want it, and
-             the app that opens archives and disk images, as Default apps
-             names them. -->
-        <section class="page" id="7-zip" data-page="7-zip" aria-labelledby="7-zip-title" hidden>
-            <header class="page-header"><h1 id="7-zip-title">7-Zip</h1></header>
-            <p class="page-intro">7-Zip opens and makes archives, such as .7z, .zip and .rar files, and opens disk images, such as .iso files. Choose whether to install it for everyone, and whether it opens them, or Windows Explorer, which comes with Windows and opens them already.</p>
-            <div class="card-group choices">
-                <label class="choice-card" for="seven-zip">
-                    <img src="images/7-zip.svg" width="32" height="32" alt="">
-                    <span class="card-text"><span>7-Zip</span><small>Open source, and opens almost any archive or disk image. The download has its latest version.</small></span>
-                    <input class="checkbox" type="checkbox" id="seven-zip">
-                </label>
-            </div>
+        <!-- The file archivers: the app that opens archives and disk images,
+             then each file archiver with its radio button, as you choose only
+             one, or none. -->
+        <section class="page" id="file-archiver" data-page="file-archiver" aria-labelledby="file-archiver-title" hidden>
+            <header class="page-header"><h1 id="file-archiver-title">File archiver</h1></header>
+            <p class="page-intro">A file archiver opens archives and disk images, such as .7z, .zip, .rar and .iso files, and makes archives too. Choose the one to install for everyone, if any, and your default app for archives: that one, or Windows Explorer, which comes with Windows and opens them already.</p>
             <div class="card-group">
                 <div class="settings-card">
                     <svg class="icon" aria-hidden="true"><use href="#i-l-archive"/></svg>
@@ -346,6 +339,24 @@
                     <div class="combo" data-setting="DefaultArchives" aria-labelledby="default-archives-label" aria-describedby="default-archives-help"></div>
                 </div>
             </div>
+            <h2 class="group-title" id="archivers-title">File archiver to install</h2>
+            <fieldset class="card-group choices" id="archivers" aria-labelledby="archivers-title">
+                <label class="choice-card">
+                    <img src="images/nanazip.svg" width="32" height="32" alt="">
+                    <span class="card-text"><span>NanaZip</span><small>A version of 7-Zip with Windows 11's look, dark mode and right-click menu. Open source, and the download has its latest version.</small></span>
+                    <input class="radio" type="radio" name="archiver" value="NanaZip">
+                </label>
+                <label class="choice-card">
+                    <img src="images/7-zip.svg" width="32" height="32" alt="">
+                    <span class="card-text"><span>7-Zip</span><small>Open source too, and opens almost any archive or disk image. The download has its latest version.</small></span>
+                    <input class="radio" type="radio" name="archiver" value="7-Zip">
+                </label>
+                <label class="choice-card">
+                    <img src="images/taskbar/explorer@2x.png" width="32" height="32" alt="">
+                    <span class="card-text"><span>None</span><small>Windows Explorer opens archives and disk images, as Windows has it.</small></span>
+                    <input class="radio" type="radio" name="archiver" value="">
+                </label>
+            </fieldset>
         </section>
 
         <!-- The apps, as Settings lists the installed ones. -->

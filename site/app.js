@@ -1,10 +1,10 @@
 // OpenWin's pages: the theme, Start and taskbar, under Personalization, the
-// browsers and 7-Zip, under Software, the apps and system packages, under
-// Remove, and the settings, each on a page of its own, then your download,
-// which this puts together in your browser from oem.json, which
+// browsers and file archiver, under Software, the apps and system packages,
+// under Remove, and the settings, each on a page of its own, then your
+// download, which this puts together in your browser from oem.json, which
 // build/build.mjs makes, the installers and the files setup.js writes, with
 // every file in it and what's in it, and how to install it.
-import { APPS, ARCHIVE_APPS, BROWSERS, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SEVEN_ZIP, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenBrowsers, createSetup, packageName, packagesOf, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
+import { APPS, ARCHIVERS, BROWSERS, CUSTOM, DEFAULT_ACCENT, DEFAULT_PINS, DEFAULT_START, DEFAULT_THEME, PINS, PREFERENCES, SYSTEM_PACKAGES, TASKBAR, THEMES, archiveApp, chosenArchiver, chosenBrowsers, createSetup, packageName, packagesOf, pinBrowser, pinned, presetChoices, presetQuery, startPinned, themeLook } from './setup.js';
 import { addTheme, deleteTheme, downloadStoreTheme, loadThemes, pictureType, storeId } from './custom.js';
 import { iso } from './iso.js';
 import { crc32, zip } from './zip.js';
@@ -576,22 +576,23 @@ function updateBrowser() {
     updateAppCount();
 }
 
-// 7-Zip: whether the download installs it, and the app that opens archives
-// and disk images, 7-Zip or Windows Explorer, which comes with Windows and
-// opens them already. Without 7-Zip, it's Windows Explorer, grayed out, and
-// 7-Zip again once you choose to install it, if you had it.
-$('seven-zip').addEventListener('change', (event) => {
-    choices.sevenZip = event.target.checked;
-    updateSevenZip();
+// The file archiver the download installs, if any, and the app that opens
+// archives and disk images, the file archiver or Windows Explorer, which comes
+// with Windows and opens them already. Without a file archiver, it's Windows
+// Explorer, grayed out, and the file archiver again once you choose one, if
+// you had it.
+$('archivers').addEventListener('change', (event) => {
+    choices.archiver = event.target.value || null;
+    updateArchiver();
 });
 
-function setArchives(name) {
-    choices.archives = name;
-    updateSevenZip();
+function setArchives(archives) {
+    choices.archives = archives;
+    updateArchiver();
 }
 
-function updateSevenZip() {
-    $('seven-zip').checked = choices.sevenZip;
+function updateArchiver() {
+    for (const input of $('archivers').querySelectorAll('input')) input.checked = input.value === (choices.archiver ?? '');
     showCombos();
     updateLink();
 }
@@ -1250,7 +1251,7 @@ $('pin-flyout').addEventListener('keydown', (event) => {
 // settings, the default browser, the app for archives or where you'll install
 // the download (data-setting), and one without any options, as the default
 // browser's is without a browser, or that can't be changed, as the app for
-// archives without 7-Zip, is grayed out.
+// archives without a file archiver, is grayed out.
 const comboList = $('combo-list');
 let openCombo = null;
 let comboActive = -1;
@@ -1278,8 +1279,8 @@ function makeCombo(combo) {
 
 // A ComboBox's options, by their names, the one chosen, what choosing
 // another does, and whether it can't be changed (off): the default browser's
-// are the browsers chosen, the app for archives is Windows Explorer without
-// 7-Zip, and the download's are where you can install it.
+// are the browsers chosen, the app for archives is Windows Explorer without a
+// file archiver, and the download's are where you can install it.
 function comboOptions(combo) {
     if (combo.dataset.setting === 'Target') {
         const values = Object.keys(TARGETS);
@@ -1298,11 +1299,12 @@ function comboOptions(combo) {
         };
     }
     if (combo.dataset.setting === 'DefaultArchives') {
+        const archiver = chosenArchiver(choices);
         return {
-            names: ARCHIVE_APPS.map((app) => app.title),
-            chosen: ARCHIVE_APPS.findIndex((app) => app.name === archiveApp(choices)),
-            choose: (index) => setArchives(ARCHIVE_APPS[index].name),
-            off: !choices.sevenZip,
+            names: [...(archiver ? [archiver.name] : []), 'Windows Explorer'],
+            chosen: archiver && !choices.archives ? 1 : 0,
+            choose: (index) => setArchives(index === 0),
+            off: !archiver,
         };
     }
     const setting = taskbarSetting(combo.dataset.setting);
@@ -1443,8 +1445,6 @@ function renderSummary() {
     const browserMore = !browser ? 'Windows has no browser'
         : others.length ? `Default, with ${and(others)}`
         : browser.command ? 'The latest version' : 'Comes with Windows';
-    // 7-Zip, and what opens archives.
-    const archives = archiveApp(choices) === SEVEN_ZIP.name ? 'Opens archives' : 'Windows Explorer opens archives';
     const pinned = choices.start.length;
     const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
     const count = (number) => (number === 0 ? 'None' : String(number));
@@ -1453,7 +1453,7 @@ function renderSummary() {
         ['Taskbar', ...taskbarSummary(), 'taskbar'],
         ['Start', pinned === 0 ? 'No apps' : pinned === 1 ? '1 app' : `${pinned} apps`, 'Pinned', 'start'],
         ['Browser', browser?.title ?? 'None', browserMore, 'browser'],
-        ['7-Zip', choices.sevenZip ? 'The latest version' : 'Not installed', archives, '7-zip', 'l-archive'],
+        ['File archiver', choices.archiver ?? 'None', choices.archiver && choices.archives ? 'Opens archives' : 'Windows Explorer opens archives', 'file-archiver', 'l-archive'],
         ['Apps', count(choices.apps.length), 'To remove', 'apps'],
         ['System packages', count(choices.packages.length), 'To remove', 'packages'],
         ['Options', `${on} of ${PREFERENCES.length}`, 'On', 'options', 'l-settings'],
@@ -1734,7 +1734,7 @@ function save(blob, name) {
 const REPOSITORY = 'https://github.com/cris2k47/OpenWin/blob/main/';
 // Where Windows Setup copies $OEM$'s folders.
 const PLACES = { '$OEM$/$$/': 'C:\\Windows', '$OEM$/$1/': 'C:\\' };
-// A folder as File Explorer shows it, and a file and a package.
+// A folder as File Explorer shows it, a file, and a program or package.
 const ICONS = {
     folder: '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#e8a52a" d="M1 3.5C1 2.7 1.7 2 2.5 2h3.4l1.6 1.6h6c.8 0 1.5.7 1.5 1.5v7.4c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5z"/><path fill="#ffc83d" d="M1 5.8h14v6.7c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5z"/></svg>',
     file: icon('document'),
@@ -1743,6 +1743,8 @@ const ICONS = {
 // What the installers are, by name.
 const INSTALLERS = {
     '7-Zip': '7-Zip\'s installer, which installs 7-Zip for everyone: the latest version, from 7-Zip\'s latest release on GitHub. Its name there has the version, such as 7z2606-x64.exe for 7-Zip 26.06, so the download names it 7z-x64.exe for any version. GitHub doesn\'t let other websites download from it, so this website streams the file from there as you download.',
+    NanaZip: 'NanaZip\'s package, the one Microsoft Store has, which DISM installs for everyone: the latest version, from NanaZip\'s latest release on GitHub. Its name there has the version, such as NanaZip_7.0.1935.0.msixbundle for NanaZip 7.0, so the download names it NanaZip.msixbundle for any version. GitHub doesn\'t let other websites download from it, so this website streams the file from there as you download.',
+    'NanaZip\'s license': 'NanaZip\'s license from Microsoft Store, which DISM installs with it: without it, Windows would have to get it online for NanaZip to open. It\'s from the same release on GitHub, where its name has the version too, and this website streams it from there as you download.',
     Brave: 'Brave\'s offline installer, which installs Brave for everyone: the latest version, from the link to Brave\'s latest release on GitHub. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
     Chrome: 'Google Chrome\'s installer for organizations, which installs Chrome for everyone: the latest version, from the link Google always has it at. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
     LibreWolf: 'LibreWolf\'s installer, which installs LibreWolf for everyone, with LibreWolf WinUpdater, which updates it when you open it: the latest version, from LibreWolf\'s latest release. Its name there has the version, such as librewolf-162.0-1-windows-x86_64-setup.exe for LibreWolf 162.0-1, so the download names it librewolf-windows-x86_64-setup.exe for any version. LibreWolf\'s download site doesn\'t let other websites download from it, so this website streams the file from there as you download.',
@@ -1911,7 +1913,7 @@ function fileTree(files) {
 // which say where Setup copies them.
 function treeHtml(folder, depth, path) {
     const files = [...folder.files].sort((a, b) => collator.compare(nameOf(a.path), nameOf(b.path)));
-    const rows = files.map((file) => `<li><button class="file" type="button" data-path="${html(file.path)}" style="--depth: ${depth}">${file.download ? ICONS.package : ICONS.file}<span class="name">${wrappable(nameOf(file.path))}</span><span class="size">${file.size === undefined ? '' : size(file.size)}</span></button></li>`);
+    const rows = files.map((file) => `<li><button class="file" type="button" data-path="${html(file.path)}" style="--depth: ${depth}">${file.download && !file.path.endsWith('.xml') ? ICONS.package : ICONS.file}<span class="name">${wrappable(nameOf(file.path))}</span><span class="size">${file.size === undefined ? '' : size(file.size)}</span></button></li>`);
     for (let inside of [...folder.folders.values()].sort((a, b) => collator.compare(a.name, b.name))) {
         let name = inside.name;
         let full = `${path}${inside.name}/`;
@@ -1963,7 +1965,7 @@ function renderFile(file) {
             ? `<p class="file-note">${file.path.endsWith('.lnk') ? 'It\'s a shortcut, so there\'s no text to show.' : 'It isn\'t text, so there\'s nothing to show.'}</p>`
             : section('What\'s in it', `${codeHtml(text)}${text.trim() ? '' : '<p class="file-note">Nothing but a line break: only that it\'s there counts.</p>'}`, `<button class="button" type="button" data-copy>${icon('copy')}<span>Copy</span></button>`);
     } else if (item.link) {
-        content = '<p class="file-note">It\'s a program, so there\'s no text to show.</p>';
+        content = `<p class="file-note">${item.file.endsWith('.xml') ? 'Your browser gets it as it makes the download, so there\'s no text to show here.' : 'It\'s a program, so there\'s no text to show.'}</p>`;
     } else {
         // Windows' packages that OpenWin's package replaces, in the groups
         // setup.js has them in, each under its heading.
@@ -2043,19 +2045,19 @@ function fileAbout(file) {
             return 'Installs OpenWin\'s packages in Setup\\Packages with DISM, one for each system package you chose, whose empty packages take the place of Windows\' own, which removes what you chose. Windows accepts their signature once the registry has the test root key, even empty, which the script adds first.';
         case 'OpenWin.reg':
             return 'OpenWin\'s registry settings, which autounattend.xml imports with reg.exe, with the default user\'s registry loaded as HKEY_USERS\\Default: the HKEY_LOCAL_MACHINE keys are for the whole PC, and the HKEY_USERS\\Default keys are what every new user starts with. A comment over each names it, as this website does, such as your theme and options, ' +
-                (archiveApp(choices) === SEVEN_ZIP.name ? 'the Start menu\'s pins and 7-Zip\'s file types.' : 'and the Start menu\'s pins.');
+                (archiveApp(choices)?.registry ? `the Start menu's pins and ${choices.archiver}'s file types.` : 'and the Start menu\'s pins.');
         case 'OEMDefaultAssociations.xml': {
             // The download has it only with an app to name: your default
-            // browser, unless it's Edge, or 7-Zip.
-            const sevenZip = archiveApp(choices) === SEVEN_ZIP.name;
+            // browser, unless it's Edge, or your default app for archives.
+            const archiver = archiveApp(choices);
             const apps = [
                 ...(browser?.html ? [`${browser.title}, your default browser, for web pages and PDFs`] : []),
-                ...(sevenZip ? ['7-Zip for archives and disk images'] : []),
+                ...(archiver ? [`${archiver.name} for archives and disk images`] : []),
             ];
             return [
                 `The default apps every new user starts with, which Windows reads from here: ${and(apps)}.`,
                 !browser ? 'You chose no browser, so no app opens web pages and PDFs until you install one.' : !browser.html ? 'Web pages and PDFs open in Microsoft Edge, as Windows has it.' : '',
-                sevenZip ? '' : 'Archives and disk images open in Windows Explorer, as Windows has it.',
+                archiver ? '' : 'Archives and disk images open in Windows Explorer, as Windows has it.',
             ].filter(Boolean).join(' ');
         }
         case 'LibreWolf.lnk':
@@ -2177,7 +2179,7 @@ tooltips([[$('app-list'), APPS], [$('package-list'), SYSTEM_PACKAGES]]);
 setApps(choices.apps);
 setPackages(choices.packages);
 updateBrowser();
-updateSevenZip();
+updateArchiver();
 updateTheme();
 updateTaskbar();
 
@@ -2285,8 +2287,8 @@ function findables() {
         { name: 'Pinned apps in Start', page: 'start', where: where('start'), element: $('start-pin-add') },
         { name: 'Default browser', page: 'browser', where: where('browser'), element: $('combo-DefaultBrowser') },
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
-        { name: 'Install 7-Zip', page: '7-zip', where: where('7-zip'), element: $('seven-zip') },
-        { name: 'Default app for archives', page: '7-zip', where: where('7-zip'), element: $('combo-DefaultArchives') },
+        ...on('file-archiver', 'archivers', ARCHIVERS.map((archiver) => [archiver.name, archiver.name])),
+        { name: 'Default app for archives', page: 'file-archiver', where: where('file-archiver'), element: $('combo-DefaultArchives') },
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
         ...on('options', 'option-list', PREFERENCES.map((setting) => [setting.title, setting.id])),
@@ -2439,7 +2441,7 @@ const TITLES = {
     start: 'Start - OpenWin',
     taskbar: 'Taskbar - OpenWin',
     browser: 'Browser - OpenWin',
-    '7-zip': '7-Zip - OpenWin',
+    'file-archiver': 'File archiver - OpenWin',
     apps: 'Apps - OpenWin',
     packages: 'System packages - OpenWin',
     options: 'Options - OpenWin',
@@ -2466,8 +2468,10 @@ function route(event) {
     if (history.state?.depth === undefined) history.replaceState({ ...history.state, depth: event ? depth + 1 : 0 }, '');
     depth = history.state?.depth ?? 0;
     $('back').disabled = depth === 0;
-    // Options was Settings, at #settings, which old links still go to.
-    if (location.hash === '#settings') history.replaceState(history.state, '', '#options');
+    // Options was Settings, at #settings, and File archiver was 7-Zip, at
+    // #7-zip, which old links still go to.
+    const moved = { '#settings': '#options', '#7-zip': '#file-archiver' }[location.hash];
+    if (moved) history.replaceState(history.state, '', moved);
     const id = location.hash.slice(1);
     const target = id ? document.getElementById(id) : null;
     const next = id === 'files' ? 'download' : target?.closest('[data-page]')?.dataset.page ?? (!id && preset ? 'download' : 'home');

@@ -22,7 +22,8 @@ themes to choose from, and how to install, what's inside and where the source
 code is, then a page for each choice, with *Personalization*, *Software* and
 *Remove* as menus, which open to show their pages under them, as in WinUI's
 navigation: *Themes*, *Start* and *Taskbar* under *Personalization*, *Browser*
-and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
+and *File archiver* under *Software*, and *Apps* and *System packages* under
+*Remove*:
 
 - **Your theme**, on a page like Settings' *Themes*, from the ones that come
   with Windows: Windows (light) or (dark), Windows spotlight, Glow, Captured
@@ -61,9 +62,10 @@ and *7-Zip* under *Software*, and *Apps* and *System packages* under *Remove*:
 
   ![The Browser page: Brave as the default browser, and Brave, Google Chrome, Microsoft Edge and LibreWolf to choose from, with Brave checked](docs/browser.jpg)
 
-- **7-Zip**: whether to install it, and your default app for archives and
-  disk images, 7-Zip or Windows Explorer, which comes with Windows and opens
-  them already, so choosing it leaves them as Windows has them.
+- **Your file archiver**: NanaZip (a version of 7-Zip with Windows 11's look),
+  7-Zip or none, and your default app for archives and disk images: the one
+  you choose, or Windows Explorer, which comes with Windows and opens them
+  already.
 
 - **The apps to remove**, from the ones Windows comes with, in a grid like
   the one of Settings' *Installed apps*, each with its own icon. The ones
@@ -110,8 +112,8 @@ Once you change any of OpenWin's recommendations, the website's address has
 your choices in it, as a short code, and the *Download* page has *Copy link*
 under them, to copy it: a link that opens that page with them already made, to
 share or keep as a preset, such as
-[openwin.dev/?p=QiR8rjk-tuQMoCA](https://openwin.dev/?p=QiR8rjk-tuQMoCA), which
-has Google Chrome, the Glow theme and OneDrive kept.
+[openwin.dev/?p=siV-i45PrbkDKAyAQA](https://openwin.dev/?p=siV-i45PrbkDKAyAQA),
+which has Google Chrome, the Glow theme and OneDrive kept.
 The code has every choice, so a preset stays as it was made, even when OpenWin's
 own recommendations change. Apps, system packages and settings added to the
 website later start as it recommends them.
@@ -135,9 +137,10 @@ from the Store, saying how far along it is, and the download waits for them.
     Rewards, Talk and VPN widgets.
   - Downloads go straight to the Downloads folder without asking where.
   - Brave's anonymous usage statistics (P3A) are off.
-- **7-Zip** opens archives and disk images: zip, 7z, rar, tar, gz, xz, zst,
-  iso, cab, wim, vhd(x), dmg and more. You can have Windows Explorer open
-  them instead, as Windows has it, or not install 7-Zip at all.
+- **NanaZip**, a version of 7-Zip with Windows 11's look, opens archives and
+  disk images: zip, 7z, rar, tar, gz, xz, zst, iso, cab, wim, vhd(x), dmg and
+  more. You can have 7-Zip instead, or neither, and Windows Explorer can open
+  them, as Windows has it.
 
 **With Google Chrome**
 - **Google Chrome** is installed for everyone, instead of Brave or with it,
@@ -277,17 +280,18 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   files your choices need: `autounattend.xml`, the scripts that remove the
   apps and packages you choose (`RemoveApps.cmd` and `RemovePkgs.cmd`),
   `OpenWin.reg`, with a comment naming each setting as the website does, the
-  default apps, which name your default browser and 7-Zip, if you choose it
-  for archives, the Start menu's and the taskbar's pins, the apps you pin, in
-  your order, and LibreWolf's shortcuts in the Start menu and on the desktop,
-  if you choose it.
+  default apps, which name your default browser and your file archiver, if you
+  choose it for archives, the Start menu's and the taskbar's pins, the apps
+  you pin, in your order, and LibreWolf's shortcuts in the Start menu and on
+  the desktop, if you choose it.
 - The rest comes from the installers and from this repository's `$OEM$` folder,
   which the site's build bundles: the files in it that your choices need, such
   as `RemoveEdge.cmd` and your browsers' settings. [`worker.js`](worker.js)
   streams the installers from their official links, which don't let other
-  websites download from them: the latest 7-Zip and LibreWolf from their latest
-  releases, on GitHub and librewolf.dev, and Brave and Chrome from the links
-  Brave and Google keep for their latest version, each if you choose it.
+  websites download from them: the latest 7-Zip, NanaZip and LibreWolf from
+  their latest releases, on GitHub and librewolf.dev, and Brave and Chrome from
+  the links Brave and Google keep for their latest version, each if you choose
+  it.
 - The themes you add from the Microsoft Store, which your browser reads:
   each one's `.theme` file, which `setup.js` writes, goes in
   `C:\Windows\Resources\Themes` with Windows' own, and its pictures in a
@@ -318,13 +322,14 @@ for privacy.
 
 ## Always up to date
 
-Your download always has the latest 7-Zip, Brave, Google Chrome and
+Your download always has the latest NanaZip or 7-Zip, Brave, Google Chrome and
 LibreWolf, the ones you choose, which your browser downloads as it makes it:
 Brave and Chrome from the links Brave and Google keep for their latest
-version, and 7-Zip and LibreWolf from their latest releases, which `worker.js`
-looks up, as their installers' names have their versions. The download names
-them `7z-x64.exe` and `librewolf-windows-x86_64-setup.exe` for any version.
-Edge comes with Windows and updates itself.
+version, and 7-Zip, NanaZip and LibreWolf from their latest releases, which
+`worker.js` looks up, as their files' names have their versions. The download
+names them `7z-x64.exe`, `NanaZip.msixbundle`, with its license, `NanaZip.xml`,
+and `librewolf-windows-x86_64-setup.exe` for any version. Edge comes with
+Windows and updates itself.
 
 The packages that replace Windows' system packages aren't in this
 repository either. For each system package on the site, the site's build
@@ -433,8 +438,9 @@ Each download has the files of `$OEM$` that your choices need, and the ones
 
 ## License
 
-OpenWin is under the [MIT License](LICENSE). Brave, Chrome, LibreWolf and
-7-Zip, which it installs, keep their own licenses, as do the themes you add.
+OpenWin is under the [MIT License](LICENSE). Brave, Chrome, LibreWolf, 7-Zip
+and NanaZip, which it installs, keep their own licenses, as do the themes you
+add.
 
 ## Credits
 
@@ -442,8 +448,9 @@ OpenWin is under the [MIT License](LICENSE). Brave, Chrome, LibreWolf and
 - [Google Chrome](https://www.google.com/chrome/) by Google, under the [Google Chrome Terms of Service](https://www.google.com/chrome/terms/).
 - [LibreWolf](https://librewolf.net/) by the LibreWolf community, under the Mozilla Public License 2.0.
 - [7-Zip](https://www.7-zip.org/) by Igor Pavlov, under the GNU LGPL with the unRAR restriction.
+- [NanaZip](https://github.com/M2Team/NanaZip) by Kenji Mouri and M2-Team, under the MIT License, with 7-Zip's code in it under 7-Zip's, and its logo by Shomnipotence, under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/).
 - The website's icons are [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft, under the MIT License.
 
 Windows is a trademark of Microsoft, and the pictures of its themes and the
 icons of its apps and system packages on the website are Microsoft's. OpenWin isn't affiliated with
-Microsoft, Brave Software, Google, LibreWolf or 7-Zip.
+Microsoft, Brave Software, Google, LibreWolf, 7-Zip or NanaZip.

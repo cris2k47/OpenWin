@@ -61,14 +61,14 @@ export const STORE_ID = /^9[0-9A-Z]{11}$/;
 // installer runs with command, and worker.js streams it: Brave's and
 // Chrome's from the links their makers keep for the latest version
 // (installer), and LibreWolf's, whose name has its version, from its latest
-// release, which worker.js finds it in (release), as it does 7-Zip's, and
-// the download names it file. RemoveEdge.cmd uninstalls Edge unless you
-// choose it, so without any, Windows has none. The default browser's app is
-// pinned to the Start menu and the taskbar (app), as are the others you pin,
-// and if it isn't Edge, its file types for web pages and PDFs become the
-// default apps for them (html and pdf), as Windows already opens them in
-// Edge. Brave's and Edge's settings for every new user are in $OEM$, in the
-// default user's profile (settings).
+// release, which worker.js finds it in (release), as it does the file
+// archivers', and the download names it file. RemoveEdge.cmd uninstalls Edge
+// unless you choose it, so without any, Windows has none. The default
+// browser's app is pinned to the Start menu and the taskbar (app), as are the
+// others you pin, and if it isn't Edge, its file types for web pages and PDFs
+// become the default apps for them (html and pdf), as Windows already opens
+// them in Edge. Brave's and Edge's settings for every new user are in $OEM$,
+// in the default user's profile (settings).
 export const BROWSERS = [
     {
         name: 'Brave',
@@ -133,31 +133,79 @@ export const BROWSERS = [
     },
 ];
 
-// 7-Zip, which the download installs for everyone if you choose it, and
-// which opens the archives and disk images in SEVEN_ZIP_TYPES if you choose
-// it to. Its installer's name has its version, such as 7z2606-x64.exe, so no
-// link always has the latest one: worker.js finds it in 7-Zip's latest
-// release on GitHub (release), and the download names it 7z-x64.exe (file),
-// whatever its version.
-export const SEVEN_ZIP = {
-    name: '7-Zip',
-    release: 'https://github.com/ip7z/7zip/releases/latest',
-    file: '7z-x64.exe',
-};
-
-// The apps that can open archives and disk images, by their names in Default
-// apps: Windows Explorer, which opens the ones Windows can, as Windows has
-// it, or 7-Zip, if you install it.
-export const ARCHIVE_APPS = [
-    { name: 'Explorer', title: 'Windows Explorer' },
-    { name: SEVEN_ZIP.name, title: '7-Zip' },
+// The file archivers, of which you choose one to install for everyone, if
+// any, and whether it opens the archives and disk images in ARCHIVE_TYPES, or
+// Windows Explorer, which comes with Windows: to start with, the first,
+// opening them.
+// Each one's installer has its version in its name, such as 7z2606-x64.exe,
+// so no link always has the latest one: worker.js finds it in its latest
+// release on GitHub (release), and the download names it file, whatever its
+// version, and installs it with command. As a default app, it's application,
+// and fileType is its file type for an extension.
+export const ARCHIVERS = [
+    {
+        name: 'NanaZip',
+        release: 'https://github.com/M2Team/NanaZip/releases/latest',
+        file: 'NanaZip.msixbundle',
+        // Its license from Microsoft Store, from the same release, which
+        // Windows would otherwise have to get online for NanaZip to open.
+        license: 'NanaZip.xml',
+        // /Region:all, as Windows' own apps have: without a region, Windows
+        // installs only the ones pinned to Start, and skips the others.
+        command: 'conhost --headless DISM /Online /Add-ProvisionedAppxPackage /PackagePath:"%SYSTEMROOT%\\Setup\\Files\\NanaZip.msixbundle" /LicensePath:"%SYSTEMROOT%\\Setup\\Files\\NanaZip.xml" /Region:all',
+        application: 'NanaZip',
+        // One for every extension, which its package adds, and Windows names:
+        // a hash of its package's family name, its program's name and what
+        // its manifest calls its file types, so it's the same on every PC for
+        // as long as NanaZip keeps those: 40174MouriNaruto.NanaZip_gnj4mf6z9tkrc,
+        // NanaZip.Modern.FileManager.exe and fileassociations.
+        fileType: () => 'AppX6a16cakne8sw1am354gskv4cqb6cygff',
+        // The types it opens besides ARCHIVE_TYPES that Windows Explorer opens
+        // too. Windows makes it the default app for the rest by itself.
+        more: ['nupkg'],
+    },
+    {
+        name: '7-Zip',
+        release: 'https://github.com/ip7z/7zip/releases/latest',
+        file: '7z-x64.exe',
+        command: '"%SYSTEMROOT%\\Setup\\Files\\7z-x64.exe" /S',
+        application: '7-Zip File Manager',
+        // One for each extension, with its icon from 7z.dll, which opens it
+        // in 7-Zip File Manager: the ones 7-Zip's own Tools > Options > System
+        // sets, which OpenWin.reg adds (registry), as its installer doesn't.
+        fileType: (extension) => `7-Zip.${extension}`,
+        registry: (extension, icon) => ({
+            [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\.${extension}`]: { '': `7-Zip.${extension}` },
+            [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}`]: { '': `${extension} Archive` },
+            [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\DefaultIcon`]: { '': `C:\\Program Files\\7-Zip\\7z.dll,${icon}` },
+            [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell`]: { '': '' },
+            [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell\\open`]: { '': '' },
+            [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell\\open\\command`]: { '': '"C:\\Program Files\\7-Zip\\7zFM.exe" "%1"' },
+        }),
+    },
 ];
 
-// The app that opens archives and disk images: 7-Zip, if you install it and
-// choose it, or Windows Explorer. Choices without 7-Zip's, as a link's from
-// before it was a choice, have it installed and opening them.
+// Windows Explorer as the default app, with Windows' own file types for the
+// ones NanaZip opens too.
+const EXPLORER = {
+    name: 'Windows Explorer',
+    application: 'File Explorer',
+    types: ['7z', 'bz2', 'cab', 'cpio', 'gz', 'iso', 'nupkg', 'rar', 'tar', 'tbz2', 'tgz', 'txz', 'tzst', 'vhd', 'vhdx', 'xar', 'xz', 'zip', 'zst'],
+    fileType: (extension) => ({ cab: 'CABFolder', iso: 'Windows.IsoFile', vhd: 'Windows.VhdFile', vhdx: 'Windows.VhdFile', zip: 'CompressedFolder' })[extension] ?? 'ArchiveFolder',
+};
+
+// The file archiver chosen, if any.
+export function chosenArchiver(choices) {
+    return ARCHIVERS.find((archiver) => archiver.name === choices.archiver);
+}
+
+// The app the download makes the default one for archives and disk images: the
+// file archiver chosen, if you have it open them, or Windows Explorer, but
+// only with NanaZip, as Windows then has none for the types both open. With
+// 7-Zip or no file archiver, Windows has Windows Explorer for them already.
 export function archiveApp(choices) {
-    return (choices.sevenZip ?? true) && (choices.archives ?? SEVEN_ZIP.name) === SEVEN_ZIP.name ? SEVEN_ZIP.name : 'Explorer';
+    if (choices.archives) return chosenArchiver(choices);
+    return choices.archiver === 'NanaZip' ? EXPLORER : undefined;
 }
 
 // The apps Windows 11 comes with, by the names Windows shows for them and the
@@ -569,9 +617,9 @@ export function pinBrowser(pin, choices) {
     return BROWSERS.find((browser) => browser.name === (pin.browser === true ? choices.browser : pin.browser));
 }
 
-// The archives and disk images 7-Zip opens, with the number of 7-Zip's icon
-// for each in 7z.dll.
-const SEVEN_ZIP_TYPES = [
+// The archives and disk images the file archivers open, with the number of
+// 7-Zip's icon for each in 7z.dll.
+const ARCHIVE_TYPES = [
     ['7z', 0], ['zip', 1], ['rar', 3], ['001', 9], ['cab', 7], ['iso', 8], ['xz', 23], ['txz', 23],
     ['lzma', 16], ['tar', 13], ['cpio', 12], ['bz2', 2], ['bzip2', 2], ['tbz2', 2], ['tbz', 2],
     ['gz', 14], ['gzip', 14], ['tgz', 14], ['tpz', 14], ['zst', 26], ['tzst', 26], ['z', 5], ['taz', 5],
@@ -597,22 +645,21 @@ export function defaultChoices() {
         // Start menu's.
         pins: [...DEFAULT_PINS],
         start: [...DEFAULT_START],
-        // Whether 7-Zip is installed, and the app you choose to open archives
-        // and disk images with it, by its name in ARCHIVE_APPS, which Windows
-        // Explorer does without it.
-        sevenZip: true,
-        archives: SEVEN_ZIP.name,
+        // The file archiver installed, or null without any, and whether it
+        // opens archives and disk images, or Windows Explorer, which does
+        // without one.
+        archiver: ARCHIVERS[0].name,
+        archives: true,
     };
 }
 
 // Preset links: a link to the website that opens it with choices already
 // made, to share them or keep them, such as https://openwin.dev/?p= and a
-// code of 15 letters and digits, however many choices differ from the ones
-// the website starts with, 4 more with the taskbar's settings, 1 more with
-// its pins and about 1 more for each of them, the same for the Start menu's,
-// 12 more for each theme from the Microsoft Store, 1 more with more than one
-// browser or none, and up to 1 more without 7-Zip or with Windows Explorer
-// opening archives, which a link has with all of those but the themes.
+// code of 18 letters and digits, however many choices differ from the ones
+// the website starts with, about 3 more with the taskbar's settings, 1 more
+// with its pins and about 1 more for each of them, the same for the Start
+// menu's, about 12 more for each theme from the Microsoft Store, and 1 more
+// with more than one browser or none.
 //
 // The code has every choice, one bit for each that's on or off: the theme and
 // default browser by their place in THEMES and BROWSERS, then each setting by
@@ -620,11 +667,11 @@ export function defaultChoices() {
 // package by its place in SYSTEM_PACKAGES, each of the taskbar's settings by
 // its place in LINK_TASKBAR, with its option's place in its options, the apps
 // pinned to the taskbar and to the Start menu, in their order, by their places
-// in PINS, each browser by its place in BROWSERS, and 7-Zip. It says how many
-// settings, apps, system packages, taskbar settings and browsers it has, so
-// that a link made before the website added more gives those the website's own
-// choices. So that links keep meaning what they did, those lists only ever grow
-// at their end.
+// in PINS, each browser by its place in BROWSERS, and the file archiver by its
+// place in ARCHIVERS. It says how many settings, apps, system packages, taskbar
+// settings and browsers it has, so that a link made before the website added
+// more gives those the website's own choices. So that links keep meaning what
+// they did, those lists only ever grow at their end.
 //
 // A theme you added isn't in THEMES: links give it as ADDED_THEME. Links
 // have the ones from the Microsoft Store by their ID in the Store, for the
@@ -634,35 +681,36 @@ export function defaultChoices() {
 // In bits: the format's version (4), the theme (4), the default browser (3,
 // or NO_BROWSER without any), how many settings (6) and each setting (1 if
 // on), how many apps (7) and each app (1 if removed), how many system
-// packages (6) and each one (1 if removed); in links of version 5 and later,
-// the themes from the Microsoft Store, how many (4), each one's ID (6 for
-// each of its 12 letters and digits, 0 to 9 then A to Z) and, if any, which
-// of them everyone starts with (4: its place from 1, or 0 if none of them);
-// in links of version 6 and later, how many taskbar settings (4) and each
-// one's option (3); in links of version 7 and later, how many apps are pinned
-// to the taskbar (6) and each one's place in PINS (6); in links of version 8
-// and later, how many are pinned to the Start menu (6) and each one's place
-// in PINS (6); in links of version 9 and later, how many browsers (4) and
-// each one (1 if chosen); and in links of version 10, 7-Zip (1 if installed)
-// and the app for archives (1 if 7-Zip, 0 if Windows Explorer), in bytes,
-// written in base64url.
+// packages (6) and each one (1 if removed). Then each of these after a 1, or
+// only a 0 if the link doesn't need it: the themes from the Microsoft Store,
+// if any, how many (4), each one's ID (6 for each of its 12 letters and
+// digits, 0 to 9 then A to Z) and which of them everyone starts with (4: its
+// place from 1, or 0 if none of them); the taskbar's settings, unless they're
+// as Windows has them, how many (4) and each one's option (3); the apps pinned
+// to the taskbar, unless they're the website's own but for the ones removed,
+// how many (6) and each one's place in PINS (6); the ones pinned to the Start
+// menu, in the same way; and the browsers, unless there's only the default
+// one, how many (4) and each one (1 if chosen). Last, the file archiver (3, or
+// NO_ARCHIVER without any) and the default app for archives (1 if it's the file
+// archiver, 0 if Windows Explorer), in bytes, written in base64url.
 //
-// Links with 7-Zip installed and opening archives are of version 9, with only
-// one browser too, the default one, of version 8, with the Start menu's pins
-// the website starts with too, but for the apps they remove, of version 7,
-// with the taskbar's too of version 6, with its settings as Windows has them
-// too of version 5, or without themes from the Microsoft Store of version 4,
-// as they were before links had them.
+// Links of version 10 and older are from when 7-Zip was the only file
+// archiver. They have each part from a version on, without a bit before it:
+// the themes from 5, the taskbar's settings from 6, its pins from 7, the Start
+// menu's from 8 and the browsers from 9. Links of version 10 end with whether
+// 7-Zip is installed (1) and is the default app for archives (1), which it
+// always was before.
 // Links of version 3, from before Content Delivery Manager and Copilot were
 // taken out, have them among the system packages, the 2nd and 4th of them.
 // Links of version 2, from before Copilot was a system package, have it among
 // the apps, the 3rd of them. Links of version 1, from before system packages
 // had a page of their own, have no system packages, and OneDrive among the
-// apps too, the 17th of them. The website still reads all three, without the
+// apps too, the 17th of them. The website still reads them all, without the
 // choices it no longer has.
-const VERSION = 10;
+const VERSION = 11;
 const ADDED_THEME = 15;
 const NO_BROWSER = 7;
+const NO_ARCHIVER = 7;
 const STORE_THEMES = 15;
 const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
 const V2_APPS = [...APPS.slice(0, 2).map((app) => app.id), 'Copilot', ...APPS.slice(2).map((app) => app.id)];
@@ -682,8 +730,8 @@ const LINK_TASKBAR = [...Object.keys(TASKBAR_TAKEN_OUT), ...TASKBAR.map((setting
 // longer reads it.
 const SETTINGS_TAKEN_OUT = { WebSearch: 1 };
 const LINK_PREFERENCES = [...PREFERENCES.slice(0, 5).map((setting) => setting.id), 'WebSearch', ...PREFERENCES.slice(5).map((setting) => setting.id)];
-if (THEMES.length > ADDED_THEME || BROWSERS.length > 8 || LINK_PREFERENCES.length > 63 || APPS.length > 127 || SYSTEM_PACKAGES.length > 63 ||
-    LINK_TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8) || PINS.length > 63) {
+if (THEMES.length > ADDED_THEME || BROWSERS.length > NO_BROWSER || LINK_PREFERENCES.length > 63 || APPS.length > 127 || SYSTEM_PACKAGES.length > 63 ||
+    LINK_TASKBAR.length > 15 || TASKBAR.some((setting) => setting.options.length > 8) || PINS.length > 63 || ARCHIVERS.length > NO_ARCHIVER) {
     throw new Error('Preset links have no room for this many choices: give them a new version.');
 }
 
@@ -707,21 +755,22 @@ export function presetQuery(choices, store = []) {
     // The browsers, unless there's only the default one.
     const browsers = chosenBrowsers(choices);
     const listed = browsers.length !== 1;
-    // 7-Zip, unless it's installed and opens archives, as the website starts.
-    const sevenZip = choices.sevenZip ?? true;
-    const archives = choices.archives ?? SEVEN_ZIP.name;
-    const zipped = !sevenZip || archives !== SEVEN_ZIP.name;
-    const same = !ids.length && !taskbar && !pinsDiffer && !startDiffers && !listed && !zipped && choices.theme === start.theme && choices.browser === start.browser &&
+    const same = !ids.length && !taskbar && !pinsDiffer && !startDiffers && !listed && choices.theme === start.theme && choices.browser === start.browser &&
+        choices.archiver === start.archiver && choices.archives === start.archives &&
         PREFERENCES.every((setting) => choices.preferences[setting.id] === start.preferences[setting.id]) &&
         APPS.every((app) => choices.apps.includes(app.id) === start.apps.includes(app.id)) &&
         SYSTEM_PACKAGES.every((item) => choices.packages.includes(item.id) === start.packages.includes(item.id));
     if (same) return '';
-    const version = zipped ? 10 : listed ? 9 : startDiffers ? 8 : pinsDiffer ? 7 : taskbar ? 6 : ids.length ? 5 : 4;
     const bits = [];
     const put = (value, width) => {
         for (let i = width - 1; i >= 0; i--) bits.push((value >> i) & 1);
     };
-    put(version, 4);
+    // Whether the link has a part, which goes after this if so.
+    const has = (part) => {
+        put(part ? 1 : 0, 1);
+        return part;
+    };
+    put(VERSION, 4);
     put(choices.theme.startsWith(CUSTOM) ? ADDED_THEME : THEMES.findIndex((theme) => theme.file === choices.theme), 4);
     put(choices.browser ? BROWSERS.findIndex((browser) => browser.name === choices.browser) : NO_BROWSER, 3);
     put(LINK_PREFERENCES.length, 6);
@@ -730,28 +779,26 @@ export function presetQuery(choices, store = []) {
     for (const app of APPS) put(choices.apps.includes(app.id) ? 1 : 0, 1);
     put(SYSTEM_PACKAGES.length, 6);
     for (const item of SYSTEM_PACKAGES) put(choices.packages.includes(item.id) ? 1 : 0, 1);
-    if (version > 4) {
+    if (has(ids.length > 0)) {
         put(ids.length, 4);
         for (const id of ids) for (const character of id) put(parseInt(character, 36), 6);
-        if (ids.length) put(choices.theme.startsWith(CUSTOM) ? ids.indexOf(choices.theme.slice(CUSTOM.length)) + 1 : 0, 4);
+        put(choices.theme.startsWith(CUSTOM) ? ids.indexOf(choices.theme.slice(CUSTOM.length)) + 1 : 0, 4);
     }
-    if (version > 5) {
+    if (has(taskbar)) {
         put(LINK_TASKBAR.length, 4);
         for (const id of LINK_TASKBAR) put(id in TASKBAR_TAKEN_OUT ? TASKBAR_TAKEN_OUT[id] : option(TASKBAR.find((setting) => setting.id === id)), 3);
     }
-    for (const [list, from] of [[pins, 7], [starts, 8]]) {
-        if (version < from) continue;
+    for (const [list, differs] of [[pins, pinsDiffer], [starts, startDiffers]]) {
+        if (!has(differs)) continue;
         put(list.length, 6);
         for (const id of list) put(PINS.findIndex((pin) => pin.id === id), 6);
     }
-    if (version > 8) {
+    if (has(listed)) {
         put(BROWSERS.length, 4);
         for (const browser of BROWSERS) put(browsers.includes(browser) ? 1 : 0, 1);
     }
-    if (version > 9) {
-        put(sevenZip ? 1 : 0, 1);
-        put(archives === SEVEN_ZIP.name ? 1 : 0, 1);
-    }
+    put(choices.archiver ? ARCHIVERS.findIndex((archiver) => archiver.name === choices.archiver) : NO_ARCHIVER, 3);
+    put(choices.archives ? 1 : 0, 1);
     const bytes = new Uint8Array(Math.ceil(bits.length / 8));
     bits.forEach((bit, i) => {
         if (bit) bytes[i >> 3] |= 0x80 >> (i & 7);
@@ -780,6 +827,9 @@ export function presetChoices(search) {
         };
         const version = get(4);
         if (version < 1 || version > VERSION) throw new Error('The code is of another version.');
+        // Whether the link has a part: the bit before it says so, or, before
+        // version 11, the link's version, from the one that added it on.
+        const has = (added) => (version > 10 ? get(1) === 1 : version >= added);
         const themeIndex = get(4);
         const theme = THEMES[themeIndex];
         const browser = BROWSERS[get(3)];
@@ -803,7 +853,7 @@ export function presetChoices(search) {
         if (version > 1) read(version < 4 ? V3_PACKAGES : SYSTEM_PACKAGES.map((item) => item.id), 6);
         const store = [];
         let starting = 0;
-        if (version > 4) {
+        if (has(5)) {
             const count = get(4);
             for (let i = 0; i < count; i++) {
                 let id = '';
@@ -821,7 +871,7 @@ export function presetChoices(search) {
         // The taskbar's settings: one or an option the website doesn't have
         // anymore keeps Windows' own.
         const taskbar = { ...choices.taskbar };
-        if (version > 5) {
+        if (has(6)) {
             const count = get(4);
             for (let i = 0; i < count; i++) {
                 const index = get(3);
@@ -841,24 +891,26 @@ export function presetChoices(search) {
             }
             return list;
         };
-        const pins = version > 6 ? readPins() : choices.pins;
-        const start = version > 7 ? readPins() : choices.start;
+        const pins = has(7) ? readPins() : choices.pins;
+        const start = has(8) ? readPins() : choices.start;
         // The browsers chosen, if any, without ones the website doesn't have
-        // anymore: before links had them, only the default one.
+        // anymore: a link without them has only the default one.
         let browsers = null;
-        if (version > 8) {
+        if (has(9)) {
             browsers = [];
             const count = get(4);
             for (let i = 0; i < count; i++) {
                 if (get(1) === 1 && BROWSERS[i]) browsers.push(BROWSERS[i].name);
             }
         }
-        // 7-Zip, and the app for archives: before links had them, 7-Zip,
-        // installed.
-        if (version > 9) {
-            choices.sevenZip = get(1) === 1;
-            choices.archives = get(1) === 1 ? SEVEN_ZIP.name : 'Explorer';
+        // The file archiver, if any, and whether it opens archives.
+        if (version > 10) {
+            const index = get(3);
+            choices.archiver = index === NO_ARCHIVER ? null : (ARCHIVERS[index] ?? ARCHIVERS[0]).name;
+        } else {
+            choices.archiver = version < 10 || get(1) === 1 ? '7-Zip' : null;
         }
+        choices.archives = version < 10 || get(1) === 1;
         if (theme) choices.theme = theme.file;
         else if (themeIndex === ADDED_THEME) choices.theme = CUSTOM + (starting ? store[starting - 1] : '');
         // The default browser: the link's, if it's one of its browsers, or
@@ -917,12 +969,11 @@ export function createSetup(choices, oem, added = []) {
     for (const [path, data] of Object.entries(oem.files)) {
         if (!others.some((item) => path.startsWith(item.settings))) files.set(path, base64(data));
     }
-    // The default apps, which name the default browser and 7-Zip, if it
-    // opens archives, and the Start menu's and taskbar's pins, which name the
-    // browsers pinned by their apps.
+    // The default apps, which name the default browser and the file archiver,
+    // if it opens archives, and the Start menu's and taskbar's pins, which
+    // name the browsers pinned by their apps.
     const shell = '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Windows/Shell/';
-    const archives = archiveApp(choices) === SEVEN_ZIP.name;
-    const associations = defaultApps(browser, archives);
+    const associations = defaultApps(browser, archiveApp(choices));
     if (associations) files.set('$OEM$/$$/System32/OEMDefaultAssociations.xml', associations);
     const pinList = (ids) => ids.map((id) => PINS.find((pin) => pin.id === id))
         .map((pin) => (pin.browser ? { ...pin, desktop: pinBrowser(pin, choices).app } : pin));
@@ -943,15 +994,20 @@ export function createSetup(choices, oem, added = []) {
     }
 
     // The files to download: the installers, in $OEM$\$$\Setup\Files, which
-    // worker.js streams from the official link each comes from (link): 7-Zip's,
-    // if you choose it, and each browser's but Edge's; and the packages.
-    const streamed = (name, file, link) => ({ name, path: `$OEM$/$$/Setup/Files/${file}`, file, url: `installer/${name.toLowerCase()}`, link });
-    const sevenZip = (choices.sevenZip ?? true) ? streamed(SEVEN_ZIP.name, SEVEN_ZIP.file, SEVEN_ZIP.release) : null;
+    // worker.js streams from the official link each comes from (link): the
+    // file archiver's, if you choose one, with its license if it has one, and
+    // each browser's but Edge's; and the packages.
+    const streamed = (name, file, link, address = name.toLowerCase()) => ({ name, path: `$OEM$/$$/Setup/Files/${file}`, file, url: `installer/${address}`, link });
+    const archiver = chosenArchiver(choices);
     const installers = browsers.filter((item) => item.command).map((item) => ({
         browser: item,
         download: streamed(item.name, item.file ?? item.installer.slice(item.installer.lastIndexOf('/') + 1), item.installer ?? item.release),
     }));
-    const downloads = [...(sevenZip ? [sevenZip] : []), ...installers.map(({ download }) => download)];
+    const downloads = [
+        ...(archiver ? [streamed(archiver.name, archiver.file, archiver.release)] : []),
+        ...(archiver?.license ? [streamed(`${archiver.name}'s license`, archiver.license, archiver.release, `${archiver.name.toLowerCase()}-license`)] : []),
+        ...installers.map(({ download }) => download),
+    ];
     for (const name of packages) {
         const built = oem.packages[name];
         downloads.push({ name, path: `$OEM$/$$/Setup/Packages/${name}.cab`, file: `${name}.cab`, url: built.file, size: built.size, sha256: built.sha256 });
@@ -969,13 +1025,13 @@ export function createSetup(choices, oem, added = []) {
         files.set(`${scripts}RemovePkgs.cmd`, removePackages(packages));
         commands.push('conhost --headless "%SYSTEMROOT%\\Setup\\Scripts\\RemovePkgs.cmd"');
     }
-    if (sevenZip) commands.push(`"%SYSTEMROOT%\\Setup\\Files\\${sevenZip.file}" /S`);
+    if (archiver) commands.push(archiver.command);
     for (const { browser: item, download } of installers) commands.push(item.command(download.file));
     // OpenWin.reg sets what every new user starts with in the default user's
     // registry, which reg.exe loads as HKEY_USERS\Default.
     // A theme you added by its folder's name, as OpenWin.reg keeps to the
     // letters reg.exe reads in any language.
-    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, [...apps, ...systemPackages], preferences, taskbar, archives));
+    files.set('$OEM$/$$/Setup/Files/OpenWin.reg', registry({ name: theme.folder ?? theme.name, file: theme.file }, [...apps, ...systemPackages], preferences, taskbar, archiveApp(choices)));
     commands.push(
         'reg load "HKU\\Default" "%SYSTEMDRIVE%\\Users\\Default\\NTUSER.DAT"',
         'reg import "%SYSTEMROOT%\\Setup\\Files\\OpenWin.reg"',
@@ -1152,17 +1208,18 @@ function removePackages(names) {
 
 // The default apps every new user starts with, which Windows reads from
 // System32: the default browser for web pages and PDFs, unless it's Edge,
-// which Windows has for them already, or there's none, and 7-Zip for
-// archives and disk images, if you choose it to open them. Without either,
-// there are none, and the download leaves Windows' own.
-function defaultApps(browser, archives) {
+// which Windows has for them already, or there's none, and the one for
+// archives and disk images (archiveApp). Without either, there are none, and
+// the download leaves Windows' own.
+function defaultApps(browser, archiver) {
     const association = (identifier, progId, name) => `  <Association Identifier="${identifier}" ProgId="${progId}" ApplicationName="${name}" />`;
     const associations = [
         ...(browser?.html ? [
             ...['.htm', '.html', 'http', 'https'].map((identifier) => association(identifier, browser.html, browser.title)),
             association('.pdf', browser.pdf, browser.title),
         ] : []),
-        ...(archives ? SEVEN_ZIP_TYPES.map(([extension]) => association(`.${extension}`, `7-Zip.${extension}`, '7-Zip File Manager')) : []),
+        ...(archiver ? (archiver.types ?? [...ARCHIVE_TYPES.map(([extension]) => extension), ...(archiver.more ?? [])])
+            .map((extension) => association(`.${extension}`, archiver.fileType(extension), archiver.application)) : []),
     ];
     if (!associations.length) return null;
     return [
@@ -1368,9 +1425,9 @@ function answerFile(commands) {
 // OpenWin.reg, with a comment over each part that names it, as the website
 // does: what goes with the apps and system packages removed, the theme and
 // the taskbar, the Start menu's pins, OOBE without an internet connection,
-// the options, and 7-Zip's file types, if you choose it to open archives and
-// disk images.
-function registry(theme, apps, preferences, taskbar, archives) {
+// the options, and the file archiver's file types, if you choose it to open
+// archives and disk images and it doesn't add them itself.
+function registry(theme, apps, preferences, taskbar, archiver) {
     const vertical = taskbar.some(({ setting, option }) => setting.id === 'Position' && ['Left', 'Right'].includes(option[0]));
     const sections = [
         // The entry Windows Update would reinstall an app from, and what else
@@ -1409,20 +1466,8 @@ function registry(theme, apps, preferences, taskbar, archives) {
             keys({ 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE': { BypassNRO: 1 } }),
         ...preferences.map((setting) => comment(setting.title) + '\n' + keys(setting.registry)),
     ];
-    // Each extension points to a file type of 7-Zip's, 7-Zip.<extension>,
-    // with its icon from 7z.dll, which opens it in 7-Zip File Manager: the
-    // file types 7-Zip's own Tools > Options > System sets, as its installer
-    // doesn't.
-    if (archives) {
-        sections.push(comment('Default app for archives: 7-Zip') + '\n' +
-            SEVEN_ZIP_TYPES.map(([extension, icon]) => keys({
-                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\.${extension}`]: { '': `7-Zip.${extension}` },
-                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}`]: { '': `${extension} Archive` },
-                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\DefaultIcon`]: { '': `C:\\Program Files\\7-Zip\\7z.dll,${icon}` },
-                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell`]: { '': '' },
-                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell\\open`]: { '': '' },
-                [`HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\7-Zip.${extension}\\shell\\open\\command`]: { '': '"C:\\Program Files\\7-Zip\\7zFM.exe" "%1"' },
-            })).join('\n\n'));
+    if (archiver?.registry) {
+        sections.push(comment(`Default app for archives: ${archiver.name}`) + '\n' + ARCHIVE_TYPES.map((type) => keys(archiver.registry(...type))).join('\n\n'));
     }
     return 'Windows Registry Editor Version 5.00\n\n' + sections.join('\n\n') + '\n';
 }

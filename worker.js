@@ -2,14 +2,15 @@
 // puts in dist/ as they are, and runs this for any other address, of which
 // only these exist:
 //
-// - /installer/7-zip, /installer/brave, /installer/chrome and
-//   /installer/librewolf: the latest installer, streamed from its official
-//   link, as those links don't let other websites download from them: the
-//   ones site/setup.js has for Brave and Chrome, which always have their
-//   latest version, and for 7-Zip and LibreWolf, the one in their latest
-//   release (sevenZipLink and libreWolfLink). Only those links are fetched.
-//   A HEAD answers only the installer's size, which the page shows before
-//   you download.
+// - /installer/7-zip, /installer/nanazip, /installer/nanazip-license,
+//   /installer/brave, /installer/chrome and /installer/librewolf: the latest
+//   installer, or NanaZip's license, streamed from its official link, as those
+//   links don't let other websites download from them: the ones site/setup.js
+//   has for Brave and Chrome, which always have their latest version, and for
+//   7-Zip, NanaZip and LibreWolf, the one in their latest release
+//   (sevenZipLink, nanaZipLink and libreWolfLink). Only those links are
+//   fetched. A HEAD answers only the installer's size, which the page shows
+//   before you download.
 // - /count: the download count, in the D1 database wrangler.jsonc binds as
 //   DB. A POST, which the page sends once it has made a browser's first
 //   download, counts it: how many of each file with each default browser,
@@ -23,12 +24,18 @@
 //   address wrangler.jsonc gives as STORE_LOOKUP, and this streams it from
 //   where the Store downloads it, with its name and SHA-256, which the page
 //   checks it against.
-import { BROWSERS, SEVEN_ZIP } from './site/setup.js';
+import { BROWSERS } from './site/setup.js';
 
-// The installers it streams, by the name in their address, and how it finds
-// the ones without a link that always has their latest version.
-const INSTALLERS = new Map([SEVEN_ZIP, ...BROWSERS.filter((browser) => browser.command)].map((item) => [item.name.toLowerCase(), item]));
-const LATEST = { [SEVEN_ZIP.name]: sevenZipLink, LibreWolf: libreWolfLink };
+// The installers it streams, by the name in their address, each with its
+// link, or how it finds it for the ones without a link that always has their
+// latest version.
+const INSTALLERS = new Map([
+    ['7-zip', { name: '7-Zip', latest: sevenZipLink }],
+    ['nanazip', { name: 'NanaZip', latest: () => nanaZipLink('msixbundle') }],
+    ['nanazip-license', { name: 'NanaZip', latest: () => nanaZipLink('xml') }],
+    ['librewolf', { name: 'LibreWolf', latest: libreWolfLink }],
+    ...BROWSERS.filter((browser) => browser.installer).map(({ name, installer }) => [name.toLowerCase(), { name, installer }]),
+]);
 
 // What the page counts: its two files, with each of its browsers as the
 // default one, or None, without any.
@@ -56,7 +63,7 @@ export default {
         let link = item.installer;
         let response;
         try {
-            link ??= await LATEST[item.name]();
+            link ??= await item.latest();
             // Uncompressed, as far as Cloudflare lets it be: Google gzips
             // Chrome's installer for anyone who accepts it, and a gzipped
             // download's Content-Length is its compressed size, or there's
@@ -93,23 +100,36 @@ export default {
     },
 };
 
-// The link to the latest 7-Zip's installer for x64 PCs, whose name has the
-// version, such as .../releases/download/26.06/7z2606-x64.exe. The version
-// comes from GitHub's link to a file of the latest release whose name
-// doesn't have it, 7zr.exe, which 7-Zip's releases have: it redirects to the
-// file in that release, .../releases/download/26.06/7zr.exe. GitHub's links
-// to files, like Brave's, answer Cloudflare reliably, whereas its link to the
-// latest release's page often answers that there have been too many requests
-// from Cloudflare's addresses, which every website on Cloudflare shares, and
-// its API allows only 60 an hour from an address without a token.
-const SEVEN_ZIP_LATEST = 'https://github.com/ip7z/7zip/releases/latest/download/7zr.exe';
-
-async function sevenZipLink() {
-    const response = await fetch(SEVEN_ZIP_LATEST, { method: 'HEAD', redirect: 'manual' });
+// The version of the latest release of a repository on GitHub, which its
+// releases are named by, from GitHub's link to a file of the latest release: it
+// redirects to the file in that release, such as
+// .../releases/download/26.06/7zr.exe, even if the release doesn't have it.
+// GitHub's links to files, like Brave's, answer Cloudflare reliably, whereas
+// its link to the latest release's page often answers that there have been too
+// many requests from Cloudflare's addresses, which every website on Cloudflare
+// shares, and its API allows only 60 an hour from an address without a token.
+async function latestRelease(repository, file) {
+    const latest = `https://github.com/${repository}/releases/latest/download/${file}`;
+    const response = await fetch(latest, { method: 'HEAD', redirect: 'manual' });
     const location = response.headers.get('Location');
-    const tag = location?.match(/\/releases\/download\/((\d+)\.(\d\d))\/7zr\.exe$/);
-    if (!tag) throw new Error(`${SEVEN_ZIP_LATEST} answered ${response.status}${location ? `, to ${location}` : ''}`);
-    return `https://github.com/ip7z/7zip/releases/download/${tag[1]}/7z${tag[2]}${tag[3]}-x64.exe`;
+    const version = location?.match(/\/releases\/download\/(\d+(?:\.\d+)+)\/[^/]+$/)?.[1];
+    if (!version) throw new Error(`${latest} answered ${response.status}${location ? `, to ${location}` : ''}`);
+    return version;
+}
+
+// The link to the latest 7-Zip's installer for x64 PCs, whose name has the
+// version, such as .../releases/download/26.06/7z2606-x64.exe.
+async function sevenZipLink() {
+    const version = await latestRelease('ip7z/7zip', '7zr.exe');
+    return `https://github.com/ip7z/7zip/releases/download/${version}/7z${version.replace('.', '')}-x64.exe`;
+}
+
+// The link to the latest NanaZip's package, or its license, by its extension,
+// whose names have the version too, such as
+// .../releases/download/7.0.1935.0/NanaZip_7.0.1935.0.msixbundle.
+async function nanaZipLink(extension) {
+    const version = await latestRelease('M2Team/NanaZip', `NanaZip.${extension}`);
+    return `https://github.com/M2Team/NanaZip/releases/download/${version}/NanaZip_${version}.${extension}`;
 }
 
 // The link to LibreWolf's latest installer for x64 PCs, whose name has the

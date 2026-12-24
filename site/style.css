@@ -1790,7 +1790,7 @@ button.settings-card {
 }
 
 /* Without any options, as the default browser's is without a browser, or when
-   it can't be changed, as the app for archives without 7-Zip: grayed out, with
+   it can't be changed, as the app for archives without a file archiver: grayed out, with
    its card, as a SettingsCard is when it can't be used. */
 .combo[aria-disabled="true"] {
     border-color: var(--control-stroke);
@@ -2169,7 +2169,7 @@ button.settings-card {
     margin-top: 12px;
 }
 
-/* Browser and 7-Zip, by their logos ------------------------------------------- */
+/* Browsers and file archivers, by their logos --------------------------------- */
 
 .choice-card > img {
     flex: none;
