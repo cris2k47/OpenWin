@@ -1560,9 +1560,14 @@ async function hex(bytes) {
     return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Asks for a file to download.
+// Asks for a file to download: for an installer its link refuses, the
+// website's copy of it, if it has one.
 async function request(item) {
     const response = await fetch(item.url, { cache: 'no-store' });
+    if (!response.ok && item.copy) {
+        Object.assign(item, item.copy, { copy: undefined });
+        return request(item);
+    }
     if (!response.ok) {
         // worker.js says why in JSON.
         let reason;
@@ -1576,8 +1581,8 @@ async function request(item) {
     return response;
 }
 
-// How big a file to download is: as oem.json says, or for an installer, as
-// worker.js answers for the latest version.
+// How big a file to download is: as oem.json says for a package or a copy,
+// or for an installer, as worker.js answers for the latest version.
 const sizeOf = (item, response) => item.size ?? Number(response.headers.get('X-Installer-Size'));
 
 // Downloads a file into memory, checking its size, and its SHA-256 against
@@ -1608,7 +1613,7 @@ async function fetchFile(item, onProgress, response) {
 
 function mismatch(item) {
     return item.sha256
-        ? `The ${item.file} downloaded isn't the one OpenWin built. If the website was just updated, reload the page and try again.`
+        ? `The ${item.file} downloaded isn't the one OpenWin has. If the website was just updated, reload the page and try again.`
         : `${item.file} didn't download in full. Try again.`;
 }
 
@@ -1743,8 +1748,8 @@ const ICONS = {
 // What the installers are, by name.
 const INSTALLERS = {
     '7-Zip': '7-Zip\'s installer, which installs 7-Zip for everyone: the latest version, from 7-Zip\'s latest release on GitHub. Its name there has the version, such as 7z2606-x64.exe for 7-Zip 26.06, so the download names it 7z-x64.exe for any version. GitHub doesn\'t let other websites download from it, so this website streams the file from there as you download.',
-    NanaZip: 'NanaZip\'s package, the one Microsoft Store has, which DISM installs for everyone: the latest version, from NanaZip\'s latest release on GitHub. Its name there has the version, such as NanaZip_7.0.1935.0.msixbundle for NanaZip 7.0, so the download names it NanaZip.msixbundle for any version. GitHub doesn\'t let other websites download from it, so this website streams the file from there as you download.',
-    'NanaZip\'s license': 'NanaZip\'s license from Microsoft Store, which DISM installs with it: without it, Windows would have to get it online for NanaZip to open. It\'s from the same release on GitHub, where its name has the version too, and this website streams it from there as you download.',
+    NanaZip: 'NanaZip\'s package, the one Microsoft Store has, which DISM installs for everyone: the latest version, from NanaZip\'s latest release on GitHub. Its name there has the version, such as NanaZip_7.0.1935.0.msixbundle for NanaZip 7.0, so the download names it NanaZip.msixbundle for any version. GitHub doesn\'t let other websites download from it, so this website streams the file from there as you download. When GitHub refuses, your download has the website\'s own copy: the latest version when the website was last updated.',
+    'NanaZip\'s license': 'NanaZip\'s license from Microsoft Store, which DISM installs with it: without it, Windows would have to get it online for NanaZip to open. It\'s from the same release on GitHub, where its name has the version too, and this website streams it from there as you download, or when GitHub refuses, gives its own copy.',
     Brave: 'Brave\'s offline installer, which installs Brave for everyone: the latest version, from the link to Brave\'s latest release on GitHub. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
     Chrome: 'Google Chrome\'s installer for organizations, which installs Chrome for everyone: the latest version, from the link Google always has it at. That link doesn\'t let other websites download from it, so this website streams the file from there as you download.',
     LibreWolf: 'LibreWolf\'s installer, which installs LibreWolf for everyone, with LibreWolf WinUpdater, which updates it when you open it: the latest version, from LibreWolf\'s latest release. Its name there has the version, such as librewolf-162.0-1-windows-x86_64-setup.exe for LibreWolf 162.0-1, so the download names it librewolf-windows-x86_64-setup.exe for any version. LibreWolf\'s download site doesn\'t let other websites download from it, so this website streams the file from there as you download.',
@@ -1880,13 +1885,13 @@ function showCount() {
 }
 
 // The size of the latest version of an installer, which this asks worker.js
-// for once.
+// for once, or of the website's copy, if its link refuses.
 const latestSizes = new Map();
 function latestSize(item) {
     if (!latestSizes.has(item.url)) {
         const bytes = fetch(item.url, { method: 'HEAD', cache: 'no-store' }).then((response) => {
-            const answer = Number(response.headers.get('X-Installer-Size'));
-            if (!response.ok || !(answer > 0)) throw new Error(`No size for ${item.file}.`);
+            const answer = response.ok ? Number(response.headers.get('X-Installer-Size')) : item.copy?.size;
+            if (!(answer > 0)) throw new Error(`No size for ${item.file}.`);
             return answer;
         });
         bytes.catch(() => latestSizes.delete(item.url));

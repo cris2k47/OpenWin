@@ -4,12 +4,14 @@
 //   start.js.
 // - oem.json, with the files of the repository's $OEM$ folder, which the page
 //   puts in your download as your choices need them, and the size and
-//   SHA-256 of each package.
+//   SHA-256 of each file in files/.
 // - files/, with the packages RemovePkgs.cmd installs, which packages.mjs
-//   makes.
+//   makes, and a copy of NanaZip.
 //
-// The installers aren't in it: the page downloads the latest of each from
-// its link through worker.js as you download.
+// The other installers aren't in it: the page downloads the latest of each
+// from its link through worker.js as you download, and NanaZip's too. But
+// GitHub refuses worker.js from some of Cloudflare's locations, and the
+// download then has the copy.
 //
 // Cloudflare runs this as the build command and serves dist/, as
 // wrangler.jsonc says. To try the site on your computer, with Node:
@@ -21,6 +23,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } f
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACKAGES, THEMES, themeLook } from '../site/setup.js';
+import worker from '../worker.js';
 import { buildPackages } from './packages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,7 +49,7 @@ writeFileSync(start, script.replace('const LOOKS = [];', () => `const LOOKS = ${
 mkdirSync(join(dist, 'files'));
 
 // The repository's $OEM$ folder.
-const oem = { files: {}, packages: {} };
+const oem = { files: {}, packages: {}, copies: {} };
 for (const file of walk(join(root, '$OEM$'))) {
     oem.files[relative(root, file).split(sep).join('/')] = readFileSync(file).toString('base64');
 }
@@ -55,6 +58,21 @@ for (const { name, cab } of buildPackages(PACKAGES)) {
     writeFileSync(join(dist, 'files', `${name}.cab`), cab);
     oem.packages[name] = { file: `files/${name}.cab`, size: cab.length, sha256: sha256(cab) };
     console.log(`Built ${name}.cab`);
+}
+
+// NanaZip's latest package and license, from GitHub as worker.js gets them, or
+// if GitHub refuses this too, the copy openwin.dev has from its last build.
+for (const [address, file] of [['nanazip', 'NanaZip.msixbundle'], ['nanazip-license', 'NanaZip.xml']]) {
+    let response = await worker.fetch(new Request(`https://openwin.dev/installer/${address}`), {});
+    if (!response.ok) {
+        console.log(`GitHub didn't give ${file}: ${await response.text()}`);
+        response = await fetch(`https://openwin.dev/files/${file}`);
+        if (!response.ok) throw new Error(`openwin.dev has no copy of ${file}: ${response.status}`);
+    }
+    const copy = Buffer.from(await response.arrayBuffer());
+    writeFileSync(join(dist, 'files', file), copy);
+    oem.copies[file] = { url: `files/${file}`, size: copy.length, sha256: sha256(copy) };
+    console.log(`Copied ${file}`);
 }
 
 writeFileSync(join(dist, 'oem.json'), JSON.stringify(oem));

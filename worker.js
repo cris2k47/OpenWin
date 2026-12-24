@@ -104,13 +104,16 @@ export default {
 // releases are named by, from GitHub's link to a file of the latest release: it
 // redirects to the file in that release, such as
 // .../releases/download/26.06/7zr.exe, even if the release doesn't have it.
-// GitHub's links to files, like Brave's, answer Cloudflare reliably, whereas
-// its link to the latest release's page often answers that there have been too
+// Its link to the latest release's page often answers that there have been too
 // many requests from Cloudflare's addresses, which every website on Cloudflare
 // shares, and its API allows only 60 an hour from an address without a token.
+// Its links to files answer more reliably, but from some of Cloudflare's
+// locations they refuse NanaZip's too, or never answer, which this gives up on
+// after 5 seconds: the download then has the copy of NanaZip that
+// build/build.mjs saves.
 async function latestRelease(repository, file) {
     const latest = `https://github.com/${repository}/releases/latest/download/${file}`;
-    const response = await fetch(latest, { method: 'HEAD', redirect: 'manual' });
+    const response = await fetch(latest, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(5_000) });
     const location = response.headers.get('Location');
     const version = location?.match(/\/releases\/download\/(\d+(?:\.\d+)+)\/[^/]+$/)?.[1];
     if (!version) throw new Error(`${latest} answered ${response.status}${location ? `, to ${location}` : ''}`);

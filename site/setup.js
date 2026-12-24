@@ -996,8 +996,9 @@ export function createSetup(choices, oem, added = []) {
     // The files to download: the installers, in $OEM$\$$\Setup\Files, which
     // worker.js streams from the official link each comes from (link): the
     // file archiver's, if you choose one, with its license if it has one, and
-    // each browser's but Edge's; and the packages.
-    const streamed = (name, file, link, address = name.toLowerCase()) => ({ name, path: `$OEM$/$$/Setup/Files/${file}`, file, url: `installer/${address}`, link });
+    // each browser's but Edge's, with the website's copy of it, if it has one,
+    // for when its link refuses; and the packages.
+    const streamed = (name, file, link, address = name.toLowerCase()) => ({ name, path: `$OEM$/$$/Setup/Files/${file}`, file, url: `installer/${address}`, link, copy: oem.copies?.[file] });
     const archiver = chosenArchiver(choices);
     const installers = browsers.filter((item) => item.command).map((item) => ({
         browser: item,

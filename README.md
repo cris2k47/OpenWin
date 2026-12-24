@@ -322,7 +322,7 @@ for privacy.
 
 ## Always up to date
 
-Your download always has the latest NanaZip or 7-Zip, Brave, Google Chrome and
+Your download has the latest NanaZip or 7-Zip, Brave, Google Chrome and
 LibreWolf, the ones you choose, which your browser downloads as it makes it:
 Brave and Chrome from the links Brave and Google keep for their latest
 version, and 7-Zip, NanaZip and LibreWolf from their latest releases, which
@@ -330,6 +330,11 @@ version, and 7-Zip, NanaZip and LibreWolf from their latest releases, which
 names them `7z-x64.exe`, `NanaZip.msixbundle`, with its license, `NanaZip.xml`,
 and `librewolf-windows-x86_64-setup.exe` for any version. Edge comes with
 Windows and updates itself.
+
+GitHub refuses NanaZip to the website from some of Cloudflare's locations. Your
+download then has the website's own copy, which the site's build gets from
+NanaZip's latest release: the latest version when the website was last updated.
+Your browser checks it against the SHA-256 of the one the build got.
 
 The packages that replace Windows' system packages aren't in this
 repository either. For each system package on the site, the site's build
