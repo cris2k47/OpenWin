@@ -314,16 +314,16 @@ export const SYSTEM_PACKAGES = [
         recommended: true,
         packages: ['Microsoft-Windows-OneDrive-Setup-Package', 'Microsoft-Windows-OneDrive-Setup-WOW64-Package'],
     },
-    // Every package of Defender's and Application Guard's that nothing else
-    // needs: its antivirus, in Package03, which an update could number
-    // differently, the definitions Windows comes with, Defender for Endpoint,
-    // what's left of Application Guard and Defender's Group Policy template.
-    // Ten of them install no files: they only bring in the others, or wait for
-    // features that are off. The ones that stay are Application Guard's that
-    // Windows Sandbox installs too, and those with much of the rest of Windows,
-    // which have Defender's 32-bit parts, Windows Security's icon by the clock
-    // and the policies' definitions. The icon is taken out of the startup apps,
-    // as its Run value, which starts it for everyone, is deleted.
+    // Every package of Defender's that nothing else needs: its antivirus, in
+    // Package03, which an update could number differently, the definitions
+    // Windows comes with, Defender for Endpoint, which is only for PCs that a
+    // company manages, and Defender's Group Policy template. Three of them
+    // install no files: they only bring in the others. Two kinds stay:
+    // Application Guard's, which Windows dropped in 24H2, as nearly all their
+    // files are Windows Sandbox's too, and those with much of the rest of
+    // Windows, which have Defender's 32-bit parts, Windows Security's icon by
+    // the clock and the policies' definitions. The icon is taken out of the
+    // startup apps, as its Run value, which starts it for everyone, is deleted.
     {
         id: 'Defender',
         name: 'Microsoft Defender',
@@ -343,20 +343,6 @@ export const SYSTEM_PACKAGES = [
                     'Microsoft-Windows-SenseClient-Task-Package',
                     'Microsoft-Windows-SenseClient-FoD-Package',
                     'Microsoft-Windows-SenseClient-FoD-Package-Wrapper',
-                ],
-            },
-            {
-                heading: 'What\'s left of Application Guard',
-                packages: [
-                    'Windows-Defender-ApplicationGuard-Inbox-Package',
-                    'Windows-Defender-ApplicationGuard-Inbox-WOW64-Package',
-                    'Microsoft-Windows-HVSI-Package',
-                    'Microsoft-Windows-HVSI-WOW64-Package',
-                    'Containers-ApplicationGuard-Package',
-                    'Containers-ApplicationGuard-WOW64-Package',
-                    'Containers-Guest-Gated-Package',
-                    'Containers-Guest-Gated-WOW64-Package',
-                    'Microsoft-OneCoreUAP-AppRuntime-RemoteAppLifetimeManager-Package',
                 ],
             },
             {
