@@ -213,8 +213,7 @@ export function archiveApp(choices) {
 // recommended ones start checked. Not every edition of Windows has all of
 // them, and RemoveApps.cmd skips the ones it doesn't find. Windows doesn't let
 // anyone remove some, such as Windows Security and App Installer, so they
-// aren't here. Nor is Copilot, until there's a way to keep it off: it comes
-// back after it's removed, even with the policy Turn off Windows Copilot.
+// aren't here.
 //
 // Microsoft Edge isn't here either, as it goes with your choice of browsers:
 // RemoveEdge.cmd uninstalls it unless you choose it. OneDrive isn't an app of
@@ -225,10 +224,10 @@ export function archiveApp(choices) {
 // (update), even after they're removed, so OpenWin.reg deletes the entry of
 // each one you remove.
 //
-// Removing Microsoft Bing Search also sets a policy's registry values, in
-// OpenWin.reg, by key, as the settings do (registry), with what it does
-// (about), which the website shows with the app: it turns off web results in
-// Search.
+// Removing Microsoft Bing Search or Copilot also sets registry values, in
+// OpenWin.reg, by key, as the settings do (registry), with what they do
+// (about), which the website shows with the app: Bing Search's turns off web
+// results in Search, and Copilot's keep Edge Update from installing it again.
 //
 // Each has its icon, as Settings shows it, in the website's images/app-icons
 // folder, by its package's name: the one for dark mode, and for light mode
@@ -236,9 +235,9 @@ export function archiveApp(choices) {
 // app's color (plate), as Windows has them.
 //
 // Preset links refer to the apps by their place in this list, so new ones go
-// at its end, and ones Windows no longer has stay, which RemoveApps.cmd skips.
-// One that moves to SYSTEM_PACKAGES, as OneDrive and Copilot did, takes a new
-// version of the links.
+// at its end, as Copilot did when it came back, and ones Windows no longer
+// has stay, which RemoveApps.cmd skips. One that moves to SYSTEM_PACKAGES, as
+// OneDrive and Copilot did, takes a new version of the links.
 export const APPS = [
     { id: 'Microsoft.AV1VideoExtension', name: 'AV1 Video Extension', plate: '#0078D7' },
     { id: 'Microsoft.AVCEncoderVideoExtension', name: 'AVC Encoder Video Extension', plate: '#0078D7' },
@@ -294,6 +293,18 @@ export const APPS = [
     { id: 'Microsoft.GamingApp', name: 'Xbox' },
     { id: 'Microsoft.XboxIdentityProvider', name: 'Xbox Identity Provider' },
     { id: 'Microsoft.Xbox.TCUI', name: 'Xbox TCUI', plate: '#464646' },
+    {
+        id: 'Microsoft.Copilot',
+        name: 'Copilot',
+        recommended: true,
+        // Edge Update, which keeps WebView2 up to date, installs Copilot again
+        // on Home editions, unless both of these values say that it was
+        // installed before and uninstalled since. The second is the time it
+        // was uninstalled, which has to be later than when Microsoft 365
+        // Copilot was installed, so it's the latest one there is.
+        about: 'Removing it also keeps Edge Update from installing it again, with two values in OpenWin.reg.',
+        registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate': { CopilotUnifyCheck: 1, IsCopilotStableUninstalled: 0xffffffff } },
+    },
 ];
 
 // The parts of Windows that come with its own system packages rather than as
@@ -692,14 +703,17 @@ export function defaultChoices() {
 // the apps, the 3rd of them. Links of version 1, from before system packages
 // had a page of their own, have no system packages, and OneDrive among the
 // apps too, the 17th of them. The website still reads them all, without the
-// choices it no longer has.
+// choices it no longer has, and with their Copilot as its app, which came back
+// as the last of the apps.
 const VERSION = 11;
 const ADDED_THEME = 15;
 const NO_BROWSER = 7;
 const NO_ARCHIVER = 7;
 const STORE_THEMES = 15;
-const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Copilot'];
-const V2_APPS = [...APPS.slice(0, 2).map((app) => app.id), 'Copilot', ...APPS.slice(2).map((app) => app.id)];
+const V3_PACKAGES = ['OneDrive', 'ContentDeliveryManager', 'Defender', 'Microsoft.Copilot'];
+// Links of versions 1 and 2 have Copilot's app 3rd, rather than last.
+const OLD_APPS = APPS.map((app) => app.id).filter((id) => id !== 'Microsoft.Copilot');
+const V2_APPS = [...OLD_APPS.slice(0, 2), 'Microsoft.Copilot', ...OLD_APPS.slice(2)];
 const V1_APPS = [...V2_APPS.slice(0, 16), 'OneDrive', ...V2_APPS.slice(16)];
 // The taskbar's settings as links have them, by their places here: Search
 // and Task view, which were choices until the website took them out, then the
