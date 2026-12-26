@@ -699,9 +699,11 @@ function renderApps() {
 // An app's icon, as Windows has it in dark mode, and in light mode, its own
 // for light mode or the same on a square of the app's color. Each comes at
 // twice the size too, for screens with more pixels, and only once the page
-// with it shows. A system package's is in a folder of its own.
+// with it shows. A system package's is in a folder of its own. The bigger ones
+// have @2x in their names, but %402x in their addresses here and below, as
+// Cloudflare redirects an address with @ to that one, which takes longer.
 function appIcon(app, folder = 'app-icons') {
-    const image = (name, more = '') => `<img class="app-icon" src="images/${folder}/${name}.png" srcset="images/${folder}/${name}@2x.png 2x" width="24" height="24" alt="" loading="lazy" decoding="async"${more}>`;
+    const image = (name, more = '') => `<img class="app-icon" src="images/${folder}/${name}.png" srcset="images/${folder}/${name}%402x.png 2x" width="24" height="24" alt="" loading="lazy" decoding="async"${more}>`;
     if (app.light) return image(app.id, ' data-mode="dark"') + image(`${app.id}.light`, ' data-mode="light"');
     return image(app.id, app.plate ? ` style="--plate: ${app.plate}"` : '');
 }
@@ -881,7 +883,7 @@ function pinInfo(id) {
 // That picture, and its own for light mode if it has one, each shown only in
 // its own mode.
 function pinImage(info, more = '') {
-    const image = (name, extra = '') => `<img src="${name}.png"${info.single ? '' : ` srcset="${name}@2x.png 2x"`} width="24" height="24" alt=""${more}${extra}>`;
+    const image = (name, extra = '') => `<img src="${name}.png"${info.single ? '' : ` srcset="${name}%402x.png 2x"`} width="24" height="24" alt=""${more}${extra}>`;
     return info.light ? image(info.dark, ' data-mode="dark"') + image(info.light, ' data-mode="light"') : image(info.dark);
 }
 
