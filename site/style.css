@@ -503,6 +503,18 @@ code {
     background-image: radial-gradient(circle, var(--on-accent) 6.5px, transparent 7px);
 }
 
+.toggle:disabled {
+    border-color: var(--control-strong-disabled);
+    background-color: transparent;
+    background-image: radial-gradient(circle, var(--text-disabled) 5.5px, transparent 6px);
+}
+
+.toggle:checked:disabled {
+    border-color: transparent;
+    background-color: var(--accent-disabled);
+    background-image: radial-gradient(circle, var(--on-accent) 5.5px, transparent 6px);
+}
+
 .toggle-state {
     flex: none;
     min-width: 24px;
@@ -1791,7 +1803,7 @@ button.settings-card {
 
 /* Without any options, as the default browser's is without a browser, or when
    it can't be changed, as the app for archives without a file archiver: grayed out, with
-   its card, as a SettingsCard is when it can't be used. */
+   its card, as a SettingsCard is when it can't be used, and as a toggle switch's is. */
 .combo[aria-disabled="true"] {
     border-color: var(--control-stroke);
     background: var(--control-3);
@@ -1799,8 +1811,12 @@ button.settings-card {
     pointer-events: none;
 }
 
-.settings-card:has(.combo[aria-disabled="true"]) :is(.card-text, .card-text small, .icon) {
+.settings-card:has(.combo[aria-disabled="true"], .toggle:disabled) :is(.card-text, .card-text small, .icon, .toggle-state) {
     color: var(--text-disabled);
+}
+
+.settings-card:has(.toggle:disabled) {
+    pointer-events: none;
 }
 
 .combo-value {

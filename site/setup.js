@@ -68,7 +68,9 @@ export const STORE_ID = /^9[0-9A-Z]{11}$/;
 // others you pin, and if it isn't Edge, its file types for web pages and PDFs
 // become the default apps for them (html and pdf), as Windows already opens
 // them in Edge. Brave's and Edge's settings for every new user are in $OEM$,
-// in the default user's profile (settings).
+// in the default user's profile (settings). Each has a setting of its own for
+// hardware acceleration, in the file that starts everyone with it off if you
+// disable it (acceleration, see withoutAcceleration).
 export const BROWSERS = [
     {
         name: 'Brave',
@@ -82,6 +84,7 @@ export const BROWSERS = [
         html: 'BraveHTML',
         pdf: 'BravePDF',
         settings: '$OEM$/$1/Users/Default/AppData/Local/BraveSoftware/',
+        acceleration: '$OEM$/$1/Users/Default/AppData/Local/BraveSoftware/Brave-Browser/User Data/Local State',
     },
     {
         name: 'Chrome',
@@ -94,6 +97,7 @@ export const BROWSERS = [
         app: 'Chrome',
         html: 'ChromeHTML',
         pdf: 'ChromePDF',
+        acceleration: '$OEM$/$1/Users/Default/AppData/Local/Google/Chrome/User Data/Local State',
     },
     {
         name: 'Edge',
@@ -101,6 +105,7 @@ export const BROWSERS = [
         description: 'Comes with Windows, and stays installed if you choose it, without its welcome screens or Copilot button.',
         app: 'MSEdge',
         settings: '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Edge/',
+        acceleration: '$OEM$/$1/Users/Default/AppData/Local/Microsoft/Edge/User Data/Local State',
     },
     {
         name: 'LibreWolf',
@@ -130,6 +135,7 @@ export const BROWSERS = [
                 '$OEM$/$1/Users/Public/Desktop/LibreWolf.lnk',
             ],
         },
+        acceleration: '$OEM$/$1/Program Files/LibreWolf/browser/defaults/preferences/openwin.js',
     },
 ];
 
@@ -387,7 +393,9 @@ export const PACKAGES = Object.fromEntries(SYSTEM_PACKAGES.map((item) => [packag
 // key's default value. OpenWin.reg has the values of the settings whose
 // toggles end up the other way from Windows, each under its title: those in
 // HKEY_LOCAL_MACHINE for the whole PC, and those in HKEY_USERS\Default, the
-// default user's registry, for every new user. Preset links refer to them by
+// default user's registry, for every new user. The one on another page than
+// Options (page) is the browsers', which have it in files of their own instead
+// of the registry (acceleration, in BROWSERS). Preset links refer to them by
 // their place in this list, so new ones go at its end, with one taken out
 // (LINK_PREFERENCES).
 export const PREFERENCES = [
@@ -483,6 +491,14 @@ export const PREFERENCES = [
         // on Pro, Enterprise and Education editions, and Home editions
         // ignore it.
         registry: { 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU': { NoAutoUpdate: 1 } },
+    },
+    {
+        id: 'HardwareAcceleration',
+        title: 'Disable hardware acceleration',
+        description: 'Browsers show pages and play videos without the graphics card. You can turn it back on in each browser\'s settings.',
+        on: false,
+        windows: false,
+        page: 'browser',
     },
 ];
 
@@ -956,7 +972,7 @@ export function createSetup(choices, oem, added = []) {
     const systemPackages = SYSTEM_PACKAGES.filter((item) => choices.packages.includes(item.id));
     const removals = apps.map((app) => app.id);
     const packages = systemPackages.map(packageName);
-    const preferences = PREFERENCES.filter((setting) => (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
+    const preferences = PREFERENCES.filter((setting) => setting.registry && (choices.preferences[setting.id] ?? setting.on) !== setting.windows);
     // The taskbar's settings that aren't as Windows has them, with the
     // options chosen.
     const taskbar = TASKBAR.map((setting) => ({ setting, option: setting.options.find(([, value]) => value === choices.taskbar?.[setting.id]) }))
@@ -983,6 +999,10 @@ export function createSetup(choices, oem, added = []) {
     // by its app, for every new user, and on everyone's desktop.
     for (const item of browsers) {
         for (const path of item.shortcut?.paths ?? []) files.set(path, shortcut(item.shortcut.target, item.app));
+    }
+    // Hardware acceleration, off in each browser if you disable it.
+    if (choices.preferences.HardwareAcceleration) {
+        for (const { acceleration } of browsers) files.set(acceleration, withoutAcceleration(acceleration, files.get(acceleration)));
     }
     // The themes you added, for everyone: each one's .theme file in
     // C:\Windows\Resources\Themes, with Windows' own, which Settings lists
@@ -1169,6 +1189,30 @@ function themeFile(theme, item) {
         bytes[3 + i * 2] = text.charCodeAt(i) >> 8;
     }
     return bytes;
+}
+
+// A browser's file that starts everyone with hardware acceleration off, as the
+// browser's own settings turn it off, so each user can turn it back on there.
+// Brave, Chrome and Edge have it in Local State, their settings for the whole
+// browser, which has OpenWin's other settings for Brave and Edge too (data).
+// LibreWolf looks at it only once, as it starts, which an extension can have it
+// do before it reads each user's own settings file (librewolf.overrides.cfg),
+// so it's in the defaults LibreWolf reads first, in the folder it's installed
+// in, where LibreWolf's updates leave it.
+function withoutAcceleration(path, data) {
+    if (path.endsWith('.js')) {
+        return [
+            '// Hardware acceleration off for everyone, as chosen on OpenWin\'s website. To',
+            '// turn it back on, check Use hardware acceleration when available in',
+            '// LibreWolf\'s settings, which show it only without their recommended',
+            '// performance settings.',
+            'pref("layers.acceleration.disabled", true);',
+            'pref("browser.preferences.defaultPerformanceSettings.enabled", false);',
+            '',
+        ].join('\n');
+    }
+    const settings = data ? JSON.parse(new TextDecoder().decode(data)) : {};
+    return `${JSON.stringify({ ...settings, hardware_acceleration_mode: { enabled: false } }, null, 3)}\n`;
 }
 
 // Removes the apps for everyone with DISM, by the full names of their

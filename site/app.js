@@ -519,8 +519,9 @@ function removeTheme(id, list) {
 // Each browser in a card: its logo, its name and what it is, and its
 // checkbox on the right, as the apps have theirs. You choose the ones to
 // install, if any, and one of them is your default browser, in the ComboBox
-// above them.
+// above them, by the settings for all of them.
 function renderBrowsers() {
+    $('browser-settings').append(...PREFERENCES.filter((setting) => setting.page === 'browser').map(settingCard));
     const list = $('browsers');
     for (const browser of BROWSERS) {
         const label = document.createElement('label');
@@ -570,8 +571,11 @@ function setDefaultBrowser(name) {
     updateBrowser();
 }
 
+// Without any browser, the settings for all of them are grayed out, as the
+// default one is.
 function updateBrowser() {
     for (const input of $('browsers').querySelectorAll('input')) input.checked = choices.browsers.includes(input.value);
+    for (const input of $('browser-settings').querySelectorAll('.toggle')) input.disabled = !choices.browsers.length;
     showCombos();
     updateAppCount();
 }
@@ -762,6 +766,7 @@ const SETTING_ICONS = {
     ThisPC: 'l-this-pc',
     ClassicMenu: 'l-classic-menu',
     MouseAcceleration: 'l-mouse',
+    HardwareAcceleration: 'l-acceleration',
     DriverInstalls: 'l-drivers',
     CloudContent: 'l-cloud-off',
     MRT: 'l-shield-dismiss',
@@ -775,37 +780,43 @@ const SETTING_GROUPS = [
     ['Windows Update', ['ManualUpdates', 'DriverInstalls', 'MRT']],
 ];
 
-// The settings, each a card with a toggle switch, and On or Off next to it.
+// The settings on the Options page: all but the browsers', which are on the
+// Browser page.
+const OPTIONS = PREFERENCES.filter((setting) => !setting.page);
+
+// A setting: a card with a toggle switch, and On or Off next to it.
+function settingCard(setting) {
+    const label = document.createElement('label');
+    label.className = 'settings-card setting';
+    label.innerHTML = `${icon(SETTING_ICONS[setting.id] ?? 'l-settings')}
+        <span class="card-text"><span class="label">${html(setting.title)}</span><small>${html(setting.description)}</small></span>
+        <span class="toggle-state" aria-hidden="true"></span>
+        <input class="toggle" type="checkbox" role="switch" value="${setting.id}">`;
+    const input = label.querySelector('input');
+    const state = () => (label.querySelector('.toggle-state').textContent = input.checked ? 'On' : 'Off');
+    input.checked = choices.preferences[setting.id];
+    state();
+    input.addEventListener('change', () => {
+        choices.preferences[setting.id] = input.checked;
+        state();
+        updateLink();
+    });
+    return label;
+}
+
 function renderPreferences() {
     const grouped = SETTING_GROUPS.flatMap(([, ids]) => ids);
-    const groups = [...SETTING_GROUPS, ['More', PREFERENCES.map((setting) => setting.id).filter((id) => !grouped.includes(id))]];
+    const groups = [...SETTING_GROUPS, ['More', OPTIONS.map((setting) => setting.id).filter((id) => !grouped.includes(id))]];
     for (const [title, ids] of groups) {
-        const settings = ids.map((id) => PREFERENCES.find((setting) => setting.id === id)).filter(Boolean);
+        const settings = ids.map((id) => OPTIONS.find((setting) => setting.id === id)).filter(Boolean);
         if (!settings.length) continue;
         const heading = document.createElement('h2');
         heading.className = 'group-title';
         heading.textContent = title;
         const list = document.createElement('div');
         list.className = 'card-group';
+        list.append(...settings.map(settingCard));
         $('option-list').append(heading, list);
-        for (const setting of settings) {
-            const label = document.createElement('label');
-            label.className = 'settings-card setting';
-            label.innerHTML = `${icon(SETTING_ICONS[setting.id] ?? 'l-settings')}
-                <span class="card-text"><span class="label">${html(setting.title)}</span><small>${html(setting.description)}</small></span>
-                <span class="toggle-state" aria-hidden="true"></span>
-                <input class="toggle" type="checkbox" role="switch" value="${setting.id}">`;
-            const input = label.querySelector('input');
-            const state = () => (label.querySelector('.toggle-state').textContent = input.checked ? 'On' : 'Off');
-            input.checked = choices.preferences[setting.id];
-            state();
-            input.addEventListener('change', () => {
-                choices.preferences[setting.id] = input.checked;
-                state();
-                updateLink();
-            });
-            list.append(label);
-        }
     }
 }
 
@@ -1445,10 +1456,10 @@ function renderSummary() {
     const browser = browsers.find((item) => item.name === choices.browser);
     const others = browsers.filter((item) => item !== browser).map((item) => item.title);
     const browserMore = !browser ? 'Windows has no browser'
-        : others.length ? `Default, with ${and(others)}`
-        : browser.command ? 'The latest version' : 'Comes with Windows';
+        : (others.length ? `Default, with ${and(others)}` : browser.command ? 'The latest version' : 'Comes with Windows') +
+            (choices.preferences.HardwareAcceleration ? ', hardware acceleration off' : '');
     const pinned = choices.start.length;
-    const on = PREFERENCES.filter((setting) => choices.preferences[setting.id]).length;
+    const on = OPTIONS.filter((setting) => choices.preferences[setting.id]).length;
     const count = (number) => (number === 0 ? 'None' : String(number));
     const tiles = [
         ['Theme', theme.name, `${themeBackground(theme)}, ${theme.color}`, 'theme'],
@@ -1458,7 +1469,7 @@ function renderSummary() {
         ['File archiver', choices.archiver ?? 'None', choices.archiver && choices.archives ? 'Opens archives' : 'Windows Explorer opens archives', 'file-archiver', 'l-archive'],
         ['Apps', count(choices.apps.length), 'To remove', 'apps'],
         ['System packages', count(choices.packages.length), 'To remove', 'packages'],
-        ['Options', `${on} of ${PREFERENCES.length}`, 'On', 'options', 'l-settings'],
+        ['Options', `${on} of ${OPTIONS.length}`, 'On', 'options', 'l-settings'],
     ];
     $('summary').innerHTML = tiles.map(([name, value, more, page, symbol]) => `<li><a class="summary-tile" href="#${page}">
         <span class="summary-tile-name">${icon(symbol ?? `l-${page}`)}${name}</span>
@@ -1763,12 +1774,17 @@ const PROFILES = {
         'Local State': 'Brave\'s settings for the whole browser, which every new user starts with: Brave\'s anonymous usage statistics (P3A) off, which its welcome page would otherwise ask about, and search suggestions on, as a first run turns them on in most countries.',
         'First Run': 'Tells Brave it has already run, so that it opens without its welcome page the first time, which nothing else turns off. What Brave sets on a first run is in Preferences and Local State instead.',
     },
+    Chrome: {
+        'Local State': 'Chrome\'s settings for the whole browser, which every new user starts with.',
+    },
     Edge: {
         Preferences: 'Edge\'s settings every new user starts with, which they can change in Edge\'s settings: no Copilot button on the toolbar, and the Downloads button always shown.',
         'Local State': 'Edge\'s settings for the whole browser, which every new user starts with: it skips its welcome screens, and doesn\'t prompt you to use its recommended browser settings.',
         'First Run': 'Tells Edge it has already run, so that it opens without its welcome screens the first time.',
     },
 };
+// Where each browser's settings have hardware acceleration, to turn it back on.
+const ACCELERATION = { Brave: 'System', Chrome: 'System', Edge: 'System and performance', LibreWolf: 'Tabs and browsing' };
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 // The files listed, each with its path and size, and its bytes or what to
 // download, and autounattend.xml's commands.
@@ -2017,7 +2033,8 @@ function fileFacts(file) {
     } else if (item) {
         facts.push(['From', `This website, which builds it with ${repository('build/packages.mjs')}`]);
     } else if (file.repository) {
-        facts.push(['From', `OpenWin's repository: ${repository(file.path)}`]);
+        facts.push(['From', `OpenWin's repository: ${repository(file.path)}` +
+            (unaccelerated(file) ? `, to which your browser adds hardware acceleration off with ${repository('site/setup.js')}` : '')]);
     } else {
         facts.push(['From', `Your browser, which writes it for your choices with ${repository('site/setup.js')}`]);
     }
@@ -2027,19 +2044,27 @@ function fileFacts(file) {
     return facts;
 }
 
+// The browser that a file starts everyone with hardware acceleration off in,
+// if you disable it.
+const unaccelerated = (file) => choices.preferences.HardwareAcceleration && BROWSERS.find((each) => each.acceleration === file.path);
+
 // What a file is for, for the choices made.
 function fileAbout(file) {
     const browser = BROWSERS.find((item) => item.name === choices.browser);
     const item = file.download;
     const name = nameOf(file.path);
+    const off = unaccelerated(file);
     // A browser's file in the default user's profile.
-    const profile = BROWSERS.find((each) => each.settings && file.path.startsWith(each.settings));
+    const profile = BROWSERS.find((each) => each.settings && file.path.startsWith(each.settings)) ?? off;
     if (item?.link) return INSTALLERS[item.name] ?? `${item.name}'s installer.`;
     if (item) {
         const owner = SYSTEM_PACKAGES.find((each) => packageName(each) === item.name);
         return `OpenWin's package that removes ${owner.name}, which RemovePkgs.cmd installs. It has an empty package for each of Windows' packages that ${owner.name} comes in, with its name and a higher version than any Windows ships, so Windows replaces those packages, and everything they installed, with nothing. They're hidden parts of this one, as Windows' language packs have theirs, so DISM lists only this one. Windows' packages for each language, which hold only the text in that language, stay. This website builds it and signs it with a certificate made for each build.`;
     }
-    if (profile && PROFILES[profile.name]?.[name] && file.path.includes('/User Data/')) return PROFILES[profile.name][name];
+    if (profile && PROFILES[profile.name]?.[name] && file.path.includes('/User Data/')) {
+        return PROFILES[profile.name][name] +
+            (off ? ` Hardware acceleration is off, as you chose, until each user turns it back on in ${off.title}'s settings, under ${ACCELERATION[off.name]}.` : '');
+    }
     if (file.theme) return themeAbout(file);
     switch (name) {
         case 'autounattend.xml':
@@ -2071,6 +2096,8 @@ function fileAbout(file) {
             return file.path.startsWith('$OEM$/$1/Users/Public/Desktop/')
                 ? 'LibreWolf\'s shortcut on the desktop, for everyone. LibreWolf\'s installer adds one only if you check Create desktop shortcut on its last page, which it skips when it installs silently, as here. Like the one in the Start menu, it has the AppUserModelID of LibreWolf\'s windows, which Windows pins apps by.'
                 : 'LibreWolf\'s shortcut in the Start menu for every new user, as LibreWolf adds it itself the first time it starts, in place of this one. Unlike the one its installer adds for everyone, it has the AppUserModelID of LibreWolf\'s windows, which Windows pins apps by: so LibreWolf can be pinned from the first sign-in, and its pin and its windows share a button on the taskbar.';
+        case 'openwin.js':
+            return `LibreWolf's settings for everyone, which it reads as it starts: hardware acceleration off, as you chose, until each user turns it back on in LibreWolf's settings, under ${ACCELERATION.LibreWolf}. They show it only without LibreWolf's recommended performance settings, so this turns those off too.`;
         case 'LayoutModification.json':
             return choices.start.length
                 ? `The apps pinned to the Start menu for every new user, in place of Windows' own, in this order: ${and(choices.start.map((id) => pinInfo(id).name))}. OpenWin.reg's policy ConfigureStartPinsJSON points to it, and Windows pins them once, so that each user can change them.`
@@ -2294,11 +2321,12 @@ function findables() {
         { name: 'Pinned apps in Start', page: 'start', where: where('start'), element: $('start-pin-add') },
         { name: 'Default browser', page: 'browser', where: where('browser'), element: $('combo-DefaultBrowser') },
         ...on('browser', 'browsers', BROWSERS.map((browser) => [browser.title, browser.name])),
+        ...on('browser', 'browser-settings', PREFERENCES.filter((setting) => setting.page === 'browser').map((setting) => [setting.title, setting.id])),
         ...on('file-archiver', 'archivers', ARCHIVERS.map((archiver) => [archiver.name, archiver.name])),
         { name: 'Default app for archives', page: 'file-archiver', where: where('file-archiver'), element: $('combo-DefaultArchives') },
         ...on('apps', 'app-list', APPS.map((app) => [app.name, app.id])),
         ...on('packages', 'package-list', SYSTEM_PACKAGES.map((item) => [item.name, item.id])),
-        ...on('options', 'option-list', PREFERENCES.map((setting) => [setting.title, setting.id])),
+        ...on('options', 'option-list', OPTIONS.map((setting) => [setting.title, setting.id])),
         { name: 'How to install it', page: 'download', where: where('download'), element: $('install') },
     ];
 }

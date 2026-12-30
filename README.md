@@ -57,10 +57,10 @@ and *File archiver* under *Software*, and *Apps* and *System packages* under
   ![The Taskbar page: the apps pinned to the taskbar, with Pin apps beside their title, then the taskbar's position, the alignment of its icons and its size](docs/taskbar.jpg)
 
 - **Your browsers**: any of Brave, Google Chrome, Microsoft Edge and
-  LibreWolf, or none, and which of them is your default browser, the one that
-  opens web pages and PDFs.
+  LibreWolf, or none, which of them is your default browser, the one that
+  opens web pages and PDFs, and whether they use hardware acceleration.
 
-  ![The Browser page: Brave as the default browser, and Brave, Google Chrome, Microsoft Edge and LibreWolf to choose from, with Brave checked](docs/browser.jpg)
+  ![The Browser page: Brave as the default browser, the switch that disables hardware acceleration, and Brave, Google Chrome, Microsoft Edge and LibreWolf to choose from, with Brave checked](docs/browser.jpg)
 
 - **Your file archiver**: NanaZip (a version of 7-Zip with Windows 11's look),
   7-Zip or none, and your default app for archives and disk images: the one
@@ -212,6 +212,8 @@ from the Store, saying how far along it is, and the download waits for them.
   month, as usual. You can turn that off.
 - No cloud optimized content: Windows doesn't set Spotlight as your
   background or pin Outlook and the apps it promotes.
+- Your browsers use hardware acceleration, as usual. You can turn that off for
+  all of them, and each user can turn it back on in each browser's settings.
 
 **Easier setup**
 - Works on PCs without TPM 2.0, Secure Boot or 4 GB of RAM.
@@ -284,8 +286,9 @@ Everything happens in your browser, with the website on [Cloudflare](https://wor
   `OpenWin.reg`, with a comment naming each setting as the website does, the
   default apps, which name your default browser and your file archiver, if you
   choose it for archives, the Start menu's and the taskbar's pins, the apps
-  you pin, in your order, and LibreWolf's shortcuts in the Start menu and on
-  the desktop, if you choose it.
+  you pin, in your order, LibreWolf's shortcuts in the Start menu and on the
+  desktop, if you choose it, and your browsers' settings that turn hardware
+  acceleration off, if you disable it.
 - The rest comes from the installers and from this repository's `$OEM$` folder,
   which the site's build bundles: the files in it that your choices need, such
   as `RemoveEdge.cmd` and your browsers' settings. [`worker.js`](worker.js)
